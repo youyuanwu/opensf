@@ -7,7 +7,8 @@
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 
-using namespace std;
+import std;
+
 using namespace Common;
 
 ErrorCodeDetails::ErrorCodeDetails()
@@ -35,5 +36,5 @@ bool ErrorCodeDetails::HasErrorMessage() const
 
 ErrorCode ErrorCodeDetails::TakeError()
 {
-    return ErrorCode(value_, move(message_));
+    return ErrorCode(value_, std::move(message_));
 }

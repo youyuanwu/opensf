@@ -14,6 +14,7 @@ module;
 #include "Reliability/Failover/common/ServiceTypeNotificationReplyMessageBody.h"
 
 export module opensf.failover.nodes;
+import std;
 
 template std::wstring Common::detail::wformat_handler::operator()(
     Common::StringLiteral, ServiceModel::VersionedServiceTypeIdentifier const &, std::wstring const &) const;

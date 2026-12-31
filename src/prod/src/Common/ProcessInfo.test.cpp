@@ -12,13 +12,12 @@
 #include "Common/StringLiteral.h"
 #include <malloc.h>
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
 using boost::ut::expect;
 using boost::ut::fatal;
-
-using namespace std;
 
 namespace Common
 {
@@ -32,7 +31,7 @@ namespace Common
 
         auto pmi = ProcessInfo::GetSingleton();
         auto dataSize1 = pmi->RefreshDataSize();
-        string summary;
+        std::string summary;
         auto rss1 = pmi->GetRssAndSummary(summary);
         Trace.WriteInfo(TraceType, "{0}", summary);
 
@@ -53,7 +52,7 @@ namespace Common
         KFinally([bs4] { free(bs4); });
 
         auto mallInfo = mallinfo();
-        size_t largeBufSize = mallInfo.fordblks/* free bytes in heap*/ + 32*1024*1024;
+        std::size_t largeBufSize = mallInfo.fordblks/* free bytes in heap*/ + 32*1024*1024;
         void* bl = malloc(largeBufSize);
         expect(bl != nullptr) << fatal;
         KFinally([bl] { free(bl); });

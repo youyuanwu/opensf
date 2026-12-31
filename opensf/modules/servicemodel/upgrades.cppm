@@ -20,6 +20,7 @@ module;
 #include "ServiceModel/management/clustermanager/VolumeProvider.h"
 
 export module opensf.servicemodel.upgrades;
+import std;
 
 template Serialization::Status FabricSerializationHelper::Write(
     std::unique_ptr<ServiceModel::ComposeDeploymentUpgradeProgress> &);

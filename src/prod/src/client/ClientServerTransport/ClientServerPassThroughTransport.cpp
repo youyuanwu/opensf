@@ -12,7 +12,6 @@ import opensf.servicemodel.naming;
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Client;
@@ -21,7 +20,7 @@ using namespace ServiceModel;
 using namespace Naming;
 
 static const Common::StringLiteral TraceType("ClientServerPassThroughTransport");
-const GlobalWString ClientServerPassThroughTransport::FriendlyName = make_global<wstring>(L"PassThroughFabricClient");
+const GlobalWString ClientServerPassThroughTransport::FriendlyName = make_global<std::wstring>(L"PassThroughFabricClient");
 
 class ClientServerPassThroughTransport::RequestReplyAsyncOperation
     : public TimedAsyncOperation
@@ -35,14 +34,14 @@ public:
         AsyncOperationSPtr const &parent)
         : TimedAsyncOperation(timeout, callback, parent)
         , owner_(owner)
-        , message_(move(message))
+        , message_(std::move(message))
     {
     }
 
     void OnStart(AsyncOperationSPtr const &thisSPtr)
     {
         auto op = owner_.namingMessageProcessorSPtr_->BeginProcessRequest(
-            move(message_->GetTcpMessage()),
+            std::move(message_->GetTcpMessage()),
             RemainingTime,
             [this](AsyncOperationSPtr const &operation)
             {
@@ -64,10 +63,10 @@ public:
         auto error = owner_.namingMessageProcessorSPtr_->EndProcessRequest(operation, reply);
         if (!error.IsSuccess())
         {
-            reply = move(NamingTcpMessage::GetClientOperationFailureReply(move(error))->GetTcpMessage());
+            reply = std::move(NamingTcpMessage::GetClientOperationFailureReply(std::move(error))->GetTcpMessage());
         }
 
-        reply_ = move(make_unique<ClientServerReplyMessage>(move(reply)));
+        reply_ = std::move(std::make_unique<ClientServerReplyMessage>(std::move(reply)));
 
         //
         // Response to request is currently dispatched by entreeservice in the same transport thread, so if this thread blocks,
@@ -87,7 +86,7 @@ public:
     static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ ClientServerReplyMessageUPtr & reply)
     {
         auto casted = AsyncOperation::End<RequestReplyAsyncOperation>(operation);
-        reply = move(casted->reply_);
+        reply = std::move(casted->reply_);
 
         return casted->Error;
     }
@@ -110,7 +109,7 @@ public:
         AsyncOperationSPtr const &parent)
         : TimedAsyncOperation(timeout, callback, parent)
         , owner_(owner)
-        , message_(move(message))
+        , message_(std::move(message))
     {
     }
 
@@ -121,7 +120,7 @@ public:
         //
         // If there is no handler registered, the operation times out.
         //
-        owner_.InvokeHandler(thisSPtr, move(message_));
+        owner_.InvokeHandler(thisSPtr, std::move(message_));
     }
 
     static ErrorCode End(AsyncOperationSPtr const &operation, /* [out] */ ClientServerReplyMessageUPtr & reply)
@@ -129,13 +128,13 @@ public:
         auto casted = AsyncOperation::End<ProcessNotificationAsyncOperation>(operation);
         if (casted->Error.IsSuccess())
         {
-            reply = move(casted->reply_);
+            reply = std::move(casted->reply_);
         }
 
         return casted->Error;
     }
 
-    void SetReply(MessageUPtr &&reply) { reply_ = move(make_unique<ClientServerReplyMessage>(move(reply))); }
+    void SetReply(MessageUPtr &&reply) { reply_ = std::move(std::make_unique<ClientServerReplyMessage>(std::move(reply))); }
 
 private:
     ClientServerPassThroughTransport &owner_;
@@ -158,7 +157,7 @@ ClientServerPassThroughTransport::ClientServerPassThroughTransport(
     //
     // Passthrough send target doesnt have a target address.
     //
-    sendTarget_ = make_shared<PassThroughSendTarget>(L"", owner, *this);
+    sendTarget_ = std::make_shared<PassThroughSendTarget>(L"", owner, *this);
     
     WriteInfo(
         TraceType,
@@ -212,17 +211,17 @@ ErrorCode ClientServerPassThroughTransport::SetKeepAliveTimeout(TimeSpan const &
 }
 
 ISendTarget::SPtr ClientServerPassThroughTransport::ResolveTarget(
-    wstring const &,
-    wstring const &,
+    std::wstring const &,
+    std::wstring const &,
     std::uint64_t )
 {
     return sendTarget_;
 }
 
 ISendTarget::SPtr ClientServerPassThroughTransport::ResolveTarget(
-    wstring const &,
-    wstring const &,
-    wstring const &)
+    std::wstring const &,
+    std::wstring const &,
+    std::wstring const &)
 {
     return sendTarget_;
 }
@@ -271,7 +270,7 @@ AsyncOperationSPtr ClientServerPassThroughTransport::BeginRequestReply(
     request->Headers.Replace(ClientIdentityHeader(L"", *FriendlyName));
     return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
         *this,
-        move(request),
+        std::move(request),
         timeout,
         callback,
         parent);
@@ -296,7 +295,7 @@ ErrorCode ClientServerPassThroughTransport::SendOneWay(
     message->Headers.Replace(ClientIdentityHeader(L"", *FriendlyName));
     // TODO: Expiration could be maxvalue, sanitize it.
     namingMessageProcessorSPtr_->BeginProcessRequest(
-        move(message->GetTcpMessage()),
+        std::move(message->GetTcpMessage()),
         expiration,
         [this](AsyncOperationSPtr const &op)
         {
@@ -319,7 +318,7 @@ AsyncOperationSPtr ClientServerPassThroughTransport::BeginReceiveNotification(
 {
     return AsyncOperation::CreateAndStart<ProcessNotificationAsyncOperation>(
         *this,
-        move(message),
+        std::move(message),
         timeout,
         callback,
         parent);
@@ -336,7 +335,7 @@ void ClientServerPassThroughTransport::InvokeHandler(
     AsyncOperationSPtr const & operation,
     MessageUPtr && message)
 {
-    ReceiverContextUPtr receiverContext = make_unique<PassThroughReceiverContext>(
+    ReceiverContextUPtr receiverContext = std::make_unique<PassThroughReceiverContext>(
         operation,
         message->MessageId,
         sendTarget_,
@@ -371,6 +370,6 @@ void ClientServerPassThroughTransport::FinishNotification(
     MessageUPtr & message)
 {
     auto notificationOperation = AsyncOperation::Get<ProcessNotificationAsyncOperation>(operation);
-    notificationOperation->SetReply(move(message));
+    notificationOperation->SetReply(std::move(message));
     operation->TryComplete(operation, ErrorCodeValue::Success);
 }

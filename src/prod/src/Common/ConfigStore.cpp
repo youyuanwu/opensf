@@ -32,11 +32,10 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 
 #define TraceType "ConfigStore"
 
-wstring ConfigStoreType::ToString(Enum const & val)
+std::wstring ConfigStoreType::ToString(Enum const & val)
 {
     switch(val)
     {
@@ -59,7 +58,7 @@ void ConfigStoreType::WriteToTextWriter(TextWriter & w, Enum const & val)
 }
 
 ConfigStore::ConfigStore()
-    : enable_shared_from_this<ConfigStore>(),
+    : std::enable_shared_from_this<ConfigStore>(),
     ignoreUpdateFailures_(false)
 {
     StringWriter writer(traceId_);
@@ -67,7 +66,7 @@ ConfigStore::ConfigStore()
 }
 
 ConfigStore::ConfigStore(bool ignoreUpdateFailures)
-    : enable_shared_from_this<ConfigStore>(),
+    : std::enable_shared_from_this<ConfigStore>(),
     ignoreUpdateFailures_(ignoreUpdateFailures)
 {
     StringWriter writer(traceId_);
@@ -90,7 +89,7 @@ void ConfigStore::SetIgnoreUpdateFailures(bool value)
     this->ignoreUpdateFailures_ = value;
 }
 
-void ConfigStore::RegisterForUpdate(wstring const & section, IConfigUpdateSink* sink)
+void ConfigStore::RegisterForUpdate(std::wstring const & section, IConfigUpdateSink* sink)
 {
     {
         AcquireWriteLock lock(lock_);
@@ -102,7 +101,7 @@ void ConfigStore::RegisterForUpdate(wstring const & section, IConfigUpdateSink* 
 
 void ConfigStore::UnregisterForUpdate(IConfigUpdateSink const * sink)
 {
-    vector<wstring> sections;
+    std::vector<std::wstring> sections;
     {
         AcquireWriteLock lock(lock_);
         sections = updateSubscriberMap_.UnRegister(sink);
@@ -193,12 +192,12 @@ void ConfigStore::UpdateSubscriberMap::Register(std::wstring const & section, IC
         ++iter;
     }
 
-    map_.insert(iter, make_pair(section, make_shared<ConfigUpdateSinkRegistration>(sink)));
+    map_.insert(iter, std::make_pair(section, std::make_shared<ConfigUpdateSinkRegistration>(sink)));
 }
 
-vector<wstring> ConfigStore::UpdateSubscriberMap::UnRegister(IConfigUpdateSink const* sink)
+std::vector<std::wstring> ConfigStore::UpdateSubscriberMap::UnRegister(IConfigUpdateSink const* sink)
 {
-    vector<wstring> rv;
+    std::vector<std::wstring> rv;
 
     auto iter = map_.begin();
     while (iter != map_.end())

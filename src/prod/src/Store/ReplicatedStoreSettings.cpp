@@ -19,7 +19,6 @@ import opensf.common.tracing;
 import opensf.store.config;
 
 using namespace Common;
-using namespace std;
 
 namespace Store
 {
@@ -119,7 +118,7 @@ namespace Store
 
     Api::IKeyValueStoreReplicaSettingsResultPtr ReplicatedStoreSettings::CreateDefaultSettings()
     {
-        auto settings = make_shared<ReplicatedStoreSettings>();
+        auto settings = std::make_shared<ReplicatedStoreSettings>();
         return RootedObjectPointer<Api::IKeyValueStoreReplicaSettingsResult>(settings.get(), settings->CreateComponentRoot());
     }
 
@@ -180,7 +179,7 @@ namespace Store
     }
 
     void ReplicatedStoreSettings::EnsureReplicatorSettings(
-        wstring const & traceId,
+        std::wstring const & traceId,
         Reliability::ReplicationComponent::ReplicatorSettingsUPtr const & replicatorSettings)
     {
         if (StoreConfig::GetConfig().EnableEndOfStreamAckOverride && !replicatorSettings->UseStreamFaultsAndEndOfStreamOperationAck)

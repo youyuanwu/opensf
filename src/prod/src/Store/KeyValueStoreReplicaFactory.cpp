@@ -10,7 +10,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 using namespace Store;
@@ -27,10 +26,10 @@ KeyValueStoreReplicaFactory::~KeyValueStoreReplicaFactory()
 }
 
 ErrorCode KeyValueStoreReplicaFactory::CreateKeyValueStoreReplica(
-    wstring const & storeName,
+    std::wstring const & storeName,
     Guid const & partitionId,
     FABRIC_REPLICA_ID replicaId,
-    wstring const & serviceName,
+    std::wstring const & serviceName,
     FABRIC_REPLICATOR_SETTINGS const & replicatorSettings,
     FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS const & kvsPublicSettings,
     FABRIC_LOCAL_STORE_KIND storeKind,
@@ -72,10 +71,10 @@ ErrorCode KeyValueStoreReplicaFactory::CreateKeyValueStoreReplica(
 }
 
 ErrorCode KeyValueStoreReplicaFactory::CreateKeyValueStoreReplica_V1(
-    wstring const & storeName,
+    std::wstring const & storeName,
     Guid const & partitionId,
     FABRIC_REPLICA_ID replicaId,
-    wstring const & serviceName,
+    std::wstring const & serviceName,
     FABRIC_REPLICATOR_SETTINGS const & replicatorSettings,
     FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS const & kvsPublicSettings,
     FABRIC_LOCAL_STORE_KIND storeKind,
@@ -122,7 +121,7 @@ ErrorCode KeyValueStoreReplicaFactory::CreateKeyValueStoreReplica_V1(
     return KeyValueStoreReplica::CreateForPublicStack_V1(
         partitionId, 
         replicaId,
-        move(internalReplicatorSettings),
+        std::move(internalReplicatorSettings),
         replicatedStoreSettings,
         eseSettings,
         storeEventHandler,
@@ -190,8 +189,8 @@ ErrorCode KeyValueStoreReplicaFactory::CreateKeyValueStoreReplica_V2(
     return KeyValueStoreReplica::CreateForPublicStack_V2(
         partitionId, 
         replicaId,
-        move(replicatorSettings),
-        move(storeSettings),
+        std::move(replicatorSettings),
+        std::move(storeSettings),
         storeEventHandler,
         secondaryEventHandler,
         kvs); // out

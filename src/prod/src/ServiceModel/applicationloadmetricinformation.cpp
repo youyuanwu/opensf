@@ -13,7 +13,6 @@ import opensf.common.strings;
 import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -30,7 +29,7 @@ ApplicationLoadMetricInformation::ApplicationLoadMetricInformation(ApplicationLo
 }
 
 ApplicationLoadMetricInformation::ApplicationLoadMetricInformation(ApplicationLoadMetricInformation && other)
-    : name_(move(other.name_))
+    : name_(std::move(other.name_))
     , reservationCapacity_(other.reservationCapacity_)
     , applicationCapacity_(other.applicationCapacity_)
     , applicationLoad_(other.applicationLoad_)
@@ -54,7 +53,7 @@ ApplicationLoadMetricInformation const & ApplicationLoadMetricInformation::opera
 {
     if (this != &other)
     {
-        name_ = move(other.name_);
+        name_ = std::move(other.name_);
         applicationCapacity_ = other.applicationCapacity_;
         reservationCapacity_ = other.reservationCapacity_;
         applicationLoad_ = other.applicationLoad_;
@@ -93,11 +92,11 @@ void ApplicationLoadMetricInformation::WriteTo(Common::TextWriter& w, Common::Fo
 
 std::wstring ApplicationLoadMetricInformation::ToString() const
 {
-    wstring objectString;
+    std::wstring objectString;
     auto error = opensf::serialize_json(const_cast<ApplicationLoadMetricInformation&>(*this), objectString);
     if (!error.IsSuccess())
     {
-        return wstring();
+        return std::wstring();
     }
     return objectString;
 }

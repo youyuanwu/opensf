@@ -11,7 +11,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Federation;
@@ -25,32 +24,32 @@ MulticastForwardContext::MulticastForwardContext(
     NodeId nodeId,
     MessageUPtr && message,
     MessageId const & multicastId, 
-    vector<SubTree> && pending,
+    std::vector<SubTree> && pending,
     MulticastOperationSPtr const & operation,
     RequestReceiverContextUPtr && requestContext)
     :   nodeId_(nodeId),
-        message_(move(message)),
+        message_(std::move(message)),
         multicastId_(multicastId),
         error_(ErrorCode::Success()),
-        pending_(move(pending)),
+        pending_(std::move(pending)),
         operation_(operation)
 {
     if (requestContext)
     {
-        requestContexts_.push_back(move(requestContext));
+        requestContexts_.push_back(std::move(requestContext));
     }
 }
 
 MulticastForwardContext::MulticastForwardContext(MulticastForwardContext && other)
     :   nodeId_(other.nodeId_),
-        message_(move(other.message_)),
+        message_(std::move(other.message_)),
         multicastId_(other.multicastId_),
         error_(other.error_),
-        acked_(move(other.acked_)),
-        failed_(move(other.failed_)),
-        pending_(move(other.pending_)),
-        operation_(move(other.operation_)),
-        requestContexts_(move(other.requestContexts_))
+        acked_(std::move(other.acked_)),
+        failed_(std::move(other.failed_)),
+        pending_(std::move(other.pending_)),
+        operation_(std::move(other.operation_)),
+        requestContexts_(std::move(other.requestContexts_))
 {
 }
 
@@ -61,7 +60,7 @@ MessageUPtr MulticastForwardContext::CreateAckMessage() const
 
 void MulticastForwardContext::AddFailedTarget(NodeInstance const & target)
 {
-    if (find(failed_.begin(), failed_.end(), target) == failed_.end())
+    if (std::find(failed_.begin(), failed_.end(), target) == failed_.end())
     {
         failed_.push_back(target);
     }
@@ -69,7 +68,7 @@ void MulticastForwardContext::AddFailedTarget(NodeInstance const & target)
 
 void MulticastForwardContext::AddUnknownTarget(NodeInstance const & target)
 {
-    if (find(unknown_.begin(), unknown_.end(), target) == unknown_.end())
+    if (std::find(unknown_.begin(), unknown_.end(), target) == unknown_.end())
     {
         unknown_.push_back(target);
     }
@@ -136,7 +135,7 @@ void MulticastForwardContext::Complete(NodeInstance const & target)
     }
 }
 
-MessageUPtr MulticastForwardContext::FailTarget(NodeInstance const & target, /* [out] */ vector<SubTree> & subTrees)
+MessageUPtr MulticastForwardContext::FailTarget(NodeInstance const & target, /* [out] */ std::vector<SubTree> & subTrees)
 {
     for (auto it = pending_.begin(); it != pending_.end(); ++it)
     {
@@ -150,7 +149,7 @@ MessageUPtr MulticastForwardContext::FailTarget(NodeInstance const & target, /* 
                 it->Root = subTree.Root = *itNewRoot;
                 it->Targets.erase(itNewRoot);
                 subTree.Targets = it->Targets;
-                subTrees.push_back(move(subTree));
+                subTrees.push_back(std::move(subTree));
                 return message_->Clone();
             }
             else
@@ -166,9 +165,9 @@ MessageUPtr MulticastForwardContext::FailTarget(NodeInstance const & target, /* 
     return nullptr;
 }
 
-bool MulticastForwardContext::RemoveDuplicateTargets(vector<NodeInstance> & targets) const
+bool MulticastForwardContext::RemoveDuplicateTargets(std::vector<NodeInstance> & targets) const
 {
-    set<NodeInstance> nodes;
+    std::set<NodeInstance> nodes;
     nodes.insert(targets.begin(), targets.end());
     targets.clear();
 
@@ -197,14 +196,14 @@ bool MulticastForwardContext::RemoveDuplicateTargets(vector<NodeInstance> & targ
     }
 
     targets.insert(targets.end(), nodes.begin(), nodes.end());
-    sort(targets.begin(), targets.end());
+    std::sort(targets.begin(), targets.end());
 
     return false;
 }
 
 void MulticastForwardContext::AddSubTrees(
     MessageUPtr & message,
-    vector<SubTree> const & subTrees,
+    std::vector<SubTree> const & subTrees,
     RequestReceiverContextUPtr && requestContext)
 {
     if (subTrees.size() > 0)
@@ -217,7 +216,7 @@ void MulticastForwardContext::AddSubTrees(
         pending_.insert(pending_.end(), subTrees.begin(), subTrees.end());
     }
 
-    requestContexts_.push_back(move(requestContext));
+    requestContexts_.push_back(std::move(requestContext));
 }
 
 void MulticastForwardContext::WriteTo(TextWriter& w, FormatOptions const &) const

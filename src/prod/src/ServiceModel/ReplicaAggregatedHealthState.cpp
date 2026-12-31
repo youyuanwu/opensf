@@ -14,7 +14,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using enum FABRIC_SERVICE_KIND;

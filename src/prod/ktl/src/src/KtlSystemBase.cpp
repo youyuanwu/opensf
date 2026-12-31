@@ -18,6 +18,8 @@
 #include <ktl.h>
 #include <ktrace.h>
 
+import std;
+
 //** KtlSysBasePageAlignedAllocator
 KtlSysBasePageAlignedAllocator::KtlSysBasePageAlignedAllocator(KtlSystemBase* const System)
     :   KtlCorePageAlignedAllocator(System)

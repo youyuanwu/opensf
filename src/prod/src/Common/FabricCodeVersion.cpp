@@ -13,10 +13,9 @@ import std;
 import opensf.common.strings;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 
-GlobalWString FabricCodeVersion::Delimiter = make_global<wstring>(L".");
+GlobalWString FabricCodeVersion::Delimiter = make_global<std::wstring>(L".");
 
 FabricCodeVersion::FabricCodeVersion()
     : majorVersion_(0),
@@ -49,10 +48,10 @@ FabricCodeVersion::FabricCodeVersion(
 
 FabricCodeVersion::FabricCodeVersion(
     FabricCodeVersion && other)
-    : majorVersion_(move(other.majorVersion_)),
-    minorVersion_(move(other.minorVersion_)),
-    buildVersion_(move(other.buildVersion_)),
-    hotfixVersion_(move(other.hotfixVersion_))
+    : majorVersion_(std::move(other.majorVersion_)),
+    minorVersion_(std::move(other.minorVersion_)),
+    buildVersion_(std::move(other.buildVersion_)),
+    hotfixVersion_(std::move(other.hotfixVersion_))
 {
 }
 
@@ -88,10 +87,10 @@ FabricCodeVersion const & FabricCodeVersion::operator = (FabricCodeVersion && ot
 {
     if (this != &other)
     {
-        this->majorVersion_ = move(other.majorVersion_);
-        this->minorVersion_ = move(other.minorVersion_);
-        this->buildVersion_ = move(other.buildVersion_);
-        this->hotfixVersion_ = move(other.hotfixVersion_);
+        this->majorVersion_ = std::move(other.majorVersion_);
+        this->minorVersion_ = std::move(other.minorVersion_);
+        this->buildVersion_ = std::move(other.buildVersion_);
+        this->hotfixVersion_ = std::move(other.hotfixVersion_);
     }
 
     return *this;
@@ -166,15 +165,15 @@ void FabricCodeVersion::WriteTo(/* [in] */ Common::TextWriter& w, Common::Format
     w.Write(ToString());
 }    
 
-wstring FabricCodeVersion::ToString() const
+std::wstring FabricCodeVersion::ToString() const
 {
     return wformatString("{0}.{1}.{2}.{3}", majorVersion_, minorVersion_, buildVersion_, hotfixVersion_);
 }
 
-ErrorCode FabricCodeVersion::FromString(wstring const & fabricCodeVersionString, /* [out] */ FabricCodeVersion & fabricCodeVersion)
+ErrorCode FabricCodeVersion::FromString(std::wstring const & fabricCodeVersionString, /* [out] */ FabricCodeVersion & fabricCodeVersion)
 {
-    std::vector<wstring> tokens;
-    StringUtility::Split<wstring>(fabricCodeVersionString, tokens, Delimiter);
+    std::vector<std::wstring> tokens;
+    StringUtility::Split<std::wstring>(fabricCodeVersionString, tokens, Delimiter);
 
     unsigned int major, minor, build, privateVer;
     if ((tokens.size() == 4) &&
@@ -198,10 +197,10 @@ bool FabricCodeVersion::TryParse(std::wstring const & input, /* [out] */ FabricC
     return error.IsSuccess();
 }
 
-string FabricCodeVersion::AddField(Common::TraceEvent & traceEvent, string const & name)
+std::string FabricCodeVersion::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {   
-    string format = "{0}.{1}.{2}.{3}";
-    size_t index = 0;
+    std::string format = "{0}.{1}.{2}.{3}";
+    std::size_t index = 0;
 
     traceEvent.AddEventField<unsigned int>(format, name + ".major", index);
     traceEvent.AddEventField<unsigned int>(format, name + ".minor", index);

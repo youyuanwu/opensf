@@ -14,7 +14,6 @@ import opensf.common.formatting;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.queryresults;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -49,7 +48,7 @@ DeployedServiceReplicaDetailQueryResult::DeployedServiceReplicaDetailQueryResult
     , partitionId_(partitionId)
     , currentServiceOperation_(currentServiceOperation)
     , currentServiceOperationStartTime_(currentServiceOperationStartTime)
-    , reportedLoad_(move(reportedLoad))
+    , reportedLoad_(std::move(reportedLoad))
     , instanceId_(instanceId)
     , replicaId_(-1)
     , currentReplicatorOperation_(FABRIC_QUERY_REPLICATOR_OPERATION_NAME_INVALID)
@@ -77,7 +76,7 @@ DeployedServiceReplicaDetailQueryResult::DeployedServiceReplicaDetailQueryResult
     , partitionId_(partitionId)
     , currentServiceOperation_(currentServiceOperation)
     , currentServiceOperationStartTime_(currentServiceOperationStartTime)
-    , reportedLoad_(move(reportedLoad))
+    , reportedLoad_(std::move(reportedLoad))
     , instanceId_(-1)
     , replicaId_(replicaId)
     , currentReplicatorOperation_(currentReplicatorOperation)
@@ -91,14 +90,14 @@ void DeployedServiceReplicaDetailQueryResult::SetReplicatorStatusQueryResult(Rep
 {
     ASSERT_IF(result == nullptr, "Can't set null result - if the replicator failed to provide a result then it should have returned an error");
     ASSERT_IF(replicatorStatus_ != nullptr, "Can't set replicator result multiple times");
-    replicatorStatus_ = move(result);
+    replicatorStatus_ = std::move(result);
 }
 
 void DeployedServiceReplicaDetailQueryResult::SetReplicaStatusQueryResult(ReplicaStatusQueryResultSPtr && result)
 {
     ASSERT_IF(result == nullptr, "Can't set null result - if the replica failed to provide a result then it should have returned an error");
     ASSERT_IF(replicaStatus_ != nullptr, "Can't set replica result multiple times");
-    replicaStatus_ = move(result);
+    replicaStatus_ = std::move(result);
 }
 
 void DeployedServiceReplicaDetailQueryResult::SetDeployedServiceReplicaQueryResult(ServiceModel::DeployedServiceReplicaQueryResultSPtr && result)

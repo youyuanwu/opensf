@@ -12,16 +12,15 @@ import opensf.transport.endpoints;
 
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
 static const StringLiteral TraceType("ListenSocket");
 
 IListenSocket::IListenSocket(
     Endpoint const & endpoint,
     AcceptCompleteCallback && acceptCompleteCallback,
-    wstring const & traceId)
+    std::wstring const & traceId)
     : listenEndpoint_(endpoint)
-    , acceptCompleteCallback_(move(acceptCompleteCallback))
+    , acceptCompleteCallback_(std::move(acceptCompleteCallback))
     , traceId_(traceId)
     , suspended_(false)
 {

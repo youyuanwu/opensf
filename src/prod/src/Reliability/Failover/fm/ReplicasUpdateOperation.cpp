@@ -14,7 +14,6 @@ import std;
 import opensf.common.tracing;
 import opensf.failover.fm.events;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Federation;
@@ -45,7 +44,7 @@ ReplicasUpdateOperation::ReplicasUpdateOperation(
     NodeInstance const & from)
     :   type_(type),
         from_(from),
-        timeoutHelper_(max(FailoverConfig::GetConfig().FMMessageRetryInterval - TimeSpan::FromSeconds(5.0), TimeSpan::FromSeconds(5.0))),
+        timeoutHelper_(std::max(FailoverConfig::GetConfig().FMMessageRetryInterval - TimeSpan::FromSeconds(5.0), TimeSpan::FromSeconds(5.0))),
         root_(failoverManager, failoverManager.CreateComponentRoot()),
         completed_(false)
 {
@@ -174,13 +173,13 @@ void ReplicasUpdateOperation::Start(
     std::vector<Reliability::FailoverUnitInfo> & replicas = replicaUpMessageBody.GetReplicaList();
     for (auto it = replicas.begin(); it != replicas.end(); ++it)
     {
-        ProcessReplica(thisSPtr, failoverManager, move(*it), false);
+        ProcessReplica(thisSPtr, failoverManager, std::move(*it), false);
     }
 
     std::vector<Reliability::FailoverUnitInfo> & droppedReplicas = replicaUpMessageBody.GetDroppedReplicas();
     for (auto it = droppedReplicas.begin(); it != droppedReplicas.end(); ++it)
     {
-        ProcessReplica(thisSPtr, failoverManager, move(*it), true);
+        ProcessReplica(thisSPtr, failoverManager, std::move(*it), true);
     }
 
     {
@@ -218,17 +217,17 @@ void ReplicasUpdateOperation::ProcessReplica(
                 "Ignoring report for {0} as a newer version of the service exists.\r\nExisting: {1}\r\nIncoming: {2}",
                 failoverUnitInfo.FailoverUnitDescription.FailoverUnitId, serviceInfo->ServiceDescription, failoverUnitInfo.ServiceDescription);
 
-            AddResult(failoverManager, move(failoverUnitInfo), true);
+            AddResult(failoverManager, std::move(failoverUnitInfo), true);
             return;
         }
         else if (serviceInfo->ServiceDescription.Instance == failoverUnitInfo.ServiceDescription.Instance &&
                  serviceInfo->ServiceDescription.UpdateVersion < failoverUnitInfo.ServiceDescription.UpdateVersion)
         {
             ServiceDescription serviceDescription = failoverUnitInfo.ServiceDescription;
-            ErrorCode error = failoverManager.ServiceCacheObj.UpdateService(move(serviceDescription));
+            ErrorCode error = failoverManager.ServiceCacheObj.UpdateService(std::move(serviceDescription));
             if (!error.IsSuccess())
             {
-                AddRetry(failoverManager, move(failoverUnitInfo));
+                AddRetry(failoverManager, std::move(failoverUnitInfo));
                 return;
             }
         }
@@ -248,7 +247,7 @@ void ReplicasUpdateOperation::ProcessReplica(
     }
 
     FailoverUnitId failoverUnitId = failoverUnitInfo.FailoverUnitDescription.FailoverUnitId;
-    ReplicaUpdateTask* pTask = new ReplicaUpdateTask(thisSPtr, failoverManager, move(failoverUnitInfo), isDropped, from_); 
+    ReplicaUpdateTask* pTask = new ReplicaUpdateTask(thisSPtr, failoverManager, std::move(failoverUnitInfo), isDropped, from_);
     DynamicStateMachineTaskUPtr task(pTask);
 
     while (task)
@@ -286,11 +285,11 @@ void ReplicasUpdateOperation::AddResult(
 
         if (dropNeeded)
         {
-            dropped_.push_back(move(failoverUnitInfo));
+            dropped_.push_back(std::move(failoverUnitInfo));
         }
         else
         {
-            processed_.push_back(move(failoverUnitInfo));
+            processed_.push_back(std::move(failoverUnitInfo));
         }
 
         if (!RemovePending(id))
@@ -311,7 +310,7 @@ void ReplicasUpdateOperation::AddRetry(
 	if (!timeoutHelper_.IsExpired)
 	{
 		FailoverUnitId failoverUnitId = failoverUnitInfo.FailoverUnitDescription.FailoverUnitId;
-		ReplicaUpdateTask* pTask = new ReplicaUpdateTask(shared_from_this(), failoverManager, move(failoverUnitInfo), false, from_);
+		ReplicaUpdateTask* pTask = new ReplicaUpdateTask(shared_from_this(), failoverManager, std::move(failoverUnitInfo), false, from_);
 		DynamicStateMachineTaskUPtr task(pTask);
 
 		if (retryList_.empty())
@@ -319,7 +318,7 @@ void ReplicasUpdateOperation::AddRetry(
 			timer_->Change(TimeSpan::FromSeconds(1.0));
 		}
 
-		retryList_.insert(pair<FailoverUnitId, DynamicStateMachineTaskUPtr>(failoverUnitId, move(task)));
+		retryList_.insert(std::pair<FailoverUnitId, DynamicStateMachineTaskUPtr>(failoverUnitId, std::move(task)));
 	}
 }
 
@@ -418,13 +417,13 @@ void ReplicaUpProcessingOperation::SendReplicaUpReply(
 {
     if (processed_.size() > 0 || dropped_.size() > 0 || isLastReplicaUpFromRAProcessedSuccessfully)
     {
-        ReplicaUpMessageBody body(move(processed_), move(dropped_), isLastReplicaUpFromRAProcessedSuccessfully, failoverManager.IsMaster);
+        ReplicaUpMessageBody body(std::move(processed_), std::move(dropped_), isLastReplicaUpFromRAProcessedSuccessfully, failoverManager.IsMaster);
         failoverManager.WriteInfo(TraceReplicaUp, wformatString(from_.Id),
             "Sending ReplicaUpReply message to {0}: {1}",
             from_, body);
 
         MessageUPtr reply = RSMessage::GetReplicaUpReply().CreateMessage(body);
         reply->Headers.Add(GenerationHeader(failoverManager.Generation, failoverManager.IsMaster));
-        failoverManager.SendToNodeAsync(move(reply), from_);
+        failoverManager.SendToNodeAsync(std::move(reply), from_);
     }
 }

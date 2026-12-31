@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/DateTime.h"
 #include "Common/AssertWF.h"
 #include "Common/ComponentRoot.h"
@@ -18,7 +17,6 @@ import opensf.common.error;
 import opensf.common.tracing;
 import opensf.hosting.subsystem;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -33,7 +31,7 @@ class Deactivator::ServicePackageInstanceReplicaCountEntry :
 {
 public:
     ServicePackageInstanceReplicaCountEntry(
-        ServicePackageInstanceIdentifier const & servicePackageInstanceId, wstring const & traceId)
+        ServicePackageInstanceIdentifier const & servicePackageInstanceId, std::wstring const & traceId)
         : id_(servicePackageInstanceId),
         servicePackageUsageCount_(0),
         closing_(false),
@@ -274,7 +272,7 @@ public:
         return closing_;
     }
 
-    wstring ToString()
+    std::wstring ToString()
     {
         return wformatString(
             "ServicePackageInstanceReplicaCountEntry: ServicePackageInstanceId={0}, UsageCount={1}, SequenceNumber={2}",
@@ -285,7 +283,7 @@ public:
 
 private:
     ServicePackageInstanceIdentifier const id_;
-    wstring const traceId_;
+    std::wstring const traceId_;
     RwLock entryLock_;
 
     /* These members should always be accessed under lock */
@@ -302,7 +300,7 @@ private:
 class Deactivator::ApplicationReplicaCountEntry : private TextTraceComponent<TraceTaskCodes::Hosting>
 {
 public:
-    ApplicationReplicaCountEntry(ApplicationIdentifier const & applicationId, wstring const & traceId)
+    ApplicationReplicaCountEntry(ApplicationIdentifier const & applicationId, std::wstring const & traceId)
         : id_(applicationId),
         traceId_(traceId),
         closing_(false),
@@ -327,7 +325,7 @@ public:
         }
         else
         {            
-            servicePackageInstancesMap_.insert(make_pair(servicePackageInstanceId, make_shared<ServicePackageInstanceReplicaCountEntry>(servicePackageInstanceId, traceId_)));
+            servicePackageInstancesMap_.insert(std::make_pair(servicePackageInstanceId, std::make_shared<ServicePackageInstanceReplicaCountEntry>(servicePackageInstanceId, traceId_)));
 
             WriteInfo(
                 TraceType,
@@ -459,7 +457,7 @@ public:
         bool shouldScheduleApplicationDeactivation = false;
         std::uint64_t sequenceNumber = 0;
 
-        map<ServicePackageInstanceIdentifier, Deactivator::ServicePackageInstanceReplicaCountEntrySPtr> map;    
+        std::map<ServicePackageInstanceIdentifier, Deactivator::ServicePackageInstanceReplicaCountEntrySPtr> map;
         {
             AcquireReadLock readLock(entryLock_);
             if(this->closing_) { return ErrorCode(ErrorCodeValue::InvalidState); }
@@ -605,7 +603,7 @@ public:
 
     void GetServicePackageInstanceEntries(
         ServicePackageIdentifier const & servicePackageId,
-        /* [out] */ vector<ServicePackageInstanceIdentifier> & servicePackageInstances)
+        /* [out] */ std::vector<ServicePackageInstanceIdentifier> & servicePackageInstances)
     {
         {
             AcquireReadLock readLock(entryLock_);
@@ -678,7 +676,7 @@ private:
 private:    
 
     ApplicationIdentifier const id_;
-    wstring const traceId_;
+    std::wstring const traceId_;
     RwLock entryLock_;
 
     /* These members should always be accessed under lock */
@@ -687,7 +685,7 @@ private:
     DateTime applicationUnusedSince_;
     std::uint64_t applicationSequenceNumber_;
 
-    map<ServicePackageInstanceIdentifier, Deactivator::ServicePackageInstanceReplicaCountEntrySPtr> servicePackageInstancesMap_;    
+    std::map<ServicePackageInstanceIdentifier, Deactivator::ServicePackageInstanceReplicaCountEntrySPtr> servicePackageInstancesMap_;
 };
 
 // ********************************************************************************************************************
@@ -731,7 +729,7 @@ class Deactivator::DeactivationQueue : Common::TextTraceComponent<Common::TraceT
     DENY_COPY(DeactivationQueue)
 
 public:
-    DeactivationQueue(wstring const & traceId)
+    DeactivationQueue(std::wstring const & traceId)
         : map_(),
         lock_(),
         isClosed_(false),
@@ -744,7 +742,7 @@ public:
     }
 
     // add deactivation entry to the queue
-    ErrorCode Add(shared_ptr<Deactivator::DeactivationEntry<TIdentifier>> const & entry)
+    ErrorCode Add(std::shared_ptr<Deactivator::DeactivationEntry<TIdentifier>> const & entry)
     {
         {
             AcquireWriteLock lock(lock_);
@@ -779,7 +777,7 @@ public:
                 }
             }
 
-            map_.insert(make_pair(entry->Id, entry));
+            map_.insert(std::make_pair(entry->Id, entry));
             return ErrorCode(ErrorCodeValue::Success);            
         }
     }
@@ -788,7 +786,7 @@ public:
     ErrorCode Remove(
         TIdentifier const & id,    
         std::uint64_t const sequenceNumber,
-        /* [out] */ shared_ptr<Deactivator::DeactivationEntry<TIdentifier>> & entry)
+        /* [out] */ std::shared_ptr<Deactivator::DeactivationEntry<TIdentifier>> & entry)
     {
         {
             AcquireWriteLock lock(lock_);
@@ -842,11 +840,11 @@ public:
 
 private:
 
-    map<TIdentifier, shared_ptr<Deactivator::DeactivationEntry<TIdentifier>>> map_;
+    std::map<TIdentifier, std::shared_ptr<Deactivator::DeactivationEntry<TIdentifier>>> map_;
     RwLock lock_;
     bool isClosed_;
 
-    wstring const traceId_;
+    std::wstring const traceId_;
 };
 
 template class Deactivator::DeactivationQueue<ServicePackageInstanceIdentifier>;
@@ -863,11 +861,11 @@ Deactivator::Deactivator(ComponentRoot const & root, /* [in] */ ApplicationManag
     unusedApplicationScanTimer_(),
     random_((int)SequenceNumber::GetNext())
 {
-    auto pendingServicePackageDeactivations = make_unique<DeactivationQueue<ServicePackageInstanceIdentifier>>(root.TraceId);
-    auto pendingApplicationDeactivations = make_unique<DeactivationQueue<ApplicationIdentifier>>(root.TraceId);
+    auto pendingServicePackageDeactivations = std::make_unique<DeactivationQueue<ServicePackageInstanceIdentifier>>(root.TraceId);
+    auto pendingApplicationDeactivations = std::make_unique<DeactivationQueue<ApplicationIdentifier>>(root.TraceId);
 
-    pendingServicePackageDeactivations_ = move(pendingServicePackageDeactivations);
-    pendingApplicationDeactivations_ = move(pendingApplicationDeactivations);
+    pendingServicePackageDeactivations_ = std::move(pendingServicePackageDeactivations);
+    pendingApplicationDeactivations_ = std::move(pendingApplicationDeactivations);
 }
 
 Deactivator::~Deactivator()
@@ -961,7 +959,7 @@ void Deactivator::ScheduleServicePackageInstanceDeactivation(
             [root, this, servicePackageInstanceId, sequenceNumber](TimerSPtr const & timer)
         { this->OnServicePackageInstanceDeactivationCallback(timer, servicePackageInstanceId, sequenceNumber); });
 
-        auto deactivationEntry = make_shared<ServicePackageInstanceDeactivationEntry>(servicePackageInstanceId, sequenceNumber, deactivationTimer);
+        auto deactivationEntry = std::make_shared<ServicePackageInstanceDeactivationEntry>(servicePackageInstanceId, sequenceNumber, deactivationTimer);
         auto error = this->pendingServicePackageDeactivations_->Add(deactivationEntry);        
         if (!error.IsSuccess())
         {
@@ -1144,7 +1142,7 @@ bool Deactivator::IsUsed(ApplicationIdentifier const & applicationId)
 
 void Deactivator::GetServicePackageInstanceEntries(
     ServicePackageIdentifier const & servicePackageId,
-    /* [out] */ vector<ServicePackageInstanceIdentifier> & servicePackageInstances)
+    /* [out] */ std::vector<ServicePackageInstanceIdentifier> & servicePackageInstances)
 {
     ApplicationReplicaCountEntrySPtr applicationReplicaCountEntry;
     ErrorCode error = this->GetApplicationEntry(servicePackageId.ApplicationId, applicationReplicaCountEntry);
@@ -1177,7 +1175,7 @@ ErrorCode Deactivator::EnsureApplicationEntry(ApplicationIdentifier const & appl
         }
         else
         {
-            applicationMap_.insert(make_pair(applicationId, make_shared<ApplicationReplicaCountEntry>(applicationId, Root.TraceId)));
+            applicationMap_.insert(std::make_pair(applicationId, std::make_shared<ApplicationReplicaCountEntry>(applicationId, Root.TraceId)));
 
             WriteInfo(
                 TraceType,
@@ -1205,7 +1203,7 @@ void Deactivator::ScanForUnusedApplications()
         "Scanning for applications that are unused since {0}", 
         lowerBound);
 
-    map<ServiceModel::ApplicationIdentifier, ApplicationReplicaCountEntrySPtr> tempApplicationMap;
+    std::map<ServiceModel::ApplicationIdentifier, ApplicationReplicaCountEntrySPtr> tempApplicationMap;
     {
         AcquireReadLock readLock(mapLock_);
         tempApplicationMap = this->applicationMap_;
@@ -1304,7 +1302,7 @@ void Deactivator::ScheduleApplicationDeactivation(
             [root, this, applicationId, applicationSequenceNumber](TimerSPtr const & timer)
         { this->OnApplicationDeactivationCallback(timer, applicationId, applicationSequenceNumber); });
 
-        auto deactivationEntry = make_shared<ApplicationDeactivationEntry>(applicationId, applicationSequenceNumber, deactivationTimer);
+        auto deactivationEntry = std::make_shared<ApplicationDeactivationEntry>(applicationId, applicationSequenceNumber, deactivationTimer);
         auto error = this->pendingApplicationDeactivations_->Add(deactivationEntry);
         if (!error.IsSuccess())
         {

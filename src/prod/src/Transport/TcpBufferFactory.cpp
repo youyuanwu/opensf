@@ -14,14 +14,13 @@ import std;
 
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
-unique_ptr<SendBuffer> TcpBufferFactory::CreateSendBuffer(TcpConnection* connection)
+std::unique_ptr<SendBuffer> TcpBufferFactory::CreateSendBuffer(TcpConnection* connection)
 {
-    return make_unique<TcpSendBuffer>(connection);
+    return std::make_unique<TcpSendBuffer>(connection);
 }
 
-unique_ptr<ReceiveBuffer> TcpBufferFactory::CreateReceiveBuffer(TcpConnection* connection)
+std::unique_ptr<ReceiveBuffer> TcpBufferFactory::CreateReceiveBuffer(TcpConnection* connection)
 {
-    return make_unique<TcpReceiveBuffer>(connection);
+    return std::make_unique<TcpReceiveBuffer>(connection);
 }

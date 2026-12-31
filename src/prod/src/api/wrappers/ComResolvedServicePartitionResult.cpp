@@ -14,7 +14,6 @@ import opensf.servicemodel.naming;
 #include "api/wrappers/ComResolvedServicePartitionResult.h"
 
     
-using namespace std;
 using namespace Common;
 using namespace Api;
 using namespace Reliability;
@@ -107,10 +106,10 @@ HRESULT STDMETHODCALLTYPE ComResolvedServicePartitionResult::GetEndpoint(
             }
             else
             {
-                size_t instances = serviceReplicaSet.ReplicaLocations.size();
+                std::size_t instances = serviceReplicaSet.ReplicaLocations.size();
                 if (instances > 0)
                 {
-                    size_t statelessEndpointIndex = ThreadRandom::Next(instances);
+                    std::size_t statelessEndpointIndex = ThreadRandom::Next(instances);
 
                     mainEndpoint_ = heap_.AddItem<FABRIC_RESOLVED_SERVICE_ENDPOINT>();
                     mainEndpoint_->Address = heap_.AddString(serviceReplicaSet.ReplicaLocations[statelessEndpointIndex]);

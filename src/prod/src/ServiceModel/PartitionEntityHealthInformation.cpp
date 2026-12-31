@@ -13,7 +13,6 @@ import opensf.common.serialization;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -59,7 +58,7 @@ ErrorCode PartitionEntityHealthInformation::FromPublicApi(
     return commonHealthInformation.FromCommonPublicApi(*partitionHealthReport->HealthInformation);
 }
 
-wstring const& PartitionEntityHealthInformation::get_EntityId() const
+std::wstring const& PartitionEntityHealthInformation::get_EntityId() const
 {
     if (entityId_.empty())
     {

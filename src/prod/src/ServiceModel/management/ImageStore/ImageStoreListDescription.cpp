@@ -11,7 +11,6 @@ import opensf.common.strings;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.storage;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Management::ImageStore;
@@ -24,8 +23,8 @@ ImageStoreListDescription::ImageStoreListDescription()
 }
 
 ImageStoreListDescription::ImageStoreListDescription(
-    wstring const & remoteLocation,
-    wstring const & continuationToken,
+    std::wstring const & remoteLocation,
+    std::wstring const & continuationToken,
     bool isRecursive)
     : remoteLocation_(remoteLocation)
     , continuationToken_(continuationToken)

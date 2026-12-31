@@ -26,7 +26,6 @@ import opensf.common.tracing;
 import opensf.common.xml;
 
 using namespace Common;
-using namespace std;
 using namespace Naming;
 using namespace ServiceModel;
 using namespace Transport;
@@ -36,97 +35,97 @@ using namespace Management::ClusterManager;
 
 StringLiteral const TraceComponent("ImageBuilderProxy");
 
-GlobalWString ImageBuilderProxy::UnicodeBOM = make_global<wstring>(L"\uFEFF");
-GlobalWString ImageBuilderProxy::Newline = make_global<wstring>(L"\r\n");
+GlobalWString ImageBuilderProxy::UnicodeBOM = make_global<std::wstring>(L"\uFEFF");
+GlobalWString ImageBuilderProxy::Newline = make_global<std::wstring>(L"\r\n");
 
-GlobalWString ImageBuilderProxy::TempWorkingDirectoryPrefix = make_global<wstring>(L"IB");
-GlobalWString ImageBuilderProxy::ArchiveDirectoryPrefix = make_global<wstring>(L"IB_Archive");
-GlobalWString ImageBuilderProxy::ImageBuilderOutputDirectory = make_global<wstring>(L"ImageBuilderProxy");
-GlobalWString ImageBuilderProxy::AppTypeInfoOutputDirectory = make_global<wstring>(L"AppTypeInfo");
-GlobalWString ImageBuilderProxy::AppTypeOutputDirectory = make_global<wstring>(L"AppType");
-GlobalWString ImageBuilderProxy::AppOutputDirectory = make_global<wstring>(L"App");
+GlobalWString ImageBuilderProxy::TempWorkingDirectoryPrefix = make_global<std::wstring>(L"IB");
+GlobalWString ImageBuilderProxy::ArchiveDirectoryPrefix = make_global<std::wstring>(L"IB_Archive");
+GlobalWString ImageBuilderProxy::ImageBuilderOutputDirectory = make_global<std::wstring>(L"ImageBuilderProxy");
+GlobalWString ImageBuilderProxy::AppTypeInfoOutputDirectory = make_global<std::wstring>(L"AppTypeInfo");
+GlobalWString ImageBuilderProxy::AppTypeOutputDirectory = make_global<std::wstring>(L"AppType");
+GlobalWString ImageBuilderProxy::AppOutputDirectory = make_global<std::wstring>(L"App");
 #if defined(PLATFORM_UNIX)
-GlobalWString ImageBuilderProxy::ImageBuilderExeName = make_global<wstring>(L"ImageBuilder.sh");
+GlobalWString ImageBuilderProxy::ImageBuilderExeName = make_global<std::wstring>(L"ImageBuilder.sh");
 #elif !DotNetCoreClrIOT
-GlobalWString ImageBuilderProxy::ImageBuilderExeName = make_global<wstring>(L"ImageBuilder.exe");
+GlobalWString ImageBuilderProxy::ImageBuilderExeName = make_global<std::wstring>(L"ImageBuilder.exe");
 #else
-GlobalWString ImageBuilderProxy::ImageBuilderExeName = make_global<wstring>(L"ImageBuilder.bat");
+GlobalWString ImageBuilderProxy::ImageBuilderExeName = make_global<std::wstring>(L"ImageBuilder.bat");
 #endif
-GlobalWString ImageBuilderProxy::ApplicationTypeInfoOutputFilename = make_global<wstring>(L"ApplicationTypeInfo.txt");
-GlobalWString ImageBuilderProxy::FabricUpgradeOutputDirectory = make_global<wstring>(L"FabricUpgrade");
-GlobalWString ImageBuilderProxy::ClusterManifestOutputDirectory = make_global<wstring>(L"ClusterManifest");
-GlobalWString ImageBuilderProxy::FabricOutputDirectory = make_global<wstring>(L"Fabric");
-GlobalWString ImageBuilderProxy::FabricVersionOutputFilename = make_global<wstring>(L"VersionInfo.txt");
-GlobalWString ImageBuilderProxy::FabricUpgradeResultFilename = make_global<wstring>(L"FabricUpgradeResult.txt");
-GlobalWString ImageBuilderProxy::CleanupListFilename = make_global<wstring>(L"CleanupList.txt");
-GlobalWString ImageBuilderProxy::AppParamFilename = make_global<wstring>(L"ApplicationParameters.txt");
-GlobalWString ImageBuilderProxy::ErrorDetailsFilename = make_global<wstring>(L"ErrorDetails.txt");
-GlobalWString ImageBuilderProxy::ProgressDetailsFilename = make_global<wstring>(L"Progress.txt");
-GlobalWString ImageBuilderProxy::DockerComposeFilename = make_global<wstring>(L"Compose.yml");
-GlobalWString ImageBuilderProxy::DockerComposeOverridesFilename = make_global<wstring>(L"Overrides.yml");
-GlobalWString ImageBuilderProxy::OutputDockerComposeFilename = make_global<wstring>(L"Output.yml");
+GlobalWString ImageBuilderProxy::ApplicationTypeInfoOutputFilename = make_global<std::wstring>(L"ApplicationTypeInfo.txt");
+GlobalWString ImageBuilderProxy::FabricUpgradeOutputDirectory = make_global<std::wstring>(L"FabricUpgrade");
+GlobalWString ImageBuilderProxy::ClusterManifestOutputDirectory = make_global<std::wstring>(L"ClusterManifest");
+GlobalWString ImageBuilderProxy::FabricOutputDirectory = make_global<std::wstring>(L"Fabric");
+GlobalWString ImageBuilderProxy::FabricVersionOutputFilename = make_global<std::wstring>(L"VersionInfo.txt");
+GlobalWString ImageBuilderProxy::FabricUpgradeResultFilename = make_global<std::wstring>(L"FabricUpgradeResult.txt");
+GlobalWString ImageBuilderProxy::CleanupListFilename = make_global<std::wstring>(L"CleanupList.txt");
+GlobalWString ImageBuilderProxy::AppParamFilename = make_global<std::wstring>(L"ApplicationParameters.txt");
+GlobalWString ImageBuilderProxy::ErrorDetailsFilename = make_global<std::wstring>(L"ErrorDetails.txt");
+GlobalWString ImageBuilderProxy::ProgressDetailsFilename = make_global<std::wstring>(L"Progress.txt");
+GlobalWString ImageBuilderProxy::DockerComposeFilename = make_global<std::wstring>(L"Compose.yml");
+GlobalWString ImageBuilderProxy::DockerComposeOverridesFilename = make_global<std::wstring>(L"Overrides.yml");
+GlobalWString ImageBuilderProxy::OutputDockerComposeFilename = make_global<std::wstring>(L"Output.yml");
 
-GlobalWString ImageBuilderProxy::SchemaPath = make_global<wstring>(L"/schemaPath");
-GlobalWString ImageBuilderProxy::WorkingDir = make_global<wstring>(L"/workingDir");
-GlobalWString ImageBuilderProxy::Operation = make_global<wstring>(L"/operation");
-GlobalWString ImageBuilderProxy::StoreRoot = make_global<wstring>(L"/storeRoot");
-GlobalWString ImageBuilderProxy::AppName = make_global<wstring>(L"/appName");
-GlobalWString ImageBuilderProxy::AppTypeName = make_global<wstring>(L"/appTypeName");
-GlobalWString ImageBuilderProxy::AppTypeVersion = make_global<wstring>(L"/appTypeVersion");
-GlobalWString ImageBuilderProxy::CurrentTypeVersion = make_global<wstring>(L"/currentAppTypeVersion");
-GlobalWString ImageBuilderProxy::TargetTypeVersion = make_global<wstring>(L"/targetAppTypeVersion");
-GlobalWString ImageBuilderProxy::AppId = make_global<wstring>(L"/appId");
-GlobalWString ImageBuilderProxy::NameUri = make_global<wstring>(L"/nameUri");
-GlobalWString ImageBuilderProxy::AppParam = make_global<wstring>(L"/appParam");
-GlobalWString ImageBuilderProxy::BuildPath = make_global<wstring>(L"/buildPath");
-GlobalWString ImageBuilderProxy::DownloadPath = make_global<wstring>(L"/downloadPath");
-GlobalWString ImageBuilderProxy::Output = make_global<wstring>(L"/output");
-GlobalWString ImageBuilderProxy::Input = make_global<wstring>(L"/input");
-GlobalWString ImageBuilderProxy::Progress = make_global<wstring>(L"/progress");
-GlobalWString ImageBuilderProxy::ErrorDetails = make_global<wstring>(L"/errorDetails");
-GlobalWString ImageBuilderProxy::CurrentAppInstanceVersion = make_global<wstring>(L"/currentAppInstanceVersion");
-GlobalWString ImageBuilderProxy::FabricCodeFilepath = make_global<wstring>(L"/codePath");
-GlobalWString ImageBuilderProxy::FabricConfigFilepath = make_global<wstring>(L"/configPath");
-GlobalWString ImageBuilderProxy::FabricConfigVersion = make_global<wstring>(L"/configVersion");
-GlobalWString ImageBuilderProxy::CurrentFabricVersion = make_global<wstring>(L"/currentFabricVersion");
-GlobalWString ImageBuilderProxy::TargetFabricVersion = make_global<wstring>(L"/targetFabricVersion");
-GlobalWString ImageBuilderProxy::InfrastructureManifestFile = make_global<wstring>(L"/im");
-GlobalWString ImageBuilderProxy::DisableChecksumValidation = make_global<wstring>(L"/disableChecksumValidation");
-GlobalWString ImageBuilderProxy::DisableServerSideCopy = make_global<wstring>(L"/disableServerSideCopy");
-GlobalWString ImageBuilderProxy::Timeout = make_global<wstring>(L"/timeout");
-GlobalWString ImageBuilderProxy::RegistryUserName = make_global<wstring>(L"/repoUserName");
-GlobalWString ImageBuilderProxy::RegistryPassword = make_global<wstring>(L"/repoPwd");
-GlobalWString ImageBuilderProxy::IsRegistryPasswordEncrypted = make_global<wstring>(L"/pwdEncrypted");
-GlobalWString ImageBuilderProxy::ComposeFilePath = make_global<wstring>(L"/cf");
-GlobalWString ImageBuilderProxy::OverrideFilePath = make_global<wstring>(L"/of");
-GlobalWString ImageBuilderProxy::OutputComposeFilePath = make_global<wstring>(L"/ocf");
-GlobalWString ImageBuilderProxy::CleanupComposeFiles = make_global<wstring>(L"/cleanup");
-GlobalWString ImageBuilderProxy::GenerateDnsNames = make_global<wstring>(L"/generateDnsNames");
-GlobalWString ImageBuilderProxy::SingleInstanceApplicationDescriptionString = make_global<wstring>(L"/singleInstanceApplicationDescription");
-GlobalWString ImageBuilderProxy::UseOpenNetworkConfig = make_global<wstring>(L"/useOpenNetworkConfig");
-GlobalWString ImageBuilderProxy::UseLocalNatNetworkConfig = make_global<wstring>(L"/useLocalNatNetworkConfig");
-GlobalWString ImageBuilderProxy::DisableApplicationPackageCleanup = make_global<wstring>(L"/disableApplicationPackageCleanup");
-GlobalWString ImageBuilderProxy::GenerationConfig = make_global<wstring>(L"/generationConfig");
-GlobalWString ImageBuilderProxy::SFVolumeDiskServiceEnabled = make_global<wstring>(L"/sfVolumeDiskServiceEnabled");
-GlobalWString ImageBuilderProxy::MountPointForSettings = make_global<wstring>(L"/mountPointForSettings");
+GlobalWString ImageBuilderProxy::SchemaPath = make_global<std::wstring>(L"/schemaPath");
+GlobalWString ImageBuilderProxy::WorkingDir = make_global<std::wstring>(L"/workingDir");
+GlobalWString ImageBuilderProxy::Operation = make_global<std::wstring>(L"/operation");
+GlobalWString ImageBuilderProxy::StoreRoot = make_global<std::wstring>(L"/storeRoot");
+GlobalWString ImageBuilderProxy::AppName = make_global<std::wstring>(L"/appName");
+GlobalWString ImageBuilderProxy::AppTypeName = make_global<std::wstring>(L"/appTypeName");
+GlobalWString ImageBuilderProxy::AppTypeVersion = make_global<std::wstring>(L"/appTypeVersion");
+GlobalWString ImageBuilderProxy::CurrentTypeVersion = make_global<std::wstring>(L"/currentAppTypeVersion");
+GlobalWString ImageBuilderProxy::TargetTypeVersion = make_global<std::wstring>(L"/targetAppTypeVersion");
+GlobalWString ImageBuilderProxy::AppId = make_global<std::wstring>(L"/appId");
+GlobalWString ImageBuilderProxy::NameUri = make_global<std::wstring>(L"/nameUri");
+GlobalWString ImageBuilderProxy::AppParam = make_global<std::wstring>(L"/appParam");
+GlobalWString ImageBuilderProxy::BuildPath = make_global<std::wstring>(L"/buildPath");
+GlobalWString ImageBuilderProxy::DownloadPath = make_global<std::wstring>(L"/downloadPath");
+GlobalWString ImageBuilderProxy::Output = make_global<std::wstring>(L"/output");
+GlobalWString ImageBuilderProxy::Input = make_global<std::wstring>(L"/input");
+GlobalWString ImageBuilderProxy::Progress = make_global<std::wstring>(L"/progress");
+GlobalWString ImageBuilderProxy::ErrorDetails = make_global<std::wstring>(L"/errorDetails");
+GlobalWString ImageBuilderProxy::CurrentAppInstanceVersion = make_global<std::wstring>(L"/currentAppInstanceVersion");
+GlobalWString ImageBuilderProxy::FabricCodeFilepath = make_global<std::wstring>(L"/codePath");
+GlobalWString ImageBuilderProxy::FabricConfigFilepath = make_global<std::wstring>(L"/configPath");
+GlobalWString ImageBuilderProxy::FabricConfigVersion = make_global<std::wstring>(L"/configVersion");
+GlobalWString ImageBuilderProxy::CurrentFabricVersion = make_global<std::wstring>(L"/currentFabricVersion");
+GlobalWString ImageBuilderProxy::TargetFabricVersion = make_global<std::wstring>(L"/targetFabricVersion");
+GlobalWString ImageBuilderProxy::InfrastructureManifestFile = make_global<std::wstring>(L"/im");
+GlobalWString ImageBuilderProxy::DisableChecksumValidation = make_global<std::wstring>(L"/disableChecksumValidation");
+GlobalWString ImageBuilderProxy::DisableServerSideCopy = make_global<std::wstring>(L"/disableServerSideCopy");
+GlobalWString ImageBuilderProxy::Timeout = make_global<std::wstring>(L"/timeout");
+GlobalWString ImageBuilderProxy::RegistryUserName = make_global<std::wstring>(L"/repoUserName");
+GlobalWString ImageBuilderProxy::RegistryPassword = make_global<std::wstring>(L"/repoPwd");
+GlobalWString ImageBuilderProxy::IsRegistryPasswordEncrypted = make_global<std::wstring>(L"/pwdEncrypted");
+GlobalWString ImageBuilderProxy::ComposeFilePath = make_global<std::wstring>(L"/cf");
+GlobalWString ImageBuilderProxy::OverrideFilePath = make_global<std::wstring>(L"/of");
+GlobalWString ImageBuilderProxy::OutputComposeFilePath = make_global<std::wstring>(L"/ocf");
+GlobalWString ImageBuilderProxy::CleanupComposeFiles = make_global<std::wstring>(L"/cleanup");
+GlobalWString ImageBuilderProxy::GenerateDnsNames = make_global<std::wstring>(L"/generateDnsNames");
+GlobalWString ImageBuilderProxy::SingleInstanceApplicationDescriptionString = make_global<std::wstring>(L"/singleInstanceApplicationDescription");
+GlobalWString ImageBuilderProxy::UseOpenNetworkConfig = make_global<std::wstring>(L"/useOpenNetworkConfig");
+GlobalWString ImageBuilderProxy::UseLocalNatNetworkConfig = make_global<std::wstring>(L"/useLocalNatNetworkConfig");
+GlobalWString ImageBuilderProxy::DisableApplicationPackageCleanup = make_global<std::wstring>(L"/disableApplicationPackageCleanup");
+GlobalWString ImageBuilderProxy::GenerationConfig = make_global<std::wstring>(L"/generationConfig");
+GlobalWString ImageBuilderProxy::SFVolumeDiskServiceEnabled = make_global<std::wstring>(L"/sfVolumeDiskServiceEnabled");
+GlobalWString ImageBuilderProxy::MountPointForSettings = make_global<std::wstring>(L"/mountPointForSettings");
 
-GlobalWString ImageBuilderProxy::OperationBuildApplicationTypeInfo = make_global<wstring>(L"BuildApplicationTypeInfo");
-GlobalWString ImageBuilderProxy::OperationDownloadAndBuildApplicationType = make_global<wstring>(L"DownloadAndBuildApplicationType");
-GlobalWString ImageBuilderProxy::OperationBuildApplicationType = make_global<wstring>(L"BuildApplicationType");
-GlobalWString ImageBuilderProxy::OperationBuildApplication = make_global<wstring>(L"BuildApplication");
-GlobalWString ImageBuilderProxy::OperationUpgradeApplication = make_global<wstring>(L"UpgradeApplication");
-GlobalWString ImageBuilderProxy::OperationDelete = make_global<wstring>(L"Delete");
-GlobalWString ImageBuilderProxy::OperationGetFabricVersion = make_global<wstring>(L"GetFabricVersion");
-GlobalWString ImageBuilderProxy::OperationProvisionFabric = make_global<wstring>(L"ProvisionFabric");
-GlobalWString ImageBuilderProxy::OperationGetClusterManifest = make_global<wstring>(L"GetClusterManifest");
-GlobalWString ImageBuilderProxy::OperationUpgradeFabric = make_global<wstring>(L"UpgradeFabric");
-GlobalWString ImageBuilderProxy::OperationGetManifests = make_global<wstring>(L"GetManifests");
-GlobalWString ImageBuilderProxy::OperationValidateComposeFile = make_global<wstring>(L"ValidateComposeDeployment");
-GlobalWString ImageBuilderProxy::OperationBuildComposeDeploymentType = make_global<wstring>(L"BuildComposeDeployment");
-GlobalWString ImageBuilderProxy::OperationBuildComposeApplicationTypeForUpgrade = make_global<wstring>(L"BuildComposeApplicationForUpgrade");
-GlobalWString ImageBuilderProxy::OperationCleanupApplicationPackage = make_global<wstring>(L"CleanupApplicationPackage");
-GlobalWString ImageBuilderProxy::OperationBuildSingleInstanceApplication = make_global<wstring>(L"BuildSingleInstanceApplication");
-GlobalWString ImageBuilderProxy::OperationBuildSingleInstanceApplicationForUpgrade = make_global<wstring>(L"BuildSingleInstanceApplicationForUpgrade");
+GlobalWString ImageBuilderProxy::OperationBuildApplicationTypeInfo = make_global<std::wstring>(L"BuildApplicationTypeInfo");
+GlobalWString ImageBuilderProxy::OperationDownloadAndBuildApplicationType = make_global<std::wstring>(L"DownloadAndBuildApplicationType");
+GlobalWString ImageBuilderProxy::OperationBuildApplicationType = make_global<std::wstring>(L"BuildApplicationType");
+GlobalWString ImageBuilderProxy::OperationBuildApplication = make_global<std::wstring>(L"BuildApplication");
+GlobalWString ImageBuilderProxy::OperationUpgradeApplication = make_global<std::wstring>(L"UpgradeApplication");
+GlobalWString ImageBuilderProxy::OperationDelete = make_global<std::wstring>(L"Delete");
+GlobalWString ImageBuilderProxy::OperationGetFabricVersion = make_global<std::wstring>(L"GetFabricVersion");
+GlobalWString ImageBuilderProxy::OperationProvisionFabric = make_global<std::wstring>(L"ProvisionFabric");
+GlobalWString ImageBuilderProxy::OperationGetClusterManifest = make_global<std::wstring>(L"GetClusterManifest");
+GlobalWString ImageBuilderProxy::OperationUpgradeFabric = make_global<std::wstring>(L"UpgradeFabric");
+GlobalWString ImageBuilderProxy::OperationGetManifests = make_global<std::wstring>(L"GetManifests");
+GlobalWString ImageBuilderProxy::OperationValidateComposeFile = make_global<std::wstring>(L"ValidateComposeDeployment");
+GlobalWString ImageBuilderProxy::OperationBuildComposeDeploymentType = make_global<std::wstring>(L"BuildComposeDeployment");
+GlobalWString ImageBuilderProxy::OperationBuildComposeApplicationTypeForUpgrade = make_global<std::wstring>(L"BuildComposeApplicationForUpgrade");
+GlobalWString ImageBuilderProxy::OperationCleanupApplicationPackage = make_global<std::wstring>(L"CleanupApplicationPackage");
+GlobalWString ImageBuilderProxy::OperationBuildSingleInstanceApplication = make_global<std::wstring>(L"BuildSingleInstanceApplication");
+GlobalWString ImageBuilderProxy::OperationBuildSingleInstanceApplicationForUpgrade = make_global<std::wstring>(L"BuildSingleInstanceApplicationForUpgrade");
 
 // 
 // *** Async operations for JobQueue
@@ -135,7 +134,7 @@ GlobalWString ImageBuilderProxy::OperationBuildSingleInstanceApplicationForUpgra
 class ImageBuilderProxy::ImageBuilderAsyncOperationBase : public AsyncOperation
 {
 private:
-    typedef function<void(void)> JobQueueItemCompletionCallback;
+    typedef std::function<void(void)> JobQueueItemCompletionCallback;
 
 public:
     ImageBuilderAsyncOperationBase(
@@ -156,8 +155,8 @@ public:
     __declspec(property(get=get_ImageBuilderProxy)) ImageBuilderProxy & Owner;
     ImageBuilderProxy & get_ImageBuilderProxy() { return owner_; }
 
-    __declspec(property(get=get_TraceId)) wstring const & TraceId;
-    wstring const & get_TraceId() const { return traceId_; }
+    __declspec(property(get=get_TraceId)) std::wstring const & TraceId;
+    std::wstring const & get_TraceId() const { return traceId_; }
 
     __declspec(property(get=get_ActivityId)) Common::ActivityId const & ActivityId;
     Common::ActivityId const & get_ActivityId() const { return activityId_; }
@@ -190,7 +189,7 @@ public:
 private:
 
     ImageBuilderProxy & owner_;
-    wstring traceId_;
+    std::wstring traceId_;
     Common::ActivityId activityId_;
     TimeoutHelper timeoutHelper_;
 
@@ -203,10 +202,10 @@ public:
     RunImageBuilderExeAsyncOperation(
         /* [in] */ ImageBuilderProxy & owner,
         Common::ActivityId const & activityId,
-        wstring const & operation,
-        wstring const & outputDirectoryOrFile,
-        wstring const & args,
-        map<wstring, wstring> const & applicationParameters,
+        std::wstring const & operation,
+        std::wstring const & outputDirectoryOrFile,
+        std::wstring const & args,
+        std::map<std::wstring, std::wstring> const & applicationParameters,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -237,7 +236,7 @@ public:
 
     void OnCancel() override
     {
-        lock_guard guard(processLock_);
+        std::lock_guard guard(processLock_);
         if (process_) this->Owner.Abort(process_->Value);
     }
 
@@ -273,8 +272,8 @@ private:
         if (error.IsSuccess())
         {
             {
-                lock_guard guard(processLock_);
-                process_ = move(process);
+                std::lock_guard guard(processLock_);
+                process_ = std::move(process);
                 if (this->IsCancelRequested) this->Owner.Abort(process_->Value);
             }
             processWait_ = ProcessWait::CreateAndStart(
@@ -300,8 +299,8 @@ private:
     {
         HandleUPtr process;
         {
-            lock_guard guard(processLock_);
-            process = move(process_);
+            std::lock_guard guard(processLock_);
+            process = std::move(process_);
         }
         auto error = this->Owner.FinishImageBuilderProcess(
             waitResult,
@@ -311,16 +310,16 @@ private:
             process,
             pid);
 
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 
-    wstring operation_;
-    wstring outputDirectoryOrFile_;
-    wstring args_;
-    map<wstring, wstring> applicationParameters_;
+    std::wstring operation_;
+    std::wstring outputDirectoryOrFile_;
+    std::wstring args_;
+    std::map<std::wstring, std::wstring> applicationParameters_;
 
-    wstring tempWorkingDirectory_;
-    wstring errorDetailsFile_;
+    std::wstring tempWorkingDirectory_;
+    std::wstring errorDetailsFile_;
     ProcessWaitSPtr processWait_;
     HandleUPtr process_;
     std::mutex processLock_;
@@ -332,8 +331,8 @@ public:
     DeleteFilesAsyncOperation(
         /* [in] */ ImageBuilderProxy & owner,
         Common::ActivityId const & activityId,
-        wstring const & inputFile,
-        vector<wstring> const & filePaths,
+        std::wstring const & inputFile,
+        std::vector<std::wstring> const & filePaths,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -371,7 +370,7 @@ private:
 
         if (error.IsSuccess())
         {
-            wstring cmdLineArgs;
+            std::wstring cmdLineArgs;
             this->Owner.InitializeCommandLineArguments(cmdLineArgs);
             this->Owner.AddImageBuilderArgument(cmdLineArgs, this->Owner.Input, inputFile_);
 
@@ -386,7 +385,7 @@ private:
                 OperationDelete,
                 L"",
                 cmdLineArgs,
-                map<wstring, wstring>(),
+                std::map<std::wstring, std::wstring>(),
                 this->Timeout,
                 [this](AsyncOperationSPtr const & operation) { this->OnRunImageBuilderComplete(operation, false); },
                 thisSPtr);
@@ -411,8 +410,8 @@ private:
         this->TryComplete(thisSPtr, error);
     }
 
-    wstring inputFile_;
-    vector<wstring> filepaths_;
+    std::wstring inputFile_;
+    std::vector<std::wstring> filepaths_;
 };
 
 class ImageBuilderProxy::BuildApplicationTypeAsyncOperation : public ImageBuilderAsyncOperationBase
@@ -422,8 +421,8 @@ public:
     BuildApplicationTypeAsyncOperation(
         /* [in] */ ImageBuilderProxy & owner,
         Common::ActivityId const & activityId,
-        wstring const & buildPath,
-        wstring const & downloadPath,
+        std::wstring const & buildPath,
+        std::wstring const & downloadPath,
         ServiceModelTypeName const & typeName,
         ServiceModelVersion const & typeVersion,
         ProgressDetailsCallback const & progressDetailsCallback,
@@ -454,21 +453,21 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation,
-        /* [out] */ vector<ServiceModelServiceManifestDescription> & serviceManifests,
-        /* [out] */ wstring & applicationManifestId,
-        /* [out] */ wstring & applicationManifestContent,
+        /* [out] */ std::vector<ServiceModelServiceManifestDescription> & serviceManifests,
+        /* [out] */ std::wstring & applicationManifestId,
+        /* [out] */ std::wstring & applicationManifestContent,
         /* [out] */ ApplicationHealthPolicy & healthPolicy,
-        /* [out] */ map<wstring, wstring> & defaultParamList)
+        /* [out] */ std::map<std::wstring, std::wstring> & defaultParamList)
     {
         auto casted = AsyncOperation::End<BuildApplicationTypeAsyncOperation>(operation);
 
         if (casted->Error.IsSuccess())
         {
-            serviceManifests = move(casted->serviceManifests_);
-            applicationManifestId = move(casted->applicationManifestId_);
-            applicationManifestContent = move(casted->applicationManifestContent_);
-            healthPolicy = move(casted->healthPolicy_);
-            defaultParamList = move(casted->defaultParamList_);
+            serviceManifests = std::move(casted->serviceManifests_);
+            applicationManifestId = std::move(casted->applicationManifestId_);
+            applicationManifestContent = std::move(casted->applicationManifestContent_);
+            healthPolicy = std::move(casted->healthPolicy_);
+            defaultParamList = std::move(casted->defaultParamList_);
         }
 
         return casted->Error;
@@ -530,14 +529,14 @@ private:
                     builder.Store.GetApplicationManifestFile(manifest.Name, manifest.Version), applicationManifestContent_);
             }
         }
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
 #else
         outputDirectory_ = this->Owner.GetOutputDirectoryPath(this->ActivityId);
         auto error = this->Owner.CreateOutputDirectory(outputDirectory_);
 
         if (!error.IsSuccess())
         {
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
             return;
         }
 
@@ -565,7 +564,7 @@ private:
             typeName_,
             typeVersion_);
 
-        wstring cmdLineArgs;
+        std::wstring cmdLineArgs;
         this->Owner.InitializeCommandLineArguments(cmdLineArgs);
         this->Owner.AddImageBuilderArgument(cmdLineArgs, DownloadPath, downloadPath_);
         this->Owner.AddImageBuilderArgument(cmdLineArgs, AppTypeName, typeName_.Value);
@@ -582,7 +581,7 @@ private:
             OperationDownloadAndBuildApplicationType,
             outputDirectory_,
             cmdLineArgs,
-            map<wstring, wstring>(),
+            std::map<std::wstring, std::wstring>(),
             this->Timeout,
             [this](AsyncOperationSPtr const & operation) { this->OnRunImageBuilderComplete(operation, false); },
             thisSPtr);
@@ -603,7 +602,7 @@ private:
             typeName_,
             typeVersion_);
 
-        wstring cmdLineArgs;
+        std::wstring cmdLineArgs;
         this->Owner.InitializeCommandLineArguments(cmdLineArgs);
         this->Owner.AddImageBuilderArgument(cmdLineArgs, BuildPath, buildPath_);
         this->Owner.AddImageBuilderArgument(cmdLineArgs, Progress, ProgressDetailsFilename);
@@ -623,7 +622,7 @@ private:
             OperationBuildApplicationType,
             outputDirectory_,
             cmdLineArgs,
-            map<wstring, wstring>(),
+            std::map<std::wstring, std::wstring>(),
             this->Timeout,
             [this](AsyncOperationSPtr const & operation) { this->OnRunImageBuilderComplete(operation, false); },
             thisSPtr);
@@ -658,13 +657,13 @@ private:
             if (error.IsSuccess())
             {
                 healthPolicy_ = appManifest.Policies.HealthPolicy;
-                defaultParamList_ = move(appManifest.ApplicationParameters);
+                defaultParamList_ = std::move(appManifest.ApplicationParameters);
 
                 error = this->Owner.ReadApplicationManifestContent(applicationManifestPath, applicationManifestContent_);            
             }
         }
 
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 
 private:
@@ -726,7 +725,7 @@ private:
 
             if (error.IsSuccess())
             {
-                wstring result;
+                std::wstring result;
                 error = this->Owner.ReadFromFile(progressFile, result);
 
                 if (error.IsSuccess())
@@ -804,19 +803,19 @@ private:
     }
 
 private:
-    wstring buildPath_;
-    wstring downloadPath_;
+    std::wstring buildPath_;
+    std::wstring downloadPath_;
     ServiceModelTypeName typeName_;
     ServiceModelVersion typeVersion_;
-    wstring applicationManifestId_;
+    std::wstring applicationManifestId_;
     ProgressDetailsCallback progressDetailsCallback_;
     RwLock progressDetailsCallbackLock_;
 
-    wstring outputDirectory_;
-    vector<ServiceModelServiceManifestDescription> serviceManifests_;
-    wstring applicationManifestContent_;
+    std::wstring outputDirectory_;
+    std::vector<ServiceModelServiceManifestDescription> serviceManifests_;
+    std::wstring applicationManifestContent_;
     ApplicationHealthPolicy healthPolicy_;
-    map<wstring, wstring> defaultParamList_;
+    std::map<std::wstring, std::wstring> defaultParamList_;
 
     TimerSPtr progressTimer_;
 };
@@ -829,8 +828,8 @@ public:
         Common::ActivityId const & activityId,
         ByteBufferSPtr const &composeFile,
         ByteBufferSPtr const &overridesFile,
-        wstring const &registryUserName,
-        wstring const &registryPassword,
+        std::wstring const &registryUserName,
+        std::wstring const &registryPassword,
         bool isPasswordEncrypted,
         NamingUri const & appName,
         ServiceModelTypeName const & typeName,
@@ -864,23 +863,23 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation,
-        /* [out] */ vector<ServiceModelServiceManifestDescription> & serviceManifests,
-        /* [out] */ wstring & applicationManifestId,
-        /* [out] */ wstring & applicationManifestContent,
+        /* [out] */ std::vector<ServiceModelServiceManifestDescription> & serviceManifests,
+        /* [out] */ std::wstring & applicationManifestId,
+        /* [out] */ std::wstring & applicationManifestContent,
         /* [out] */ ApplicationHealthPolicy & healthPolicy,
-        /* [out] */ map<wstring, wstring> & defaultParamList,
-        /* [out] */ wstring & composeFileContent)
+        /* [out] */ std::map<std::wstring, std::wstring> & defaultParamList,
+        /* [out] */ std::wstring & composeFileContent)
     {
         auto casted = AsyncOperation::End<BuildComposeDeploymentAppTypeAsyncOperation>(operation);
 
         if (casted->Error.IsSuccess())
         {
-            applicationManifestId = move(casted->applicationManifestId_);
-            serviceManifests = move(casted->serviceManifests_);
-            applicationManifestContent = move(casted->applicationManifestContent_);
-            healthPolicy = move(casted->healthPolicy_);
-            defaultParamList = move(casted->defaultParamList_);
-            composeFileContent = move(casted->dockerComposeFileContent_);
+            applicationManifestId = std::move(casted->applicationManifestId_);
+            serviceManifests = std::move(casted->serviceManifests_);
+            applicationManifestContent = std::move(casted->applicationManifestContent_);
+            healthPolicy = std::move(casted->healthPolicy_);
+            defaultParamList = std::move(casted->defaultParamList_);
+            composeFileContent = std::move(casted->dockerComposeFileContent_);
         }
 
         return casted->Error;
@@ -914,8 +913,8 @@ protected:
             if (error.IsSuccess())
             {
                 healthPolicy_ = appManifest.Policies.HealthPolicy;
-                defaultParamList_ = move(appManifest.ApplicationParameters);
-                applicationManifestId_ = move(appManifest.ManifestId);
+                defaultParamList_ = std::move(appManifest.ApplicationParameters);
+                applicationManifestId_ = std::move(appManifest.ManifestId);
 
                 error = this->Owner.ReadApplicationManifestContent(applicationManifestPath, applicationManifestContent_);
             }
@@ -932,7 +931,7 @@ protected:
         this->TryComplete(operation->Parent, error);
     }
 
-    wstring GetOutputDirectory() { return outputDirectory_; }
+    std::wstring GetOutputDirectory() { return outputDirectory_; }
 
 private:
 
@@ -946,7 +945,7 @@ private:
             typeName_,
             typeVersion_);
 
-        wstring cmdLineArgs;
+        std::wstring cmdLineArgs;
         this->Owner.InitializeCommandLineArguments(cmdLineArgs);
 
         outputDirectory_ = Path::Combine(this->Owner.appTypeOutputBaseDirectory_, typeName_.Value);
@@ -1013,7 +1012,7 @@ private:
         RunImageBuilderExe(thisSPtr, cmdLineArgs);
     }
 
-    virtual void RunImageBuilderExe(AsyncOperationSPtr const &thisSPtr, wstring &cmdLineArgs)
+    virtual void RunImageBuilderExe(AsyncOperationSPtr const &thisSPtr, std::wstring &cmdLineArgs)
     {
         this->Owner.AddImageBuilderArgument(cmdLineArgs, AppTypeVersion, typeVersion_.Value);
 
@@ -1022,7 +1021,7 @@ private:
             OperationBuildComposeDeploymentType,
             GetOutputDirectory(),
             cmdLineArgs,
-            map<wstring, wstring>(),
+            std::map<std::wstring, std::wstring>(),
             this->Timeout,
             [this](AsyncOperationSPtr const & operation) { this->OnRunImageBuilderComplete(operation, false); },
             thisSPtr);
@@ -1035,19 +1034,19 @@ private:
     NamingUri appName_;
     ServiceModelTypeName typeName_;
     ServiceModelVersion typeVersion_;
-    wstring registryUserName_;
-    wstring registryPassword_;
+    std::wstring registryUserName_;
+    std::wstring registryPassword_;
     bool isPasswordEncrypted_;
 
     ProgressDetailsCallback progressDetailsCallback_;
 
-    wstring outputDirectory_;
-    vector<ServiceModelServiceManifestDescription> serviceManifests_;
-    wstring applicationManifestId_;
-    wstring applicationManifestContent_;
-    wstring dockerComposeFileContent_;
+    std::wstring outputDirectory_;
+    std::vector<ServiceModelServiceManifestDescription> serviceManifests_;
+    std::wstring applicationManifestId_;
+    std::wstring applicationManifestContent_;
+    std::wstring dockerComposeFileContent_;
     ApplicationHealthPolicy healthPolicy_;
-    map<wstring, wstring> defaultParamList_;
+    std::map<std::wstring, std::wstring> defaultParamList_;
 
 };
 
@@ -1059,8 +1058,8 @@ public:
         Common::ActivityId const & activityId,
         ByteBufferSPtr const &composeFile,
         ByteBufferSPtr const &overridesFile,
-        wstring const &registryUserName,
-        wstring const &registryPassword,
+        std::wstring const &registryUserName,
+        std::wstring const &registryPassword,
         bool isPasswordEncrypted,
         NamingUri const & appName,
         ServiceModelTypeName const & typeName,
@@ -1090,7 +1089,7 @@ public:
 
 private:
 
-    virtual void RunImageBuilderExe(AsyncOperationSPtr const &thisSPtr, wstring &cmdLineArgs)
+    virtual void RunImageBuilderExe(AsyncOperationSPtr const &thisSPtr, std::wstring &cmdLineArgs)
     {
         this->Owner.AddImageBuilderArgument(cmdLineArgs, CurrentTypeVersion, currentVersion_.Value);
         this->Owner.AddImageBuilderArgument(cmdLineArgs, TargetTypeVersion, targetVersion_.Value);
@@ -1100,7 +1099,7 @@ private:
             OperationBuildComposeApplicationTypeForUpgrade,
             GetOutputDirectory(),
             cmdLineArgs,
-            map<wstring, wstring>(),
+            std::map<std::wstring, std::wstring>(),
             this->Timeout,
             [this](AsyncOperationSPtr const & operation) { this->OnRunImageBuilderComplete(operation, false); },
             thisSPtr);
@@ -1151,21 +1150,21 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation,
-        /* [out] */ vector<ServiceModelServiceManifestDescription> & serviceManifests,
-        /* [out] */ wstring & applicationManifestContent,
+        /* [out] */ std::vector<ServiceModelServiceManifestDescription> & serviceManifests,
+        /* [out] */ std::wstring & applicationManifestContent,
         /* [out] */ ApplicationHealthPolicy & healthPolicy,
-        /* [out] */ map<wstring, wstring> & defaultParamList,
+        /* [out] */ std::map<std::wstring, std::wstring> & defaultParamList,
         /* [out] */ DigestedApplicationDescription &digestedAppPackage)
     {
         auto casted = AsyncOperation::End<BuildSingleInstanceApplicationAsyncOperation>(operation);
 
         if (casted->Error.IsSuccess())
         {
-            serviceManifests = move(casted->serviceManifests_);
-            applicationManifestContent = move(casted->applicationManifestContent_);
-            healthPolicy = move(casted->healthPolicy_);
-            defaultParamList = move(casted->defaultParamList_);
-            digestedAppPackage = move(casted->currentApplicationResult_);
+            serviceManifests = std::move(casted->serviceManifests_);
+            applicationManifestContent = std::move(casted->applicationManifestContent_);
+            healthPolicy = std::move(casted->healthPolicy_);
+            defaultParamList = std::move(casted->defaultParamList_);
+            digestedAppPackage = std::move(casted->currentApplicationResult_);
         }
 
         return casted->Error;
@@ -1198,14 +1197,14 @@ protected:
             if (error.IsSuccess())
             {
                 healthPolicy_ = appManifest.Policies.HealthPolicy;
-                defaultParamList_ = move(appManifest.ApplicationParameters);
+                defaultParamList_ = std::move(appManifest.ApplicationParameters);
 
                 error = this->Owner.ReadApplicationManifestContent(applicationManifestPath, applicationManifestContent_);
             }
             
             if (error.IsSuccess())
             {
-                wstring applicationVersionInstance = wformatString("{0}", Constants::InitialApplicationVersionInstance);
+                std::wstring applicationVersionInstance = wformatString("{0}", Constants::InitialApplicationVersionInstance);
                 auto appFile = storeLayout_.GetApplicationInstanceFile(typeName_.Value, appId_.Value, applicationVersionInstance);
 
                 ApplicationInstanceDescription appDescription;
@@ -1239,7 +1238,7 @@ private:
             typeName_,
             typeVersion_);
 
-        wstring cmdLineArgs;
+        std::wstring cmdLineArgs;
         this->Owner.InitializeCommandLineArguments(cmdLineArgs);
 
         // This is the build layout root.
@@ -1247,7 +1246,7 @@ private:
         auto error = this->Owner.CreateOutputDirectory(buildPath_);
         if (!error.IsSuccess())
         {
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
             return;
         }
 
@@ -1256,7 +1255,7 @@ private:
         error = this->Owner.CreateOutputDirectory(outputDirectory_);
         if (!error.IsSuccess())
         {
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
             return;
         }
 
@@ -1271,15 +1270,15 @@ private:
                 this->ActivityId,
                 applicationDescription_.ApplicationUri,
                 error);
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
             return;
         }
 
-        wstring tempFilename = File::GetTempFileNameW(buildPath_);
+        std::wstring tempFilename = File::GetTempFileNameW(buildPath_);
         error = this->Owner.WriteToFile(tempFilename, *applicationDescriptionBuffer);
         if (!error.IsSuccess())
         {
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
             return;
         }
 
@@ -1299,7 +1298,7 @@ private:
                 ImageBuilderAsyncOperationBase::TraceId,
                 this->ActivityId,
                 error);
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
             return;
         }
 
@@ -1307,7 +1306,7 @@ private:
         error = this->Owner.WriteToFile(tempFilename, *configBuffer);
         if (!error.IsSuccess())
         {
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
             return;
         }
 
@@ -1348,14 +1347,14 @@ private:
         RunImageBuilderExe(thisSPtr, cmdLineArgs);
     }
 
-    virtual void RunImageBuilderExe(AsyncOperationSPtr const &thisSPtr, wstring &cmdLineArgs)
+    virtual void RunImageBuilderExe(AsyncOperationSPtr const &thisSPtr, std::wstring &cmdLineArgs)
     {
         auto operation = this->Owner.BeginRunImageBuilderExe(
             this->ActivityId,
             OperationBuildSingleInstanceApplication,
             layoutRoot_,
             cmdLineArgs,
-            map<wstring, wstring>(),
+            std::map<std::wstring, std::wstring>(),
             this->Timeout,
             [this](AsyncOperationSPtr const & operation) { this->OnRunImageBuilderComplete(operation, false); },
             thisSPtr);
@@ -1369,15 +1368,15 @@ protected:
     ServiceModelVersion typeVersion_;
     ModelV2::ApplicationDescription applicationDescription_;
     ProgressDetailsCallback progressDetailsCallback_;
-    wstring layoutRoot_;
+    std::wstring layoutRoot_;
     StoreLayoutSpecification storeLayout_;
     ServiceModelApplicationId appId_;
-    wstring buildPath_;
-    wstring outputDirectory_;
-    vector<ServiceModelServiceManifestDescription> serviceManifests_;
-    wstring applicationManifestContent_;
+    std::wstring buildPath_;
+    std::wstring outputDirectory_;
+    std::vector<ServiceModelServiceManifestDescription> serviceManifests_;
+    std::wstring applicationManifestContent_;
     ApplicationHealthPolicy healthPolicy_;
-    map<wstring, wstring> defaultParamList_;
+    std::map<std::wstring, std::wstring> defaultParamList_;
     DigestedApplicationDescription currentApplicationResult_;
 };
 
@@ -1416,10 +1415,10 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation,
-        /* [out] */ vector<ServiceModelServiceManifestDescription> & serviceManifests,
-        /* [out] */ wstring & applicationManifestContent,
+        /* [out] */ std::vector<ServiceModelServiceManifestDescription> & serviceManifests,
+        /* [out] */ std::wstring & applicationManifestContent,
         /* [out] */ ApplicationHealthPolicy & healthPolicy,
-        /* [out] */ map<wstring, wstring> & defaultParamList,
+        /* [out] */ std::map<std::wstring, std::wstring> & defaultParamList,
         /* [out] */ DigestedApplicationDescription & currentApplicationDescription,
         /* [out] */ DigestedApplicationDescription & targetApplicationDescription)
     {
@@ -1427,12 +1426,12 @@ public:
 
         if (casted->Error.IsSuccess())
         {
-            serviceManifests = move(casted->serviceManifests_);
-            applicationManifestContent = move(casted->applicationManifestContent_);
-            healthPolicy = move(casted->healthPolicy_);
-            defaultParamList = move(casted->defaultParamList_);
-            currentApplicationDescription = move(casted->currentApplicationResult_);
-            targetApplicationDescription = move(casted->targetApplicationResult_);
+            serviceManifests = std::move(casted->serviceManifests_);
+            applicationManifestContent = std::move(casted->applicationManifestContent_);
+            healthPolicy = std::move(casted->healthPolicy_);
+            defaultParamList = std::move(casted->defaultParamList_);
+            currentApplicationDescription = std::move(casted->currentApplicationResult_);
+            targetApplicationDescription = std::move(casted->targetApplicationResult_);
         }
 
         return casted->Error;
@@ -1451,7 +1450,7 @@ private:
             currentTypeVersion_,
             targetTypeVersion_);
 
-        wstring cmdLineArgs;
+        std::wstring cmdLineArgs;
         this->Owner.InitializeCommandLineArguments(cmdLineArgs);
 
         // This is the build layout root.
@@ -1487,7 +1486,7 @@ private:
             return;
         }
 
-        wstring tempFilename = File::GetTempFileNameW(buildPath_);
+        std::wstring tempFilename = File::GetTempFileNameW(buildPath_);
         error = this->Owner.WriteToFile(tempFilename, *descriptionBuffer);
         if (!error.IsSuccess())
         {
@@ -1530,7 +1529,7 @@ private:
         this->Owner.AddImageBuilderArgument(cmdLineArgs, TargetTypeVersion, targetTypeVersion_.Value);
         this->Owner.AddImageBuilderArgument(cmdLineArgs, AppId, appId_.Value);
 
-        wstring currentAppVersionInstance = wformatString("{0}", currentApplicationVersion_);
+        std::wstring currentAppVersionInstance = wformatString("{0}", currentApplicationVersion_);
         this->Owner.AddImageBuilderArgument(cmdLineArgs, CurrentAppInstanceVersion, currentAppVersionInstance);
         this->Owner.AddImageBuilderArgument(cmdLineArgs, BuildPath, buildPath_);
 
@@ -1564,14 +1563,14 @@ private:
         RunImageBuilderExe(thisSPtr, cmdLineArgs);
     }
 
-    void RunImageBuilderExe(AsyncOperationSPtr const &thisSPtr, wstring &cmdLineArgs) override
+    void RunImageBuilderExe(AsyncOperationSPtr const &thisSPtr, std::wstring &cmdLineArgs) override
     {
         auto operation = this->Owner.BeginRunImageBuilderExe(
             this->ActivityId,
             OperationBuildSingleInstanceApplicationForUpgrade,
             layoutRoot_,
             cmdLineArgs,
-            map<wstring, wstring>(),
+            std::map<std::wstring, std::wstring>(),
             this->Timeout,
             [this](AsyncOperationSPtr const & operation) { this->OnRunImageBuilderComplete(operation, false); },
             thisSPtr);
@@ -1600,13 +1599,13 @@ private:
             if (error.IsSuccess())
             {
                 healthPolicy_ = appManifest.Policies.HealthPolicy;
-                defaultParamList_ = move(appManifest.ApplicationParameters);
+                defaultParamList_ = std::move(appManifest.ApplicationParameters);
 
                 error = this->Owner.ReadApplicationManifestContent(applicationManifestPath, applicationManifestContent_);
             }
 
-            wstring currentAppVersionInstance = wformatString("{0}", currentApplicationVersion_);
-            wstring targetAppVersionInstance = wformatString("{0}", currentApplicationVersion_ + 1);
+            std::wstring currentAppVersionInstance = wformatString("{0}", currentApplicationVersion_);
+            std::wstring targetAppVersionInstance = wformatString("{0}", currentApplicationVersion_ + 1);
             if (error.IsSuccess())
             {
                 auto appFile = storeLayout_.GetApplicationInstanceFile(typeName_.Value, appId_.Value, currentAppVersionInstance);
@@ -1663,7 +1662,7 @@ public:
         ServiceModelApplicationId const & appId,
         ServiceModelTypeName const & appTypeName,
         ServiceModelVersion const & targetAppTypeVersion,
-        map<wstring, wstring> const & applicationParameters,
+        std::map<std::wstring, std::wstring> const & applicationParameters,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -1716,7 +1715,7 @@ private:
             appName_,
             appId_);
 
-        wstring applicationVersionInstance = wformatString("{0}", Constants::InitialApplicationVersionInstance);
+        std::wstring applicationVersionInstance = wformatString("{0}", Constants::InitialApplicationVersionInstance);
 
         outputDirectory_ = layout_.GetApplicationInstanceFolder(appTypeName_.Value, appId_.Value);
         appFile_ = layout_.GetApplicationInstanceFile(appTypeName_.Value, appId_.Value, applicationVersionInstance);
@@ -1748,9 +1747,9 @@ private:
             }
             this->Owner.DeleteDirectory(outputDirectory_);
         }
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
 #else
-        wstring cmdLineArgs;
+        std::wstring cmdLineArgs;
         this->Owner.InitializeCommandLineArguments(cmdLineArgs);
         this->Owner.AddImageBuilderArgument(cmdLineArgs, NameUri, appName_.ToString());
         this->Owner.AddImageBuilderArgument(cmdLineArgs, AppId, appId_.Value);
@@ -1808,13 +1807,13 @@ private:
     ServiceModelApplicationId appId_;
     ServiceModelTypeName appTypeName_;
     ServiceModelVersion targetAppTypeVersion_;
-    map<wstring, wstring> applicationParameters_;
+    std::map<std::wstring, std::wstring> applicationParameters_;
     DigestedApplicationDescription currentApplicationResult_;
 
-    wstring layoutRoot_;
+    std::wstring layoutRoot_;
     StoreLayoutSpecification layout_;
-    wstring outputDirectory_;
-    wstring appFile_;
+    std::wstring outputDirectory_;
+    std::wstring appFile_;
 };
 
 class ImageBuilderProxy::UpgradeApplicationAsyncOperation : public ImageBuilderAsyncOperationBase
@@ -1828,7 +1827,7 @@ public:
         ServiceModelTypeName const & appTypeName,
         ServiceModelVersion const & targetAppTypeVersion,
         std::uint64_t currentApplicationVersion,
-        map<wstring, wstring> const & applicationParameters,
+        std::map<std::wstring, std::wstring> const & applicationParameters,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -1885,15 +1884,15 @@ private:
             appName_,
             appId_);
 
-        wstring currentAppVersionInstance = wformatString("{0}", currentApplicationVersion_);
+        std::wstring currentAppVersionInstance = wformatString("{0}", currentApplicationVersion_);
 
-        wstring targetAppVersionInstance = wformatString("{0}", currentApplicationVersion_ + 1);
+        std::wstring targetAppVersionInstance = wformatString("{0}", currentApplicationVersion_ + 1);
 
         outputDirectory_ = layout_.GetApplicationInstanceFolder(appTypeName_.Value, appId_.Value);
         currentAppFile_ = layout_.GetApplicationInstanceFile(appTypeName_.Value, appId_.Value, currentAppVersionInstance);
         targetAppFile_ = layout_.GetApplicationInstanceFile(appTypeName_.Value, appId_.Value, targetAppVersionInstance);
 
-        wstring cmdLineArgs;
+        std::wstring cmdLineArgs;
         this->Owner.InitializeCommandLineArguments(cmdLineArgs);
         this->Owner.AddImageBuilderArgument(cmdLineArgs, AppId, appId_.Value);
         this->Owner.AddImageBuilderArgument(cmdLineArgs, AppTypeName, appTypeName_.Value);
@@ -1978,15 +1977,15 @@ private:
     ServiceModelTypeName appTypeName_;
     ServiceModelVersion targetAppTypeVersion_;
     std::uint64_t currentApplicationVersion_;
-    map<wstring, wstring> applicationParameters_;
+    std::map<std::wstring, std::wstring> applicationParameters_;
     DigestedApplicationDescription currentApplicationResult_;
     DigestedApplicationDescription targetApplicationResult_;
 
-    wstring layoutRoot_;
+    std::wstring layoutRoot_;
     StoreLayoutSpecification layout_;
-    wstring outputDirectory_;
-    wstring currentAppFile_;
-    wstring targetAppFile_;
+    std::wstring outputDirectory_;
+    std::wstring currentAppFile_;
+    std::wstring targetAppFile_;
 };
 
 class ImageBuilderProxy::CleanupApplicationAsyncOperation : public ImageBuilderAsyncOperationBase
@@ -2058,7 +2057,7 @@ private:
         }
 
         outputDirectory_ = Path::Combine(this->Owner.appOutputBaseDirectory_, appId_.Value);
-        wstring inputFile = Path::Combine(outputDirectory_, CleanupListFilename);
+        std::wstring inputFile = Path::Combine(outputDirectory_, CleanupListFilename);
 
         auto error = this->Owner.CreateOutputDirectory(outputDirectory_);
         if (!error.IsSuccess())
@@ -2070,7 +2069,7 @@ private:
 
         // want paths to be relative from ImageStoreRoot
         StoreLayoutSpecification layout(L"");
-        vector<wstring> cleanupFilenames;
+        std::vector<std::wstring> cleanupFilenames;
 
         cleanupFilenames.push_back(layout.GetApplicationInstanceFolder(appTypeName_.Value, appId_.Value));
 
@@ -2103,7 +2102,7 @@ private:
     ServiceModelTypeName appTypeName_;
     ServiceModelApplicationId appId_;
 
-    wstring outputDirectory_;
+    std::wstring outputDirectory_;
 };
 
 class ImageBuilderProxy::CleanupApplicationInstanceAsyncOperation : public ImageBuilderAsyncOperationBase
@@ -2114,7 +2113,7 @@ public:
         Common::ActivityId const & activityId,
         ApplicationInstanceDescription const & appInstanceDescription,
         bool deleteApplicationPackage,
-        vector<ServicePackageReference> const & servicePackageReferences,
+        std::vector<ServicePackageReference> const & servicePackageReferences,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -2171,7 +2170,7 @@ private:
         }
 
         outputDirectory_ = Path::Combine(this->Owner.appOutputBaseDirectory_, appInstanceDescription_.ApplicationId);
-        wstring inputFile = Path::Combine(outputDirectory_, CleanupListFilename);
+        std::wstring inputFile = Path::Combine(outputDirectory_, CleanupListFilename);
 
         auto error = this->Owner.CreateOutputDirectory(outputDirectory_);
         if (!error.IsSuccess())
@@ -2183,7 +2182,7 @@ private:
 
         // want paths to be relative from ImageStoreRoot
         StoreLayoutSpecification layout(L"");
-        vector<wstring> cleanupFilenames;
+        std::vector<std::wstring> cleanupFilenames;
 
         for (auto const & pkg : servicePackageReferences_)
         {
@@ -2234,9 +2233,9 @@ private:
 
     ApplicationInstanceDescription appInstanceDescription_;
     bool deleteApplicationPackage_;
-    vector<ServicePackageReference> servicePackageReferences_;
+    std::vector<ServicePackageReference> servicePackageReferences_;
 
-    wstring outputDirectory_;
+    std::wstring outputDirectory_;
 };
 
 //
@@ -2254,12 +2253,12 @@ public:
     }
 
     ApplicationJobItem(ApplicationJobItem && other)
-        : operation_(move(other.operation_))
+        : operation_(std::move(other.operation_))
     {
     }
 
-    ApplicationJobItem(shared_ptr<ImageBuilderAsyncOperationBase> && operation)
-        : operation_(move(operation))
+    ApplicationJobItem(std::shared_ptr<ImageBuilderAsyncOperationBase> && operation)
+        : operation_(std::move(operation))
     {
     }
 
@@ -2279,14 +2278,14 @@ public:
     }
 
 private:
-    shared_ptr<ImageBuilderProxy::ImageBuilderAsyncOperationBase> operation_;
+    std::shared_ptr<ImageBuilderProxy::ImageBuilderAsyncOperationBase> operation_;
 };
 
 class ImageBuilderProxy::ApplicationJobQueueBase : public JobQueue<ApplicationJobItem, ComponentRoot>
 {
 public:
     ApplicationJobQueueBase(
-        wstring const & name,
+        std::wstring const & name,
         /* [in] */ ComponentRoot & root)
         : JobQueue(
             name, 
@@ -2305,7 +2304,7 @@ public:
         //
         operation->Start(operation);
 
-        auto casted = dynamic_pointer_cast<ImageBuilderAsyncOperationBase>(operation);
+        auto casted = std::dynamic_pointer_cast<ImageBuilderAsyncOperationBase>(operation);
 
         if (casted)
         {
@@ -2313,7 +2312,7 @@ public:
 
             casted->SetJobQueueItemCompletion([this, selfRoot]{ this->OnJobQueueItemComplete(); });
 
-            this->Enqueue(ApplicationJobItem(move(casted)));
+            this->Enqueue(ApplicationJobItem(std::move(casted)));
         }
         else
         {
@@ -2435,9 +2434,9 @@ protected:
 //
 
 ImageBuilderProxy::ImageBuilderProxy(
-    wstring const & imageBuilderExeDirectory,
-    wstring const & workingDirectory,
-    wstring const & nodeName,
+    std::wstring const & imageBuilderExeDirectory,
+    std::wstring const & workingDirectory,
+    std::wstring const & nodeName,
     Federation::NodeInstance const & nodeInstance)
     : NodeTraceComponent(nodeInstance)
     , ComponentRoot()
@@ -2466,13 +2465,13 @@ ImageBuilderProxy::ImageBuilderProxy(
         DateTime::Now().Ticks));
 }
 
-shared_ptr<ImageBuilderProxy> ImageBuilderProxy::Create(
-    wstring const & imageBuilderExeDirectory,
-    wstring const & workingDirectory,
-    wstring const & nodeName,
+std::shared_ptr<ImageBuilderProxy> ImageBuilderProxy::Create(
+    std::wstring const & imageBuilderExeDirectory,
+    std::wstring const & workingDirectory,
+    std::wstring const & nodeName,
     Federation::NodeInstance const & nodeInstance)
 {
-    auto proxy = shared_ptr<ImageBuilderProxy>(new ImageBuilderProxy(
+    auto proxy = std::shared_ptr<ImageBuilderProxy>(new ImageBuilderProxy(
         imageBuilderExeDirectory,
         workingDirectory,
         nodeName,
@@ -2485,8 +2484,8 @@ shared_ptr<ImageBuilderProxy> ImageBuilderProxy::Create(
 
 void ImageBuilderProxy::Initialize()
 {
-    applicationJobQueue_ = make_unique<ApplicationJobQueue>(*this);
-    upgradeJobQueue_ = make_unique<UpgradeJobQueue>(*this);
+    applicationJobQueue_ = std::make_unique<ApplicationJobQueue>(*this);
+    upgradeJobQueue_ = std::make_unique<UpgradeJobQueue>(*this);
 
     // Delete any leaked directories and files inside appTypeOutputBaseDirectory_.
     // This prevents directory for application packages downloaded from external store to be leaked.
@@ -2523,7 +2522,7 @@ ErrorCode ImageBuilderProxy::VerifyImageBuilderSetup()
 {
     if (!File::Exists(imageBuilderExePath_))
     {
-        wstring currentDirectory = Directory::GetCurrentDirectory();
+        std::wstring currentDirectory = Directory::GetCurrentDirectory();
 
         WriteWarning(
             TraceComponent, 
@@ -2554,7 +2553,7 @@ void ImageBuilderProxy::Abort(HANDLE hProcess)
 }
 
 ErrorCode ImageBuilderProxy::GetApplicationTypeInfo(
-    wstring const & buildPath, 
+    std::wstring const & buildPath,
     TimeSpan const timeout,
     /* [out] */ ServiceModelTypeName & typeNameResult,
     /* [out] */ ServiceModelVersion & typeVersionResult)
@@ -2571,18 +2570,18 @@ ErrorCode ImageBuilderProxy::GetApplicationTypeInfo(
     }
     return error;
 #else
-    wstring outputDirectory = appTypeInfoOutputBaseDirectory_;
+    std::wstring outputDirectory = appTypeInfoOutputBaseDirectory_;
     ErrorCode error = CreateOutputDirectory(outputDirectory);
     if (!error.IsSuccess())
     {
         return error;
     }
    
-    wstring cmdLineArgs;
+    std::wstring cmdLineArgs;
     InitializeCommandLineArguments(cmdLineArgs);
     AddImageBuilderArgument(cmdLineArgs, BuildPath, buildPath);
 
-    wstring outputFile = Path::Combine(outputDirectory, ApplicationTypeInfoOutputFilename);
+    std::wstring outputFile = Path::Combine(outputDirectory, ApplicationTypeInfoOutputFilename);
 
     error = RunImageBuilderExe(
         OperationBuildApplicationTypeInfo,
@@ -2602,33 +2601,33 @@ ErrorCode ImageBuilderProxy::GetApplicationTypeInfo(
 }
 
 ErrorCode ImageBuilderProxy::BuildManifestContexts(
-    vector<ApplicationTypeContext> const& applicationTypeContexts,
+    std::vector<ApplicationTypeContext> const& applicationTypeContexts,
     TimeSpan const timeout,
-    /* [out] */ vector<StoreDataApplicationManifest> & appManifestContexts,
-    /* [out] */ vector<StoreDataServiceManifest> & serviceManifestContexts)
+    /* [out] */ std::vector<StoreDataApplicationManifest> & appManifestContexts,
+    /* [out] */ std::vector<StoreDataServiceManifest> & serviceManifestContexts)
 {
-    wstring outputDir = appTypeInfoOutputBaseDirectory_;
+    std::wstring outputDir = appTypeInfoOutputBaseDirectory_;
     auto error = CreateOutputDirectory(outputDir);
     if (!error.IsSuccess())
     {
         return error;
     }
 
-    vector<StoreLayoutSpecification> appTypes;
+    std::vector<StoreLayoutSpecification> appTypes;
 
     // Pathlist for application manifests is constructed as a list of applicationmanifestfilepath and outputpath
-    vector<wstring> pathList;
+    std::vector<std::wstring> pathList;
     for (auto itr = applicationTypeContexts.begin(); itr != applicationTypeContexts.end(); ++itr)
     {
         StoreLayoutSpecification layout;
-        wstring storeAppManifestPath = layout.GetApplicationManifestFile(itr->TypeName.Value, itr->TypeVersion.Value);
-        wstring destAppManifestPath = Path::Combine(outputDir, storeAppManifestPath);
+        std::wstring storeAppManifestPath = layout.GetApplicationManifestFile(itr->TypeName.Value, itr->TypeVersion.Value);
+        std::wstring destAppManifestPath = Path::Combine(outputDir, storeAppManifestPath);
 
         pathList.push_back(storeAppManifestPath); // source
         pathList.push_back(destAppManifestPath); // destination
     }
 
-    wstring argumentFile = Path::Combine(appTypeInfoOutputBaseDirectory_, ApplicationTypeInfoOutputFilename);
+    std::wstring argumentFile = Path::Combine(appTypeInfoOutputBaseDirectory_, ApplicationTypeInfoOutputFilename);
     error = this->WriteFilenameList(argumentFile, pathList);
     pathList.clear();
 
@@ -2646,21 +2645,21 @@ ErrorCode ImageBuilderProxy::BuildManifestContexts(
     }
 
     // Process the application manifests and get the servicemanifests to download
-    vector<ApplicationManifestDescription> appManifestDescriptions;
+    std::vector<ApplicationManifestDescription> appManifestDescriptions;
     for (auto itr = applicationTypeContexts.begin(); itr != applicationTypeContexts.end(); ++itr)
     {
         StoreLayoutSpecification sourceLayout;
         StoreLayoutSpecification destLayout(outputDir);
         ApplicationManifestDescription appManifest;
-        wstring applicationManifestPath = destLayout.GetApplicationManifestFile(itr->TypeName.Value, itr->TypeVersion.Value);
+        std::wstring applicationManifestPath = destLayout.GetApplicationManifestFile(itr->TypeName.Value, itr->TypeVersion.Value);
         error = ReadApplicationManifest(applicationManifestPath, appManifest);
         if (error.IsSuccess())
         {
             appManifestDescriptions.push_back(appManifest);
 			for (auto itr1 = appManifest.ServiceManifestImports.begin(); itr1 != appManifest.ServiceManifestImports.end(); ++itr1)
             {
-				wstring serviceManStorePath = GetServiceManifestFileName(sourceLayout, appManifest.Name, itr1->ServiceManifestRef.Name, itr1->ServiceManifestRef.Version);
-				wstring serviceManDestPath = GetServiceManifestFileName(destLayout, appManifest.Name, itr1->ServiceManifestRef.Name, itr1->ServiceManifestRef.Version);
+				std::wstring serviceManStorePath = GetServiceManifestFileName(sourceLayout, appManifest.Name, itr1->ServiceManifestRef.Name, itr1->ServiceManifestRef.Version);
+				std::wstring serviceManDestPath = GetServiceManifestFileName(destLayout, appManifest.Name, itr1->ServiceManifestRef.Name, itr1->ServiceManifestRef.Version);
                 pathList.push_back(serviceManStorePath);
                 pathList.push_back(serviceManDestPath);
             }
@@ -2687,17 +2686,17 @@ ErrorCode ImageBuilderProxy::BuildManifestContexts(
     for (auto itr = appManifestDescriptions.begin(); (itr != appManifestDescriptions.end() && error.IsSuccess()); ++itr)
     {
         StoreLayoutSpecification layout(outputDir);
-        vector<ServiceModelServiceManifestDescription> serviceManifests;
+        std::vector<ServiceModelServiceManifestDescription> serviceManifests;
         ApplicationHealthPolicy healthPolicy;
-        map<wstring, wstring> defaultParamList;
-        wstring applicationManifestContent;
+        std::map<std::wstring, std::wstring> defaultParamList;
+        std::wstring applicationManifestContent;
 
         error = ParseApplicationManifest(*itr, layout, serviceManifests);
         if (error.IsSuccess())
         {
             healthPolicy = itr->Policies.HealthPolicy;
-            defaultParamList = move(itr->ApplicationParameters);
-            wstring applicationManifestPath = layout.GetApplicationManifestFile(itr->Name, itr->Version);
+            defaultParamList = std::move(itr->ApplicationParameters);
+            std::wstring applicationManifestPath = layout.GetApplicationManifestFile(itr->Name, itr->Version);
             error = ReadApplicationManifestContent(applicationManifestPath, applicationManifestContent);
             if (error.IsSuccess())
             {
@@ -2705,15 +2704,15 @@ ErrorCode ImageBuilderProxy::BuildManifestContexts(
                     StoreDataApplicationManifest(
                     ServiceModelTypeName(itr->Name), 
                     ServiceModelVersion(itr->Version), 
-                    move(applicationManifestContent), 
-                    move(healthPolicy), 
-                    move(defaultParamList)));
+                    std::move(applicationManifestContent),
+                    std::move(healthPolicy),
+                    std::move(defaultParamList)));
 
                 serviceManifestContexts.push_back(
                     StoreDataServiceManifest(
                     ServiceModelTypeName(itr->Name), 
                     ServiceModelVersion(itr->Version), 
-                    move(serviceManifests)));
+                    std::move(serviceManifests)));
             }
         }
     }
@@ -2725,15 +2724,15 @@ ErrorCode ImageBuilderProxy::BuildManifestContexts(
 
 ErrorCode ImageBuilderProxy::Test_BuildApplicationType(
     Common::ActivityId const & activityId,
-    wstring const & buildPath,
-    wstring const & downloadPath,
+    std::wstring const & buildPath,
+    std::wstring const & downloadPath,
     ServiceModelTypeName const & typeName,
     ServiceModelVersion const & typeVersion,
     TimeSpan const timeout,
-    /* [out] */ vector<ServiceModelServiceManifestDescription> & serviceManifests,
-    /* [out] */ wstring & applicationManifestContent,
+    /* [out] */ std::vector<ServiceModelServiceManifestDescription> & serviceManifests,
+    /* [out] */ std::wstring & applicationManifestContent,
     /* [out] */ ApplicationHealthPolicy & healthPolicy,
-    /* [out] */ map<wstring, wstring> & defaultParamList)
+    /* [out] */ std::map<std::wstring, std::wstring> & defaultParamList)
 {
     ManualResetEvent event(false);
     
@@ -2750,7 +2749,7 @@ ErrorCode ImageBuilderProxy::Test_BuildApplicationType(
 
     event.WaitOne();
 
-    wstring manifestId;
+    std::wstring manifestId;
 
     return this->EndBuildApplicationType(
         operation,
@@ -2775,7 +2774,7 @@ AsyncOperationSPtr ImageBuilderProxy::BeginBuildComposeDeploymentType(
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    auto operation = shared_ptr<BuildComposeDeploymentAppTypeAsyncOperation>(new BuildComposeDeploymentAppTypeAsyncOperation(
+    auto operation = std::shared_ptr<BuildComposeDeploymentAppTypeAsyncOperation>(new BuildComposeDeploymentAppTypeAsyncOperation(
         *this,
         activityId,
         composeFile,
@@ -2797,12 +2796,12 @@ AsyncOperationSPtr ImageBuilderProxy::BeginBuildComposeDeploymentType(
 
 ErrorCode ImageBuilderProxy::EndBuildComposeDeploymentType(
     AsyncOperationSPtr const & operation,
-    /* [out] */ vector<ServiceModelServiceManifestDescription> & serviceManifests,
-    /* [out] */ wstring & applicationManifestId,
-    /* [out] */ wstring & applicationManifestContent,
+    /* [out] */ std::vector<ServiceModelServiceManifestDescription> & serviceManifests,
+    /* [out] */ std::wstring & applicationManifestId,
+    /* [out] */ std::wstring & applicationManifestContent,
     /* [out] */ ServiceModel::ApplicationHealthPolicy & healthPolicy,
-    /* [out] */ map<wstring, wstring> & defaultParamList,
-    /* [out] */ wstring &mergedComposeFile)
+    /* [out] */ std::map<std::wstring, std::wstring> & defaultParamList,
+    /* [out] */ std::wstring &mergedComposeFile)
 {
     return BuildComposeDeploymentAppTypeAsyncOperation::End(
         operation,
@@ -2829,7 +2828,7 @@ AsyncOperationSPtr ImageBuilderProxy::BeginBuildComposeApplicationTypeForUpgrade
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    auto operation = make_shared<BuildComposeApplicationTypeForUpgradeAsyncOperation>(
+    auto operation = std::make_shared<BuildComposeApplicationTypeForUpgradeAsyncOperation>(
         *this,
         activityId,
         composeFile,
@@ -2852,12 +2851,12 @@ AsyncOperationSPtr ImageBuilderProxy::BeginBuildComposeApplicationTypeForUpgrade
 
 ErrorCode ImageBuilderProxy::EndBuildComposeApplicationTypeForUpgrade(
     AsyncOperationSPtr const & operation,
-    /* [out] */ vector<ServiceModelServiceManifestDescription> & serviceManifests,
-    /* [out] */ wstring & applicationManifestId,
-    /* [out] */ wstring & applicationManifestContent,
+    /* [out] */ std::vector<ServiceModelServiceManifestDescription> & serviceManifests,
+    /* [out] */ std::wstring & applicationManifestId,
+    /* [out] */ std::wstring & applicationManifestContent,
     /* [out] */ ServiceModel::ApplicationHealthPolicy & healthPolicy,
-    /* [out] */ map<wstring, wstring> & defaultParamList,
-    /* [out] */ wstring &mergedComposeFile)
+    /* [out] */ std::map<std::wstring, std::wstring> & defaultParamList,
+    /* [out] */ std::wstring &mergedComposeFile)
 {
     return BuildComposeDeploymentAppTypeAsyncOperation::End(
         operation,
@@ -2880,7 +2879,7 @@ AsyncOperationSPtr ImageBuilderProxy::BeginBuildSingleInstanceApplication(
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    auto operation = make_shared<BuildSingleInstanceApplicationAsyncOperation>(
+    auto operation = std::make_shared<BuildSingleInstanceApplicationAsyncOperation>(
         *this,
         activityId,
         applicationDescription,
@@ -2898,10 +2897,10 @@ AsyncOperationSPtr ImageBuilderProxy::BeginBuildSingleInstanceApplication(
 
 ErrorCode ImageBuilderProxy::EndBuildSingleInstanceApplication(
     AsyncOperationSPtr const & operation,
-    /* [out] */ vector<ServiceModelServiceManifestDescription> & serviceManifests,
-    /* [out] */ wstring & applicationManifestContent,
+    /* [out] */ std::vector<ServiceModelServiceManifestDescription> & serviceManifests,
+    /* [out] */ std::wstring & applicationManifestContent,
     /* [out] */ ApplicationHealthPolicy & healthPolicy,
-    /* [out] */ map<wstring, wstring> & defaultParamList,
+    /* [out] */ std::map<std::wstring, std::wstring> & defaultParamList,
     /* [out] */ DigestedApplicationDescription & digestedApplicationDescription)
 {
     return BuildSingleInstanceApplicationAsyncOperation::End(
@@ -2926,7 +2925,7 @@ AsyncOperationSPtr ImageBuilderProxy::BeginBuildSingleInstanceApplicationForUpgr
     AsyncCallback const &callback,
     AsyncOperationSPtr const &parent)
 {
-    auto operation = make_shared<BuildSingleInstanceApplicationForUpgradeAsyncOperation>(
+    auto operation = std::make_shared<BuildSingleInstanceApplicationForUpgradeAsyncOperation>(
         *this,
         activityId,
         description,
@@ -2950,7 +2949,7 @@ ErrorCode ImageBuilderProxy::EndBuildSingleInstanceApplicationForUpgrade(
    /* [out] */ std::vector<ServiceModelServiceManifestDescription> &serviceManifests,
    /* [out] */ std::wstring &applicationManifestContent,
    /* [out] */ ServiceModel::ApplicationHealthPolicy &healthPolicy,
-   /* [out] */ map<wstring, wstring> &defaultParamList,
+   /* [out] */ std::map<std::wstring, std::wstring> &defaultParamList,
    /* [out] */ DigestedApplicationDescription & currentApplicationDescription,
    /* [out] */ DigestedApplicationDescription & targetApplicationDescription)
 {
@@ -2966,8 +2965,8 @@ ErrorCode ImageBuilderProxy::EndBuildSingleInstanceApplicationForUpgrade(
 
 AsyncOperationSPtr ImageBuilderProxy::BeginBuildApplicationType(
     ActivityId const & activityId,
-    wstring const & buildPath,
-    wstring const & downloadPath,
+    std::wstring const & buildPath,
+    std::wstring const & downloadPath,
     ServiceModelTypeName const & typeName,
     ServiceModelVersion const & typeVersion,
     ProgressDetailsCallback const & progressDetailsCallback,
@@ -2975,7 +2974,7 @@ AsyncOperationSPtr ImageBuilderProxy::BeginBuildApplicationType(
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    auto operation = shared_ptr<BuildApplicationTypeAsyncOperation>(new BuildApplicationTypeAsyncOperation(
+    auto operation = std::shared_ptr<BuildApplicationTypeAsyncOperation>(new BuildApplicationTypeAsyncOperation(
         *this,
         activityId,
         buildPath,
@@ -2994,11 +2993,11 @@ AsyncOperationSPtr ImageBuilderProxy::BeginBuildApplicationType(
 
 ErrorCode ImageBuilderProxy::EndBuildApplicationType(
     AsyncOperationSPtr const & operation,
-    /* [out] */ vector<ServiceModelServiceManifestDescription> & serviceManifests,
-    /* [out] */ wstring & applicationManifestId,
-    /* [out] */ wstring & applicationManifestContent,
+    /* [out] */ std::vector<ServiceModelServiceManifestDescription> & serviceManifests,
+    /* [out] */ std::wstring & applicationManifestId,
+    /* [out] */ std::wstring & applicationManifestContent,
     /* [out] */ ServiceModel::ApplicationHealthPolicy & healthPolicy,
-    /* [out] */ map<wstring, wstring> & defaultParamList)
+    /* [out] */ std::map<std::wstring, std::wstring> & defaultParamList)
 {
     return BuildApplicationTypeAsyncOperation::End(
         operation, 
@@ -3016,7 +3015,7 @@ ErrorCode ImageBuilderProxy::ValidateComposeFile(
     ServiceModelVersion const &applicationTypeVersion,
     TimeSpan const &timeout)
 {
-    wstring cmdLineArgs;
+    std::wstring cmdLineArgs;
     InitializeCommandLineArguments(cmdLineArgs);
     
     auto outputDirectory = Path::Combine(appTypeOutputBaseDirectory_, applicationTypeName.Value);
@@ -3027,7 +3026,7 @@ ErrorCode ImageBuilderProxy::ValidateComposeFile(
     }
 
     // Create a file for compose and one for override.
-    wstring tempDockerComposeFilename = File::GetTempFileNameW(outputDirectory);
+    std::wstring tempDockerComposeFilename = File::GetTempFileNameW(outputDirectory);
     error = WriteToFile(tempDockerComposeFilename, composeFile);
     if (!error.IsSuccess())
     {
@@ -3063,7 +3062,7 @@ ErrorCode ImageBuilderProxy::Test_BuildApplication(
     ServiceModelApplicationId const & appId,
     ServiceModelTypeName const & appTypeName,
     ServiceModelVersion const & appTypeVersion,
-    map<wstring, wstring> const & applicationParameters,
+    std::map<std::wstring, std::wstring> const & applicationParameters,
     TimeSpan const timeout,
     /* [out] */ DigestedApplicationDescription & applicationResult)
 {
@@ -3091,12 +3090,12 @@ AsyncOperationSPtr ImageBuilderProxy::BeginBuildApplication(
     ServiceModelApplicationId const & appId,
     ServiceModelTypeName const & appTypeName,
     ServiceModelVersion const & appTypeVersion,
-    map<wstring, wstring> const & applicationParameters,
+    std::map<std::wstring, std::wstring> const & applicationParameters,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    auto operation = shared_ptr<BuildApplicationAsyncOperation>(new BuildApplicationAsyncOperation(
+    auto operation = std::shared_ptr<BuildApplicationAsyncOperation>(new BuildApplicationAsyncOperation(
         *this,
         activityId,
         appName,
@@ -3127,12 +3126,12 @@ AsyncOperationSPtr ImageBuilderProxy::BeginUpgradeApplication(
     ServiceModelTypeName const & appTypeName,
     ServiceModelVersion const & targetAppTypeVersion,
     std::uint64_t currentApplicationVersion,
-    map<wstring, wstring> const & applicationParameters,
+    std::map<std::wstring, std::wstring> const & applicationParameters,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    auto operation = shared_ptr<UpgradeApplicationAsyncOperation>(new UpgradeApplicationAsyncOperation(
+    auto operation = std::shared_ptr<UpgradeApplicationAsyncOperation>(new UpgradeApplicationAsyncOperation(
         *this,
         activityId,
         appName,
@@ -3159,18 +3158,18 @@ ErrorCode ImageBuilderProxy::EndUpgradeApplication(
 }
 
 ErrorCode ImageBuilderProxy::GetFabricVersionInfo(
-    wstring const & codeFilepath,
-    wstring const & clusterManifestFilepath,
+    std::wstring const & codeFilepath,
+    std::wstring const & clusterManifestFilepath,
     TimeSpan const timeout,
     /* [out] */ FabricVersion & fabricVersion)
 {
-    wstring cmdLineArgs;
+    std::wstring cmdLineArgs;
     InitializeCommandLineArguments(cmdLineArgs);
     AddImageBuilderArgument(cmdLineArgs, FabricCodeFilepath, codeFilepath);
     AddImageBuilderArgument(cmdLineArgs, FabricConfigFilepath, clusterManifestFilepath);
 
-    wstring outputDirectory = fabricOutputBaseDirectory_;
-    wstring outputFile = Path::Combine(outputDirectory, FabricVersionOutputFilename);
+    std::wstring outputDirectory = fabricOutputBaseDirectory_;
+    std::wstring outputFile = Path::Combine(outputDirectory, FabricVersionOutputFilename);
 
     ErrorCode error = CreateOutputDirectory(outputDirectory);
 
@@ -3194,16 +3193,16 @@ ErrorCode ImageBuilderProxy::GetFabricVersionInfo(
 }
 
 ErrorCode ImageBuilderProxy::ProvisionFabric(
-    wstring const & codeFilepath,
-    wstring const & clusterManifestFilepath,
+    std::wstring const & codeFilepath,
+    std::wstring const & clusterManifestFilepath,
     TimeSpan const timeout)
 {
-    wstring cmdLineArgs;
+    std::wstring cmdLineArgs;
     InitializeCommandLineArguments(cmdLineArgs);
     AddImageBuilderArgument(cmdLineArgs, FabricCodeFilepath, codeFilepath);
     AddImageBuilderArgument(cmdLineArgs, FabricConfigFilepath, clusterManifestFilepath);
 
-    wstring dataRoot;
+    std::wstring dataRoot;
     auto error = FabricEnvironment::GetFabricDataRoot(dataRoot);
     if(!error.IsSuccess())
     {
@@ -3229,9 +3228,9 @@ ErrorCode ImageBuilderProxy::ProvisionFabric(
 ErrorCode ImageBuilderProxy::GetClusterManifestContents(
     Common::FabricConfigVersion const & version,
     TimeSpan const timeout,
-    /* [out] */ wstring & clusterManifestContents)
+    /* [out] */ std::wstring & clusterManifestContents)
 {
-    wstring cmdLineArgs;
+    std::wstring cmdLineArgs;
     InitializeCommandLineArguments(cmdLineArgs);
     AddImageBuilderArgument(cmdLineArgs, FabricConfigVersion, version.ToString());
 
@@ -3267,13 +3266,13 @@ ErrorCode ImageBuilderProxy::UpgradeFabric(
 {
     isConfigOnly = false;
 
-    wstring cmdLineArgs;
+    std::wstring cmdLineArgs;
     InitializeCommandLineArguments(cmdLineArgs);
     AddImageBuilderArgument(cmdLineArgs, CurrentFabricVersion, currentVersion.ToString());
     AddImageBuilderArgument(cmdLineArgs, TargetFabricVersion, targetVersion.ToString());
 
-    wstring outputDirectory = fabricOutputBaseDirectory_;
-    wstring outputFile = Path::Combine(outputDirectory, FabricUpgradeResultFilename);
+    std::wstring outputDirectory = fabricOutputBaseDirectory_;
+    std::wstring outputFile = Path::Combine(outputDirectory, FabricUpgradeResultFilename);
 
     auto error = CreateOutputDirectory(outputDirectory);
 
@@ -3346,7 +3345,7 @@ AsyncOperationSPtr ImageBuilderProxy::BeginCleanupApplication(
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    auto operation = shared_ptr<CleanupApplicationAsyncOperation>(new CleanupApplicationAsyncOperation(
+    auto operation = std::shared_ptr<CleanupApplicationAsyncOperation>(new CleanupApplicationAsyncOperation(
         *this,
         activityId,
         appTypeName,
@@ -3369,7 +3368,7 @@ ErrorCode ImageBuilderProxy::EndCleanupApplication(
 ErrorCode ImageBuilderProxy::Test_CleanupApplicationInstance(
     ApplicationInstanceDescription const & appInstanceDescription,
     bool deleteApplicationPackage,
-    vector<ServicePackageReference> const & servicePackageReferences,
+    std::vector<ServicePackageReference> const & servicePackageReferences,
     TimeSpan const timeout)
 {
     ManualResetEvent event(false);
@@ -3392,12 +3391,12 @@ AsyncOperationSPtr ImageBuilderProxy::BeginCleanupApplicationInstance(
     ActivityId const & activityId,
     ApplicationInstanceDescription const & appInstanceDescription,
     bool deleteApplicationPackage,
-    vector<ServicePackageReference> const & servicePackageReferences,
+    std::vector<ServicePackageReference> const & servicePackageReferences,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    auto operation = shared_ptr<CleanupApplicationInstanceAsyncOperation>(new CleanupApplicationInstanceAsyncOperation(
+    auto operation = std::shared_ptr<CleanupApplicationInstanceAsyncOperation>(new CleanupApplicationInstanceAsyncOperation(
         *this,
         activityId,
         appInstanceDescription,
@@ -3421,7 +3420,7 @@ ErrorCode ImageBuilderProxy::EndCleanupApplicationInstance(
 ErrorCode ImageBuilderProxy::CleanupApplicationType(
     ServiceModelTypeName const & typeName,
     ServiceModelVersion const & typeVersion,
-    vector<ServiceModelServiceManifestDescription> const & serviceManifests,
+    std::vector<ServiceModelServiceManifestDescription> const & serviceManifests,
     bool isLastApplicationType,
     TimeSpan const timeout)
 {
@@ -3429,8 +3428,8 @@ ErrorCode ImageBuilderProxy::CleanupApplicationType(
     OpenSF::NativeImageBuilder builder;
     return builder.CleanupType(typeName.Value, typeVersion.Value, serviceManifests, isLastApplicationType, timeout);
 #else
-    wstring outputDirectory = Path::Combine(appTypeOutputBaseDirectory_, typeName.Value);
-    wstring inputFile = Path::Combine(outputDirectory, CleanupListFilename);
+    std::wstring outputDirectory = Path::Combine(appTypeOutputBaseDirectory_, typeName.Value);
+    std::wstring inputFile = Path::Combine(outputDirectory, CleanupListFilename);
 
     ErrorCode error = CreateOutputDirectory(outputDirectory);
     if (!error.IsSuccess())
@@ -3440,16 +3439,16 @@ ErrorCode ImageBuilderProxy::CleanupApplicationType(
 
     // want paths to be relative from ImageStoreRoot
     StoreLayoutSpecification layout(L"");
-    vector<wstring> cleanupFilenames;
+    std::vector<std::wstring> cleanupFilenames;
 
     cleanupFilenames.push_back(layout.GetApplicationManifestFile(typeName.Value, typeVersion.Value));
 
     for (auto it = serviceManifests.begin(); it != serviceManifests.end(); ++it)
     {
-        vector<wstring> filenames = it->GetFilenames(layout, typeName);
+        std::vector<std::wstring> filenames = it->GetFilenames(layout, typeName);
         for (auto && filename : filenames)
         {
-            cleanupFilenames.push_back(move(filename));
+            cleanupFilenames.push_back(std::move(filename));
         }
     }
 
@@ -3470,8 +3469,8 @@ ErrorCode ImageBuilderProxy::CleanupFabricVersion(
     FabricVersion const & fabricVersion,
     TimeSpan const timeout)
 {
-    wstring outputDirectory = fabricOutputBaseDirectory_;
-    wstring inputFile = Path::Combine(outputDirectory, CleanupListFilename);
+    std::wstring outputDirectory = fabricOutputBaseDirectory_;
+    std::wstring inputFile = Path::Combine(outputDirectory, CleanupListFilename);
 
     ErrorCode error = CreateOutputDirectory(outputDirectory);
     if (!error.IsSuccess())
@@ -3481,7 +3480,7 @@ ErrorCode ImageBuilderProxy::CleanupFabricVersion(
 
     // want paths to be relative from ImageStoreRoot
     WinFabStoreLayoutSpecification layout(L"");
-    vector<wstring> cleanupFilenames;
+    std::vector<std::wstring> cleanupFilenames;
 
     if (fabricVersion.CodeVersion.IsValid)
     {
@@ -3503,7 +3502,7 @@ ErrorCode ImageBuilderProxy::CleanupFabricVersion(
 
 Common::ErrorCode Management::ClusterManager::ImageBuilderProxy::CleanupApplicationPackage(std::wstring const & buildPath, Common::TimeSpan const timeout)
 {
-    wstring cmdLineArgs;
+    std::wstring cmdLineArgs;
     InitializeCommandLineArguments(cmdLineArgs);
 
     AddImageBuilderArgument(cmdLineArgs, BuildPath, buildPath);
@@ -3518,10 +3517,10 @@ Common::ErrorCode Management::ClusterManager::ImageBuilderProxy::CleanupApplicat
 }
 
 ErrorCode ImageBuilderProxy::GetManifests(
-    wstring const& argumentFile,
+    std::wstring const& argumentFile,
     TimeSpan const timeout)
 {
-    wstring cmdLineArgs;
+    std::wstring cmdLineArgs;
     InitializeCommandLineArguments(cmdLineArgs);
 
     AddImageBuilderArgument(cmdLineArgs, Input, argumentFile);
@@ -3536,7 +3535,7 @@ ErrorCode ImageBuilderProxy::GetManifests(
 }
 
 void ImageBuilderProxy::InitializeCommandLineArguments(
-    /* [in][out] */ wstring & args)
+    /* [in][out] */ std::wstring & args)
 {
     args.append(L"\"");
     args.append(imageBuilderExePath_);
@@ -3544,9 +3543,9 @@ void ImageBuilderProxy::InitializeCommandLineArguments(
 }
 
 void ImageBuilderProxy::AddImageBuilderArgument(
-    /* [in][out] */ wstring & args,
-    wstring const & argSwitch,
-    wstring const & argValue)
+    /* [in][out] */ std::wstring & args,
+    std::wstring const & argSwitch,
+    std::wstring const & argValue)
 {
     args.append(argSwitch);
     args.append(L":\"");
@@ -3555,11 +3554,11 @@ void ImageBuilderProxy::AddImageBuilderArgument(
 }
 
 ErrorCode ImageBuilderProxy::AddImageBuilderApplicationParameters(
-    /* [in][out] */ wstring & args,
-    map<wstring, wstring> const & applicationParameters,
-    wstring const & tempWorkingDir)
+    /* [in][out] */ std::wstring & args,
+    std::map<std::wstring, std::wstring> const & applicationParameters,
+    std::wstring const & tempWorkingDir)
 {
-    vector<wstring> parametersList;
+    std::vector<std::wstring> parametersList;
     for (auto iter = applicationParameters.begin(); iter != applicationParameters.end(); ++iter)
     {
         if (StringUtility::ContainsNewline(iter->first) || StringUtility::ContainsNewline(iter->second))
@@ -3572,7 +3571,7 @@ ErrorCode ImageBuilderProxy::AddImageBuilderApplicationParameters(
                 NodeTraceComponent::TraceId,
                 msg);
 
-            return ErrorCode(ErrorCodeValue::ImageBuilderValidationError, move(msg));
+            return ErrorCode(ErrorCodeValue::ImageBuilderValidationError, std::move(msg));
         }
 
         parametersList.push_back(iter->first);
@@ -3585,21 +3584,21 @@ ErrorCode ImageBuilderProxy::AddImageBuilderApplicationParameters(
         parametersList);
 }
 
-wstring ImageBuilderProxy::CreatePair(wstring const & key, wstring const & value)
+std::wstring ImageBuilderProxy::CreatePair(std::wstring const & key, std::wstring const & value)
 {
     return wformatString("{0}={1}", key, value);
 }
 
-wstring ImageBuilderProxy::GetEscapedString(wstring &input)
+std::wstring ImageBuilderProxy::GetEscapedString(std::wstring &input)
 {
-    wstring::size_type startTokenPos = input.find_first_of(L"\"");
-    if (startTokenPos == wstring::npos)
+    std::wstring::size_type startTokenPos = input.find_first_of(L"\"");
+    if (startTokenPos == std::wstring::npos)
     {
-        return move(input);
+        return std::move(input);
     }
 
-    wstring output;
-    for (size_t i = 0; i < input.length(); ++i)
+    std::wstring output;
+    for (std::size_t i = 0; i < input.length(); ++i)
     {
         if (input[i] == '"')
         {
@@ -3615,15 +3614,15 @@ wstring ImageBuilderProxy::GetEscapedString(wstring &input)
 }
 
 ErrorCode ImageBuilderProxy::RunImageBuilderExe(
-    wstring const & operation,
-    wstring const & outputDirectoryOrFile,
-    /* [in] */ wstring & args,
+    std::wstring const & operation,
+    std::wstring const & outputDirectoryOrFile,
+    /* [in] */ std::wstring & args,
     TimeSpan const timeout,
-    map<wstring, wstring> const & applicationParameters)
+    std::map<std::wstring, std::wstring> const & applicationParameters)
 {
     auto actualTimeout = timeout;
-    wstring tempWorkingDirectory;
-    wstring errorDetailsFile;
+    std::wstring tempWorkingDirectory;
+    std::wstring errorDetailsFile;
     HandleUPtr process;
     pid_t pid;
 
@@ -3667,10 +3666,10 @@ ErrorCode ImageBuilderProxy::RunImageBuilderExe(
 
 AsyncOperationSPtr ImageBuilderProxy::BeginRunImageBuilderExe(
     ActivityId const & activityId,
-    wstring const & operation,
-    wstring const & outputDirectoryOrFile,
-    /* [in] */ wstring & args,
-    map<wstring, wstring> const & applicationParameters,
+    std::wstring const & operation,
+    std::wstring const & outputDirectoryOrFile,
+    /* [in] */ std::wstring & args,
+    std::map<std::wstring, std::wstring> const & applicationParameters,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -3694,13 +3693,13 @@ ErrorCode ImageBuilderProxy::EndRunImageBuilderExe(
 }
 
 ErrorCode ImageBuilderProxy::TryStartImageBuilderProcess(
-    wstring const & operation,
-    wstring const & outputDirectoryOrFile,
-    /* [in] */ wstring & args,
-    map<wstring, wstring> const & applicationParameters,
+    std::wstring const & operation,
+    std::wstring const & outputDirectoryOrFile,
+    /* [in] */ std::wstring & args,
+    std::map<std::wstring, std::wstring> const & applicationParameters,
     /* [in][out] */ TimeSpan & timeout,
-    /* [out] */ wstring & tempWorkingDirectory,
-    /* [out] */ wstring & errorDetailsFile,
+    /* [out] */ std::wstring & tempWorkingDirectory,
+    /* [out] */ std::wstring & errorDetailsFile,
     /* [out] */ HandleUPtr & process,
     /* [out] */ pid_t & pid)
 {
@@ -3711,7 +3710,7 @@ ErrorCode ImageBuilderProxy::TryStartImageBuilderProcess(
     return ErrorCodeValue::NotImplemented;
 #endif
 
-    vector<wchar_t> envBlock(0);
+    std::vector<wchar_t> envBlock(0);
     auto error = ProcessUtility::CreateDefaultEnvironmentBlock(envBlock);
     if (!error.IsSuccess())
     {
@@ -3794,7 +3793,7 @@ ErrorCode ImageBuilderProxy::TryStartImageBuilderProcess(
         AddImageBuilderArgument(args, SFVolumeDiskServiceEnabled, L"false"); 
     }
 
-    SecureString secureArgs(move(args));
+    SecureString secureArgs(std::move(args));
     error = processes_.Start(secureArgs.GetPlaintext(), envBlock, process, pid);
     if (error.IsSuccess())
     {
@@ -3822,8 +3821,8 @@ ErrorCode ImageBuilderProxy::TryStartImageBuilderProcess(
 ErrorCode ImageBuilderProxy::FinishImageBuilderProcess(
     ErrorCode const & waitForProcessError,
     DWORD exitCode,
-    wstring const & tempWorkingDirectory,
-    wstring const & errorDetailsFile,
+    std::wstring const & tempWorkingDirectory,
+    std::wstring const & errorDetailsFile,
     HandleUPtr & process,
     pid_t pid)
 {
@@ -3864,12 +3863,12 @@ ErrorCode ImageBuilderProxy::FinishImageBuilderProcess(
     return error;
 }
 
-wstring ImageBuilderProxy::Test_GetImageBuilderTempWorkingDirectory()
+std::wstring ImageBuilderProxy::Test_GetImageBuilderTempWorkingDirectory()
 {
     return this->GetImageBuilderTempWorkingDirectory();
 }
 
-wstring ImageBuilderProxy::GetImageBuilderTempWorkingDirectory()
+std::wstring ImageBuilderProxy::GetImageBuilderTempWorkingDirectory()
 {
     return Path::Combine(
         workingDir_,
@@ -3880,26 +3879,26 @@ wstring ImageBuilderProxy::GetImageBuilderTempWorkingDirectory()
 
 ErrorCode ImageBuilderProxy::GetImageBuilderError(
     DWORD imageBuilderError,
-    wstring const & errorDetailsFile)
+    std::wstring const & errorDetailsFile)
 {
     auto error = ErrorCode::FromWin32Error(imageBuilderError);
 
     ErrorCodeValue::Enum errorValue = ErrorCodeValue::Success;
-    wstring errorStack;
+    std::wstring errorStack;
     if (!error.IsSuccess())
     {
         this->PerfCounters.RateOfImageBuilderFailures.Increment();
         if (File::Exists(errorDetailsFile))
         {
-            wstring details;
+            std::wstring details;
             auto innerError = ReadImageBuilderOutput(errorDetailsFile, details);
             if (innerError.IsSuccess() && !details.empty())
             {
-                wstring delimiter = L",";
-                size_t found = details.find(delimiter);
-                if (found != string::npos)
+                std::wstring delimiter = L",";
+                std::size_t found = details.find(delimiter);
+                if (found != std::string::npos)
                 {
-                    wstring errorCodeString = details.substr(0, found);
+                    std::wstring errorCodeString = details.substr(0, found);
                     errorStack = details.substr(found + 1);
                     int errorCodeInt;
                     StringUtility::TryFromWString<int>(errorCodeString, errorCodeInt);
@@ -3954,7 +3953,7 @@ ErrorCode ImageBuilderProxy::GetImageBuilderError(
             errorValue = ErrorCodeValue::ImageBuilderUnexpectedError;
         }
 
-        error = ErrorCode(errorValue, move(errorStack));
+        error = ErrorCode(errorValue, std::move(errorStack));
 
         CMEvents::Trace->ImageBuilderFailed(
                 this->NodeInstance,
@@ -3966,11 +3965,11 @@ ErrorCode ImageBuilderProxy::GetImageBuilderError(
 }
 
 ErrorCode ImageBuilderProxy::ReadApplicationTypeInfo(
-    wstring const & inputFile, 
+    std::wstring const & inputFile,
     /* [out] */ ServiceModelTypeName & typeNameResult,
     /* [out] */ ServiceModelVersion & typeVersionResult)
 {
-    wstring unparsed;
+    std::wstring unparsed;
     ErrorCode error = ReadImageBuilderOutput(inputFile, unparsed);
 
     if (error.IsSuccess())
@@ -3979,8 +3978,8 @@ ErrorCode ImageBuilderProxy::ReadApplicationTypeInfo(
             this->NodeInstance,
             unparsed);
 
-        vector<wstring> tokens;
-        StringUtility::Split<wstring>(unparsed, tokens, FabricVersion::Delimiter);
+        std::vector<std::wstring> tokens;
+        StringUtility::Split<std::wstring>(unparsed, tokens, FabricVersion::Delimiter);
 
         if (tokens.size() == 2)
         {
@@ -3993,7 +3992,7 @@ ErrorCode ImageBuilderProxy::ReadApplicationTypeInfo(
             
             WriteWarning(TraceComponent, "{0}", msg); 
 
-            error = ErrorCode(ErrorCodeValue::ImageBuilderValidationError, move(msg));
+            error = ErrorCode(ErrorCodeValue::ImageBuilderValidationError, std::move(msg));
         }
     }
 
@@ -4001,10 +4000,10 @@ ErrorCode ImageBuilderProxy::ReadApplicationTypeInfo(
 }
 
 ErrorCode ImageBuilderProxy::ReadFabricVersion(
-    wstring const & inputFile, 
+    std::wstring const & inputFile,
     /* [out] */ FabricVersion & fabricVersion)
 {
-    wstring unparsed;
+    std::wstring unparsed;
     ErrorCode error = ReadImageBuilderOutput(inputFile, unparsed);
 
     if (error.IsSuccess())
@@ -4016,8 +4015,8 @@ ErrorCode ImageBuilderProxy::ReadFabricVersion(
         // Don't skip empty tokens since we need to distinguish between
         // an unspecified code/config version (empty string before/after ":")
         //
-        vector<wstring> tokens;
-        StringUtility::Split<wstring>(unparsed, tokens, FabricVersion::Delimiter, false);
+        std::vector<std::wstring> tokens;
+        StringUtility::Split<std::wstring>(unparsed, tokens, FabricVersion::Delimiter, false);
 
         if (tokens.size() == 1)
         {
@@ -4048,8 +4047,8 @@ ErrorCode ImageBuilderProxy::ReadFabricVersion(
 }
 
 ErrorCode ImageBuilderProxy::ReadClusterManifestContents(
-    wstring const & inputDirectory,
-    /* [out] */ wstring & content)
+    std::wstring const & inputDirectory,
+    /* [out] */ std::wstring & content)
 {
     return XmlReader::ReadXmlFile(
         Path::Combine(inputDirectory, L"ClusterManifest.xml"),
@@ -4059,12 +4058,12 @@ ErrorCode ImageBuilderProxy::ReadClusterManifestContents(
 }
 
 ErrorCode ImageBuilderProxy::ReadFabricUpgradeResult(
-    wstring const & inputFile, 
+    std::wstring const & inputFile,
     /* [out] */ FabricVersion & currentVersionResult,
     /* [out] */ FabricVersion & targetVersionResult,
     /* [out] */ bool & isConfigOnlyResult)
 {
-    wstring unparsed;
+    std::wstring unparsed;
     ErrorCode error = ReadImageBuilderOutput(inputFile, unparsed);
 
     if (error.IsSuccess())
@@ -4076,8 +4075,8 @@ ErrorCode ImageBuilderProxy::ReadFabricUpgradeResult(
         // Result file will only exist after baseline upgrade has occurred.
         // Do not expect any unknown versions after that point.
         //
-        vector<wstring> tokens;
-        StringUtility::Split<wstring>(unparsed, tokens, FabricVersion::Delimiter, false);
+        std::vector<std::wstring> tokens;
+        StringUtility::Split<std::wstring>(unparsed, tokens, FabricVersion::Delimiter, false);
 
         if (tokens.size() == 5)
         {
@@ -4110,8 +4109,8 @@ ErrorCode ImageBuilderProxy::ReadFabricUpgradeResult(
 }
 
 ErrorCode ImageBuilderProxy::ReadImageBuilderOutput(
-    wstring const & inputFile,
-    /* [out] */ wstring & result,
+    std::wstring const & inputFile,
+    /* [out] */ std::wstring & result,
     /* [in] */ bool isBOMPresent)
 {
     File file;
@@ -4156,12 +4155,12 @@ ErrorCode ImageBuilderProxy::ReadImageBuilderOutput(
 
 ErrorCode ImageBuilderProxy::ReadFromFile(
     /* [in] */ File & file,
-    /* [out] */ wstring & result,
+    /* [out] */ std::wstring & result,
     /* [in] */ bool isBOMPresent)
 {
     int bytesRead = 0;
     int fileSize = static_cast<int>(file.size());
-    vector<::byte> buffer(fileSize);
+    std::vector<::byte> buffer(fileSize);
 
     if ((bytesRead = file.TryRead(reinterpret_cast<void*>(buffer.data()), fileSize)) > 0)
     {
@@ -4172,7 +4171,7 @@ ErrorCode ImageBuilderProxy::ReadFromFile(
         buffer.push_back(0);
         
         // if the caller indicated that BOM is present, skip byte-order mark
-        result = wstring(reinterpret_cast<wchar_t *>(&buffer[isBOMPresent ? 2 : 0]));
+        result = std::wstring(reinterpret_cast<wchar_t *>(&buffer[isBOMPresent ? 2 : 0]));
 
         return ErrorCodeValue::Success;
     }
@@ -4239,8 +4238,8 @@ ErrorCode ImageBuilderProxy::WriteToFile(
 }
 
 ErrorCode ImageBuilderProxy::WriteFilenameList(
-    wstring const & inputFile,
-    vector<wstring> const & filenameList)
+    std::wstring const & inputFile,
+    std::vector<std::wstring> const & filenameList)
 {
     auto openMode = File::Exists(inputFile) ? FileMode::Truncate : FileMode::OpenOrCreate;
 
@@ -4275,7 +4274,7 @@ ErrorCode ImageBuilderProxy::WriteFilenameList(
 
             for (auto it = filenameList.begin(); it != filenameList.end(); ++it)
             {
-                wstring const & buffer = *it;
+                std::wstring const & buffer = *it;
 
                 file.Write(&buffer[0], static_cast<int>(buffer.size() * sizeof(wchar_t)));
                 file.Write(&(*Newline)[0], static_cast<int>(Newline->size() * sizeof(wchar_t)));
@@ -4301,15 +4300,15 @@ ErrorCode ImageBuilderProxy::WriteFilenameList(
 }
 
 ErrorCode ImageBuilderProxy::DeleteFiles(
-    wstring const & inputFile,
-    vector<wstring> const & filepaths,
+    std::wstring const & inputFile,
+    std::vector<std::wstring> const & filepaths,
     TimeSpan const timeout)
 {
     ErrorCode error = this->WriteFilenameList(inputFile, filepaths);
 
     if (error.IsSuccess())
     {
-        wstring cmdLineArgs;
+        std::wstring cmdLineArgs;
         InitializeCommandLineArguments(cmdLineArgs);
         AddImageBuilderArgument(cmdLineArgs, Input, inputFile);
 
@@ -4331,8 +4330,8 @@ ErrorCode ImageBuilderProxy::DeleteFiles(
 
 AsyncOperationSPtr ImageBuilderProxy::BeginDeleteFiles(
     ActivityId const & activityId,
-    wstring const & inputFile,
-    vector<wstring> const & filepaths,
+    std::wstring const & inputFile,
+    std::vector<std::wstring> const & filepaths,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -4353,15 +4352,15 @@ ErrorCode ImageBuilderProxy::EndDeleteFiles(AsyncOperationSPtr const & operation
 }
 
 ErrorCode ImageBuilderProxy::ReadApplicationManifest(
-    wstring const & appManifestFile,
+    std::wstring const & appManifestFile,
     /* [out] */ ServiceModel::ApplicationManifestDescription & appManifestDescription)
 {
     return appManifestDescription.FromXml(appManifestFile);
 }
 
 ErrorCode ImageBuilderProxy::ReadApplicationManifestContent(
-    wstring const & appManifestFile,
-    /* [out] */ wstring & appManifestContent)
+    std::wstring const & appManifestFile,
+    /* [out] */ std::wstring & appManifestContent)
 {
     auto error = XmlReader::ReadXmlFile(
         appManifestFile,
@@ -4383,8 +4382,8 @@ ErrorCode ImageBuilderProxy::ReadApplicationManifestContent(
 }
 
 ErrorCode ImageBuilderProxy::ReadServiceManifestContent(
-    wstring const & serviceManifestFile,
-    /* [out] */ wstring & serviceManifestContent)
+    std::wstring const & serviceManifestFile,
+    /* [out] */ std::wstring & serviceManifestContent)
 {
    auto error = XmlReader::ReadXmlFile(
         serviceManifestFile,
@@ -4408,13 +4407,13 @@ template<typename LayoutSpecification>
 ErrorCode ImageBuilderProxy::ReadServiceManifests(
     ServiceModel::ApplicationManifestDescription const & appManifest,
     LayoutSpecification const & layout,
-    /* [out] */ vector<ServiceManifestDescription> & serviceManifestsResult)
+    /* [out] */ std::vector<ServiceManifestDescription> & serviceManifestsResult)
 {
-    vector<ServiceManifestDescription> serviceManifests;
+    std::vector<ServiceManifestDescription> serviceManifests;
 
     for (auto it = appManifest.ServiceManifestImports.begin(); it != appManifest.ServiceManifestImports.end(); ++it)
     {
-        wstring filename = GetServiceManifestFileName(layout, appManifest.Name, it->ServiceManifestRef.Name, it->ServiceManifestRef.Version);
+        std::wstring filename = GetServiceManifestFileName(layout, appManifest.Name, it->ServiceManifestRef.Name, it->ServiceManifestRef.Version);
 
         ServiceManifestDescription serviceManifest;
         auto error = serviceManifest.FromXml(filename);
@@ -4433,7 +4432,7 @@ ErrorCode ImageBuilderProxy::ReadServiceManifests(
 }
 
 ErrorCode ImageBuilderProxy::ReadApplication(
-    wstring const & appFile,
+    std::wstring const & appFile,
     /* [out] */ ServiceModel::ApplicationInstanceDescription & appDescription)
 {
     return appDescription.FromXml(appFile);
@@ -4442,9 +4441,9 @@ ErrorCode ImageBuilderProxy::ReadApplication(
 ErrorCode ImageBuilderProxy::ReadPackages(
     ServiceModel::ApplicationInstanceDescription const & appDescription,
     StoreLayoutSpecification const & layout,
-    /* [out] */ vector<ServicePackageDescription> & packagesResult)
+    /* [out] */ std::vector<ServicePackageDescription> & packagesResult)
 {
-    vector<ServicePackageDescription> packageDescriptionsTemp;
+    std::vector<ServicePackageDescription> packageDescriptionsTemp;
 
     for (auto iter = appDescription.ServicePackageReferences.begin();
         iter != appDescription.ServicePackageReferences.end();
@@ -4466,7 +4465,7 @@ ErrorCode ImageBuilderProxy::ReadPackages(
             return error;
         }
 
-        packageDescriptionsTemp.push_back(move(packageDescription));
+        packageDescriptionsTemp.push_back(std::move(packageDescription));
     }
 
     packagesResult.swap(packageDescriptionsTemp);
@@ -4478,12 +4477,12 @@ template<typename LayoutSpecification>
 ErrorCode ImageBuilderProxy::ParseApplicationManifest(
     ApplicationManifestDescription const & appManifest,
     LayoutSpecification const & layout,
-    /* [out] */ vector<ServiceModelServiceManifestDescription> & serviceManifestsResult)
+    /* [out] */ std::vector<ServiceModelServiceManifestDescription> & serviceManifestsResult)
 {
-    vector<ServiceModelServiceManifestDescription> serviceModelServiceManifests;
-    vector<ServiceManifestDescription> serviceManifests;
-    wstring serviceManifestContent;
-    wstring serviceManifestPath;
+    std::vector<ServiceModelServiceManifestDescription> serviceModelServiceManifests;
+    std::vector<ServiceManifestDescription> serviceManifests;
+    std::wstring serviceManifestContent;
+    std::wstring serviceManifestPath;
     ErrorCode error = ReadServiceManifests(appManifest, layout, serviceManifests);
     if (error.IsSuccess())
     {
@@ -4493,7 +4492,7 @@ ErrorCode ImageBuilderProxy::ParseApplicationManifest(
 
             for (auto it2 = it->ServiceTypeNames.begin(); it2 != it->ServiceTypeNames.end(); ++it2)
             {
-                if (it2->ServiceTypeName.size() > static_cast<size_t>(ManagementConfig::GetConfig().MaxServiceTypeNameLength))
+                if (it2->ServiceTypeName.size() > static_cast<std::size_t>(ManagementConfig::GetConfig().MaxServiceTypeNameLength))
                 {
                     WriteWarning(
                         TraceComponent, 
@@ -4525,7 +4524,7 @@ ErrorCode ImageBuilderProxy::ParseApplicationManifest(
 #endif
             }
 
-            manifestDescription.SetContent(move(serviceManifestContent));
+            manifestDescription.SetContent(std::move(serviceManifestContent));
 
             for (auto it2 = it->ServiceTypeNames.begin(); it2 != it->ServiceTypeNames.end(); ++it2)
             {
@@ -4567,11 +4566,11 @@ ErrorCode ImageBuilderProxy::ParseApplication(
     StoreLayoutSpecification const & layout,
     /* [out] */ DigestedApplicationDescription & applicationResult)
 {
-    vector<StoreDataServicePackage> packagesResult;
+    std::vector<StoreDataServicePackage> packagesResult;
     DigestedApplicationDescription::CodePackageDescriptionMap codePackagesResult;
-    map<ServiceModelTypeName, ServiceTypeDescription> typeDescriptions;
-    map<ServicePackageIdentifier, ServicePackageResourceGovernanceDescription> servicePackageRGResult;
-    vector<wstring> networksResult;
+    std::map<ServiceModelTypeName, ServiceTypeDescription> typeDescriptions;
+    std::map<ServicePackageIdentifier, ServicePackageResourceGovernanceDescription> servicePackageRGResult;
+    std::vector<std::wstring> networksResult;
 
     ErrorCode error = ParseServicePackages(
         appName, 
@@ -4583,13 +4582,13 @@ ErrorCode ImageBuilderProxy::ParseApplication(
         /*out*/ servicePackageRGResult,
         /*out*/ networksResult);
 
-    vector<StoreDataServiceTemplate> templatesResult;
+    std::vector<StoreDataServiceTemplate> templatesResult;
     if (error.IsSuccess())
     {
         error = ParseServiceTemplates(appName, appDescription, typeDescriptions, /*out*/ templatesResult);
     } 
 
-    vector<Naming::PartitionedServiceDescriptor> defaultServicesResult;
+    std::vector<Naming::PartitionedServiceDescriptor> defaultServicesResult;
     if (error.IsSuccess())
     {
         error = ParseDefaultServices(appName, appDescription, typeDescriptions, /*out*/ defaultServicesResult);
@@ -4614,20 +4613,20 @@ ErrorCode ImageBuilderProxy::ParseServicePackages(
     NamingUri const & appName,
     ServiceModel::ApplicationInstanceDescription const & appDescription,
     StoreLayoutSpecification const & layout,
-    /* [out] */ vector<StoreDataServicePackage> & packagesResult,
+    /* [out] */ std::vector<StoreDataServicePackage> & packagesResult,
     /* [out] */ DigestedApplicationDescription::CodePackageDescriptionMap & codePackagesResult,
-    /* [out] */ map<ServiceModelTypeName, ServiceModel::ServiceTypeDescription> & typeDescriptionsResult,
+    /* [out] */ std::map<ServiceModelTypeName, ServiceModel::ServiceTypeDescription> & typeDescriptionsResult,
     /* [out] */ ServiceModel::ServicePackageResourceGovernanceMap & servicePackageRGResult,
-    /* [out] */ vector<wstring> & networksResult)
+    /* [out] */ std::vector<std::wstring> & networksResult)
 {
-    vector<StoreDataServicePackage> tempPackagesResult;
+    std::vector<StoreDataServicePackage> tempPackagesResult;
     DigestedApplicationDescription::CodePackageDescriptionMap tempCodePackagesResult;
-    map<ServiceModelTypeName, ServiceTypeDescription> tempTypeDescriptions;
-    map<ServicePackageIdentifier, ServicePackageResourceGovernanceDescription> tempServicePackageRGDescriptions;
-    set<wstring> tempNetworkSet;
-    vector<wstring> tempNetworksResult;
+    std::map<ServiceModelTypeName, ServiceTypeDescription> tempTypeDescriptions;
+    std::map<ServicePackageIdentifier, ServicePackageResourceGovernanceDescription> tempServicePackageRGDescriptions;
+    std::set<std::wstring> tempNetworkSet;
+    std::vector<std::wstring> tempNetworksResult;
 
-    vector<ServicePackageDescription> packageDescriptions;
+    std::vector<ServicePackageDescription> packageDescriptions;
     ErrorCode error = ReadPackages(appDescription, layout, /*out*/ packageDescriptions);
 
     if (error.IsSuccess())
@@ -4637,7 +4636,7 @@ ErrorCode ImageBuilderProxy::ParseServicePackages(
             ++iter)
         {
             ServicePackageDescription const & packageDescription = *iter;
-            tempServicePackageRGDescriptions.insert(make_pair(ServicePackageIdentifier(appDescription.ApplicationId, packageDescription.PackageName), packageDescription.ResourceGovernanceDescription));
+            tempServicePackageRGDescriptions.insert(std::make_pair(ServicePackageIdentifier(appDescription.ApplicationId, packageDescription.PackageName), packageDescription.ResourceGovernanceDescription));
 
             for (auto iter2 = packageDescription.DigestedServiceTypes.ServiceTypes.begin();
                 iter2 != packageDescription.DigestedServiceTypes.ServiceTypes.end();
@@ -4688,12 +4687,12 @@ ErrorCode ImageBuilderProxy::ParseServicePackages(
 ErrorCode ImageBuilderProxy::ParseServiceTemplates(
     NamingUri const & appName,
     ServiceModel::ApplicationInstanceDescription const & appDescription,
-    map<ServiceModelTypeName, ServiceModel::ServiceTypeDescription> const & typeDescriptions,
-    /* [out] */ vector<StoreDataServiceTemplate> & templatesResult)
+    std::map<ServiceModelTypeName, ServiceModel::ServiceTypeDescription> const & typeDescriptions,
+    /* [out] */ std::vector<StoreDataServiceTemplate> & templatesResult)
 {
     ErrorCode error(ErrorCodeValue::Success);
 
-    vector<StoreDataServiceTemplate> tempTemplatesResult;
+    std::vector<StoreDataServiceTemplate> tempTemplatesResult;
 
     for (auto iter = appDescription.ServiceTemplates.begin();
         iter != appDescription.ServiceTemplates.end();
@@ -4718,15 +4717,15 @@ ErrorCode ImageBuilderProxy::ParseServiceTemplates(
 
         ServiceTypeDescription const & typeDescription = iter2->second;
 
-        vector<Reliability::ServiceCorrelationDescription> correlations;
+        std::vector<Reliability::ServiceCorrelationDescription> correlations;
         for (auto iterCorr = description.ServiceCorrelations.begin(); iterCorr != description.ServiceCorrelations.end(); ++iterCorr)
         {
             correlations.push_back(Reliability::ServiceCorrelationDescription(iterCorr->ServiceName, ServiceCorrelationScheme::ToPublicApi(iterCorr->Scheme)));
         }
 
-        vector<ServiceLoadMetricDescription> const & sourceLoadMetric = description.LoadMetrics.size() > 0 ? description.LoadMetrics : typeDescription.LoadMetrics;
+        std::vector<ServiceLoadMetricDescription> const & sourceLoadMetric = description.LoadMetrics.size() > 0 ? description.LoadMetrics : typeDescription.LoadMetrics;
 
-        vector<Reliability::ServiceLoadMetricDescription> loadMetrics;
+        std::vector<Reliability::ServiceLoadMetricDescription> loadMetrics;
         for (auto iter3 = sourceLoadMetric.begin(); iter3 != sourceLoadMetric.end(); ++iter3)
         {
             loadMetrics.push_back(Reliability::ServiceLoadMetricDescription(
@@ -4736,9 +4735,9 @@ ErrorCode ImageBuilderProxy::ParseServiceTemplates(
                 iter3->SecondaryDefaultLoad));
         }
 
-        wstring placementConstraints = description.IsPlacementConstraintsSpecified ? description.PlacementConstraints : typeDescription.PlacementConstraints;
+        std::wstring placementConstraints = description.IsPlacementConstraintsSpecified ? description.PlacementConstraints : typeDescription.PlacementConstraints;
 
-        vector<ServicePlacementPolicyDescription> const & placementPolicies = 
+        std::vector<ServicePlacementPolicyDescription> const & placementPolicies =
             description.ServicePlacementPolicies.size() > 0 ? description.ServicePlacementPolicies : typeDescription.ServicePlacementPolicies;
 
         FABRIC_MOVE_COST defaultMoveCost = description.IsDefaultMoveCostSpecified ? static_cast<FABRIC_MOVE_COST>(description.DefaultMoveCost) : FABRIC_MOVE_COST_LOW;
@@ -4764,7 +4763,7 @@ ErrorCode ImageBuilderProxy::ParseServiceTemplates(
             0, // scaleout count
             loadMetrics,
             defaultMoveCost, // default move cost
-            vector<::byte>(), // initialization data,
+            std::vector<::byte>(), // initialization data,
             appName.ToString(),
             placementPolicies,
             ServicePackageActivationMode::SharedProcess,
@@ -4832,7 +4831,7 @@ ErrorCode ImageBuilderProxy::ParseServiceTemplates(
             ServiceModelApplicationId(appDescription.ApplicationId),
             appName,
             serviceTypeName,
-            move(partitionedDescriptor));
+            std::move(partitionedDescriptor));
 
         tempTemplatesResult.push_back(serviceTemplate);
     }
@@ -4883,7 +4882,7 @@ ErrorCode ImageBuilderProxy::ParseServiceGroupTemplate(
         }
     }
 
-    vector<::byte> serializedInitializationData;
+    std::vector<::byte> serializedInitializationData;
     ErrorCode errorCode = Common::FabricSerializer::Serialize(&cServiceGroupDescription, serializedInitializationData);
     if (!errorCode.IsSuccess())
     {
@@ -4893,7 +4892,7 @@ ErrorCode ImageBuilderProxy::ParseServiceGroupTemplate(
 
         return errorCode;
     }
-    serviceDescription.put_InitializationData(move(serializedInitializationData));
+    serviceDescription.put_InitializationData(std::move(serializedInitializationData));
 
     return errorCode;
 }
@@ -4901,12 +4900,12 @@ ErrorCode ImageBuilderProxy::ParseServiceGroupTemplate(
 ErrorCode ImageBuilderProxy::ParseDefaultServices(
     NamingUri const & appName,
     ServiceModel::ApplicationInstanceDescription const & appDescription,
-    map<ServiceModelTypeName, ServiceModel::ServiceTypeDescription> const & typeDescriptions,
-    /* [out] */ vector<Naming::PartitionedServiceDescriptor> & defaultServicesResult)
+    std::map<ServiceModelTypeName, ServiceModel::ServiceTypeDescription> const & typeDescriptions,
+    /* [out] */ std::vector<Naming::PartitionedServiceDescriptor> & defaultServicesResult)
 {
     ErrorCode error(ErrorCodeValue::Success);
 
-    vector<Naming::PartitionedServiceDescriptor> tempDefaultServicesResult;
+    std::vector<Naming::PartitionedServiceDescriptor> tempDefaultServicesResult;
 
     for (auto iter = appDescription.DefaultServices.begin();
         iter != appDescription.DefaultServices.end();
@@ -4977,15 +4976,15 @@ ErrorCode ImageBuilderProxy::ParseDefaultServices(
 
         ServiceTypeDescription const & typeDescription = iter2->second;
 
-        vector<Reliability::ServiceCorrelationDescription> correlations;
+        std::vector<Reliability::ServiceCorrelationDescription> correlations;
         for (auto iterCorr = description.ServiceCorrelations.begin(); iterCorr != description.ServiceCorrelations.end(); ++iterCorr)
         {
             correlations.push_back(Reliability::ServiceCorrelationDescription(iterCorr->ServiceName, ServiceCorrelationScheme::ToPublicApi(iterCorr->Scheme)));
         }
 
-        vector<::byte> initializationData;
+        std::vector<::byte> initializationData;
 
-        vector<ServiceLoadMetricDescription> memberLoadMetrics;
+        std::vector<ServiceLoadMetricDescription> memberLoadMetrics;
         
         if (description.IsServiceGroup)
         {
@@ -5002,12 +5001,12 @@ ErrorCode ImageBuilderProxy::ParseDefaultServices(
             }
         }
 
-        vector<ServiceLoadMetricDescription> const & sourceLoadMetric = 
+        std::vector<ServiceLoadMetricDescription> const & sourceLoadMetric =
             description.LoadMetrics.size() > 0 ? description.LoadMetrics : // service metrics take precedence over
             (memberLoadMetrics.size() > 0 ? memberLoadMetrics :            // member metrics take precedence over
             typeDescription.LoadMetrics);                                  // service type metrics
 
-        vector<Reliability::ServiceLoadMetricDescription> loadMetrics;   
+        std::vector<Reliability::ServiceLoadMetricDescription> loadMetrics;
 
         for (auto iter3 = sourceLoadMetric.begin(); iter3 != sourceLoadMetric.end(); ++iter3)
         {
@@ -5018,9 +5017,9 @@ ErrorCode ImageBuilderProxy::ParseDefaultServices(
                 iter3->SecondaryDefaultLoad));
         }
         
-        wstring placementConstraints = description.IsPlacementConstraintsSpecified ? description.PlacementConstraints : typeDescription.PlacementConstraints;
+        std::wstring placementConstraints = description.IsPlacementConstraintsSpecified ? description.PlacementConstraints : typeDescription.PlacementConstraints;
 
-        vector<ServicePlacementPolicyDescription> const & placementPolicies = 
+        std::vector<ServicePlacementPolicyDescription> const & placementPolicies =
             description.ServicePlacementPolicies.size() > 0 ? description.ServicePlacementPolicies : typeDescription.ServicePlacementPolicies;
 
         // (RDBug 3274985 - application upgrade will check this value for default services so we have to keep it as it was prior to 3.1 - zero, unless user specified it).
@@ -5110,7 +5109,7 @@ ErrorCode ImageBuilderProxy::ParseDefaultServices(
             NodeTraceComponent::TraceId,
             partitionedDescriptor);
 
-        tempDefaultServicesResult.push_back(move(partitionedDescriptor));        
+        tempDefaultServicesResult.push_back(std::move(partitionedDescriptor));
     }
 
     if (error.IsSuccess())
@@ -5125,14 +5124,14 @@ ErrorCode ImageBuilderProxy::ParseDefaultServiceGroup(
     /* [in] */ ServiceModel::ServiceTypeDescription const & typeDescription,
     /* [in] */ ServiceModel::ApplicationServiceDescription const & serviceDescription,
     /* [in] */ Common::NamingUri const & serviceName,
-    /* [out] */ vector<ServiceModel::ServiceLoadMetricDescription> & memberLoadMetrics,
-    /* [out] */ vector<::byte> & initData)
+    /* [out] */ std::vector<ServiceModel::ServiceLoadMetricDescription> & memberLoadMetrics,
+    /* [out] */ std::vector<::byte> & initData)
 {
     CServiceGroupDescription serviceGroupDescription;
     serviceGroupDescription.HasPersistedState = typeDescription.HasPersistedState;
 
-    map<wstring, ServiceLoadMetricDescription> memberMetricMap;
-    for (auto member = begin(serviceDescription.ServiceGroupMembers); member != end(serviceDescription.ServiceGroupMembers); ++member)
+    std::map<std::wstring, ServiceLoadMetricDescription> memberMetricMap;
+    for (auto member = std::begin(serviceDescription.ServiceGroupMembers); member != std::end(serviceDescription.ServiceGroupMembers); ++member)
     {
         CServiceGroupMemberDescription serviceGroupMemberDescription;
         serviceGroupMemberDescription.ServiceType = member->ServiceTypeName;
@@ -5159,10 +5158,10 @@ ErrorCode ImageBuilderProxy::ParseDefaultServiceGroup(
         serviceGroupMemberDescription.ServiceName = memberName.ToString();
 
         // aggregate service member load metrics
-        for (auto metric = begin(member->LoadMetrics); metric != end(member->LoadMetrics); ++metric)
+        for (auto metric = std::begin(member->LoadMetrics); metric != std::end(member->LoadMetrics); ++metric)
         {
             auto hasMemberMetric = memberMetricMap.find(metric->Name);
-            if (hasMemberMetric != end(memberMetricMap))
+            if (hasMemberMetric != std::end(memberMetricMap))
             {
                 if ((hasMemberMetric->second.PrimaryDefaultLoad > ~(metric->PrimaryDefaultLoad)) ||
                     (hasMemberMetric->second.SecondaryDefaultLoad > ~(metric->SecondaryDefaultLoad)))
@@ -5179,11 +5178,11 @@ ErrorCode ImageBuilderProxy::ParseDefaultServiceGroup(
 
                 hasMemberMetric->second.PrimaryDefaultLoad += metric->PrimaryDefaultLoad;
                 hasMemberMetric->second.SecondaryDefaultLoad += metric->SecondaryDefaultLoad;
-                hasMemberMetric->second.Weight = max(hasMemberMetric->second.Weight, metric->Weight);
+                hasMemberMetric->second.Weight = std::max(hasMemberMetric->second.Weight, metric->Weight);
             }
             else
             {
-                memberMetricMap.insert(make_pair(metric->Name, *metric));
+                memberMetricMap.insert(std::make_pair(metric->Name, *metric));
             }
 
             CServiceGroupMemberLoadMetricDescription serviceGroupMemberLoadMetricDescription;
@@ -5193,17 +5192,17 @@ ErrorCode ImageBuilderProxy::ParseDefaultServiceGroup(
             serviceGroupMemberLoadMetricDescription.PrimaryDefaultLoad = metric->PrimaryDefaultLoad;
             serviceGroupMemberLoadMetricDescription.SecondaryDefaultLoad = metric->SecondaryDefaultLoad;
 
-            serviceGroupMemberDescription.Metrics.push_back(move(serviceGroupMemberLoadMetricDescription));
+            serviceGroupMemberDescription.Metrics.push_back(std::move(serviceGroupMemberLoadMetricDescription));
         }
 
         // add member to service group description
-        serviceGroupDescription.ServiceGroupMemberData.push_back(move(serviceGroupMemberDescription));
+        serviceGroupDescription.ServiceGroupMemberData.push_back(std::move(serviceGroupMemberDescription));
     }
 
     // copy the aggregated load metrics
-    for (auto namedMetric = begin(memberMetricMap); namedMetric != end(memberMetricMap); ++namedMetric)
+    for (auto namedMetric = std::begin(memberMetricMap); namedMetric != std::end(memberMetricMap); ++namedMetric)
     {
-        memberLoadMetrics.push_back(move(namedMetric->second));
+        memberLoadMetrics.push_back(std::move(namedMetric->second));
     }
 
     // the service group description becomes the init data of the service
@@ -5211,8 +5210,8 @@ ErrorCode ImageBuilderProxy::ParseDefaultServiceGroup(
 }
 
 ErrorCode ImageBuilderProxy::ParseFabricVersion(
-    wstring const & code, 
-    wstring const & config,
+    std::wstring const & code,
+    std::wstring const & config,
     /* [out] */ FabricVersion & result)
 {
     ErrorCode error(ErrorCodeValue::Success);
@@ -5245,7 +5244,7 @@ std::wstring ImageBuilderProxy::GetOutputDirectoryPath(Common::ActivityId const 
     return Path::Combine(appTypeOutputBaseDirectory_, activityId.Guid.ToString());
 }
 
-ErrorCode ImageBuilderProxy::CreateOutputDirectory(wstring const & directory)
+ErrorCode ImageBuilderProxy::CreateOutputDirectory(std::wstring const & directory)
 {
     if (Directory::Exists(directory))
     {
@@ -5272,7 +5271,7 @@ ErrorCode ImageBuilderProxy::CreateOutputDirectory(wstring const & directory)
     return error;
 }
 
-void ImageBuilderProxy::DeleteDirectory(wstring const & directory)
+void ImageBuilderProxy::DeleteDirectory(std::wstring const & directory)
 {
     if (!Directory::Exists(directory))
     {
@@ -5298,12 +5297,12 @@ void ImageBuilderProxy::DeleteDirectory(wstring const & directory)
     }
 }
 
-void ImageBuilderProxy::Test_DeleteOrArchiveDirectory(wstring const & directory, ErrorCode const & error)
+void ImageBuilderProxy::Test_DeleteOrArchiveDirectory(std::wstring const & directory, ErrorCode const & error)
 {
     this->DeleteOrArchiveDirectory(directory, error);
 }
 
-void ImageBuilderProxy::DeleteOrArchiveDirectory(wstring const & directory, ErrorCode const & error)
+void ImageBuilderProxy::DeleteOrArchiveDirectory(std::wstring const & directory, ErrorCode const & error)
 {
     bool shouldArchive = error.IsError(ErrorCodeValue::ImageBuilderValidationError);
     bool archiveEnabled = !ManagementConfig::GetConfig().DisableImageBuilderDirectoryArchives;
@@ -5381,22 +5380,22 @@ std::int64_t ImageBuilderProxy::HandleToInt(HANDLE handle)
     return reinterpret_cast<std::int64_t>(handle);
 }
 
-wstring ImageBuilderProxy::GetServiceManifestFileName(
+std::wstring ImageBuilderProxy::GetServiceManifestFileName(
     BuildLayoutSpecification const &layout,
-    wstring const &appTypeName,
-    wstring const &serviceManName,
-    wstring const &serviceManVersion)
+    std::wstring const &appTypeName,
+    std::wstring const &serviceManName,
+    std::wstring const &serviceManVersion)
 {
     (void)appTypeName;
     (void)serviceManVersion;
     return layout.GetServiceManifestFile(serviceManName);
 }
 
-wstring ImageBuilderProxy::GetServiceManifestFileName(
+std::wstring ImageBuilderProxy::GetServiceManifestFileName(
     StoreLayoutSpecification const &layout,
-    wstring const &appTypeName,
-    wstring const &serviceManName,
-    wstring const &serviceManVersion)
+    std::wstring const &appTypeName,
+    std::wstring const &serviceManName,
+    std::wstring const &serviceManVersion)
 {
     return layout.GetServiceManifestFile(appTypeName, serviceManName, serviceManVersion);
 }

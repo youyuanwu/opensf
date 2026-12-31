@@ -7,7 +7,6 @@ import std;
 import opensf.common.formatting;
 import opensf.servicemodel.storage;
 
-using namespace std;
 using namespace Common;
 using namespace Management::FileStoreService;
 
@@ -42,7 +41,7 @@ UploadSession& UploadSession::operator = (UploadSession && other)
 {
     if (this != &other)
     {
-        this->uploadSessions_ = move(other.uploadSessions_);
+        this->uploadSessions_ = std::move(other.uploadSessions_);
     }
 
     return *this;

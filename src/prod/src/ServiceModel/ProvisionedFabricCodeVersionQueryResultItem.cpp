@@ -10,7 +10,6 @@ import opensf.common.formatting;
 import opensf.fabrictypes;
 import opensf.servicemodel.queryresults;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -19,7 +18,7 @@ ProvisionedFabricCodeVersionQueryResultItem::ProvisionedFabricCodeVersionQueryRe
 {
 }
 
-ProvisionedFabricCodeVersionQueryResultItem::ProvisionedFabricCodeVersionQueryResultItem(wstring const & codeVersion)
+ProvisionedFabricCodeVersionQueryResultItem::ProvisionedFabricCodeVersionQueryResultItem(std::wstring const & codeVersion)
     : codeVersion_(codeVersion)
 {
 }
@@ -36,7 +35,7 @@ void ProvisionedFabricCodeVersionQueryResultItem::WriteTo(TextWriter& w, FormatO
     w.Write(ToString());
 }
 
-wstring ProvisionedFabricCodeVersionQueryResultItem::ToString() const
+std::wstring ProvisionedFabricCodeVersionQueryResultItem::ToString() const
 {
     return wformatString("CodeVersion = '{0}'", codeVersion_); 
 }

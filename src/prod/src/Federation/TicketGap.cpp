@@ -12,7 +12,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Federation;
 
 TicketGap::TicketGap(NodeIdRange const & range, TimeRange const & interval)

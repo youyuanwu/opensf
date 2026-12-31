@@ -3,12 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 import std;
 import opensf.common.formatting;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -17,14 +15,14 @@ ServiceTypeRegistrationSPtr ServiceTypeRegistration::Test_Create(
     ServiceModel::ServiceTypeIdentifier const& serviceTypeId,
     ServiceModel::ServicePackageVersionInstance const & packageVersionInstance,
     ServiceModel::ServicePackageActivationContext const & activationContext,
-	wstring const & servicePackagePublicActivationId,
+	std::wstring const & servicePackagePublicActivationId,
     std::wstring const & hostId,
     std::wstring const & runtimeId,
     std::wstring const & codePackageName,
     std::int64_t servicePackageInstanceId,
     std::uint32_t pid)
 {
-    return make_shared<ServiceTypeRegistration>(
+    return std::make_shared<ServiceTypeRegistration>(
         serviceTypeId,
         packageVersionInstance,
         activationContext,
@@ -40,7 +38,7 @@ ServiceTypeRegistration::ServiceTypeRegistration(
     ServiceModel::ServiceTypeIdentifier const& serviceTypeId,
     ServiceModel::ServicePackageVersionInstance const & packageVersionInstance,
     ServiceModel::ServicePackageActivationContext const & activationContext,
-	wstring const & servicePackagePublicActivationId,
+	std::wstring const & servicePackagePublicActivationId,
     std::wstring const & hostId,
     std::uint32_t hostProcessId,
     std::wstring const & runtimeId,
@@ -76,12 +74,12 @@ ServicePackageVersionInstance const & ServiceTypeRegistration::get_ServicePackag
     return versionedServiceTypeId_.servicePackageVersionInstance;
 }
 
-wstring const & ServiceTypeRegistration::get_RuntimeId() const 
+std::wstring const & ServiceTypeRegistration::get_RuntimeId() const
 { 
     return runtimeId_;
 }
 
-wstring const & ServiceTypeRegistration::get_HostId() const 
+std::wstring const & ServiceTypeRegistration::get_HostId() const
 { 
     return hostId_;
 }
@@ -96,12 +94,12 @@ std::int64_t const & ServiceTypeRegistration::get_ServicePackageInstanceId() con
     return servicePackageInstanceId_;
 }
 
-wstring const & ServiceTypeRegistration::get_CodePackageName() const
+std::wstring const & ServiceTypeRegistration::get_CodePackageName() const
 {
     return codePackageName_;
 }
 
-wstring const & ServiceTypeRegistration::get_ServicePackagePublicActivationId() const
+std::wstring const & ServiceTypeRegistration::get_ServicePackagePublicActivationId() const
 {
 	return servicePackagePublicActivationId_;
 }

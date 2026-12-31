@@ -6,6 +6,7 @@
 #include "Test.Utility.ContextTypes.h"
 #include "Test.Utility.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -16,7 +17,6 @@ using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
 using namespace Common;
-using namespace std;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 
 class TestBackgroundWorkManagerWithRetry
@@ -27,7 +27,7 @@ protected:
     ~TestBackgroundWorkManagerWithRetry() { expect(TestCleanup()) << fatal; }
     bool TestCleanup();
 
-    unique_ptr<BackgroundWorkManagerWithRetry> bgmr_;
+    std::unique_ptr<BackgroundWorkManagerWithRetry> bgmr_;
     UnitTestContextUPtr utContext_;
 
     int workFunctionCount_;
@@ -51,7 +51,7 @@ bool TestBackgroundWorkManagerWithRetry::TestSetup()
     workFunctionCount_ = 0;
 
     IThreadpoolUPtr threadpoolStub(new MyThreadpoolStub(utContext_->RA));
-    utContext_->UpdateThreadpool(move(threadpoolStub));
+    utContext_->UpdateThreadpool(std::move(threadpoolStub));
 
     utContext_->Config.MinimumIntervalBetweenPeriodicStateCleanup = TimeSpan::Zero;
 
@@ -60,10 +60,10 @@ bool TestBackgroundWorkManagerWithRetry::TestSetup()
 	// and cancel the timer before it fires
 	utContext_->Config.FMMessageRetryInterval = TimeSpan::FromMilliseconds(1000);
 
-    bgmr_ = make_unique<BackgroundWorkManagerWithRetry>(
+    bgmr_ = std::make_unique<BackgroundWorkManagerWithRetry>(
 		L"id",
 		L"aidprefix",
-        [this](wstring const &, ReconfigurationAgent&, BackgroundWorkManagerWithRetry&)
+        [this](std::wstring const &, ReconfigurationAgent&, BackgroundWorkManagerWithRetry&)
         {
             workFunctionCount_++;
         },

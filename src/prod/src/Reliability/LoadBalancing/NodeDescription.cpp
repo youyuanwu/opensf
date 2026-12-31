@@ -11,31 +11,30 @@ import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.loadbalancing.descriptions;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
-GlobalWString const NodeDescription::FormatHeader = make_global<wstring>(L"NodeId:NodeInstance (NodeProperties) FaultDomainId UpgradeDomainId State DeactivationIntent DeactivationStatus CapacityRatios Capacities");
+GlobalWString const NodeDescription::FormatHeader = make_global<std::wstring>(L"NodeId:NodeInstance (NodeProperties) FaultDomainId UpgradeDomainId State DeactivationIntent DeactivationStatus CapacityRatios Capacities");
 
 NodeDescription::NodeDescription(
     Federation::NodeInstance nodeInstance, 
     bool isUp, 
     Reliability::NodeDeactivationIntent::Enum deactivationIntent,
     Reliability::NodeDeactivationStatus::Enum deactivationStatus,
-    map<wstring, wstring> && nodeProperties,
+    std::map<std::wstring, std::wstring> && nodeProperties,
     DomainId && faultDomainId,
-    wstring && upgradeDomainId,
-    map<wstring, unsigned int> && capacityRatios,
-    map<wstring, unsigned int> && capacities)
+    std::wstring && upgradeDomainId,
+    std::map<std::wstring, unsigned int> && capacityRatios,
+    std::map<std::wstring, unsigned int> && capacities)
     : nodeInstance_(nodeInstance), 
     isUp_(isUp), 
     deactivationIntent_(deactivationIntent),
     deactivationStatus_(deactivationStatus),
-    nodeProperties_(move(nodeProperties)),
-    faultDomainId_(move(faultDomainId)),
-    upgradeDomainId_(move(upgradeDomainId)),
-    capacityRatios_(move(capacityRatios)),
-    capacities_(move(capacities)),
+    nodeProperties_(std::move(nodeProperties)),
+    faultDomainId_(std::move(faultDomainId)),
+    upgradeDomainId_(std::move(upgradeDomainId)),
+    capacityRatios_(std::move(capacityRatios)),
+    capacities_(std::move(capacities)),
     nodeIndex_(UINT64_MAX)
 {
     if (faultDomainId_.empty())
@@ -54,11 +53,11 @@ NodeDescription::NodeDescription(NodeDescription && other)
     isUp_(other.isUp_),
     deactivationIntent_(other.deactivationIntent_),
     deactivationStatus_(other.deactivationStatus_),
-    nodeProperties_(move(other.nodeProperties_)),
-    faultDomainId_(move(other.faultDomainId_)),
-    upgradeDomainId_(move(other.upgradeDomainId_)),
-    capacityRatios_(move(other.capacityRatios_)),
-    capacities_(move(other.capacities_)),
+    nodeProperties_(std::move(other.nodeProperties_)),
+    faultDomainId_(std::move(other.faultDomainId_)),
+    upgradeDomainId_(std::move(other.upgradeDomainId_)),
+    capacityRatios_(std::move(other.capacityRatios_)),
+    capacities_(std::move(other.capacities_)),
     nodeIndex_(other.nodeIndex_)
 {
 }
@@ -85,11 +84,11 @@ NodeDescription & NodeDescription::operator = (NodeDescription && other)
         isUp_ = other.isUp_;
         deactivationIntent_ = other.deactivationIntent_;
         deactivationStatus_ = other.deactivationStatus_;
-        nodeProperties_ = move(other.nodeProperties_);
-        faultDomainId_ = move(other.faultDomainId_);
-        upgradeDomainId_ = move(other.upgradeDomainId_);
-        capacityRatios_ = move(other.capacityRatios_);
-        capacities_ = move(other.capacities_);
+        nodeProperties_ = std::move(other.nodeProperties_);
+        faultDomainId_ = std::move(other.faultDomainId_);
+        upgradeDomainId_ = std::move(other.upgradeDomainId_);
+        capacityRatios_ = std::move(other.capacityRatios_);
+        capacities_ = std::move(other.capacities_);
         nodeIndex_ = other.nodeIndex_;
     }
 

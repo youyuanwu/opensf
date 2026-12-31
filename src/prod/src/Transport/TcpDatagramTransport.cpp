@@ -3,9 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/ThreadRandom.h"
 #include "Transport/ComponentImports.h"
 #include "Common/PerformanceCounter.h"
-#include "Common/ThreadRandom.h"
 #include "Common/Stopwatch.h"
 #include "Transport/ConnectionTypes.h"
 #include "Transport/TcpTransportTypes.h"
@@ -24,7 +24,6 @@ import opensf.win32.errors;
 
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
 atomic_uint64  TcpDatagramTransport::objCount_(0);
 
@@ -33,7 +32,7 @@ bool TcpDatagramTransport::Test_ReceiveMissingDetected = false;
 
 namespace
 {
-    wstring CreateTraceId(TcpDatagramTransport const* ptr, wstring const & id)
+    std::wstring CreateTraceId(TcpDatagramTransport const* ptr, std::wstring const & id)
     {
         return
             id.empty()?
@@ -111,10 +110,10 @@ void TcpDatagramTransport::Initialize()
 #endif
 }
 
-void TcpDatagramTransport::SetBufferFactory(unique_ptr<IBufferFactory> && bufferFactory)
+void TcpDatagramTransport::SetBufferFactory(std::unique_ptr<IBufferFactory> && bufferFactory)
 {
     WriteInfo(Constants::TcpTrace, traceId_, "setting buffer factory to {0}", typeid(*bufferFactory).name());
-    bufferFactory_ = move(bufferFactory);
+    bufferFactory_ = std::move(bufferFactory);
 }
 
 #ifdef PLATFORM_UNIX
@@ -139,7 +138,7 @@ PerfCountersSPtr const & TcpDatagramTransport::PerfCounters() const
 
 IListenSocket::SPtr TcpDatagramTransport::CreateListenSocket(Endpoint const& endpoint)
 {
-    return make_shared<ListenSocket>(
+    return std::make_shared<ListenSocket>(
         endpoint,
         // LINUXTODO, consider capturing weak ptr
         [this](IListenSocket & ls, ErrorCode const & result) { AcceptComplete(ls, result); },
@@ -159,13 +158,13 @@ void TcpDatagramTransport::SetInstance(std::uint64_t instance)
     instance_ = instance;
 
     // Clean up all existing connections since we probably have sent out old instance for them
-    vector<NamedSendTargetPair> namedSendTargets;
-    vector<AnonymousSendTargetPair> anonymousSendTargets;
+    std::vector<NamedSendTargetPair> namedSendTargets;
+    std::vector<AnonymousSendTargetPair> anonymousSendTargets;
     {
         AcquireWriteLock grab(lock_);
 
-        namedSendTargets = vector<NamedSendTargetPair>(namedSendTargets_.begin(), namedSendTargets_.end());
-        anonymousSendTargets = vector<AnonymousSendTargetPair>(anonymousSendTargets_.begin(), anonymousSendTargets_.end());
+        namedSendTargets = std::vector<NamedSendTargetPair>(namedSendTargets_.begin(), namedSendTargets_.end());
+        anonymousSendTargets = std::vector<AnonymousSendTargetPair>(anonymousSendTargets_.begin(), anonymousSendTargets_.end());
     }
 
     for (auto entry = namedSendTargets.begin(); entry < namedSendTargets.end(); ++ entry)
@@ -220,7 +219,7 @@ void TcpDatagramTransport::SetMessageHandler_CallerHoldingLock(MessageHandler co
     ASSERT_IF(stopping_, "message handler cannot be set after stopping");
     ASSERT_IF(handler_, "message handler cannot be set more than once");
 
-    handler_ = make_shared<MessageHandler>(handler);
+    handler_ = std::make_shared<MessageHandler>(handler);
 }
 
 void TcpDatagramTransport::RemoveMessageHandlerCallerHoldingLock()
@@ -257,7 +256,7 @@ void TcpDatagramTransport::ValidateConnections()
 {
     WriteNoise(Constants::TcpTrace, traceId_, "ValidateConnections starts");
 
-    vector<TcpSendTargetSPtr> sendTargets = CreateSendTargetSnapshot();
+    std::vector<TcpSendTargetSPtr> sendTargets = CreateSendTargetSnapshot();
     auto now = Stopwatch::Now();
     for (auto const & target : sendTargets)
     {
@@ -386,7 +385,7 @@ void TcpDatagramTransport::StartSendQueueCheckTimer_CallerHoldingWLock()
     sendQueueCheckTimer_->Change(randomStartDelay, checkInterval);
 }
 
-vector<TcpSendTargetSPtr> TcpDatagramTransport::CreateSendTargetSnapshot()
+std::vector<TcpSendTargetSPtr> TcpDatagramTransport::CreateSendTargetSnapshot()
 {
     AcquireReadLock lockInScope(lock_);
     return CreateSendTargetSnapshot_CallerHoldingLock();
@@ -413,7 +412,7 @@ Common::ErrorCode TcpDatagramTransport::SetSecurity(SecuritySettings const & sec
         return errorCode;
     }
 
-    vector<TcpSendTargetSPtr> keepAlive; // To avoid TcpSendTarget destruction under lock
+    std::vector<TcpSendTargetSPtr> keepAlive; // To avoid TcpSendTarget destruction under lock
     {
         AcquireWriteLock grab(lock_);
 
@@ -444,7 +443,7 @@ Common::ErrorCode TcpDatagramTransport::SetSecurity(SecuritySettings const & sec
             if (target)
             {
                 target->UpdateSecurity(security_);
-                keepAlive.emplace_back(move(target));
+                keepAlive.emplace_back(std::move(target));
             }
         }
 
@@ -455,7 +454,7 @@ Common::ErrorCode TcpDatagramTransport::SetSecurity(SecuritySettings const & sec
             if (target)
             {
                 target->UpdateSecurity(security_);
-                keepAlive.emplace_back(move(target));
+                keepAlive.emplace_back(std::move(target));
             }
         }
 
@@ -537,9 +536,9 @@ void TcpDatagramTransport::OnListenInstanceMessage(
 }
 
 std::shared_ptr<TcpSendTarget> TcpDatagramTransport::InnerResolveTarget(
-    wstring const & address,
-    wstring const & targetId,
-    wstring const & sspiTarget,
+    std::wstring const & address,
+    std::wstring const & targetId,
+    std::wstring const & sspiTarget,
     bool ensureSspiTarget,
     std::uint64_t instance)
 {
@@ -554,8 +553,8 @@ std::shared_ptr<TcpSendTarget> TcpDatagramTransport::InnerResolveTarget(
             return nullptr;
         }
 
-        wstring const * sspiTargetPtr = &sspiTarget;
-        wstring derivedSspiTarget;
+        std::wstring const * sspiTargetPtr = &sspiTarget;
+        std::wstring derivedSspiTarget;
         if (ensureSspiTarget && sspiTarget.empty())
         {
             derivedSspiTarget = clientOnly_ ? security_->GetServerIdentity(address) : security_->GetPeerIdentity(address);
@@ -631,9 +630,9 @@ void TcpDatagramTransport::RemoveSendTargetEntry(TcpSendTarget const & target)
 }
 
 ISendTarget::SPtr TcpDatagramTransport::Resolve(
-    wstring const & address,
-    wstring const & targetId,
-    wstring const & sspiTarget,
+    std::wstring const & address,
+    std::wstring const & targetId,
+    std::wstring const & sspiTarget,
     std::uint64_t instance)
 {
     if (!(starting_ || started_))
@@ -684,7 +683,7 @@ ErrorCode TcpDatagramTransport::SetDynamicListenPortForHostName(std::vector<ILis
 
             if (error.IsSuccess())
             {
-                listenSockets.push_back(move(listenSocket));
+                listenSockets.push_back(std::move(listenSocket));
 
                 if (listenEndpoints_.size() == 1)
                 {
@@ -736,7 +735,7 @@ ErrorCode TcpDatagramTransport::SetDynamicListenPortForHostName(std::vector<ILis
             error = listenSocket->Open();
             if (error.IsSuccess())
             {
-                listenSockets.push_back(move(listenSocket));
+                listenSockets.push_back(std::move(listenSocket));
                 return error;
             }
 
@@ -780,7 +779,7 @@ ErrorCode TcpDatagramTransport::SetDynamicListenPortForHostName(std::vector<ILis
 
 void TcpDatagramTransport::UpdateListenAddress(Endpoint const & endpoint)
 {
-    wstring host, inputPort;
+    std::wstring host, inputPort;
     auto error = TcpTransportUtility::TryParseHostPortString(listenAddress_, host, inputPort);
     Invariant(error.IsSuccess());
     listenAddress_ = listenOnHostname_ ? wformatString("{0}:{1}", host, endpoint.Port) : endpoint.ToString();
@@ -818,7 +817,7 @@ ErrorCode TcpDatagramTransport::Start(bool completeStart)
         if (!error.IsSuccess()) return error;
     }
 
-    vector<IListenSocket::SPtr> listenSockets;
+    std::vector<IListenSocket::SPtr> listenSockets;
     auto closeListeners = Common::OnScopeExit([&]
     {
         for(auto const & listenSocket : listenSockets)
@@ -865,8 +864,8 @@ ErrorCode TcpDatagramTransport::Start(bool completeStart)
 
             listenOnHostname_ = true;
 
-            vector<wstring> parts;
-            wstring delimiter = L":";
+            std::vector<std::wstring> parts;
+            std::wstring delimiter = L":";
             StringUtility::Split(listenAddress_, parts, delimiter);
             if ((parts.size() != 2) || parts[1].empty())
             {
@@ -979,7 +978,7 @@ ErrorCode TcpDatagramTransport::Start(bool completeStart)
 
                 // Must update transport listen address before start listening, otherwise
                 // we may send out incorrect address in outgoing ListenInstance message
-                listenSockets.push_back(move(listenSocket));
+                listenSockets.push_back(std::move(listenSocket));
             }
         }
 
@@ -1010,7 +1009,7 @@ ErrorCode TcpDatagramTransport::Start(bool completeStart)
             UpdateListenAddress(listenSocket->ListenEndpoint());
         }
 
-        listenSockets_ = move(listenSockets);
+        listenSockets_ = std::move(listenSockets);
         if (completeStart)
         {
             error = CompleteStart_CallerHoldingLock();
@@ -1084,9 +1083,9 @@ ErrorCode TcpDatagramTransport::CompleteStart_CallerHoldingLock()
     return error;
 }
 
-vector<TcpSendTargetSPtr> TcpDatagramTransport::CreateSendTargetSnapshot_CallerHoldingLock()
+std::vector<TcpSendTargetSPtr> TcpDatagramTransport::CreateSendTargetSnapshot_CallerHoldingLock()
 {
-    vector<TcpSendTargetSPtr> sendTargets;
+    std::vector<TcpSendTargetSPtr> sendTargets;
     sendTargets.reserve(namedSendTargets_.size() + anonymousSendTargets_.size());
 
     for (auto const & pair : namedSendTargets_)
@@ -1094,7 +1093,7 @@ vector<TcpSendTargetSPtr> TcpDatagramTransport::CreateSendTargetSnapshot_CallerH
         auto target = pair.second.lock();
         if (target)
         {
-            sendTargets.emplace_back(move(target));
+            sendTargets.emplace_back(std::move(target));
         }
     }
 
@@ -1103,7 +1102,7 @@ vector<TcpSendTargetSPtr> TcpDatagramTransport::CreateSendTargetSnapshot_CallerH
         auto target = pair.second.lock();
         if (target)
         {
-            sendTargets.emplace_back(move(target));
+            sendTargets.emplace_back(std::move(target));
         }
     }
 
@@ -1124,7 +1123,7 @@ ErrorCode TcpDatagramTransport::CompleteStart()
 }
 
 // This is to verify we are not leaking SendTargets and weak_ptr's
-size_t TcpDatagramTransport::SendTargetCount() const
+std::size_t TcpDatagramTransport::SendTargetCount() const
 {
     AcquireReadLock grab(lock_);
 
@@ -1136,12 +1135,12 @@ bool TcpDatagramTransport::IsClientOnly() const
     return clientOnly_;
 }
 
-wstring const & TcpDatagramTransport::ListenAddress() const
+std::wstring const & TcpDatagramTransport::ListenAddress() const
 {
     return listenAddress_;
 }
 
-wstring const & TcpDatagramTransport::get_IdString() const
+std::wstring const & TcpDatagramTransport::get_IdString() const
 {
     return this->id_;
 }
@@ -1200,16 +1199,16 @@ void TcpDatagramTransport::CancelTimers()
 
 void TcpDatagramTransport::Test_Reset()
 {
-    vector<NamedSendTargetPair> namedSendTargets;
-    vector<AnonymousSendTargetPair> anonymousSendTargets;
+    std::vector<NamedSendTargetPair> namedSendTargets;
+    std::vector<AnonymousSendTargetPair> anonymousSendTargets;
     {
         AcquireWriteLock grab(lock_);
 
         namedSendTargets.reserve(namedSendTargets_.size());
-        namedSendTargets = vector<NamedSendTargetPair>(namedSendTargets_.begin(), namedSendTargets_.end());
+        namedSendTargets = std::vector<NamedSendTargetPair>(namedSendTargets_.begin(), namedSendTargets_.end());
 
         anonymousSendTargets.reserve(anonymousSendTargets_.size());
-        anonymousSendTargets = vector<AnonymousSendTargetPair>(anonymousSendTargets_.begin(), anonymousSendTargets_.end());
+        anonymousSendTargets = std::vector<AnonymousSendTargetPair>(anonymousSendTargets_.begin(), anonymousSendTargets_.end());
     }
 
     for (auto & entry : namedSendTargets)
@@ -1233,8 +1232,8 @@ void TcpDatagramTransport::Test_Reset()
 
 void TcpDatagramTransport::Stop(TimeSpan timeout)
 {
-    vector<TcpSendTargetSPtr> sendTargets;
-    vector<IListenSocket::SPtr> listenSockets;
+    std::vector<TcpSendTargetSPtr> sendTargets;
+    std::vector<IListenSocket::SPtr> listenSockets;
     {
         AcquireWriteLock grab(lock_);
 
@@ -1284,7 +1283,7 @@ void TcpDatagramTransport::Stop(TimeSpan timeout)
             }
         }
 
-        size_t connectionCount = 0;
+        std::size_t connectionCount = 0;
         for (auto const & target : sendTargets)
         {
             connectionCount += target->ConnectionCount();
@@ -1320,19 +1319,19 @@ void TcpDatagramTransport::Stop(TimeSpan timeout)
     TRACE_AND_TESTASSERT(WriteError, Constants::TcpTrace, traceId_, "Stop did not complete within {0}", timeout);
 }
 
-TcpDatagramTransportSPtr TcpDatagramTransport::CreateClient(std::wstring const & id, wstring const & owner)
+TcpDatagramTransportSPtr TcpDatagramTransport::CreateClient(std::wstring const & id, std::wstring const & owner)
 {
-    return make_shared<TcpDatagramTransport>(id, owner);
+    return std::make_shared<TcpDatagramTransport>(id, owner);
 }
 
-std::shared_ptr<TcpDatagramTransport> TcpDatagramTransport::Create(std::wstring const & address, std::wstring const & id, wstring const & owner)
+std::shared_ptr<TcpDatagramTransport> TcpDatagramTransport::Create(std::wstring const & address, std::wstring const & id, std::wstring const & owner)
 {
-    auto result = make_shared<TcpDatagramTransport>(address, id, owner);
+    auto result = std::make_shared<TcpDatagramTransport>(address, id, owner);
     AcceptThrottle::GetThrottle()->AddListener(result);
     return result;
 }
 
-wstring const & TcpDatagramTransport::Owner() const
+std::wstring const & TcpDatagramTransport::Owner() const
 {
     return owner_;
 }
@@ -1429,7 +1428,7 @@ void TcpDatagramTransport::AcceptComplete(IListenSocket & listenSocket, ErrorCod
         auto thisSPtr = shared_from_this();
         Threadpool::Post([thisSPtr, error, &listenSocket]() { thisSPtr->OnAcceptFailure(error, listenSocket); });
     }
-    catch (bad_weak_ptr const &)
+    catch (std::bad_weak_ptr const &)
     {
         // destructor calls Stop()
         WriteInfo(
@@ -1646,7 +1645,7 @@ void TcpDatagramTransport::EnsureSendQueueCapacity()
     }
 }
 
-void TcpDatagramTransport::SetRecvLimit(vector<TcpSendTargetSPtr> const & sendTargets, unsigned int maxFrameSize)
+void TcpDatagramTransport::SetRecvLimit(std::vector<TcpSendTargetSPtr> const & sendTargets, unsigned int maxFrameSize)
 {
     for (auto const & target : sendTargets)
     {
@@ -1654,7 +1653,7 @@ void TcpDatagramTransport::SetRecvLimit(vector<TcpSendTargetSPtr> const & sendTa
     }
 }
 
-void TcpDatagramTransport::SetSendLimits(vector<TcpSendTargetSPtr> const & sendTargets, unsigned int maxFrameSize, unsigned int sendQueueLimit)
+void TcpDatagramTransport::SetSendLimits(std::vector<TcpSendTargetSPtr> const & sendTargets, unsigned int maxFrameSize, unsigned int sendQueueLimit)
 {
     for (auto const & target : sendTargets)
     {
@@ -1671,7 +1670,7 @@ ErrorCode TcpDatagramTransport::SetPerTargetSendQueueLimit(std::uint32_t limitIn
 
     unsigned int maxFrameSize = 0;
     unsigned int perTargetSendQueueSizeLimitInBytes = 0;
-    vector<TcpSendTargetSPtr> sendTargets;
+    std::vector<TcpSendTargetSPtr> sendTargets;
     {
         AcquireWriteLock grab(lock_);
 
@@ -1710,7 +1709,7 @@ void TcpDatagramTransport::SetClaimsRetrievalMetadata(ClaimsRetrievalMetadata &&
 
     if (stopping_) return;
 
-    security_->SetClaimsRetrievalMetadata(move(metadata));
+    security_->SetClaimsRetrievalMetadata(std::move(metadata));
 }
 
 void TcpDatagramTransport::SetClaimsRetrievalHandler(ClaimsRetrievalHandler const & handler)
@@ -1748,7 +1747,7 @@ void TcpDatagramTransport::SetMaxIncomingFrameSize(std::uint32_t maxFrameSize)
     WriteInfo(Constants::TcpTrace, traceId_, "SetMaxIncomingFrameSize({0})", maxFrameSize);
 
     unsigned int maxFrameSizeRetrieved = 0;
-    vector<TcpSendTargetSPtr> sendTargets;
+    std::vector<TcpSendTargetSPtr> sendTargets;
     {
         AcquireWriteLock grab(lock_);
 
@@ -1766,7 +1765,7 @@ void TcpDatagramTransport::SetMaxOutgoingFrameSize(std::uint32_t maxFrameSize)
 
     unsigned int maxFrameSizeRetrieved = 0;
     unsigned int perTargetSendQueueSizeLimitInBytes = 0;
-    vector<TcpSendTargetSPtr> sendTargets;
+    std::vector<TcpSendTargetSPtr> sendTargets;
     {
         AcquireWriteLock grab(lock_);
 
@@ -1826,7 +1825,7 @@ void TcpDatagramTransport::SetConnectionOpenTimeout(TimeSpan timeout)
     connectionOpenTimeout_ = timeout;
 }
 
-wstring const & TcpDatagramTransport::TraceId() const
+std::wstring const & TcpDatagramTransport::TraceId() const
 {
     return traceId_;
 }

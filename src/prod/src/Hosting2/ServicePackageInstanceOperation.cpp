@@ -9,7 +9,6 @@ import std;
 import opensf.hosting.subsystem;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -23,9 +22,9 @@ ServicePackageInstanceOperation::ServicePackageInstanceOperation()
 }
 
 ServicePackageInstanceOperation::ServicePackageInstanceOperation(
-    wstring const & packageName,
+    std::wstring const & packageName,
     ServicePackageActivationContext activationContext,
-	wstring const & servicePackagePublicActivationId,
+	std::wstring const & servicePackagePublicActivationId,
     RolloutVersion const & packageRolloutVersion,
     std::int64_t const versionInstanceId,
     ServicePackageDescription const & packageDescription,
@@ -40,7 +39,7 @@ ServicePackageInstanceOperation::ServicePackageInstanceOperation(
 ServicePackageInstanceOperation::ServicePackageInstanceOperation(
     ServicePackageOperation const & packageOperation,
     ServicePackageActivationContext const & activationContext,
-	wstring const & servicePackagePublicActivationId)
+	std::wstring const & servicePackagePublicActivationId)
     : activationContext_(activationContext)
 	, servicePackagePublicActivationId_(servicePackagePublicActivationId)
     , packageOperation_(packageOperation)
@@ -57,10 +56,10 @@ ServicePackageInstanceOperation::ServicePackageInstanceOperation(ServicePackageI
 }
 
 ServicePackageInstanceOperation::ServicePackageInstanceOperation(ServicePackageInstanceOperation && other)
-    : activationContext_(move(other.activationContext_))
-	, servicePackagePublicActivationId_(move(other.servicePackagePublicActivationId_))
-    , packageOperation_(move(other.packageOperation_))
-    , operationId_(move(other.operationId_))
+    : activationContext_(std::move(other.activationContext_))
+	, servicePackagePublicActivationId_(std::move(other.servicePackagePublicActivationId_))
+    , packageOperation_(std::move(other.packageOperation_))
+    , operationId_(std::move(other.operationId_))
 {
 }
 
@@ -81,10 +80,10 @@ ServicePackageInstanceOperation const & ServicePackageInstanceOperation::operato
 {
     if (this != &other)
     {
-        this->activationContext_ = move(other.activationContext_);
-		this->servicePackagePublicActivationId_ = move(other.servicePackagePublicActivationId_);
-        this->packageOperation_ = move(other.packageOperation_);
-        this->operationId_ = move(other.operationId_);
+        this->activationContext_ = std::move(other.activationContext_);
+		this->servicePackagePublicActivationId_ = std::move(other.servicePackagePublicActivationId_);
+        this->packageOperation_ = std::move(other.packageOperation_);
+        this->operationId_ = std::move(other.operationId_);
     }
 
     return *this;

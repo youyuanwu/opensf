@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Api;
 using namespace Common;
 using namespace Management::TokenValidationService;
@@ -19,13 +18,13 @@ TokenValidationServiceAgentFactory::~TokenValidationServiceAgentFactory() { }
 
 ITokenValidationServiceAgentFactoryPtr TokenValidationServiceAgentFactory::Create()
 {
-    shared_ptr<TokenValidationServiceAgentFactory> factorySPtr(new TokenValidationServiceAgentFactory());
+    std::shared_ptr<TokenValidationServiceAgentFactory> factorySPtr(new TokenValidationServiceAgentFactory());
     return RootedObjectPointer<ITokenValidationServiceAgentFactory>(factorySPtr.get(), factorySPtr->CreateComponentRoot());
 }
 
 ErrorCode TokenValidationServiceAgentFactory::CreateTokenValidationServiceAgent(/* [out] */ ITokenValidationServiceAgentPtr & result)
 {
-    shared_ptr<TokenValidationServiceAgent> agentSPtr;
+    std::shared_ptr<TokenValidationServiceAgent> agentSPtr;
     ErrorCode error = TokenValidationServiceAgent::Create(agentSPtr);
 
     if (error.IsSuccess())

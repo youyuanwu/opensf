@@ -10,7 +10,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -260,8 +259,8 @@ void ReconfigurationState::TraceAndReset(Federation::NodeInstance const & nodeIn
         result,
         perfData_);
 
-    auto action = make_unique<Diagnostics::TraceEventStateMachineAction<Diagnostics::ReconfigurationCompleteEventData>>(move(data));
-    queue.Enqueue(move(action));
+    auto action = std::make_unique<Diagnostics::TraceEventStateMachineAction<Diagnostics::ReconfigurationCompleteEventData>>(std::move(data));
+    queue.Enqueue(std::move(action));
 
     Reset(result);
 }
@@ -279,10 +278,10 @@ void ReconfigurationState::AssertInvariants(FailoverUnit const & owner) const
     //TODO: add assert for starttime + phasestarttime
 }
 
-string ReconfigurationState::AddField(Common::TraceEvent & traceEvent, string const & name)
+std::string ReconfigurationState::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    string format = "{0}";
-    size_t index = 0;
+    std::string format = "{0}";
+    std::size_t index = 0;
 
     traceEvent.AddEventField<FailoverUnitReconfigurationStage::Trace>(format, name + ".reconfigStage", index);
 

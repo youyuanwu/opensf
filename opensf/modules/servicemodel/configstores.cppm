@@ -13,6 +13,7 @@ import opensf.fabrictypes;
 #include "ServiceModel/ServiceModelConfig.h"
 
 export module opensf.servicemodel.configstores;
+import std;
 
 export namespace Common
 {

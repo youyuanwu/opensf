@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/AssertWF.h"
 
 import std;
@@ -12,7 +11,6 @@ import opensf.common.formatting;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -31,9 +29,9 @@ DigestedResourcesDescription::DigestedResourcesDescription(DigestedResourcesDesc
 }
 
 DigestedResourcesDescription::DigestedResourcesDescription(DigestedResourcesDescription && other) :
-    RolloutVersionValue(move(other.RolloutVersionValue)),    
-    DigestedEndpoints(move(other.DigestedEndpoints)),
-    DigestedCertificates(move(other.DigestedCertificates))
+    RolloutVersionValue(std::move(other.RolloutVersionValue)),
+    DigestedEndpoints(std::move(other.DigestedEndpoints)),
+    DigestedCertificates(std::move(other.DigestedCertificates))
 {
 }
 
@@ -53,9 +51,9 @@ DigestedResourcesDescription const & DigestedResourcesDescription::operator = (D
 {
     if (this != & other)
     {
-        this->RolloutVersionValue = move(other.RolloutVersionValue);        
-        this->DigestedEndpoints = move(other.DigestedEndpoints);
-        this->DigestedCertificates = move(other.DigestedCertificates);
+        this->RolloutVersionValue = std::move(other.RolloutVersionValue);
+        this->DigestedEndpoints = std::move(other.DigestedEndpoints);
+        this->DigestedCertificates = std::move(other.DigestedCertificates);
     }
 
     return *this;
@@ -127,7 +125,7 @@ void DigestedResourcesDescription::ReadFromXml(
         *SchemaNames::Namespace);
 
     // <DigestedCodePackage RolloutVersion=""
-    wstring rolloutVersionString = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_RolloutVersion);    
+    std::wstring rolloutVersionString = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_RolloutVersion);
     if(!RolloutVersion::FromString(rolloutVersionString, this->RolloutVersionValue).IsSuccess())
     {
         Assert::CodingError("Format of RolloutVersion is invalid. RolloutVersion: {0}", rolloutVersionString);
@@ -170,7 +168,7 @@ void DigestedResourcesDescription::ParseDigestedEndpoints(
             {
                 DigestedEndpointDescription digestedEndpoint;                
                 digestedEndpoint.ReadFromXml(xmlReader);
-                this->DigestedEndpoints.insert(make_pair(digestedEndpoint.Endpoint.Name, digestedEndpoint));
+                this->DigestedEndpoints.insert(std::make_pair(digestedEndpoint.Endpoint.Name, digestedEndpoint));
             }
             else
             {
@@ -211,7 +209,7 @@ void DigestedResourcesDescription::ParseDigestedCertificates(
                     {
                         EndpointCertificateDescription certificateDescription;
                         certificateDescription.ReadFromXml(xmlReader);
-                        this->DigestedCertificates.insert(make_pair(certificateDescription.Name, certificateDescription));
+                        this->DigestedCertificates.insert(std::make_pair(certificateDescription.Name, certificateDescription));
                     }
                     else
                     {
@@ -259,7 +257,7 @@ ErrorCode DigestedResourcesDescription::WriteDigestedEndPoints(XmlWriterUPtr con
 	{
 		return er;
 	}
-	for (map<wstring, DigestedEndpointDescription>::iterator it = DigestedEndpoints.begin(); it != DigestedEndpoints.end(); ++it)
+	for (std::map<std::wstring, DigestedEndpointDescription>::iterator it = DigestedEndpoints.begin(); it != DigestedEndpoints.end(); ++it)
 	{
 		er = (*it).second.WriteToXml(xmlWriter);
 		if (!er.IsSuccess())
@@ -277,7 +275,7 @@ ErrorCode DigestedResourcesDescription::WriteDigestedCertificates(XmlWriterUPtr 
     {
         return er;
     }
-    for (map<wstring, EndpointCertificateDescription>::iterator it = DigestedCertificates.begin(); it != DigestedCertificates.end(); ++it)
+    for (std::map<std::wstring, EndpointCertificateDescription>::iterator it = DigestedCertificates.begin(); it != DigestedCertificates.end(); ++it)
     {
         er = (*it).second.WriteToXml(xmlWriter);
         if (!er.IsSuccess())

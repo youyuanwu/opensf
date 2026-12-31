@@ -16,7 +16,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 
 StringLiteral const TraceType = "CachedFile";
@@ -32,7 +31,7 @@ class CachedFile::ChangeMonitor :
     DENY_COPY(ChangeMonitor);
 
 public:
-    ChangeMonitor::ChangeMonitor(CachedFileSPtr const & owner, wstring const & filePath_)
+    ChangeMonitor::ChangeMonitor(CachedFileSPtr const & owner, std::wstring const & filePath_)
         : weak_owner_(owner),
         fileMonitor_(FileChangeMonitor2::Create(filePath_))
     {
@@ -92,7 +91,7 @@ private:
 };
 
 ErrorCode CachedFile::Create(
-    /* [in] */ wstring const & filePath,
+    /* [in] */ std::wstring const & filePath,
     /* [in] */ CachedFileReadCallback const & readCallback,
     /* [out] */ CachedFileSPtr & cachedFileSPtr
     )
@@ -114,7 +113,7 @@ ErrorCode CachedFile::Create(
     return ErrorCodeValue::Success;
 }
 
-CachedFile::CachedFile (wstring const & filePath, CachedFileReadCallback const & readCallback)
+CachedFile::CachedFile (std::wstring const & filePath, CachedFileReadCallback const & readCallback)
     : filePath_(filePath),
     readCallback_(readCallback),
     changeMonitor_(),
@@ -200,6 +199,6 @@ ErrorCode CachedFile::ReadFile_WithRetry()
 ErrorCode CachedFile::EnableChangeMonitoring()
 {
     ASSERT_IFNOT(this->changeMonitor_ == nullptr, "ChangeMonitor must be null.");
-    this->changeMonitor_ = make_shared<ChangeMonitor>(this->shared_from_this(), this->filePath_);
+    this->changeMonitor_ = std::make_shared<ChangeMonitor>(this->shared_from_this(), this->filePath_);
     return this->changeMonitor_->Open();
 }

@@ -27,6 +27,7 @@ Revision History:
 #include <ktrace.h>
 #include <kawipc.h>
 
+import std;
 
 ktl::Awaitable<ktl::StatusCode> KAWIpcClientServerConnection::OpenAsync(
     /* [in] */ KAWIpcClientPipe& ClientPipe,

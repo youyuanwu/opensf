@@ -6,6 +6,7 @@
 #include "ComReplicatorTypes.h"
 #include "TestHeaders.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -17,7 +18,6 @@ extern void TR_Test_InitializeKtlConfig(
 
 namespace TransactionalReplicatorTests
 {
-    using namespace std;
     using namespace Common;
     using namespace ktl;
     using namespace Data;
@@ -56,14 +56,14 @@ namespace TransactionalReplicatorTests
             KtlLoggerSharedLogSettingsUPtr sltmp;
             KtlLoggerSharedLogSettings::FromPublicApi(slPublicSettings, sltmp);
 
-            TxnReplicator::SLInternalSettingsSPtr ktlLoggerSharedLogConfig = SLInternalSettings::Create(move(sltmp));
+            TxnReplicator::SLInternalSettingsSPtr ktlLoggerSharedLogConfig = SLInternalSettings::Create(std::move(sltmp));
             TxnReplicator::TestCommon::TestStateProviderFactory::SPtr factory = TxnReplicator::TestCommon::TestStateProviderFactory::Create(allocator);
 
             TRANSACTIONAL_REPLICATOR_SETTINGS txrPublicSettings = { 0 };
             TransactionalReplicatorSettingsUPtr tmp;
             TransactionalReplicatorSettings::FromPublicApi(txrPublicSettings, tmp);
 
-            TxnReplicator::TRInternalSettingsSPtr txReplicatorConfig = TRInternalSettings::Create(move(tmp), make_shared<TransactionalReplicatorConfig>());
+            TxnReplicator::TRInternalSettingsSPtr txReplicatorConfig = TRInternalSettings::Create(std::move(tmp), std::make_shared<TransactionalReplicatorConfig>());
             TestHealthClientSPtr healthClient = TestHealthClient::Create(true);
             
             TxnReplicator::TestCommon::TestDataLossHandler::SPtr dataLossHandler = TxnReplicator::TestCommon::TestDataLossHandler::Create(allocator);
@@ -74,11 +74,11 @@ namespace TransactionalReplicatorTests
                 *partitionSPtr,
                 *comProxyReplicator,
                 static_cast<StateManager::IStateProvider2Factory &>(*factory),
-                move(txReplicatorConfig),
-                move(ktlLoggerSharedLogConfig),
+                std::move(txReplicatorConfig),
+                std::move(ktlLoggerSharedLogConfig),
                 logManager,
                 *dataLossHandler,
-                move(healthClient),
+                std::move(healthClient),
                 true,
                 allocator);
 

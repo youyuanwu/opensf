@@ -22,6 +22,7 @@ import opensf.fabriccommon.internal;
 #include "Common/WaitHandle.h"
 #include "Common/X509StoreLocation.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -32,25 +33,24 @@ using namespace Common;
 using Common::Environment;
 using Common::StringCollection;
 using Common::TimeSpan;
-using namespace std;
 using namespace Common;
 
 namespace
 {
-    const wstring TransportSection = L"Transport";
-    const wstring MaxHopKey = L"MaxHop";
-    const wstring MessageTimeoutKey = L"MessageTimeout";
-    const wstring TcpTransportDefaultHostKey = L"TcpTransportDefaultHost";
+    const std::wstring TransportSection = L"Transport";
+    const std::wstring MaxHopKey = L"MaxHop";
+    const std::wstring MessageTimeoutKey = L"MessageTimeout";
+    const std::wstring TcpTransportDefaultHostKey = L"TcpTransportDefaultHost";
 }
 
 class ConfigForUpdateTest : ComponentConfig
 {
     DECLARE_COMPONENT_CONFIG(ConfigForUpdateTest, "ConfigForUpdateTest")
 
-    TEST_CONFIG_ENTRY(wstring, L"section1", key11, L"", Common::ConfigEntryUpgradePolicy::Dynamic);
-    TEST_CONFIG_ENTRY(wstring, L"section1", key12, L"", Common::ConfigEntryUpgradePolicy::Static);
-    TEST_CONFIG_ENTRY(wstring, L"section2", key21, L"", Common::ConfigEntryUpgradePolicy::Dynamic);
-    TEST_CONFIG_ENTRY(wstring, L"section2", key22, L"", Common::ConfigEntryUpgradePolicy::Dynamic);
+    TEST_CONFIG_ENTRY(std::wstring, L"section1", key11, L"", Common::ConfigEntryUpgradePolicy::Dynamic);
+    TEST_CONFIG_ENTRY(std::wstring, L"section1", key12, L"", Common::ConfigEntryUpgradePolicy::Static);
+    TEST_CONFIG_ENTRY(std::wstring, L"section2", key21, L"", Common::ConfigEntryUpgradePolicy::Dynamic);
+    TEST_CONFIG_ENTRY(std::wstring, L"section2", key22, L"", Common::ConfigEntryUpgradePolicy::Dynamic);
 };
 
 class ReplaceConfigStoreInThisScope
@@ -76,7 +76,7 @@ namespace ConfigTests
 
 static void ParseStringBackedValues()
 {
-    string text;
+    std::string text;
     expect(Config::TryParse(text, L"local")) << fatal;
     expect(text == "local");
 
@@ -157,7 +157,7 @@ static void UpdateTestWithSectionAddingAndRemoving()
     }
 
     // Set up ComProxyConfigStore
-    shared_ptr<ConfigSettingsConfigStore> configSettingsConfigStoreSPtr = make_shared<ConfigSettingsConfigStore>(configSettings);
+    std::shared_ptr<ConfigSettingsConfigStore> configSettingsConfigStoreSPtr = std::make_shared<ConfigSettingsConfigStore>(configSettings);
     auto comProxyConfigStoreSPtr = ComProxyConfigStore::Create(
         [configSettingsConfigStoreSPtr](REFIID riid, IFabricConfigStoreUpdateHandler * updateHandler, void ** configStore)->HRESULT
         {
@@ -302,7 +302,7 @@ static void BasicUpdatetest()
     }
 
     // Set up ComProxyConfigStore
-    shared_ptr<ConfigSettingsConfigStore> configSettingsConfigStoreSPtr = make_shared<ConfigSettingsConfigStore>(configSettings);
+    std::shared_ptr<ConfigSettingsConfigStore> configSettingsConfigStoreSPtr = std::make_shared<ConfigSettingsConfigStore>(configSettings);
     auto comProxyConfigStoreSPtr = ComProxyConfigStore::Create(
         [configSettingsConfigStoreSPtr](REFIID riid, IFabricConfigStoreUpdateHandler * updateHandler, void ** configStore)->HRESULT
         {
@@ -455,12 +455,12 @@ static void SmokeConfigRead()
     // The test expects the file Common.Test.exe.config to exist
     Config config;
     TimeSpan messageTimeout;
-    wstring tcpDefaultHost;
+    std::wstring tcpDefaultHost;
     int maxHop;
 
     config.ReadUnencryptedConfig<int>(TransportSection, MaxHopKey, maxHop, 3);
     config.ReadUnencryptedConfig<TimeSpan>(TransportSection, MessageTimeoutKey, messageTimeout, Common::TimeSpan::FromSeconds(22));
-    config.ReadUnencryptedConfig<wstring>(TransportSection, TcpTransportDefaultHostKey, tcpDefaultHost, Common::Environment::GetMachineName());
+    config.ReadUnencryptedConfig<std::wstring>(TransportSection, TcpTransportDefaultHostKey, tcpDefaultHost, Common::Environment::GetMachineName());
 
     expect(3 == maxHop) << fatal;
     expect(L"MySpecialHost" == tcpDefaultHost) << fatal;

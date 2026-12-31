@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <set>
 #include "RolloutContextType.h"
 #include "RolloutStatus.h"
 
@@ -12,7 +11,6 @@ import opensf.common.tracing;
 import opensf.clustermanager.rollout;
 
 using namespace Common;
-using namespace std;
 using namespace Store;
 using namespace Management::ClusterManager;
 
@@ -33,13 +31,13 @@ FabricProvisionContext::FabricProvisionContext()
 
 FabricProvisionContext::FabricProvisionContext(
     FabricProvisionContext && other)
-    : RolloutContext(move(other))
-    , codeFilepath_(move(other.codeFilepath_))
-    , clusterManifestFilepath_(move(other.clusterManifestFilepath_))
-    , version_(move(other.version_))
-    , isProvision_(move(other.isProvision_))
-    , provisionedCodeVersions_(move(other.provisionedCodeVersions_))
-    , provisionedConfigVersions_(move(other.provisionedConfigVersions_))
+    : RolloutContext(std::move(other))
+    , codeFilepath_(std::move(other.codeFilepath_))
+    , clusterManifestFilepath_(std::move(other.clusterManifestFilepath_))
+    , version_(std::move(other.version_))
+    , isProvision_(std::move(other.isProvision_))
+    , provisionedCodeVersions_(std::move(other.provisionedCodeVersions_))
+    , provisionedConfigVersions_(std::move(other.provisionedConfigVersions_))
 {
 }
 
@@ -48,13 +46,13 @@ FabricProvisionContext & FabricProvisionContext::operator=(
 {
     if (this != &other)
     {
-        __super::operator = (move(other));
-        codeFilepath_ = move(other.codeFilepath_);
-        clusterManifestFilepath_ = move(other.clusterManifestFilepath_);
-        version_ = move(other.version_);
-        isProvision_ = move(other.isProvision_);
-        provisionedCodeVersions_ = move(other.provisionedCodeVersions_);
-        provisionedConfigVersions_ = move(other.provisionedConfigVersions_);
+        __super::operator = (std::move(other));
+        codeFilepath_ = std::move(other.codeFilepath_);
+        clusterManifestFilepath_ = std::move(other.clusterManifestFilepath_);
+        version_ = std::move(other.version_);
+        isProvision_ = std::move(other.isProvision_);
+        provisionedCodeVersions_ = std::move(other.provisionedCodeVersions_);
+        provisionedConfigVersions_ = std::move(other.provisionedConfigVersions_);
     }
     
     return *this;
@@ -134,7 +132,7 @@ bool FabricProvisionContext::ContainsConfigVersion(Common::FabricVersion const &
 
 std::wstring FabricProvisionContext::FormatProvisionedCodeVersions() const
 {
-    wstring result = L"{ ";
+    std::wstring result = L"{ ";
     StringWriter writer(result);
     for (auto it = provisionedCodeVersions_.begin(); it != provisionedCodeVersions_.end(); ++it)
     {
@@ -147,7 +145,7 @@ std::wstring FabricProvisionContext::FormatProvisionedCodeVersions() const
 
 std::wstring FabricProvisionContext::FormatProvisionedConfigVersions() const
 {
-    wstring result = L"{ ";
+    std::wstring result = L"{ ";
     StringWriter writer(result);
     for (auto it = provisionedConfigVersions_.begin(); it != provisionedConfigVersions_.end(); ++it)
     {

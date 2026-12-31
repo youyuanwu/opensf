@@ -11,7 +11,6 @@ import opensf.common.tracing;
 namespace Client
 {
     using namespace Common;
-    using namespace std;
     using namespace Naming;
 
     ServiceAddressTrackerCallbacks::ServiceAddressTrackerCallbacks()
@@ -45,7 +44,7 @@ namespace Client
             pendingNotifications_.push_back(HandlerNotification(handler,  lastError_, handlerId));
         }
 
-        handlers_.insert(NotificationRequest(handlerId, move(handler)));
+        handlers_.insert(NotificationRequest(handlerId, std::move(handler)));
         handlerList_.push_back(HandlerIdWrapper(handlerId));
     }
         

@@ -3,12 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 import std;
 import opensf.common.formatting;
 import opensf.hosting.registration;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -46,10 +44,10 @@ ServiceTypeState::ServiceTypeState(ServiceTypeState const & other)
 
 ServiceTypeState::ServiceTypeState(ServiceTypeState && other)
     : Status(other.Status),
-    RuntimeId(move(other.RuntimeId)),
-    CodePackageName(move(other.CodePackageName)),
-    HostId(move(other.HostId)),
-    FailureId(move(other.FailureId)),
+    RuntimeId(std::move(other.RuntimeId)),
+    CodePackageName(std::move(other.CodePackageName)),
+    HostId(std::move(other.HostId)),
+    FailureId(std::move(other.FailureId)),
     LastSequenceNumber(other.LastSequenceNumber)
 {
 }
@@ -74,10 +72,10 @@ ServiceTypeState const & ServiceTypeState::operator = (ServiceTypeState && other
     if (this != & other)
     {
         this->Status = other.Status;
-        this->RuntimeId = move(other.RuntimeId);
-        this->CodePackageName = move(other.CodePackageName);
-        this->HostId = move(other.HostId);
-        this->FailureId = move(other.FailureId);
+        this->RuntimeId = std::move(other.RuntimeId);
+        this->CodePackageName = std::move(other.CodePackageName);
+        this->HostId = std::move(other.HostId);
+        this->FailureId = std::move(other.FailureId);
         this->LastSequenceNumber = other.LastSequenceNumber;
     }
 

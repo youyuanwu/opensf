@@ -6,7 +6,6 @@
 #include "Common/ApiEventSource.h"
 #include "Common/Global.h"
 
-using namespace std;
 using namespace Common;
 
 Global<ApiEventSource> ApiEventSource::Events = make_global<ApiEventSource>();

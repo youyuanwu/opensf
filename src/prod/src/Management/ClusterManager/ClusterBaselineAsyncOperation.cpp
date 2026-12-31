@@ -18,7 +18,6 @@ import opensf.win32.errors;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace ServiceModel;
 using namespace Store;
 using namespace Management::ImageModel;
@@ -28,14 +27,14 @@ using namespace Management::ClusterManager;
 StringLiteral const TraceComponent("ClusterBaselineAsyncOperation");
 
 #if defined(PLATFORM_UNIX)
-GlobalWString ClusterBaselineAsyncOperation::TargetPackageFilename = make_global<wstring>(L"ServiceFabric.baseline.deb");
-GlobalWString ClusterBaselineAsyncOperation::PackageFilenamePattern = make_global<wstring>(L"*Fabric*.deb");
+GlobalWString ClusterBaselineAsyncOperation::TargetPackageFilename = make_global<std::wstring>(L"ServiceFabric.baseline.deb");
+GlobalWString ClusterBaselineAsyncOperation::PackageFilenamePattern = make_global<std::wstring>(L"*Fabric*.deb");
 #else
-GlobalWString ClusterBaselineAsyncOperation::TargetPackageFilename = make_global<wstring>(L"ServiceFabric.baseline.cab");
-GlobalWString ClusterBaselineAsyncOperation::PackageFilenamePattern = make_global<wstring>(L"*Fabric*.cab");
+GlobalWString ClusterBaselineAsyncOperation::TargetPackageFilename = make_global<std::wstring>(L"ServiceFabric.baseline.cab");
+GlobalWString ClusterBaselineAsyncOperation::PackageFilenamePattern = make_global<std::wstring>(L"*Fabric*.cab");
 #endif
 
-GlobalWString ClusterBaselineAsyncOperation::TargetClusterManifestFilename = make_global<wstring>(L"ClusterManifest.baseline.xml");
+GlobalWString ClusterBaselineAsyncOperation::TargetClusterManifestFilename = make_global<std::wstring>(L"ClusterManifest.baseline.xml");
 
 ClusterBaselineAsyncOperation::ClusterBaselineAsyncOperation(
     /* [in] */ RolloutManager & rolloutManager,
@@ -86,7 +85,7 @@ void ClusterBaselineAsyncOperation::StartBaselineIfNeeded(AsyncOperationSPtr con
     // additional work in the typical case when a baseline has already 
     // been completed.
     //
-    upgradeContext_ = make_unique<FabricUpgradeContext>();
+    upgradeContext_ = std::make_unique<FabricUpgradeContext>();
 
     auto storeTx = this->CreateTransaction();
     auto error = storeTx.ReadExact(*upgradeContext_);
@@ -165,7 +164,7 @@ ErrorCode ClusterBaselineAsyncOperation::InitializeMsiPath()
 {
     auto pattern = Path::Combine(dataRoot_, PackageFilenamePattern);
 
-    auto fileEnumerator = File::Search(wstring(pattern));
+    auto fileEnumerator = File::Search(std::wstring(pattern));
 
     auto error = fileEnumerator->MoveNext();
 
@@ -217,17 +216,17 @@ void ClusterBaselineAsyncOperation::UploadIfNeeded(AsyncOperationSPtr const & th
         return;
     }
 
-    map<wstring, wstring> localRemoteMap;
-    localRemoteMap.insert(make_pair(msiPath_, TargetPackageFilename));
-    localRemoteMap.insert(make_pair(clusterManifestPath_, TargetClusterManifestFilename));
+    std::map<std::wstring, std::wstring> localRemoteMap;
+    localRemoteMap.insert(std::make_pair(msiPath_, TargetPackageFilename));
+    localRemoteMap.insert(std::make_pair(clusterManifestPath_, TargetClusterManifestFilename));
 
-    vector<wstring> targetFiles;
+    std::vector<std::wstring> targetFiles;
     for (auto const & pair : localRemoteMap)
     {
         targetFiles.push_back(pair.second);
     }
 
-    map<wstring, bool> existsResult;
+    std::map<std::wstring, bool> existsResult;
     error = imageStore->DoesContentExist(targetFiles, this->RemainingTimeout, existsResult);
 
     if (!error.IsSuccess())
@@ -244,8 +243,8 @@ void ClusterBaselineAsyncOperation::UploadIfNeeded(AsyncOperationSPtr const & th
         return;                                                      
     }
 
-    vector<wstring> localFiles;
-    vector<wstring> remoteFiles;
+    std::vector<std::wstring> localFiles;
+    std::vector<std::wstring> remoteFiles;
 
     for (auto const & pair : localRemoteMap)
     {
@@ -332,7 +331,7 @@ void ClusterBaselineAsyncOperation::StartProvisionIfNeeded(AsyncOperationSPtr co
 
         auto storeTx = this->CreateTransaction();
 
-        provisionContext_ = make_unique<FabricProvisionContext>(
+        provisionContext_ = std::make_unique<FabricProvisionContext>(
             this->Replica,
             this->ReplicaActivityId,
             TargetPackageFilename,
@@ -405,7 +404,7 @@ void ClusterBaselineAsyncOperation::StartProvisionIfNeeded(AsyncOperationSPtr co
             else if (doProvision)
             {
                 auto operation = StoreTransaction::BeginCommit(
-                    move(storeTx),
+                    std::move(storeTx),
                     *provisionContext_,
                     [this](AsyncOperationSPtr const & operation) { this->OnCommitProvisionComplete(operation, false); },
                     thisSPtr);
@@ -506,7 +505,7 @@ void ClusterBaselineAsyncOperation::StartUpgradeIfNeeded(AsyncOperationSPtr cons
         false, // isUpgradeHealthPolicyValid
         applicationHealthPolicies);
 
-    upgradeContext_ = make_unique<FabricUpgradeContext>(
+    upgradeContext_ = std::make_unique<FabricUpgradeContext>(
         this->Replica,
         this->ReplicaActivityId,
         upgradeDescription,
@@ -551,7 +550,7 @@ void ClusterBaselineAsyncOperation::StartUpgradeIfNeeded(AsyncOperationSPtr cons
     if (error.IsSuccess() && doUpgrade)
     {
         auto operation = StoreTransaction::BeginCommit(
-            move(storeTx),
+            std::move(storeTx),
             *upgradeContext_,
             [this](AsyncOperationSPtr const & operation) { this->OnCommitUpgradeComplete(operation, false); },
             thisSPtr);

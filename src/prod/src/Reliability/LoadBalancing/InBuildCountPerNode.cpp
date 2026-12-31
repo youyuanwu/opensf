@@ -9,7 +9,6 @@
 import std;
 import opensf.loadbalancing.entries;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -19,7 +18,7 @@ InBuildCountPerNode::InBuildCountPerNode()
 }
 
 InBuildCountPerNode::InBuildCountPerNode(InBuildCountPerNode && other)
-    : LazyMap <NodeEntry const*, std::uint64_t>(move(other))
+    : LazyMap <NodeEntry const*, std::uint64_t>(std::move(other))
 {
 }
 
@@ -35,7 +34,7 @@ InBuildCountPerNode::InBuildCountPerNode(InBuildCountPerNode const* baseNodeCoun
 
 InBuildCountPerNode & InBuildCountPerNode::operator = (InBuildCountPerNode && other)
 {
-    return (InBuildCountPerNode &)LazyMap<NodeEntry const*, std::uint64_t>::operator = (move(other));
+    return (InBuildCountPerNode &)LazyMap<NodeEntry const*, std::uint64_t>::operator = (std::move(other));
 }
 
 void InBuildCountPerNode::ChangeMovement(Movement const& oldMovement, Movement const& newMovement)

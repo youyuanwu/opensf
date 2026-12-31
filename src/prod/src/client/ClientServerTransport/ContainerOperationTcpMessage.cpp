@@ -13,16 +13,15 @@ import opensf.servicemodel.modelv2;
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace ClientServerTransport;
 
 // Keep the string as old name for backward compatibility
-GlobalWString ContainerOperationTcpMessage::CreateComposeDeploymentAction = make_global<wstring>(L"CreateDockerComposeApplicationAction");
-GlobalWString ContainerOperationTcpMessage::DeleteComposeDeploymentAction = make_global<wstring>(L"DeleteDockerComposeApplicationAction");
-GlobalWString ContainerOperationTcpMessage::UpgradeComposeDeploymentAction = make_global<wstring>(L"UpgradeComposeDeploymentAction");
-GlobalWString ContainerOperationTcpMessage::RollbackComposeDeploymentUpgradeAction = make_global<wstring>(L"RollbackComposeDeploymentUpgradeAction");
-GlobalWString ContainerOperationTcpMessage::DeleteSingleInstanceDeploymentAction = make_global<wstring>(L"DeleteSingleInstanceDeploymentAction");
+GlobalWString ContainerOperationTcpMessage::CreateComposeDeploymentAction = make_global<std::wstring>(L"CreateDockerComposeApplicationAction");
+GlobalWString ContainerOperationTcpMessage::DeleteComposeDeploymentAction = make_global<std::wstring>(L"DeleteDockerComposeApplicationAction");
+GlobalWString ContainerOperationTcpMessage::UpgradeComposeDeploymentAction = make_global<std::wstring>(L"UpgradeComposeDeploymentAction");
+GlobalWString ContainerOperationTcpMessage::RollbackComposeDeploymentUpgradeAction = make_global<std::wstring>(L"RollbackComposeDeploymentUpgradeAction");
+GlobalWString ContainerOperationTcpMessage::DeleteSingleInstanceDeploymentAction = make_global<std::wstring>(L"DeleteSingleInstanceDeploymentAction");
 
 const Actor::Enum ContainerOperationTcpMessage::actor_ = Actor::CM;

@@ -13,7 +13,6 @@ module opensf.hosting.accounts;
 import std;
 import opensf.common.error;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace ServiceModel;
@@ -21,7 +20,7 @@ using namespace ServiceModel;
 StringLiteral const TraceTokenSecurityAccount("TokenSecurityAccount");
 
 TokenSecurityAccount::TokenSecurityAccount(AccessTokenSPtr accessToken) :
-    SecurityUser(L"", L"", L"", L"", false, SecurityPrincipalAccountType::Enum::NetworkService, vector<wstring>(), vector<wstring>()),
+    SecurityUser(L"", L"", L"", L"", false, SecurityPrincipalAccountType::Enum::NetworkService, std::vector<std::wstring>(), std::vector<std::wstring>()),
     accessToken_(accessToken)
 {
     
@@ -31,7 +30,7 @@ TokenSecurityAccount::~TokenSecurityAccount()
 {
 }
 
-ErrorCode TokenSecurityAccount::LoadAccount(wstring const& accountName)
+ErrorCode TokenSecurityAccount::LoadAccount(std::wstring const& accountName)
 {
     ASSERT_IFNOT(accountName.empty(), "AccountName cannot be present for TokenSecurityAccount");
     return ErrorCode(ErrorCodeValue::Success);

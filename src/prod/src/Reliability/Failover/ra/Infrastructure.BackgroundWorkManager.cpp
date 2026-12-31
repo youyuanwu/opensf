@@ -17,8 +17,6 @@ import opensf.failover.ra.events;
 import opensf.failover.ra.infrastructure;
 import opensf.failover.ra.retry;
 
-using namespace std;
-
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -54,13 +52,13 @@ BackgroundWorkManager::~BackgroundWorkManager()
 {
 }
 
-void BackgroundWorkManager::Request(wstring const & activityId)
+void BackgroundWorkManager::Request(std::wstring const & activityId)
 {
-    wstring copy = activityId;
-    Request(move(copy));
+    std::wstring copy = activityId;
+    Request(std::move(copy));
 }
 
-void BackgroundWorkManager::Request(wstring && activityId)
+void BackgroundWorkManager::Request(std::wstring && activityId)
 {
     {
         AcquireExclusiveLock grab(lock_);
@@ -79,13 +77,13 @@ void BackgroundWorkManager::Request(wstring && activityId)
 
         if (isExecuting_)
         {
-            pendingActivityId_ = move(activityId);
+            pendingActivityId_ = std::move(activityId);
             isPending_ = true;
             return;
         }
         else
         {
-            ProcessQueuedExecution_UnderLock(move(activityId));
+            ProcessQueuedExecution_UnderLock(std::move(activityId));
             if (isPending_)
             {
                 return;
@@ -120,7 +118,7 @@ void BackgroundWorkManager::EnqueueWork()
 
 void BackgroundWorkManager::Process(ReconfigurationAgent& ra)
 {
-    wstring activityId;
+    std::wstring activityId;
 
     {
         AcquireExclusiveLock grab(lock_);
@@ -170,8 +168,8 @@ void BackgroundWorkManager::OnWorkComplete()
             // if not it will set up the timer
             
             // Work around Clang C++ library issue with x = move(x)
-            wstring copy = move(pendingActivityId_);
-            ProcessQueuedExecution_UnderLock(move(copy));            
+            std::wstring copy = std::move(pendingActivityId_);
+            ProcessQueuedExecution_UnderLock(std::move(copy));
             if (isPending_)
             {
                 return;
@@ -189,7 +187,7 @@ void BackgroundWorkManager::OnWorkComplete()
     EnqueueWork();
 }
 
-void BackgroundWorkManager::ProcessQueuedExecution_UnderLock(wstring && activityId)
+void BackgroundWorkManager::ProcessQueuedExecution_UnderLock(std::wstring && activityId)
 {
     auto const currentTime = Stopwatch::Now();
     auto const interval = minIntervalBetweenWork_.GetValue();
@@ -198,11 +196,11 @@ void BackgroundWorkManager::ProcessQueuedExecution_UnderLock(wstring && activity
         // Execute immediately 
         isExecuting_ = true;   
         isPending_ = false;
-        processingActivityId_ = move(activityId);
+        processingActivityId_ = std::move(activityId);
     }
     else
     {
-        pendingActivityId_ = move(activityId);
+        pendingActivityId_ = std::move(activityId);
         isExecuting_ = false;
         isPending_ = true;
 
@@ -226,7 +224,7 @@ void BackgroundWorkManager::OnTimer()
 
         isPending_ = false;
         isExecuting_ = true;
-        processingActivityId_ = move(pendingActivityId_);
+        processingActivityId_ = std::move(pendingActivityId_);
     }
 
     // Run the work

@@ -9,7 +9,6 @@ import std;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
-using namespace std;
 using namespace Management::FaultAnalysisService;
 
 StringLiteral const TraceComponent("RestartDeployedCodePackageStatus");
@@ -20,13 +19,13 @@ RestartDeployedCodePackageStatus::RestartDeployedCodePackageStatus()
 }
 
 RestartDeployedCodePackageStatus::RestartDeployedCodePackageStatus(
-    shared_ptr<Management::FaultAnalysisService::DeployedCodePackageResult> && deployedCodePackageResultSPtr)
+    std::shared_ptr<Management::FaultAnalysisService::DeployedCodePackageResult> && deployedCodePackageResultSPtr)
     : deployedCodePackageResultSPtr_(std::move(deployedCodePackageResultSPtr))
 {
 }
 
 RestartDeployedCodePackageStatus::RestartDeployedCodePackageStatus(RestartDeployedCodePackageStatus && other)
-: deployedCodePackageResultSPtr_(move(other.deployedCodePackageResultSPtr_))
+: deployedCodePackageResultSPtr_(std::move(other.deployedCodePackageResultSPtr_))
 {
 }
 
@@ -34,13 +33,13 @@ RestartDeployedCodePackageStatus & RestartDeployedCodePackageStatus::operator=(R
 {
     if (this != &other)
     {
-        deployedCodePackageResultSPtr_ = move(other.deployedCodePackageResultSPtr_);
+        deployedCodePackageResultSPtr_ = std::move(other.deployedCodePackageResultSPtr_);
     }
 
     return *this;
 }
 
-shared_ptr<DeployedCodePackageResult> const & RestartDeployedCodePackageStatus::GetRestartDeployedCodePackageResult()
+std::shared_ptr<DeployedCodePackageResult> const & RestartDeployedCodePackageStatus::GetRestartDeployedCodePackageResult()
 {
     return deployedCodePackageResultSPtr_;
 }

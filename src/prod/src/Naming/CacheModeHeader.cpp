@@ -14,7 +14,6 @@ import opensf.common.formatting;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     
     CacheModeHeader::CacheModeHeader ()
@@ -44,9 +43,9 @@ namespace Naming
         w << cacheMode_ << L"(version=" << previousVersion_ << L")";
     }
 
-    wstring CacheModeHeader::ToString() const
+    std::wstring CacheModeHeader::ToString() const
     {
-        wstring result;
+        std::wstring result;
         StringWriter writer(result);
         writer.Write("{0}", cacheMode_);
         return result;

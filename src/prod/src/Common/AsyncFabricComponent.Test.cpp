@@ -22,7 +22,6 @@ using boost::ut::fatal;
 
 namespace Common
 {
-    using namespace std;
 
     class FabricComponentTestAsyncOperation : public AsyncOperation
     {

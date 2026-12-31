@@ -11,7 +11,6 @@ import opensf.common.formatting;
 import opensf.failover.ra.events;
 import opensf.failover.ra.infrastructure;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
@@ -23,7 +22,7 @@ namespace
     StringLiteral const DtorTag("dtor");
 }
 
-MultipleEntityWork::MultipleEntityWork(wstring const & activityId, MultipleEntityWork::CompleteFunctionPtr completeFunction)
+MultipleEntityWork::MultipleEntityWork(std::wstring const & activityId, MultipleEntityWork::CompleteFunctionPtr completeFunction)
     : activityId_(activityId),
       completeFunction_(completeFunction),
       completed_(0),
@@ -32,7 +31,7 @@ MultipleEntityWork::MultipleEntityWork(wstring const & activityId, MultipleEntit
     RAEventSource::Events->MultipleFTWorkLifecycle(activityId_, CtorTag);
 }
 
-MultipleEntityWork::MultipleEntityWork(wstring const & activityId)    
+MultipleEntityWork::MultipleEntityWork(std::wstring const & activityId)
     : activityId_(activityId),      
       completed_(0),
       hasStarted_(false)
@@ -54,7 +53,7 @@ void MultipleEntityWork::AddFailoverUnitJob(EntityJobItemBaseSPtr const & job)
 void MultipleEntityWork::AddFailoverUnitJob(EntityJobItemBaseSPtr && job)
 {
     ASSERT_IF(hasStarted_, "Cannot add ft job items to multiple ft work if execution has started");
-    jobItems_.push_back(move(job));
+    jobItems_.push_back(std::move(job));
 }
 
 void MultipleEntityWork::OnExecutionStarted()

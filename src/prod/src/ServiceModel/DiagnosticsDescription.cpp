@@ -9,7 +9,6 @@ import opensf.common.formatting;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -29,9 +28,9 @@ DiagnosticsDescription::DiagnosticsDescription(
 }
 
 DiagnosticsDescription::DiagnosticsDescription(DiagnosticsDescription && other) 
-    : CrashDumpSource(move(other.CrashDumpSource)),
-    ETWSource(move(other.ETWSource)),
-    FolderSource(move(other.FolderSource))
+    : CrashDumpSource(std::move(other.CrashDumpSource)),
+    ETWSource(std::move(other.ETWSource)),
+    FolderSource(std::move(other.FolderSource))
 {
 }
 
@@ -50,9 +49,9 @@ DiagnosticsDescription const & DiagnosticsDescription::operator = (DiagnosticsDe
 {
     if (this != &other)
     {
-        this->CrashDumpSource = move(other.CrashDumpSource);
-        this->ETWSource = move(other.ETWSource);
-        this->FolderSource = move(other.FolderSource);
+        this->CrashDumpSource = std::move(other.CrashDumpSource);
+        this->ETWSource = std::move(other.ETWSource);
+        this->FolderSource = std::move(other.FolderSource);
     }
     return *this;
 }
@@ -70,7 +69,7 @@ bool DiagnosticsDescription::operator == (DiagnosticsDescription const & other) 
     equals = this->FolderSource.size() == other.FolderSource.size();
     if (!equals) { return equals; }
 
-    for (size_t ix = 0; ix < this->FolderSource.size(); ++ix)
+    for (std::size_t ix = 0; ix < this->FolderSource.size(); ++ix)
     {
         equals = this->FolderSource[ix] == other.FolderSource[ix];
         if (!equals) { return equals; }
@@ -151,7 +150,7 @@ void DiagnosticsDescription::ReadFromXml(
         {
             FolderSourceDescription folderSource;
             folderSource.ReadFromXml(xmlReader);
-            this->FolderSource.push_back(move(folderSource));
+            this->FolderSource.push_back(std::move(folderSource));
         }
         else
         {

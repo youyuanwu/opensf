@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
-#include <set>
 #include "Common/TimeoutHelper.h"
 #include "Common/AsyncOperation.h"
 #include "Common/Atomics.h"
@@ -21,7 +19,6 @@ import std;
 import opensf.common.tracing;
 import opensf.hosting.subsystem;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -152,7 +149,7 @@ private:
 
     void SetupFolderAndCertificateAcls(AsyncOperationSPtr const & thisSPtr)
     {
-        vector<wstring> sidStrings;
+        std::vector<std::wstring> sidStrings;
         bool localAppGroup = false;
         if ((environmentContext_->PrincipalsContext != nullptr) &&
             (!environmentContext_->PrincipalsContext->PrincipalsInformation.empty()))
@@ -187,7 +184,7 @@ private:
                 TransitionToFailed(thisSPtr, error);
                 return;
             }
-            wstring sidStr;
+            std::wstring sidStr;
             error = appSid->ToString(sidStr);
             if (!error.IsSuccess())
             {
@@ -208,7 +205,7 @@ private:
         }
         if (localAppGroup)
         {
-            wstring groupName = ApplicationPrincipals::GetApplicationLocalGroupName(
+            std::wstring groupName = ApplicationPrincipals::GetApplicationLocalGroupName(
                 owner_.ApplicationObj.HostingHolder.RootedObject.NodeId,
                 owner_.Id.ApplicationNumber);
             SidSPtr groupSid;
@@ -219,7 +216,7 @@ private:
                 TransitionToFailed(thisSPtr, error);
                 return;
             }
-            wstring sidStr;
+            std::wstring sidStr;
             error = groupSid->ToString(sidStr);
             if (!error.IsSuccess())
             {
@@ -243,13 +240,13 @@ private:
 
     void SetupResourceAcls(
         std::uint32_t const accessMask,
-        vector<wstring> const & sids,
+        std::vector<std::wstring> const & sids,
         AsyncOperationSPtr const & thisSPtr)
     {        
-        vector<wstring> applicationFolders;
-        map<wstring, map<std::uint32_t, vector<wstring>>> resourceSidMapping;
+        std::vector<std::wstring> applicationFolders;
+        std::map<std::wstring, std::map<std::uint32_t, std::vector<std::wstring>>> resourceSidMapping;
 
-        wstring applicationFolder = owner_.ApplicationObj.HostingHolder.RootedObject.RunLayout.GetApplicationFolder(owner_.Id.ToString());
+        std::wstring applicationFolder = owner_.ApplicationObj.HostingHolder.RootedObject.RunLayout.GetApplicationFolder(owner_.Id.ToString());
         applicationFolders.push_back(applicationFolder);
 
         GetApplicationRootDirectories(applicationFolders);
@@ -271,13 +268,13 @@ private:
             auto it = resourceSidMapping.find((*iter).ResourceRef);
             if(it == resourceSidMapping.end())
             {
-                resourceSidMapping.insert(make_pair((*iter).ResourceRef, map<std::uint32_t, vector<wstring>>()));
+                resourceSidMapping.insert(std::make_pair((*iter).ResourceRef, std::map<std::uint32_t, std::vector<std::wstring>>()));
                 it = resourceSidMapping.find((*iter).ResourceRef);
             }
             auto maskIt = it->second.find(access);
             if(maskIt == it->second.end())
             {
-                it->second.insert(make_pair(access, vector<wstring>()));
+                it->second.insert(std::make_pair(access, std::vector<std::wstring>()));
                 maskIt = it->second.find(access);
             }
             maskIt->second.push_back(securityUser->SidString);
@@ -293,13 +290,13 @@ private:
                     for(auto itMask = (*it).second.begin(); itMask != (*it).second.end(); ++itMask)
                     {
                         CertificateAccessDescription certAccess(*iter, (*itMask).second, (*itMask).first);
-                        certificateAccessDescriptions_.push_back(move(certAccess));
+                        certificateAccessDescriptions_.push_back(std::move(certAccess));
                     }
                 }
                 else
                 {
                     CertificateAccessDescription certAccess(*iter, sids, FileAllAccess);
-                    certificateAccessDescriptions_.push_back(move(certAccess));
+                    certificateAccessDescriptions_.push_back(std::move(certAccess));
                 }
             }
         }
@@ -319,9 +316,9 @@ private:
 
     // Get all the app instance directories in the JBOD directory with symbolic links from the app instance work folder
     // ex: FooJBODDir:\directoryName\NodeId\%AppInstance%_App%App_Type%
-    void GetApplicationRootDirectories(/* [in][out] */ std::vector<wstring> & applicationFolders)
+    void GetApplicationRootDirectories(/* [in][out] */ std::vector<std::wstring> & applicationFolders)
     {
-        wstring appInstanceId = owner_.Id.ToString();
+        std::wstring appInstanceId = owner_.Id.ToString();
 
         //Skip in case it is FabricApp as we donot setup the root folder for Fabric Application
         if (StringUtility::AreEqualCaseInsensitive(appInstanceId, ApplicationIdentifier::FabricSystemAppId->ToString()))
@@ -331,13 +328,13 @@ private:
 
         auto const & jbodDrives = owner_.ApplicationObj.HostingHolder.RootedObject.FabricNodeConfigObj.LogicalApplicationDirectories;
 
-        wstring nodeId = owner_.ApplicationObj.HostingHolder.RootedObject.NodeId;
-        wstring rootDeployedfolder;
+        std::wstring nodeId = owner_.ApplicationObj.HostingHolder.RootedObject.NodeId;
+        std::wstring rootDeployedfolder;
         for (auto iter = jbodDrives.begin(); iter != jbodDrives.end(); ++iter)
         {
             rootDeployedfolder = Path::Combine(iter->second, nodeId);
             rootDeployedfolder = Path::Combine(rootDeployedfolder, appInstanceId);
-            applicationFolders.push_back(move(rootDeployedfolder));
+            applicationFolders.push_back(std::move(rootDeployedfolder));
         }
     }
 
@@ -415,7 +412,7 @@ private:
     TimeoutHelper timeoutHelper_;
     ApplicationPackageDescription description_;
     ApplicationEnvironmentContextSPtr environmentContext_;
-    vector<CertificateAccessDescription> certificateAccessDescriptions_;
+    std::vector<CertificateAccessDescription> certificateAccessDescriptions_;
 };
 
 // ********************************************************************************************************************
@@ -526,7 +523,7 @@ protected:
 
     void TransitionToFailed(AsyncOperationSPtr const & thisSPtr, ErrorCode const failedError)
     {
-        vector<ServicePackage2SPtr> servicePackages = owner_.packageMap__->Close();
+        std::vector<ServicePackage2SPtr> servicePackages = owner_.packageMap__->Close();
         if (servicePackages.size() == 0)
         {
             owner_.TransitionToFailed().ReadValue();
@@ -576,20 +573,20 @@ class VersionedApplication::ServicePackageInstancesAsyncOperationBase
 public:
     ServicePackageInstancesAsyncOperationBase(
         /* [in] */ VersionedApplication & owner,
-        vector<ServicePackageInstanceOperation> && packageInstanceOperations,
+        std::vector<ServicePackageInstanceOperation> && packageInstanceOperations,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent),
         owner_(owner),
         timeoutHelper_(timeout),
-        packageInstanceOperations_(move(packageInstanceOperations)),
+        packageInstanceOperations_(std::move(packageInstanceOperations)),
         statusMap_(),
         pendingOperationCount_(0),
         lastError_(),
         lock_()
     {
-        statusMap_ = make_shared<OperationStatusMap>();
+        statusMap_ = std::make_shared<OperationStatusMap>();
         for (auto const & item : packageInstanceOperations_)
         {
             statusMap_->Initialize(item.OperationId);
@@ -705,7 +702,7 @@ private:
 
     void TransitionToFailed(AsyncOperationSPtr const & thisSPtr, ErrorCode const failedError)
     {
-        vector<ServicePackage2SPtr> servicePackages = owner_.packageMap__->Close();
+        std::vector<ServicePackage2SPtr> servicePackages = owner_.packageMap__->Close();
         if (servicePackages.size() == 0)
         {
             owner_.TransitionToFailed().ReadValue();
@@ -741,7 +738,7 @@ protected:
     ApplicationEnvironmentContextSPtr applicationEnvironment_;
 
 private:
-    vector<ServicePackageInstanceOperation> const packageInstanceOperations_;
+    std::vector<ServicePackageInstanceOperation> const packageInstanceOperations_;
     atomic_uint64 pendingOperationCount_;
     ErrorCode lastError_;
     RwLock lock_;
@@ -800,7 +797,7 @@ protected:
 private:
     void ConfigureSharedPackagePermissions(AsyncOperationSPtr const & thisSPtr)
     {
-        vector<wstring> sharedFolders;
+        std::vector<std::wstring> sharedFolders;
         auto error = servicePackageInstance_->GetSharedPackageFolders(owner_.packageDescription__.ApplicationTypeName, sharedFolders);
         if(!error.IsSuccess())
         {
@@ -958,10 +955,10 @@ private:
                 owner_.Id,
                 owner_.environmentContext__);
 
-            servicePackageInstance_ = make_shared<ServicePackage2>(
+            servicePackageInstance_ = std::make_shared<ServicePackage2>(
                 owner_.ApplicationObj.HostingHolder, 
                 packageInstanceOperation_.PackageDescription,
-                move(svcPkgIntanceCtx));
+                std::move(svcPkgIntanceCtx));
 
             return owner_.packageMap__->Add(servicePackageInstance_);
         }
@@ -1220,14 +1217,14 @@ class VersionedApplication::ActivateServicePackageInstancesAsyncOperation
 public:
     ActivateServicePackageInstancesAsyncOperation(
         /* [in] */ VersionedApplication & owner,
-        vector<ServicePackageInstanceOperation> && packageInstanceOperations,
+        std::vector<ServicePackageInstanceOperation> && packageInstanceOperations,
         bool ensureLatestVersion,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : ServicePackageInstancesAsyncOperationBase(
         owner, 
-        move(packageInstanceOperations),
+        std::move(packageInstanceOperations),
         timeout, 
         callback, 
         parent),
@@ -1286,14 +1283,14 @@ class VersionedApplication::UpgradeServicePackagesAsyncOperation
 public:
     UpgradeServicePackagesAsyncOperation(
         /* [in] */ VersionedApplication & owner,
-        vector<ServicePackageOperation> && packageOperations,
+        std::vector<ServicePackageOperation> && packageOperations,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent)
         , owner_(owner)
         , timeoutHelper_(timeout)
-        , packageOperations_(move(packageOperations))
+        , packageOperations_(std::move(packageOperations))
         , servicePackageInstancesInfo_()
         , servicePackageInstanceCount_(0)
         , statusMap_()
@@ -1301,7 +1298,7 @@ public:
         , lastError_()
         , lock_()
     {
-        statusMap_ = make_shared<OperationStatusMap>();
+        statusMap_ = std::make_shared<OperationStatusMap>();
     }
 
     static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ OperationStatusMapSPtr & statusMap)
@@ -1353,7 +1350,7 @@ private:
         //
         for (auto const & packageOp : packageOperations_)
         {
-            vector<ServicePackage2SPtr> svcPkgInstances;
+            std::vector<ServicePackage2SPtr> svcPkgInstances;
             auto error = owner_.packageMap__->GetInstancesOfServicePackage(packageOp.PackageName, svcPkgInstances);
             if (!error.IsSuccess())
             {
@@ -1381,7 +1378,7 @@ private:
                 continue;
             }
 
-            servicePackageInstancesInfo_.push_back(make_pair(packageOp, svcPkgInstances));
+            servicePackageInstancesInfo_.push_back(std::make_pair(packageOp, svcPkgInstances));
 
             servicePackageInstanceCount_ += svcPkgInstances.size();
 
@@ -1486,7 +1483,7 @@ private:
 
     void TransitionToFailed(AsyncOperationSPtr const & thisSPtr, ErrorCode const failedError)
     {
-        vector<ServicePackage2SPtr> servicePackageInstances = owner_.packageMap__->Close();
+        std::vector<ServicePackage2SPtr> servicePackageInstances = owner_.packageMap__->Close();
         if (servicePackageInstances.size() == 0)
         {
             owner_.TransitionToFailed().ReadValue();
@@ -1518,9 +1515,9 @@ private:
     VersionedApplication & owner_;
     TimeoutHelper timeoutHelper_;
     OperationStatusMapSPtr statusMap_;
-    vector<pair<ServicePackageOperation, vector<ServicePackage2SPtr>>> servicePackageInstancesInfo_;
-    size_t servicePackageInstanceCount_;
-    vector<ServicePackageOperation> packageOperations_;
+    std::vector<std::pair<ServicePackageOperation, std::vector<ServicePackage2SPtr>>> servicePackageInstancesInfo_;
+    std::size_t servicePackageInstanceCount_;
+    std::vector<ServicePackageOperation> packageOperations_;
     atomic_uint64 pendingOperationCount_;
     ErrorCode lastError_;
     RwLock lock_;
@@ -1537,13 +1534,13 @@ class VersionedApplication::DeactivateServicePackageInstancesAsyncOperation
 public:
     DeactivateServicePackageInstancesAsyncOperation(
         /* [in] */ VersionedApplication & owner,
-        vector<ServicePackageInstanceOperation> && packageInstanceOperations,
+        std::vector<ServicePackageInstanceOperation> && packageInstanceOperations,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : ServicePackageInstancesAsyncOperationBase(
         owner, 
-        move(packageInstanceOperations),
+        std::move(packageInstanceOperations),
         timeout, 
         callback, 
         parent)
@@ -1640,7 +1637,7 @@ protected:
 private:
     void DeactivateServicePackages(AsyncOperationSPtr const & thisSPtr)
     {
-        vector<ServicePackage2SPtr> servicePackages = owner_.packageMap__->Close();
+        std::vector<ServicePackage2SPtr> servicePackages = owner_.packageMap__->Close();
         packageCount_.store(servicePackages.size());
 
         for(auto iter = servicePackages.begin(); iter != servicePackages.end(); ++iter)
@@ -1705,7 +1702,7 @@ private:
 
         {
             AcquireWriteLock lock(owner_.Lock);
-            environmentContext_ = move(owner_.environmentContext__);
+            environmentContext_ = std::move(owner_.environmentContext__);
         }
 
         WriteNoise(
@@ -1813,8 +1810,8 @@ VersionedApplication::VersionedApplication(
         applicationHolder_.RootedObject.Id,
         applicationHolder_.RootedObject.InstanceId);
 
-    auto packageMap = make_unique<ServicePackage2Map>();
-    packageMap__ = move(packageMap);
+    auto packageMap = std::make_unique<ServicePackage2Map>();
+    packageMap__ = std::move(packageMap);
 }
 
 VersionedApplication::~VersionedApplication()
@@ -1866,7 +1863,7 @@ ErrorCode VersionedApplication::EndSwitch(AsyncOperationSPtr const & operation)
 }
 
 AsyncOperationSPtr VersionedApplication::BeginActivateServicePackageInstances(
-    vector<ServicePackageInstanceOperation> && packageActivations,
+    std::vector<ServicePackageInstanceOperation> && packageActivations,
     bool ensureLatestVersion,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -1874,7 +1871,7 @@ AsyncOperationSPtr VersionedApplication::BeginActivateServicePackageInstances(
 {
     return AsyncOperation::CreateAndStart<ActivateServicePackageInstancesAsyncOperation>(
         *this,
-        move(packageActivations),
+        std::move(packageActivations),
         ensureLatestVersion,
         timeout,
         callback,
@@ -1889,14 +1886,14 @@ ErrorCode VersionedApplication::EndActivateServicePackages(
 }
 
 AsyncOperationSPtr VersionedApplication::BeginDeactivateServicePackageInstances(
-    vector<ServicePackageInstanceOperation> && packageDeactivations,
+    std::vector<ServicePackageInstanceOperation> && packageDeactivations,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
     return AsyncOperation::CreateAndStart<DeactivateServicePackageInstancesAsyncOperation>(
         *this,
-        move(packageDeactivations),
+        std::move(packageDeactivations),
         timeout,
         callback,
         parent);
@@ -1911,14 +1908,14 @@ ErrorCode VersionedApplication::EndDeactivateServicePackages(
 }
 
 AsyncOperationSPtr VersionedApplication::BeginUpgradeServicePackages(
-    vector<ServicePackageOperation> && packageUpgrades,
+    std::vector<ServicePackageOperation> && packageUpgrades,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
     return AsyncOperation::CreateAndStart<UpgradeServicePackagesAsyncOperation>(
         *this,
-        move(packageUpgrades),
+        std::move(packageUpgrades),
         timeout,
         callback,
         parent);
@@ -1950,7 +1947,7 @@ void VersionedApplication::EndClose(AsyncOperationSPtr const & operation)
 
 void VersionedApplication::OnAbort()
 {
-    vector<ServicePackage2SPtr> removed = this->packageMap__->Close();
+    std::vector<ServicePackage2SPtr> removed = this->packageMap__->Close();
     for(auto iter = removed.begin(); iter != removed.end(); ++iter)
     {
         (*iter)->AbortAndWaitForTermination();
@@ -1989,7 +1986,7 @@ EnvironmentManagerUPtr const & VersionedApplication::get_EnvironmentManagerObj()
 
 ErrorCode VersionedApplication::AnalyzeApplicationUpgrade(
     ApplicationUpgradeSpecification const & appUpgradeSpec,
-    /* [out] */ set<wstring, IsLessCaseInsensitiveComparer<wstring>> & affectedRuntimeIds)
+    /* [out] */ std::set<std::wstring, IsLessCaseInsensitiveComparer<std::wstring>> & affectedRuntimeIds)
 {
     auto error = this->TransitionToAnalyzing();
     if(!error.IsSuccess())
@@ -2019,7 +2016,7 @@ ErrorCode VersionedApplication::AnalyzeApplicationUpgrade(
         // If Application is not going to restart, only some ServicePackages will be affected
         for(auto const & pkgUpgradeSpec : appUpgradeSpec.PackageUpgrades)
         {
-            vector<ServicePackage2SPtr> servicePackageInstances;
+            std::vector<ServicePackage2SPtr> servicePackageInstances;
             error = this->packageMap__->GetInstancesOfServicePackage(pkgUpgradeSpec.ServicePackageName, servicePackageInstances);
             if (!error.IsSuccess())
             { 
@@ -2044,7 +2041,7 @@ ErrorCode VersionedApplication::AnalyzeApplicationUpgrade(
     {
         // If Application is going to restart, then all current ServicePackages will be affected
 
-        vector<ServicePackage2SPtr> servicePackageInstances;
+        std::vector<ServicePackage2SPtr> servicePackageInstances;
         error = this->packageMap__->GetAllServicePackageInstances(servicePackageInstances);
         
         if (error.IsSuccess())
@@ -2063,7 +2060,7 @@ ErrorCode VersionedApplication::AnalyzeApplicationUpgrade(
 
 void VersionedApplication::OnServiceTypesUnregistered(
     ServicePackageInstanceIdentifier const servicePackageInstanceId,
-    vector<ServiceTypeInstanceIdentifier> const & serviceTypeInstanceIds)
+    std::vector<ServiceTypeInstanceIdentifier> const & serviceTypeInstanceIds)
 {
     ServicePackage2SPtr servicePackage;
     auto error = this->packageMap__->Find(servicePackageInstanceId, servicePackage);
@@ -2082,21 +2079,21 @@ ErrorCode VersionedApplication::GetServicePackageInstance(
 }
 
 ErrorCode VersionedApplication::GetServicePackageInstance(
-    wstring const & servicePackageName,
-    wstring const & servicePackagePublicActivationId,
+    std::wstring const & servicePackageName,
+    std::wstring const & servicePackagePublicActivationId,
     /* [out] */ ServicePackage2SPtr & servicePackageInstance) const
 {
     return this->packageMap__->Find(servicePackageName, servicePackagePublicActivationId, servicePackageInstance);
 }
 
-ErrorCode VersionedApplication::GetAllServicePackageInstances(/* [out] */ vector<ServicePackage2SPtr> & servicePackageInstance) const
+ErrorCode VersionedApplication::GetAllServicePackageInstances(/* [out] */ std::vector<ServicePackage2SPtr> & servicePackageInstance) const
 {
     return this->packageMap__->GetAllServicePackageInstances(servicePackageInstance);
 }
 
 Common::ErrorCode VersionedApplication::GetInstancesOfServicePackage(
-    wstring const & servicePackageName, 
-    /* [out] */ vector<ServicePackage2SPtr> & servicePackageInstances) const
+    std::wstring const & servicePackageName,
+    /* [out] */ std::vector<ServicePackage2SPtr> & servicePackageInstances) const
 {
     ASSERT_IF(servicePackageName.empty(), "VersionedApplication::GetInstancesOfServicePackage(): servicePackageName is empty.")
     
@@ -2104,7 +2101,7 @@ Common::ErrorCode VersionedApplication::GetInstancesOfServicePackage(
 }
 
 Common::ErrorCode VersionedApplication::GetServicePackageInstance(
-    wstring const & servicePackageName,
+    std::wstring const & servicePackageName,
     ServicePackageVersion const & version,
     /* [out] */ ServicePackage2SPtr & servicePackageInstance) const
 {
@@ -2128,7 +2125,7 @@ void VersionedApplication::OnServiceTypeRegistrationNotFound(
 
 void VersionedApplication::NotifyDcaAboutServicePackages()
 {
-    vector<ServicePackage2SPtr> servicePackages;
+    std::vector<ServicePackage2SPtr> servicePackages;
     auto error = GetAllServicePackageInstances(servicePackages);
     if (!error.IsSuccess())
     {
@@ -2143,7 +2140,7 @@ void VersionedApplication::NotifyDcaAboutServicePackages()
 
 Common::ErrorCode VersionedApplication::IsCodePackageLockFilePresent(/* [out] */ bool & isCodePackageLockFilePresent) const
 {
-    vector<ServicePackage2SPtr> servicePackages;
+    std::vector<ServicePackage2SPtr> servicePackages;
     auto error = GetAllServicePackageInstances(servicePackages);
     if(!error.IsSuccess())
     {
@@ -2172,7 +2169,7 @@ Common::ErrorCode VersionedApplication::IsCodePackageLockFilePresent(/* [out] */
     return lastError;
 }
 
-wstring VersionedApplication::GetStatusMapKey(ServicePackage2SPtr const & servicePackageInstance)
+std::wstring VersionedApplication::GetStatusMapKey(ServicePackage2SPtr const & servicePackageInstance)
 {
     return wformatString("{0}_{1}", servicePackageInstance->ServicePackageName, servicePackageInstance->Id.ActivationContext);
 }

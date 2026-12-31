@@ -10,7 +10,6 @@ import opensf.common.strings;
 import opensf.hosting.activation;
 import opensf.servicemodel.configstores;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -26,7 +25,7 @@ GetContainerInfoReply::GetContainerInfoReply(
     : containerInfo_(containerInfo),
     error_(error)
 {
-    auto maxContainerInfoContentSize = static_cast<size_t>(
+    auto maxContainerInfoContentSize = static_cast<std::size_t>(
         ServiceModelConfig::GetConfig().MaxMessageSize * ServiceModelConfig::GetConfig().MessageContentBufferRatio);
     StringUtility::TruncateStartIfNeeded(containerInfo_, maxContainerInfoContentSize);
 }

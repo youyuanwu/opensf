@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <cstddef>
-#include <map>
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 
@@ -15,7 +14,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.chaos;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -35,11 +33,11 @@ ErrorCode EventContextMap::FromPublicApi(FABRIC_EVENT_CONTEXT_MAP const & public
 
 Common::ErrorCode EventContextMap::FromPublicApiMap(
     FABRIC_EVENT_CONTEXT_MAP const & publicEventContextMap,
-    /* [in][out] */ std::map<wstring, wstring> & map)
+    /* [in][out] */ std::map<std::wstring, std::wstring> & map)
 {
     ErrorCode error(ErrorCodeValue::Success);
 
-    for (size_t i = 0; i < publicEventContextMap.Count; ++i)
+    for (std::size_t i = 0; i < publicEventContextMap.Count; ++i)
     {
         auto publicEventContextMapItem = publicEventContextMap.Items[i];
 
@@ -49,7 +47,7 @@ Common::ErrorCode EventContextMap::FromPublicApiMap(
         }
 
         // Key
-        wstring key;
+        std::wstring key;
         error = StringUtility::LpcwstrToWstring2(
             publicEventContextMapItem.Key,
             true,
@@ -63,7 +61,7 @@ Common::ErrorCode EventContextMap::FromPublicApiMap(
         }
 
         // Value
-        wstring value;
+        std::wstring value;
         error = StringUtility::LpcwstrToWstring2(
             publicEventContextMapItem.Value,
             true,
@@ -76,7 +74,7 @@ Common::ErrorCode EventContextMap::FromPublicApiMap(
             return error;
         }
 
-        map.insert(make_pair(key, value));
+        map.insert(std::make_pair(key, value));
     }
 
     return ErrorCode(ErrorCodeValue::Success);
@@ -92,7 +90,7 @@ ErrorCode EventContextMap::ToPublicApi(
     {
         auto itemsArray = heap.AddArray<FABRIC_EVENT_CONTEXT_MAP_ITEM>(map_.size());
 
-        size_t i = 0;
+        std::size_t i = 0;
         for (auto itr = map_.begin(); itr != map_.end(); itr++)
         {
             itemsArray[i].Key = heap.AddString(itr->first);

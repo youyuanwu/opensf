@@ -9,7 +9,6 @@ import std;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
-using namespace std;
 using namespace Management::FaultAnalysisService;
 
 StringLiteral const TraceComponent("MovePrimaryStatus");
@@ -20,13 +19,13 @@ MovePrimaryStatus::MovePrimaryStatus()
 }
 
 MovePrimaryStatus::MovePrimaryStatus(
-    shared_ptr<Management::FaultAnalysisService::PrimaryMoveResult> && primaryMoveResultSPtr)
+    std::shared_ptr<Management::FaultAnalysisService::PrimaryMoveResult> && primaryMoveResultSPtr)
     : primaryMoveResultSPtr_(std::move(primaryMoveResultSPtr))
 {
 }
 
 MovePrimaryStatus::MovePrimaryStatus(MovePrimaryStatus && other)
-: primaryMoveResultSPtr_(move(other.primaryMoveResultSPtr_))
+: primaryMoveResultSPtr_(std::move(other.primaryMoveResultSPtr_))
 {
 }
 
@@ -34,13 +33,13 @@ MovePrimaryStatus & MovePrimaryStatus::operator=(MovePrimaryStatus && other)
 {
     if (this != &other)
     {
-        primaryMoveResultSPtr_ = move(other.primaryMoveResultSPtr_);
+        primaryMoveResultSPtr_ = std::move(other.primaryMoveResultSPtr_);
     }
 
     return *this;
 }
 
-shared_ptr<PrimaryMoveResult> const & MovePrimaryStatus::GetMovePrimaryResult()
+std::shared_ptr<PrimaryMoveResult> const & MovePrimaryStatus::GetMovePrimaryResult()
 {
     return primaryMoveResultSPtr_;
 }

@@ -13,16 +13,14 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
-
 namespace Common
 {
     StringLiteral TraceType_AsyncOperation = "AsyncOperation";
 
-    const wstring AsyncOperationLifetimeSource = L"AsyncOperation.Lifetime";
+    const std::wstring AsyncOperationLifetimeSource = L"AsyncOperation.Lifetime";
 
     AsyncOperation::AsyncOperation()
-        : enable_shared_from_this<AsyncOperation>(),
+        : std::enable_shared_from_this<AsyncOperation>(),
           state_(),
           callback_(nullptr),
           parent_(),
@@ -35,7 +33,7 @@ namespace Common
     }
 
     AsyncOperation::AsyncOperation(AsyncCallback const & callback, AsyncOperationSPtr const & parent, bool skipCompleteOnCancel)
-        : enable_shared_from_this<AsyncOperation>(),
+        : std::enable_shared_from_this<AsyncOperation>(),
           state_(),
           callback_(callback),
           parent_(parent),
@@ -101,7 +99,7 @@ namespace Common
 
     void AsyncOperation::FinishComplete(AsyncOperationSPtr const & thisSPtr, ErrorCode && error)
     {
-        error_ = move(error);
+        error_ = std::move(error);
         FinishCompleteInternal(thisSPtr);
     }
 
@@ -131,7 +129,7 @@ namespace Common
     {
         if (TryStartComplete())
         {
-            FinishComplete(thisSPtr, move(error));
+            FinishComplete(thisSPtr, std::move(error));
             return true;
         }
         else
@@ -167,7 +165,7 @@ namespace Common
                 skipCompleteOnCancel_);
 
             // First attempt to Cancel the child, if any.
-            vector<AsyncOperationSPtr> children;
+            std::vector<AsyncOperationSPtr> children;
             {
                 AcquireExclusiveLock acquire(childLock_);
                 for(auto & child : children_)
@@ -175,7 +173,7 @@ namespace Common
                     auto objectToMove = child.lock();
                     if(objectToMove)
                     {
-                        children.push_back(move(objectToMove));
+                        children.push_back(std::move(objectToMove));
                     }                        
                 }
 
@@ -246,7 +244,7 @@ namespace Common
             if ((state_.InternalIsCompletingOrCompleted == false) && 
                 (state_.InternalIsCancelRequested == false))
             {
-                children_.push_back(move(child));
+                children_.push_back(std::move(child));
                 return true;
             }
         }
@@ -263,7 +261,7 @@ namespace Common
     bool AsyncOperation::AttachChild(AsyncOperationSPtr const & child)
     {
         AsyncOperationSPtr local = child;
-        return AttachChild(move(local));
+        return AttachChild(std::move(local));
     }
 
     void AsyncOperation::DetachChild(AsyncOperationSPtr const & child)
@@ -277,7 +275,7 @@ namespace Common
         {
             AcquireExclusiveLock acquire(childLock_);
 
-            children_.remove_if([child](weak_ptr<AsyncOperation> const &value) 
+            children_.remove_if([child](std::weak_ptr<AsyncOperation> const &value)
             {
                 auto toCheck = value.lock();
                 return toCheck.get() == nullptr ? true : (child.get() == toCheck.get());

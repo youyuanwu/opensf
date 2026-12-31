@@ -2,6 +2,7 @@
 #include "SharedLogSettingsTypes.h"
 #include "Common/BoundedString.h"
 
+import std;
 import opensf.common.tracing;
 import opensf.win32.errors;
 

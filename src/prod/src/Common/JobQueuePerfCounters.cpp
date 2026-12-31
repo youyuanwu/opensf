@@ -10,15 +10,13 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
-
 namespace Common
 {
     INITIALIZE_COUNTER_SET(JobQueuePerfCounters)
 
-    shared_ptr<JobQueuePerfCounters> JobQueuePerfCounters::CreateInstance(
-        wstring const &jobQueueName,
-        wstring const &uniqueId)
+    std::shared_ptr<JobQueuePerfCounters> JobQueuePerfCounters::CreateInstance(
+        std::wstring const &jobQueueName,
+        std::wstring const &uniqueId)
     {
         std::wstring id;
         Common::StringWriter writer(id);

@@ -12,7 +12,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 
 namespace Naming
 {
@@ -25,10 +24,10 @@ namespace Naming
             [this] (Common::EventArgs const &) { Operation##Roles = ClientAccessConfig::GetRoles(Operation); }); \
     }
 
-    Transport::RoleMask::Enum ClientAccessConfig::GetRoles(wstring const & roles)
+    Transport::RoleMask::Enum ClientAccessConfig::GetRoles(std::wstring const & roles)
     {
-        vector<wstring> roleList;
-        StringUtility::Split<wstring>(roles, roleList, L"||", true);
+        std::vector<std::wstring> roleList;
+        StringUtility::Split<std::wstring>(roles, roleList, L"||", true);
         ASSERT_IF(roleList.empty(), "role list cannot be empty");
 
         unsigned int roleMask = 0;

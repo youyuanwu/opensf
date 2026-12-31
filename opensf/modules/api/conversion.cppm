@@ -10,6 +10,7 @@ module;
 #include "Common/ScopedHeap.h"
 
 export module opensf.api.conversion;
+import std;
 
 export namespace Api
 {

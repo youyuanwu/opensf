@@ -19,7 +19,6 @@ import opensf.federation.receivers;
 using namespace Federation;
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
 StringLiteral const TraceState("State");
 StringLiteral const TraceForward("Forward");
@@ -42,7 +41,7 @@ RoutingManager::~RoutingManager()
 RoutingHeader RoutingManager::GetRoutingHeader(
     /* [in] */ Message & message,
     NodeInstance const & target,
-    wstring const & toRing,
+    std::wstring const & toRing,
     TimeSpan expiration,
     TimeSpan retryTimeout,
     bool useExactRouting,
@@ -62,7 +61,7 @@ AsyncOperationSPtr RoutingManager::InternalBeginRoute(
     bool isRequest,
     NodeId nodeId,
     std::uint64_t instance,
-    wstring const & toRing,
+    std::wstring const & toRing,
     bool useExactRouting,
     TimeSpan retryTimeout,
     TimeSpan timeout,
@@ -101,7 +100,7 @@ AsyncOperationSPtr RoutingManager::BeginRoute(
     MessageUPtr && message,
     NodeId nodeId,
     std::uint64_t instance,
-    wstring const & toRing,
+    std::wstring const & toRing,
     bool useExactRouting,
     TimeSpan retryTimeout,
     TimeSpan timeout,
@@ -125,11 +124,11 @@ ErrorCode RoutingManager::EndRoute(AsyncOperationSPtr const & operation)
     return error;
 }
 
-shared_ptr<AsyncOperation> RoutingManager::BeginRouteRequest(
+std::shared_ptr<AsyncOperation> RoutingManager::BeginRouteRequest(
     MessageUPtr && request,
     NodeId nodeId,
     std::uint64_t instance,
-    wstring const & toRing,
+    std::wstring const & toRing,
     bool useExactRouting,
     TimeSpan retryTimeout,
     TimeSpan timeout,
@@ -199,20 +198,20 @@ void RoutingManager::DispatchRoutedOneWayAndRequestMessages(
     if (routingHeader.ExpectsReply)
     {
         auto context = CreateRoutedRequestReceiverContext(
-            localSiteNodeSPtr, from, routingHeader.From, messageId, move(requestReceiverContext), sendRoutingAck, isIdempotent);
+            localSiteNodeSPtr, from, routingHeader.From, messageId, std::move(requestReceiverContext), sendRoutingAck, isIdempotent);
 
         // TODO: Remove this exception for broadcast during M1 refactoring
         BroadcastHeader broadcastHeader;
         if (message->Headers.TryReadFirst(broadcastHeader))
         {
-            this->siteNode_.broadcastManagerUPtr_->OnRoutedBroadcastMessage(message, move(broadcastHeader), context);
+            this->siteNode_.broadcastManagerUPtr_->OnRoutedBroadcastMessage(message, std::move(broadcastHeader), context);
         }
         else
         {
             MulticastHeader multicastHeader;
             if (message->Headers.TryReadFirst(multicastHeader))
             {
-                this->siteNode_.multicastManagerUPtr_->OnRoutedMulticastMessage(message, move(multicastHeader), routingHeader, context);
+                this->siteNode_.multicastManagerUPtr_->OnRoutedMulticastMessage(message, std::move(multicastHeader), routingHeader, context);
             }
             else
             {
@@ -223,7 +222,7 @@ void RoutingManager::DispatchRoutedOneWayAndRequestMessages(
     else
     {
         auto context = CreateRoutedOneWayReceiverContext(
-            localSiteNodeSPtr, from, routingHeader.From, messageId, move(requestReceiverContext), sendRoutingAck, isIdempotent);
+            localSiteNodeSPtr, from, routingHeader.From, messageId, std::move(requestReceiverContext), sendRoutingAck, isIdempotent);
         this->siteNode_.pointToPointManager_->ActorDispatchOneWay(message, context);
     }
 
@@ -282,7 +281,7 @@ void RoutingManager::PreProcessRoutedMessages(/* [in] */ Message & message, /* [
     this->siteNode_.pointToPointManager_->RemovePToPHeaders(message);
     message.Headers.TryRemoveHeader<MessageIdHeader>();
 
-    auto context = unique_ptr<RoutingContext>(new RoutingContext(message.Clone(), move(requestReceiverContext), routingHeader, header.From, messageId));
+    auto context = std::unique_ptr<RoutingContext>(new RoutingContext(message.Clone(), std::move(requestReceiverContext), routingHeader, header.From, messageId));
 
     this->ProcessRoutedMessages(std::move(context));
 }
@@ -411,7 +410,7 @@ void RoutingManager::ProcessRoutedMessages(RoutingContextUPtr && context)
                 routingHeader.To,
                 this->siteNode_.Instance);
 
-        this->DispatchRoutedOneWayAndRequestMessages(request, from, routingHeader, move(requestReceiverContext), sendRoutingAck);
+        this->DispatchRoutedOneWayAndRequestMessages(request, from, routingHeader, std::move(requestReceiverContext), sendRoutingAck);
     }
     else
     {
@@ -551,7 +550,7 @@ void RoutingManager::OnRouteReply(RoutingContextUPtr && context, bool sendRoutin
 
 // Return true if we can continue to process this message or false if the current node must wait for events that changes the token or neighborhood
 // If returning false the context will moved to a list else it will remain
-bool RoutingManager::TryGetRoutingHop(/* [in] */ RoutingContextUPtr & context, wstring const & toRing, /* [out] */ PartnerNodeSPtr & closestNode, /* [out] */ bool & thisOwnsRoutingToken)
+bool RoutingManager::TryGetRoutingHop(/* [in] */ RoutingContextUPtr & context, std::wstring const & toRing, /* [out] */ PartnerNodeSPtr & closestNode, /* [out] */ bool & thisOwnsRoutingToken)
 {
     // We need the lock here in case we decide to hold the message, but the events come in before adding to the list.  Taking the lock now will prevent the
     // processing from happening until this has completed.
@@ -640,7 +639,7 @@ bool RoutingManager::TryRemoveMessageIdFromProcessingSet(MessageId const & id)
 void RoutingManager::ProcessRoutedMessageHoldingList()
 {
     // Token change must have happened, process all messages
-    list<RoutingContextUPtr> listToProcess;
+    std::list<RoutingContextUPtr> listToProcess;
 
     {
         AcquireExclusiveLock lock(this->routedMessageHoldingListLock_);
@@ -652,7 +651,7 @@ void RoutingManager::ProcessRoutedMessageHoldingList()
             this->routedMessageHoldingList_.size());
 
         // This code will add any item that was removed to the other list to be processed
-        auto removeIter = remove_if(
+        auto removeIter = std::remove_if(
             this->routedMessageHoldingList_.begin(),
             this->routedMessageHoldingList_.end(),
             [&listToProcess, this](RoutingContextUPtr & context) -> bool

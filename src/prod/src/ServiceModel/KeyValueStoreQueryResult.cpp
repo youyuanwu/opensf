@@ -14,7 +14,6 @@ import opensf.fabrictypes.internal;
 import opensf.servicemodel.query;
 import opensf.servicemodel.storage;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -33,13 +32,13 @@ KeyValueStoreQueryResult::KeyValueStoreQueryResult()
 }
 
 KeyValueStoreQueryResult::KeyValueStoreQueryResult(
-    size_t dbRowCountEstimate,
-    size_t dbLogicalSizeEstimate,
-    shared_ptr<wstring> copyNotificationCurrentFilter,
-    size_t copyNotificationCurrentProgress,
-    wstring const & statusDetails,
+    std::size_t dbRowCountEstimate,
+    std::size_t dbLogicalSizeEstimate,
+    std::shared_ptr<std::wstring> copyNotificationCurrentFilter,
+    std::size_t copyNotificationCurrentProgress,
+    std::wstring const & statusDetails,
     Store::ProviderKind::Enum providerKind,
-    shared_ptr<Store::MigrationQueryResult> && migrationDetails)
+    std::shared_ptr<Store::MigrationQueryResult> && migrationDetails)
     : ReplicaStatusQueryResult(FABRIC_SERVICE_REPLICA_KIND_KEY_VALUE_STORE)
     , dbRowCountEstimate_(dbRowCountEstimate)
     , dbLogicalSizeEstimate_(dbLogicalSizeEstimate)
@@ -47,19 +46,19 @@ KeyValueStoreQueryResult::KeyValueStoreQueryResult(
     , copyNotificationCurrentProgress_(copyNotificationCurrentProgress)
     , statusDetails_(statusDetails)
     , providerKind_(providerKind)
-    , migrationDetails_(move(migrationDetails))
+    , migrationDetails_(std::move(migrationDetails))
 {
 }
 
 KeyValueStoreQueryResult::KeyValueStoreQueryResult(KeyValueStoreQueryResult && other)
-    : ReplicaStatusQueryResult(move(other))
-    , dbRowCountEstimate_(move(other.dbRowCountEstimate_))
-    , dbLogicalSizeEstimate_(move(other.dbLogicalSizeEstimate_))
-    , copyNotificationCurrentFilter_(move(other.copyNotificationCurrentFilter_))
-    , copyNotificationCurrentProgress_(move(other.copyNotificationCurrentProgress_))
-    , statusDetails_(move(other.statusDetails_))
-    , providerKind_(move(other.providerKind_))
-    , migrationDetails_(move(other.migrationDetails_))
+    : ReplicaStatusQueryResult(std::move(other))
+    , dbRowCountEstimate_(std::move(other.dbRowCountEstimate_))
+    , dbLogicalSizeEstimate_(std::move(other.dbLogicalSizeEstimate_))
+    , copyNotificationCurrentFilter_(std::move(other.copyNotificationCurrentFilter_))
+    , copyNotificationCurrentProgress_(std::move(other.copyNotificationCurrentProgress_))
+    , statusDetails_(std::move(other.statusDetails_))
+    , providerKind_(std::move(other.providerKind_))
+    , migrationDetails_(std::move(other.migrationDetails_))
 {
 }
 
@@ -67,15 +66,15 @@ KeyValueStoreQueryResult const & KeyValueStoreQueryResult::operator=(KeyValueSto
 {
     if (this != &other)
     {
-        dbRowCountEstimate_ = move(other.dbRowCountEstimate_);
-        dbLogicalSizeEstimate_ = move(other.dbLogicalSizeEstimate_);
-        copyNotificationCurrentFilter_ = move(other.copyNotificationCurrentFilter_);
-        copyNotificationCurrentProgress_ = move(other.copyNotificationCurrentProgress_);
-        statusDetails_ = move(other.statusDetails_);
-        providerKind_ = move(other.providerKind_);
-        migrationDetails_ = move(other.migrationDetails_);
+        dbRowCountEstimate_ = std::move(other.dbRowCountEstimate_);
+        dbLogicalSizeEstimate_ = std::move(other.dbLogicalSizeEstimate_);
+        copyNotificationCurrentFilter_ = std::move(other.copyNotificationCurrentFilter_);
+        copyNotificationCurrentProgress_ = std::move(other.copyNotificationCurrentProgress_);
+        statusDetails_ = std::move(other.statusDetails_);
+        providerKind_ = std::move(other.providerKind_);
+        migrationDetails_ = std::move(other.migrationDetails_);
 
-        ReplicaStatusQueryResult::operator=(move(other));
+        ReplicaStatusQueryResult::operator=(std::move(other));
     }
 
     return *this;
@@ -137,7 +136,7 @@ ErrorCode KeyValueStoreQueryResult::FromPublicApi(
 
     if (kvsPublicResult->CopyNotificationCurrentKeyFilter != nullptr)
     {
-        copyNotificationCurrentFilter_ = make_shared<wstring>();
+        copyNotificationCurrentFilter_ = std::make_shared<std::wstring>();
         auto hr = StringUtility::LpcwstrToWstring(kvsPublicResult->CopyNotificationCurrentKeyFilter, true, *copyNotificationCurrentFilter_);
         if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
@@ -155,7 +154,7 @@ ErrorCode KeyValueStoreQueryResult::FromPublicApi(
 
         if (ex1->MigrationStatus != nullptr)
         {
-            migrationDetails_ = make_shared<Store::MigrationQueryResult>();
+            migrationDetails_ = std::make_shared<Store::MigrationQueryResult>();
             auto error = migrationDetails_->FromPublicApi(*(ex1->MigrationStatus));
             if (!error.IsSuccess()) { return error; }
         }

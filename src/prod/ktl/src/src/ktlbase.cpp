@@ -16,6 +16,8 @@
 
 #include <ktl.h>
 
+import std;
+
 //
 // Global data structures used by KSystem.
 //

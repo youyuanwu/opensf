@@ -11,7 +11,6 @@ import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.hosting.registration;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -20,7 +19,7 @@ void ApplicationHostType::WriteToTextWriter(TextWriter & w, Enum const & val)
     w << ToString(val);
 }
 
-wstring ApplicationHostType::ToString(Enum const & val)
+std::wstring ApplicationHostType::ToString(Enum const & val)
 {
     switch(val)
     {
@@ -37,7 +36,7 @@ wstring ApplicationHostType::ToString(Enum const & val)
     }
 }
 
-ErrorCode ApplicationHostType::FromString(wstring const & str, /* [out] */ Enum & val)
+ErrorCode ApplicationHostType::FromString(std::wstring const & str, /* [out] */ Enum & val)
 {
     if (StringUtility::AreEqualCaseInsensitive(str, L"NonActivated"))
     {

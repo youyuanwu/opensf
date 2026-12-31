@@ -9,22 +9,21 @@
 import std;
 import opensf.loadbalancing.entries;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
 ServicePackagePlacement::ServicePackagePlacement()
-    : LazyMap<NodeEntry const*, LazyMap<ServicePackageEntry const*, pair<ReplicaSet, int>>> (LazyMap<ServicePackageEntry const*, pair<ReplicaSet, int>> (pair<ReplicaSet, int>(ReplicaSet(), 0)))
+    : LazyMap<NodeEntry const*, LazyMap<ServicePackageEntry const*, std::pair<ReplicaSet, int>>> (LazyMap<ServicePackageEntry const*, std::pair<ReplicaSet, int>> (std::pair<ReplicaSet, int>(ReplicaSet(), 0)))
 {
 }
 
 ServicePackagePlacement::ServicePackagePlacement(ServicePackagePlacement && other)
-    : LazyMap<NodeEntry const*, LazyMap<ServicePackageEntry const*, pair<ReplicaSet, int>>>(other)
+    : LazyMap<NodeEntry const*, LazyMap<ServicePackageEntry const*, std::pair<ReplicaSet, int>>>(other)
 {
 }
 
 ServicePackagePlacement::ServicePackagePlacement(ServicePackagePlacement const & other)
-    : LazyMap<NodeEntry const*, LazyMap<ServicePackageEntry const*, pair<ReplicaSet, int>>>(other)
+    : LazyMap<NodeEntry const*, LazyMap<ServicePackageEntry const*, std::pair<ReplicaSet, int>>>(other)
 {
 }
 
@@ -32,22 +31,22 @@ ServicePackagePlacement & Reliability::LoadBalancingComponent::ServicePackagePla
 {
     if (this != &other)
     {
-        LazyMap<NodeEntry const*, LazyMap<ServicePackageEntry const*, pair<ReplicaSet, int>>>::operator=(move(other));
+        LazyMap<NodeEntry const*, LazyMap<ServicePackageEntry const*, std::pair<ReplicaSet, int>>>::operator=(std::move(other));
     }
     return *this;
 }
 
 ServicePackagePlacement::ServicePackagePlacement(ServicePackagePlacement const * basePlacement)
-    : LazyMap<NodeEntry const*, LazyMap<ServicePackageEntry const*, pair<ReplicaSet, int>>>(basePlacement)
+    : LazyMap<NodeEntry const*, LazyMap<ServicePackageEntry const*, std::pair<ReplicaSet, int>>>(basePlacement)
 {
 }
 
-LazyMap<ServicePackageEntry const*, pair<ReplicaSet, int>> const & Reliability::LoadBalancingComponent::ServicePackagePlacement::operator[](NodeEntry const * key) const
+LazyMap<ServicePackageEntry const*, std::pair<ReplicaSet, int>> const & Reliability::LoadBalancingComponent::ServicePackagePlacement::operator[](NodeEntry const * key) const
 {
-    return LazyMap<NodeEntry const*, LazyMap<ServicePackageEntry const*, pair<ReplicaSet, int>>>::operator[](key);
+    return LazyMap<NodeEntry const*, LazyMap<ServicePackageEntry const*, std::pair<ReplicaSet, int>>>::operator[](key);
 }
 
-LazyMap<ServicePackageEntry const*, pair<ReplicaSet, int>>& Reliability::LoadBalancingComponent::ServicePackagePlacement::operator[](NodeEntry const * key)
+LazyMap<ServicePackageEntry const*, std::pair<ReplicaSet, int>>& Reliability::LoadBalancingComponent::ServicePackagePlacement::operator[](NodeEntry const * key)
 {
     auto it = data_.find(key);
 
@@ -58,12 +57,12 @@ LazyMap<ServicePackageEntry const*, pair<ReplicaSet, int>>& Reliability::LoadBal
     else if (baseMap_ != nullptr)
     {
         // Initialize new member of the LazyMap with pointer to base, instead of with copy of base as in LazyMap
-        it = data_.insert(std::make_pair(key, LazyMap<ServicePackageEntry const*, pair<ReplicaSet, int>>(&(baseMap_->operator[] (key))))).first;
+        it = data_.insert(std::make_pair(key, LazyMap<ServicePackageEntry const*, std::pair<ReplicaSet, int>>(&(baseMap_->operator[] (key))))).first;
         return it->second;
     }
     else
     {
-        it = data_.insert(std::make_pair(key, LazyMap<ServicePackageEntry const*, pair<ReplicaSet, int>>(pair<ReplicaSet, int>(ReplicaSet(), 0)))).first;
+        it = data_.insert(std::make_pair(key, LazyMap<ServicePackageEntry const*, std::pair<ReplicaSet, int>>(std::pair<ReplicaSet, int>(ReplicaSet(), 0)))).first;
         return it->second;
     }
 }
@@ -79,14 +78,14 @@ void ServicePackagePlacement::ChangeMovement(Movement const & oldMovement,
 
         if (oldMovement.SourceNode != nullptr)
         {
-            LazyMap<ServicePackageEntry const*, pair<ReplicaSet, int>> & sourceNodePlacement = this->operator[](oldMovement.SourceNode);
+            LazyMap<ServicePackageEntry const*, std::pair<ReplicaSet, int>> & sourceNodePlacement = this->operator[](oldMovement.SourceNode);
             DeleteReplica(sourceNodePlacement, oldMovement.SourceNode, servicePackage, oldMovement.SourceToBeAddedReplica, nodeChanges, nodeMovingInChanges);
             AddReplica(sourceNodePlacement, oldMovement.SourceNode, servicePackage, oldMovement.SourceToBeDeletedReplica, nodeChanges, nodeMovingInChanges);
         }
 
         if (oldMovement.TargetNode != nullptr)
         {
-            LazyMap<ServicePackageEntry const*, pair<ReplicaSet, int>> & targetNodePlacement = this->operator[](oldMovement.TargetNode);
+            LazyMap<ServicePackageEntry const*, std::pair<ReplicaSet, int>> & targetNodePlacement = this->operator[](oldMovement.TargetNode);
             DeleteReplica(targetNodePlacement, oldMovement.TargetNode, servicePackage, oldMovement.TargetToBeAddedReplica, nodeChanges, nodeMovingInChanges);
             AddReplica(targetNodePlacement, oldMovement.TargetNode, servicePackage, oldMovement.TargetToBeDeletedReplica, nodeChanges, nodeMovingInChanges);
         }
@@ -98,14 +97,14 @@ void ServicePackagePlacement::ChangeMovement(Movement const & oldMovement,
 
         if (newMovement.SourceNode != nullptr)
         {
-            LazyMap<ServicePackageEntry const*, pair<ReplicaSet, int>> & sourceNodePlacement = this->operator[](newMovement.SourceNode);
+            LazyMap<ServicePackageEntry const*, std::pair<ReplicaSet, int>> & sourceNodePlacement = this->operator[](newMovement.SourceNode);
             DeleteReplica(sourceNodePlacement, newMovement.SourceNode, servicePackage, newMovement.SourceToBeDeletedReplica, nodeChanges, nodeMovingInChanges);
             AddReplica(sourceNodePlacement, newMovement.SourceNode, servicePackage, newMovement.SourceToBeAddedReplica, nodeChanges, nodeMovingInChanges);
         }
 
         if (newMovement.TargetNode != nullptr)
         {
-            LazyMap<ServicePackageEntry const*, pair<ReplicaSet, int>> & targetNodePlacement = this->operator[](newMovement.TargetNode);
+            LazyMap<ServicePackageEntry const*, std::pair<ReplicaSet, int>> & targetNodePlacement = this->operator[](newMovement.TargetNode);
             DeleteReplica(targetNodePlacement, newMovement.TargetNode, servicePackage, newMovement.TargetToBeDeletedReplica, nodeChanges, nodeMovingInChanges);
             AddReplica(targetNodePlacement, newMovement.TargetNode, servicePackage, newMovement.TargetToBeAddedReplica, nodeChanges, nodeMovingInChanges);
         }
@@ -117,7 +116,7 @@ void Reliability::LoadBalancingComponent::ServicePackagePlacement::AddReplicaToN
     PlacementReplica const* replica)
 {
     //we do not increase the count here as we already set these counts in the SetCountToNode
-    LazyMap<ServicePackageEntry const*, pair<ReplicaSet, int>> & placement = this->operator[] (node);
+    LazyMap<ServicePackageEntry const*, std::pair<ReplicaSet, int>> & placement = this->operator[] (node);
     auto & replicas = placement[servicePackage];
     replicas.first.Add(replica);
 }
@@ -126,12 +125,12 @@ void Reliability::LoadBalancingComponent::ServicePackagePlacement::SetCountToNod
     NodeEntry const* node,
     int count)
 {
-    LazyMap<ServicePackageEntry const*, pair<ReplicaSet, int>> & placement = this->operator[] (node);
+    LazyMap<ServicePackageEntry const*, std::pair<ReplicaSet, int>> & placement = this->operator[] (node);
     auto & replicas = placement[servicePackage];
     replicas.second = count;
 }
 
-void ServicePackagePlacement::AddReplica(LazyMap<ServicePackageEntry const*, pair<ReplicaSet, int>> & placement,
+void ServicePackagePlacement::AddReplica(LazyMap<ServicePackageEntry const*, std::pair<ReplicaSet, int>> & placement,
     NodeEntry const* node,
     ServicePackageEntry const* servicePackage,
     PlacementReplica const* replica,
@@ -160,7 +159,7 @@ void ServicePackagePlacement::AddReplica(LazyMap<ServicePackageEntry const*, pai
     }
 }
 
-void ServicePackagePlacement::DeleteReplica(LazyMap<ServicePackageEntry const*, pair<ReplicaSet, int>> & placement,
+void ServicePackagePlacement::DeleteReplica(LazyMap<ServicePackageEntry const*, std::pair<ReplicaSet, int>> & placement,
     NodeEntry const* node,
     ServicePackageEntry const* servicePackage,
     PlacementReplica const* replica,
@@ -195,7 +194,7 @@ bool Reliability::LoadBalancingComponent::ServicePackagePlacement::HasServicePac
     NodeEntry const * node,
     bool inHighestBase) const
 {
-    LazyMap<NodeEntry const*, LazyMap<ServicePackageEntry const*, pair<ReplicaSet, int>>> const* placement = this;
+    LazyMap<NodeEntry const*, LazyMap<ServicePackageEntry const*, std::pair<ReplicaSet, int>>> const* placement = this;
 
     if (inHighestBase)
     {
@@ -205,7 +204,7 @@ bool Reliability::LoadBalancingComponent::ServicePackagePlacement::HasServicePac
         }
     }
 
-    LazyMap<ServicePackageEntry const*, pair<ReplicaSet, int>> const& replicasInSpMap = placement->operator[](node);
+    LazyMap<ServicePackageEntry const*, std::pair<ReplicaSet, int>> const& replicasInSpMap = placement->operator[](node);
     auto const& replicasInSp = replicasInSpMap[servicePackage];
     return replicasInSp.second > 0;
 }

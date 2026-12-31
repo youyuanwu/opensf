@@ -12,6 +12,7 @@
 #include "NamingConfig.h"
 #include "ServiceModel/naming/NamingTypes.h"
 
+import std;
 import boost.ut;
 import opensf.win32.scalars;
 import opensf.common.tracing;
@@ -23,7 +24,6 @@ namespace Naming
 {
     using namespace Common;
     using namespace Client;
-    using namespace std;
     using namespace Api;
     using namespace Client;
     using namespace ServiceModel;
@@ -207,8 +207,8 @@ namespace Naming
         expect(SUCCEEDED(hr)) << "SetKeepAlive successful" << fatal;
 
 #ifndef PLATFORM_UNIX
-        wstring storeName = X509Default::StoreName();
-        wstring emptyString = L"";
+        std::wstring storeName = X509Default::StoreName();
+        std::wstring emptyString = L"";
         FABRIC_X509_CREDENTIALS x509Credentials = {0};
         x509Credentials.AllowedCommonNames = NULL;
         x509Credentials.AllowedCommonNameCount = 0;
@@ -412,10 +412,10 @@ namespace Naming
             Trace.WriteInfo("ComFabricClientTestSource", "All int64 values in a single partition should succeed.");
             ScopeChange<LONGLONG> lowKeyChange(
                 partition.LowKey,
-                numeric_limits<LONGLONG>::min());
+                std::numeric_limits<LONGLONG>::min());
             ScopeChange<LONGLONG> highKeyChange(
                 partition.HighKey,
-                numeric_limits<LONGLONG>::max());
+                std::numeric_limits<LONGLONG>::max());
             ScopeChange<LONG> partitionCountChange(
                 partition.PartitionCount,
                 1);
@@ -478,13 +478,13 @@ namespace Naming
         {
             Trace.WriteInfo("ComFabricClientTestSource", "At least one partition name must be defined: test should fail");
             partition.PartitionCount = 0;
-            vector<LPCWSTR> partitionNames;
+            std::vector<LPCWSTR> partitionNames;
             partition.Names = partitionNames.data();
             ExpectInvalidArg(client, service);
         }
         {
             Trace.WriteInfo("ComFabricClientTestSource", "Empty partition names are not allowed: test should fail");
-            vector<LPCWSTR> partitionNames;
+            std::vector<LPCWSTR> partitionNames;
             partitionNames.push_back(L"");
             partition.PartitionCount = 1;
             partition.Names = partitionNames.data();
@@ -492,7 +492,7 @@ namespace Naming
         }
         {
             Trace.WriteInfo("ComFabricClientTestSource", "Duplicate partition names are not allowed: test should fail");
-            vector<LPCWSTR> partitionNames;
+            std::vector<LPCWSTR> partitionNames;
             partitionNames.push_back(L"test");
             partitionNames.push_back(L"test");
             partition.PartitionCount = 2;
@@ -501,7 +501,7 @@ namespace Naming
         }
         {
             Trace.WriteInfo("ComFabricClientTestSource", "Different partition names are allowed: test should succeed");
-            vector<LPCWSTR> partitionNames;
+            std::vector<LPCWSTR> partitionNames;
             partitionNames.push_back(L"A");
             partitionNames.push_back(L"B");
             partition.PartitionCount = 2;
@@ -550,24 +550,24 @@ namespace Naming
 
         // Invalid Uri
         Trace.WriteInfo("ComFabricClientTestSource", "RegisterServicePartitionResolutionChangeHandler with invalid uri: test should fail");
-        wstring invalidName = L"fabric://RegisterServicePartitionResolutionChangeHandler";
+        std::wstring invalidName = L"fabric://RegisterServicePartitionResolutionChangeHandler";
         hr = serviceClient->RegisterServicePartitionResolutionChangeHandler(invalidName.c_str(), FABRIC_PARTITION_KEY_TYPE_NONE, NULL, handler.GetRawPointer(), &handle);
         CheckHRESULT(hr, FABRIC_E_INVALID_NAME_URI);
 
         Trace.WriteInfo("ComFabricClientTestSource", "RegisterServicePartitionResolutionChangeHandler with null partition name: test should fail");
-        wstring validName(L"fabric:/RegisterServicePartitionResolutionChangeHandler");
+        std::wstring validName(L"fabric:/RegisterServicePartitionResolutionChangeHandler");
         hr = serviceClient->RegisterServicePartitionResolutionChangeHandler(validName.c_str(), FABRIC_PARTITION_KEY_TYPE_STRING, NULL, handler.GetRawPointer(), &handle);
         CheckHRESULT(hr, E_POINTER);
 
         Trace.WriteInfo("ComFabricClientTestSource", "RegisterServicePartitionResolutionChangeHandler empty partition name: test should fail");
-        wstring partitionName;
+        std::wstring partitionName;
         LPWSTR p(const_cast<LPWSTR>(partitionName.c_str()));
         hr = serviceClient->RegisterServicePartitionResolutionChangeHandler(validName.c_str(), FABRIC_PARTITION_KEY_TYPE_STRING, p, handler.GetRawPointer(), &handle);
         CheckHRESULT(hr, E_INVALIDARG);
 
         Trace.WriteInfo("ComFabricClientTestSource", "RegisterServicePartitionResolutionChangeHandler too large name/partition name: test should fail");
-        wstring temp(CommonConfig::GetConfig().MaxNamingUriLength / 2 + 1, L'A');
-        wstring longName;
+        std::wstring temp(CommonConfig::GetConfig().MaxNamingUriLength / 2 + 1, L'A');
+        std::wstring longName;
         StringWriter(longName).Write("fabric:/{0}", temp);
         LPWSTR propPtr(const_cast<LPWSTR>(longName.c_str()));
         hr = serviceClient->RegisterServicePartitionResolutionChangeHandler(longName.c_str(), FABRIC_PARTITION_KEY_TYPE_STRING, propPtr, handler.GetRawPointer(), &handle);
@@ -592,11 +592,11 @@ namespace Naming
         CommonConfig::GetConfig().MaxNamingUriLength = 13;
         ServiceModelConfig::GetConfig().MaxPropertyNameLength = 13;
         
-        wstring invalidName(L"fabric:/NameThatGoesOverThe/MaxNamingUriSize");
-        wstring invalidProperty(L"fabric:/PropertyThatGoesOverThe/MaxPropertySize");
-        wstring invalidEmptyProperty(L"");
-        wstring validName(L"fabric:/name1");
-        wstring validProperty(L"fabric:/prop1");
+        std::wstring invalidName(L"fabric:/NameThatGoesOverThe/MaxNamingUriSize");
+        std::wstring invalidProperty(L"fabric:/PropertyThatGoesOverThe/MaxPropertySize");
+        std::wstring invalidEmptyProperty(L"");
+        std::wstring validName(L"fabric:/name1");
+        std::wstring validProperty(L"fabric:/prop1");
         
         // Name operations
         ExpectInvalidArg([&](DWORD timeout, IFabricAsyncOperationCallback * callback, IFabricAsyncOperationContext ** context) -> HRESULT
@@ -690,7 +690,7 @@ namespace Naming
         // ---------------------------------------------------------------------
         // IFabricPropertyManagementClient methods
 
-        wstring invalidName(L"fabric://CreateName");
+        std::wstring invalidName(L"fabric://CreateName");
         ExpectInvalidNameUriError([&](DWORD timeout, IFabricAsyncOperationCallback * callback, IFabricAsyncOperationContext ** context) -> HRESULT
             {
                 return propertyClient->BeginCreateName(invalidName.c_str(), timeout, callback, context);
@@ -715,7 +715,7 @@ namespace Naming
             });
 
         invalidName = L"fabric://PutPropertyBinary";
-        wstring propertyName(L"MyProperty");
+        std::wstring propertyName(L"MyProperty");
         BYTE byteData(0);
         ExpectInvalidNameUriError([&](DWORD timeout, IFabricAsyncOperationCallback * callback, IFabricAsyncOperationContext ** context) -> HRESULT
             {
@@ -794,8 +794,8 @@ namespace Naming
         service.Kind = FABRIC_SERVICE_DESCRIPTION_KIND_STATEFUL;
         service.Value = &stateful;
 
-        wstring typeName(L"AppType_App0:Package:Type");
-        wstring validName(L"fabric:/CreateService.Application");
+        std::wstring typeName(L"AppType_App0:Package:Type");
+        std::wstring validName(L"fabric:/CreateService.Application");
         invalidName = L"fabric://CreateService.Application";
         stateful.ApplicationName = invalidName.c_str();
         stateful.ServiceName = validName.c_str();

@@ -9,7 +9,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 
 namespace ServiceModel
@@ -18,9 +17,9 @@ namespace ServiceModel
     {
         using enum FABRIC_HEALTH_STATE;
 
-        wstring ToString(Enum const & val)
+        std::wstring ToString(Enum const & val)
         {
-            wstring healthStatus;
+            std::wstring healthStatus;
             StringWriter(healthStatus).Write(val);
             return healthStatus;
         }

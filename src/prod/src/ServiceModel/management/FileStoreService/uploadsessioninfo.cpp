@@ -3,12 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 import std;
 import opensf.common.formatting;
 import opensf.servicemodel.storage;
 
-using namespace std;
 using namespace Common;
 using namespace Management::FileStoreService;
 
@@ -37,11 +35,11 @@ UploadSessionInfo::UploadSessionInfo(
 
 UploadSessionInfo::UploadSessionInfo(
     UploadSessionInfo && other)
-    : storeRelativeLocation_(move(other.storeRelativeLocation_))
-    , sessionId_(move(other.sessionId_))
+    : storeRelativeLocation_(std::move(other.storeRelativeLocation_))
+    , sessionId_(std::move(other.sessionId_))
     , fileSize_(other.fileSize_)
-    , modifiedDate_(move(other.modifiedDate_))
-    , expectedRanges_(move(other.expectedRanges_))
+    , modifiedDate_(std::move(other.modifiedDate_))
+    , expectedRanges_(std::move(other.expectedRanges_))
 {
 }
 
@@ -49,11 +47,11 @@ UploadSessionInfo const & UploadSessionInfo::operator = (UploadSessionInfo && ot
 {
     if (this != &other)
     {
-        this->storeRelativeLocation_ = move(other.storeRelativeLocation_);
-        this->sessionId_ = move(other.sessionId_);
+        this->storeRelativeLocation_ = std::move(other.storeRelativeLocation_);
+        this->sessionId_ = std::move(other.sessionId_);
         this->fileSize_ = other.fileSize_;
-        this->modifiedDate_ = move(other.modifiedDate_);
-        this->expectedRanges_ = move(other.expectedRanges_);
+        this->modifiedDate_ = std::move(other.modifiedDate_);
+        this->expectedRanges_ = std::move(other.expectedRanges_);
     }
 
     return *this;

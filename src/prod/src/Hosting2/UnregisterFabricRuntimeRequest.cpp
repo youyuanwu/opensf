@@ -7,7 +7,6 @@ import std;
 import opensf.common.formatting;
 import opensf.hosting.ipc;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -16,7 +15,7 @@ UnregisterFabricRuntimeRequest::UnregisterFabricRuntimeRequest()
 {
 }
 
-UnregisterFabricRuntimeRequest::UnregisterFabricRuntimeRequest(wstring const & runtimeId)
+UnregisterFabricRuntimeRequest::UnregisterFabricRuntimeRequest(std::wstring const & runtimeId)
     : id_(runtimeId)
 {
 }

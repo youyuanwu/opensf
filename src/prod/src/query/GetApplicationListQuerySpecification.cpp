@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/Global.h"
 #include "ServiceModel/Query/QueryNames.h"
 #include "ServiceModel/Query/QueryResourceProperties.h"
@@ -15,13 +14,12 @@ import opensf.query.specifications;
 
 #include "GetApplicationListQuerySpecification.h"
 
-using namespace std;
 using namespace Query;
 using namespace Common;
 using namespace ServiceModel;
 
 GetApplicationListQuerySpecification::GetApplicationListQuerySpecification()
-    : AggregateHealthParallelQuerySpecificationBase<ApplicationQueryResult, wstring>(
+    : AggregateHealthParallelQuerySpecificationBase<ApplicationQueryResult, std::wstring>(
         Query::QueryNames::GetApplicationList,
         Query::QueryAddresses::GetCM(),
         QueryArgument(Query::QueryResourceProperties::Application::ApplicationName, false),
@@ -32,7 +30,7 @@ GetApplicationListQuerySpecification::GetApplicationListQuerySpecification()
         QueryArgument(Query::QueryResourceProperties::QueryMetadata::MaxResults, false))
 {
     ParallelQuerySpecifications.push_back(
-        make_shared<QuerySpecification>(
+        std::make_shared<QuerySpecification>(
             QueryNames::GetApplicationList,
             QueryAddresses::GetCM(),
             QueryArgument(Query::QueryResourceProperties::Application::ApplicationName, false),
@@ -43,7 +41,7 @@ GetApplicationListQuerySpecification::GetApplicationListQuerySpecification()
             QueryArgument(Query::QueryResourceProperties::QueryMetadata::MaxResults, false)));
 
     ParallelQuerySpecifications.push_back(
-        make_shared<QuerySpecification>(
+        std::make_shared<QuerySpecification>(
             QueryNames::GetAggregatedApplicationHealthList,
             Query::QueryAddresses::GetHMViaCM(),
             QueryArgument(Query::QueryResourceProperties::Application::ApplicationName, false),
@@ -60,9 +58,9 @@ bool GetApplicationListQuerySpecification::IsEntityInformationQuery(Query::Query
 
 Common::ErrorCode GetApplicationListQuerySpecification::AddEntityKeyFromHealthResult(
     /* [in] */ ServiceModel::QueryResult & queryResult,
-    /* [in][out] */ std::map<wstring, FABRIC_HEALTH_STATE> & healthStateMap)
+    /* [in][out] */ std::map<std::wstring, FABRIC_HEALTH_STATE> & healthStateMap)
 {
-    vector<ApplicationAggregatedHealthState> healthQueryResult;
+    std::vector<ApplicationAggregatedHealthState> healthQueryResult;
     auto error = queryResult.MoveList(healthQueryResult);
     if (!error.IsSuccess())
     {
@@ -71,13 +69,13 @@ Common::ErrorCode GetApplicationListQuerySpecification::AddEntityKeyFromHealthRe
 
     for (auto itHealthInfo = healthQueryResult.begin(); itHealthInfo != healthQueryResult.end(); ++itHealthInfo)
     {
-        healthStateMap.insert(std::make_pair(move(itHealthInfo->ApplicationName), itHealthInfo->AggregatedHealthState));
+        healthStateMap.insert(std::make_pair(std::move(itHealthInfo->ApplicationName), itHealthInfo->AggregatedHealthState));
     }
 
     return error;
 }
 
-wstring GetApplicationListQuerySpecification::GetEntityKeyFromEntityResult(ServiceModel::ApplicationQueryResult const & entityInformation)
+std::wstring GetApplicationListQuerySpecification::GetEntityKeyFromEntityResult(ServiceModel::ApplicationQueryResult const & entityInformation)
 {
     return entityInformation.ApplicationName.ToString();
 }

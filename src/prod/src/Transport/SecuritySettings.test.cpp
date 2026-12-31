@@ -8,6 +8,7 @@
 #include "TestCommon.h"
 #include "Common/CryptoTest.h"
 
+import std;
 import boost.ut;
 import opensf.fabricruntime.contracts;
 import opensf.common.strings;
@@ -18,7 +19,6 @@ using boost::ut::expect;
 using boost::ut::fatal;
 
 using namespace Common;
-using namespace std;
 
 namespace Transport
 {
@@ -27,9 +27,9 @@ namespace Transport
         // Round trip test with three things that affect extension allocation in public types
     protected:
         void RoundTripTest(
-            wstring const & certIssuerThumbprints,
-            wstring const & remoteCertThumbprnits,
-            wstring const & findValueSecondary,
+            std::wstring const & certIssuerThumbprints,
+            std::wstring const & remoteCertThumbprnits,
+            std::wstring const & findValueSecondary,
             X509FindType::Enum findType = X509FindType::FindByThumbprint);
 
         SecurityTestSetup securityTestSetup_;
@@ -89,8 +89,8 @@ namespace Transport
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         X509FindValue::SPtr findValue;
-        wstring nameValue = L"TestDnsName.microsoft.com";
-        wstring findValueString = L"2.5.29.17:3=" + nameValue;
+        std::wstring nameValue = L"TestDnsName.microsoft.com";
+        std::wstring findValueString = L"2.5.29.17:3=" + nameValue;
         auto error = X509FindValue::Create(X509FindType::FindByExtension, findValueString, findValue);
         expect(error.IsSuccess()) << fatal;
 
@@ -98,19 +98,19 @@ namespace Transport
         expect(certAltName.dwAltNameChoice == opensf::win32::DnsName) << fatal;
         expect(StringUtility::AreEqualCaseInsensitive(certAltName.pwszDNSName, nameValue.c_str())) << fatal;
 
-        wstring invalidFindValue = L"2.5.29.17:2=" + nameValue;
+        std::wstring invalidFindValue = L"2.5.29.17:2=" + nameValue;
         error = X509FindValue::Create(X509FindType::FindByExtension, invalidFindValue, findValue);
         expect(error.IsError(Common::NtStatusInterop::ToErrorCode(opensf::abi::NotSupported).ReadValue())) << fatal;
 
-        wstring invalidFindValue2 = L"2.5.29.17=xyz" + nameValue;
+        std::wstring invalidFindValue2 = L"2.5.29.17=xyz" + nameValue;
         error = X509FindValue::Create(X509FindType::FindByExtension, invalidFindValue2, findValue);
         expect(error.IsError(ErrorCodeValue::InvalidArgument)) << fatal;
 
-        wstring invalidFindValue3 = L"2.5.29.17:3:xyz" + nameValue;
+        std::wstring invalidFindValue3 = L"2.5.29.17:3:xyz" + nameValue;
         error = X509FindValue::Create(X509FindType::FindByExtension, invalidFindValue3, findValue);
         expect(error.IsError(ErrorCodeValue::InvalidArgument)) << fatal;
 
-        wstring invalidFindValue4 = L"2.5.29.8:3=" + nameValue;
+        std::wstring invalidFindValue4 = L"2.5.29.8:3=" + nameValue;
         error = X509FindValue::Create(X509FindType::FindByExtension, invalidFindValue4, findValue);
         expect(error.IsError(Common::NtStatusInterop::ToErrorCode(opensf::abi::NotSupported).ReadValue())) << fatal;
 
@@ -295,7 +295,7 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        vector<wstring> subjectAltNames;
+        std::vector<std::wstring> subjectAltNames;
         subjectAltNames.push_back(L"TestDns.TestSubDomain.Microsoft.Com");
 
         SecuritySettings fromConfig = TTestUtil::CreateX509SettingsBySan(
@@ -324,7 +324,7 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        vector<wstring> subjectAltNames;
+        std::vector<std::wstring> subjectAltNames;
         subjectAltNames.push_back(L"TestDns.TestSubDomain.Microsoft.Com");
 
         FABRIC_SECURITY_CREDENTIALS publicType = {};
@@ -360,7 +360,7 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        vector<wstring> subjectAltNames;
+        std::vector<std::wstring> subjectAltNames;
         subjectAltNames.push_back(L"TestDns.TestSubDomain.Microsoft.Com");
 
         FABRIC_SECURITY_CREDENTIALS publicType = {};
@@ -690,8 +690,8 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        wstring const remoteName0 = L"remoteName0";
-        wstring const remoteName1 = L"remoteName1";
+        std::wstring const remoteName0 = L"remoteName0";
+        std::wstring const remoteName1 = L"remoteName1";
         wchar_t* findValue = L"CN=LocalSubjectName";
 
         FABRIC_X509_CREDENTIALS x509Credentials = {};
@@ -711,7 +711,7 @@ namespace Transport
 
         expect(settings.RemoteX509Names().Size() == 2) << fatal;
         SecurityConfig::X509NameMapBase::const_iterator matched;
-        auto thumbprint = make_shared<Thumbprint>();
+        auto thumbprint = std::make_shared<Thumbprint>();
         Trace.WriteInfo(TraceType, "matching with issuer thumbprint '{0}'", thumbprint);
         expect(settings.RemoteX509Names().Match(remoteName0, thumbprint, matched)) << fatal;
         expect(settings.RemoteX509Names().Match(remoteName1, thumbprint, matched)) << fatal;
@@ -760,8 +760,8 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        wstring const remoteName0 = L"remoteName0";
-        wstring const remoteName1 = L"remoteName1";
+        std::wstring const remoteName0 = L"remoteName0";
+        std::wstring const remoteName1 = L"remoteName1";
         wchar_t* findValue = L"CN=LocalSubjectName";
 
         FABRIC_X509_CREDENTIALS x509Credentials = {};
@@ -811,7 +811,7 @@ namespace Transport
 
         expect(settings.RemoteX509Names().Size() == 2) << fatal;
         SecurityConfig::X509NameMapBase::const_iterator matched;
-        auto thumbprint = make_shared<Thumbprint>();
+        auto thumbprint = std::make_shared<Thumbprint>();
         Trace.WriteInfo(TraceType, "matching with issuer thumbprint '{0}'", thumbprint);
         expect(settings.RemoteX509Names().Match(remoteName0, thumbprint, matched)) << fatal;
         expect(settings.RemoteX509Names().Match(remoteName1, thumbprint, matched)) << fatal;
@@ -875,8 +875,8 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
         
-        wstring const remoteName0 = L"remoteName0";
-        wstring const remoteName1 = L"remoteName1";
+        std::wstring const remoteName0 = L"remoteName0";
+        std::wstring const remoteName1 = L"remoteName1";
         wchar_t* findValue = L"CN=LocalSubjectName";
         FABRIC_X509_CREDENTIALS x509Credentials = {};
         x509Credentials.FindType = FABRIC_X509_FIND_TYPE_FINDBYSUBJECTNAME;
@@ -949,7 +949,7 @@ namespace Transport
 
         expect(settings.RemoteX509Names().Size() == 2) << fatal;
         SecurityConfig::X509NameMapBase::const_iterator matched;
-        auto thumbprint = make_shared<Thumbprint>();
+        auto thumbprint = std::make_shared<Thumbprint>();
         Trace.WriteInfo(TraceType, "matching with issuer thumbprint '{0}'", thumbprint);
         expect(settings.RemoteX509Names().Match(remoteName0.Name, thumbprint, matched)) << fatal;
         expect(!(settings.RemoteX509Names().Match(remoteName1.Name, thumbprint, matched))) << fatal;
@@ -1065,7 +1065,7 @@ namespace Transport
 
         expect(settings.RemoteX509Names().Size() == 1) << fatal;
         SecurityConfig::X509NameMapBase::const_iterator matched;
-        auto thumbprint = make_shared<Thumbprint>();
+        auto thumbprint = std::make_shared<Thumbprint>();
         Trace.WriteInfo(TraceType, "matching with issuer thumbprint '{0}'", thumbprint);
         expect(settings.RemoteX509Names().Match(remoteName0.Name, thumbprint, matched)) << fatal;
        
@@ -1129,10 +1129,10 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        wstring certCName = L"cert1";
+        std::wstring certCName = L"cert1";
         InstallTestCertInScope cert1(L"CN=" + certCName);
 
-        X509PubKey::SPtr certIssuerPubKey = make_shared<X509PubKey>(cert1.CertContext());
+        X509PubKey::SPtr certIssuerPubKey = std::make_shared<X509PubKey>(cert1.CertContext());
         Thumbprint::SPtr certIssuerThumbprint;
         auto err = Thumbprint::Create(cert1.CertContext(), certIssuerThumbprint);
         expect(err.IsSuccess()) << fatal;
@@ -1218,10 +1218,10 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        wstring cert1CName = L"cert1.X509NameMapTest";
+        std::wstring cert1CName = L"cert1.X509NameMapTest";
         InstallTestCertInScope cert1(L"CN=" + cert1CName);
 
-        X509PubKey::SPtr cert1IssuerPubKey = make_shared<X509PubKey>(cert1.CertContext());
+        X509PubKey::SPtr cert1IssuerPubKey = std::make_shared<X509PubKey>(cert1.CertContext());
         Thumbprint::SPtr cert1IssuerThumbprint;
         auto err = Thumbprint::Create(cert1.CertContext(), cert1IssuerThumbprint);
         expect(err.IsSuccess()) << fatal;
@@ -1351,13 +1351,13 @@ namespace Transport
             findValue,
             cert);
         expect(error.IsSuccess()) << fatal;
-        X509PubKey::SPtr certIssuerPubKey = make_shared<X509PubKey>(cert.get());
+        X509PubKey::SPtr certIssuerPubKey = std::make_shared<X509PubKey>(cert.get());
         Thumbprint::SPtr certIssuerThumbprint; 
         error = Thumbprint::Create(cert.get(), certIssuerThumbprint);
         expect(error.IsSuccess()) << fatal;
 
-        wstring certCName = L"WinFabric-Test-SAN1-Alice";
-        wstring certIssuerName = L"WinFabric-Test-TA-CA";
+        std::wstring certCName = L"WinFabric-Test-SAN1-Alice";
+        std::wstring certIssuerName = L"WinFabric-Test-TA-CA";
         Trace.WriteInfo(TraceType, "only add issuer stores");
         {
             SecurityConfig::X509NameMap remoteNames;
@@ -1446,7 +1446,7 @@ namespace Transport
             findValue,
             cert);
         expect(error.IsSuccess()) << fatal;
-        X509PubKey::SPtr certIssuerPubKey = make_shared<X509PubKey>(cert.get());
+        X509PubKey::SPtr certIssuerPubKey = std::make_shared<X509PubKey>(cert.get());
         Thumbprint::SPtr certIssuerThumbprint;
         error = Thumbprint::Create(cert.get(), certIssuerThumbprint);
         expect(error.IsSuccess()) << fatal;
@@ -1460,15 +1460,15 @@ namespace Transport
             findValue,
             cert2);
         expect(error.IsSuccess()) << fatal;
-        X509PubKey::SPtr certIssuerPubKey2 = make_shared<X509PubKey>(cert2.get());
+        X509PubKey::SPtr certIssuerPubKey2 = std::make_shared<X509PubKey>(cert2.get());
         Thumbprint::SPtr certIssuerThumbprint2;
         error = Thumbprint::Create(cert2.get(), certIssuerThumbprint2);
         expect(error.IsSuccess()) << fatal;
 
-        wstring certCName = L"WinFabric-Test-SAN1-Alice";
+        std::wstring certCName = L"WinFabric-Test-SAN1-Alice";
 
-        wstring certIssuerName = L"WinFabric-Test-TA-CA";
-        wstring certIssuerName2 = L"WinFabric-Test-Expired";
+        std::wstring certIssuerName = L"WinFabric-Test-TA-CA";
+        std::wstring certIssuerName2 = L"WinFabric-Test-Expired";
         Trace.WriteInfo(TraceType, "only add issuer stores");
         {
             SecurityConfig::X509NameMap remoteNames;
@@ -1604,12 +1604,12 @@ namespace Transport
             findValue,
             cert);
         expect(error.IsSuccess()) << fatal;
-        X509PubKey::SPtr certIssuerPubKey = make_shared<X509PubKey>(cert.get());
+        X509PubKey::SPtr certIssuerPubKey = std::make_shared<X509PubKey>(cert.get());
         Thumbprint::SPtr certIssuerThumbprint;
         error = Thumbprint::Create(cert.get(), certIssuerThumbprint);
         expect(error.IsSuccess()) << fatal;
 
-        wstring certCName = L"WinFabric-Test-SAN1-Alice";
+        std::wstring certCName = L"WinFabric-Test-SAN1-Alice";
         Trace.WriteInfo(TraceType, "only add issuer stores");
         {
             SecurityConfig::X509NameMap remoteNames;
@@ -1690,8 +1690,8 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        wstring certCName = L"WinFabric-Test-SAN1-Alice";
-        wstring certCNIssuerName = L"Dummy-Issuer-Not-PresentInStore";
+        std::wstring certCName = L"WinFabric-Test-SAN1-Alice";
+        std::wstring certCNIssuerName = L"Dummy-Issuer-Not-PresentInStore";
         Thumbprint::SPtr certIssuerThumbprint;
         auto err = Thumbprint::Create(L"ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff f1", certIssuerThumbprint);
         Trace.WriteInfo(TraceType, "only add issuer stores");
@@ -1749,11 +1749,11 @@ namespace Transport
         Trace.WriteInfo(TraceType, "testing conversion");
         {
             X509FindValue::SPtr findValue;
-            wstring const primaryValue = L"primaryValue";
+            std::wstring const primaryValue = L"primaryValue";
             auto error = X509FindValue::Create(X509FindType::FindBySubjectName, primaryValue, findValue);
             expect(error.IsSuccess()) << fatal;
 
-            pair<wstring, wstring> values = findValue->ToStrings();
+            std::pair<std::wstring, std::wstring> values = findValue->ToStrings();
             expect(values.first == primaryValue) << fatal;
             expect(values.second.empty()) << fatal;
         }
@@ -1761,13 +1761,13 @@ namespace Transport
         Trace.WriteInfo(TraceType, "testing conversion 2");
         {
             X509FindValue::SPtr findValue;
-            wstring const primaryValue = L"primaryValue";
-            wstring const secondaryValue = L"secondaryValue";
+            std::wstring const primaryValue = L"primaryValue";
+            std::wstring const secondaryValue = L"secondaryValue";
             auto error = X509FindValue::Create(X509FindType::FindBySubjectName, primaryValue, secondaryValue, findValue);
             expect(error.IsSuccess()) << fatal;
             expect(findValue->Secondary() != nullptr) << fatal;
 
-            pair<wstring, wstring> values = findValue->ToStrings();
+            std::pair<std::wstring, std::wstring> values = findValue->ToStrings();
             Trace.WriteInfo(TraceType, "first = {0}, second = {1}", values.first, values.second);
             expect(values.first == primaryValue) << fatal;
             expect(values.second == secondaryValue) << fatal;
@@ -1776,13 +1776,13 @@ namespace Transport
         Trace.WriteInfo(TraceType, "testing conversion 3");
         {
             X509FindValue::SPtr findValue;
-            wstring const primaryValue = L"ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff f1";
-            wstring const secondaryValue = L"ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff f2";
+            std::wstring const primaryValue = L"ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff f1";
+            std::wstring const secondaryValue = L"ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff f2";
             auto error = X509FindValue::Create(X509FindType::FindByThumbprint, primaryValue, secondaryValue, findValue);
             expect(error.IsSuccess()) << fatal;
             expect(findValue->Secondary() != nullptr) << fatal;
 
-            pair<wstring, wstring> values = findValue->ToStrings();
+            std::pair<std::wstring, std::wstring> values = findValue->ToStrings();
             Trace.WriteInfo(TraceType, "first = {0}, second = {1}", values.first, values.second);
 
             Thumbprint t1;
@@ -1804,7 +1804,7 @@ namespace Transport
 
         Trace.WriteInfo(TraceType, "testing secondary subject name");
         {
-            wstring commonNameExpected = L"WinFabric-Test-SAN1-Alice";
+            std::wstring commonNameExpected = L"WinFabric-Test-SAN1-Alice";
             SecuritySettings sslSettings = TTestUtil::CreateX509Settings(
                 L"CN=NoSuchNameExistOrWeFail",
                 L"CN=" + commonNameExpected,
@@ -1835,7 +1835,7 @@ namespace Transport
 
         Trace.WriteInfo(TraceType, "testing secondary thumbprint");
         {
-            wstring expectedThumbprintString = L"78 12 20 5a 39 d2 23 76 da a0 37 f0 5a ed e3 60 1a 7e 64 bf";
+            std::wstring expectedThumbprintString = L"78 12 20 5a 39 d2 23 76 da a0 37 f0 5a ed e3 60 1a 7e 64 bf";
             SecuritySettings sslSettings = TTestUtil::CreateX509Settings2(
                 L"ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff",
                 expectedThumbprintString,
@@ -1867,8 +1867,8 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        wstring certCName = L"WinFabric-Test-SAN1-Alice";
-        wstring certIssuerName = L"WinFabric-Test-TA-CA";
+        std::wstring certCName = L"WinFabric-Test-SAN1-Alice";
+        std::wstring certIssuerName = L"WinFabric-Test-TA-CA";
         Trace.WriteInfo(TraceType, "only add issuer stores");
         {
             SecurityConfig::X509NameMap remoteNames;
@@ -1888,10 +1888,10 @@ namespace Transport
 
     void Cases::SslEqualityTest2()
     {
-        wstring thumbprintStr1 = L"b3 44 9b 01 8d 0f 68 39 a2 c5 d6 2b 5b 6c 6a c8 22 b6 f6 62";
-        wstring thumbprintStr11 = L"b3449b018d0f6839a2c5d62b5b6c6ac822b6f662";
-        wstring thumbprintStr2 = L"b4 44 9b 01 8d 0f 68 39 a2 c5 d6 2b 5b 6c 6a c8 22 b6 f6 62";
-        wstring thumbprintStr3 = L"85 37 1c a6 e5 50 14 3d ce 28 03 47 1b de 3a 09 e8 f8 77 0f";
+        std::wstring thumbprintStr1 = L"b3 44 9b 01 8d 0f 68 39 a2 c5 d6 2b 5b 6c 6a c8 22 b6 f6 62";
+        std::wstring thumbprintStr11 = L"b3449b018d0f6839a2c5d62b5b6c6ac822b6f662";
+        std::wstring thumbprintStr2 = L"b4 44 9b 01 8d 0f 68 39 a2 c5 d6 2b 5b 6c 6a c8 22 b6 f6 62";
+        std::wstring thumbprintStr3 = L"85 37 1c a6 e5 50 14 3d ce 28 03 47 1b de 3a 09 e8 f8 77 0f";
 
         Thumbprint thumbprint1;
         expect(thumbprint1.Initialize(thumbprintStr1).IsSuccess()) << fatal;
@@ -1900,7 +1900,7 @@ namespace Transport
             Thumbprint thumbprintTmp(thumbprint1);
             expect(thumbprintTmp == thumbprint1) << fatal;
 
-            Thumbprint thumbprintTmp2(move(thumbprintTmp));
+            Thumbprint thumbprintTmp2(std::move(thumbprintTmp));
             expect(thumbprintTmp2 == thumbprint1) << fatal;
             expect(!(thumbprintTmp2 == thumbprintTmp)) << fatal;
 
@@ -1922,7 +1922,7 @@ namespace Transport
         {
             Thumbprint thumbprintTmp4;
             expect(thumbprintTmp4.Initialize(thumbprintStr2).IsSuccess()) << fatal;
-            thumbprint2 = move(thumbprintTmp4);
+            thumbprint2 = std::move(thumbprintTmp4);
             expect(!(thumbprint2 == thumbprintTmp4)) << fatal;
         }
         expect(!(thumbprint1 == thumbprint2)) << fatal;
@@ -1955,9 +1955,9 @@ namespace Transport
         expect(sslSettings == sslSettings0) << fatal;
 
         expect(sslSettings.RemoteX509Names().Size() == 1) << fatal;
-        auto thumbprint1SPtr = make_shared<Thumbprint>(thumbprint1);
+        auto thumbprint1SPtr = std::make_shared<Thumbprint>(thumbprint1);
         expect(sslSettings.RemoteX509Names().CBegin()->second.Contains(thumbprint1SPtr)) << fatal;
-        auto thumbprint2SPtr = make_shared<Thumbprint>(thumbprint2);
+        auto thumbprint2SPtr = std::make_shared<Thumbprint>(thumbprint2);
         expect(!sslSettings.RemoteX509Names().CBegin()->second.Contains(thumbprint2SPtr)) << fatal;
 
         SecuritySettings sslSettings2 = TTestUtil::CreateX509Settings(L"CN=WinFabric-Test-SAN1-Alice", L"RemoteName", thumbprintStr11);
@@ -2279,8 +2279,8 @@ namespace Transport
         {
             SecuritySettings serverSecuritySettings0 = TTestUtil::CreateX509Settings(L"CN=WinFabric-Test-SAN1-Alice");
 
-            const wstring claimTypes[] = {L"Type0", L"Type1"};
-            const wstring claimValues[] = {L"Value0", L"Value1"};
+            const std::wstring claimTypes[] = {L"Type0", L"Type1"};
+            const std::wstring claimValues[] = {L"Value0", L"Value1"};
 
             auto error = serverSecuritySettings0.EnableClaimBasedAuthOnClients(
                 claimTypes[0] + L"=" + claimValues[0],
@@ -2615,9 +2615,9 @@ namespace Transport
     }
 
     void SecuritySettingsTest::RoundTripTest(
-        wstring const & certIssuerThumbprints,
-        wstring const & remoteCertThumbprnits,
-        wstring const & findValueSecondary,
+        std::wstring const & certIssuerThumbprints,
+        std::wstring const & remoteCertThumbprnits,
+        std::wstring const & findValueSecondary,
         X509FindType::Enum findType)
     {
         {

@@ -8,6 +8,7 @@ module;
 #include "Reliability/LoadBalancing/PartitionDomainStructure.h"
 
 export module opensf.loadbalancing.entries;
+import std;
 
 // Parse the tree and callback operations before delayed-template consumers import them.
 using PlacementNodeCounts = std::map<Reliability::LoadBalancingComponent::NodeEntry const *, size_t>;

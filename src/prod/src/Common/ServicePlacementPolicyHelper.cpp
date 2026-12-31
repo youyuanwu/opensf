@@ -8,7 +8,6 @@
 import std;
 import opensf.common.strings;
 
-using namespace std;
 using namespace Common;
 
 SfResult ServicePlacementPolicyHelper::PolicyDescriptionToPlacementConstraints(

@@ -10,7 +10,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace ServiceModel;
@@ -29,7 +28,7 @@ ProcessListRequestAsyncOperation::ProcessListRequestAsyncOperation(
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
-    : ProcessRequestAsyncOperation(requestManager, listRequest.StoreRelativePath, OperationKind::List, move(receiverContext), activityId, timeout, callback, parent)
+    : ProcessRequestAsyncOperation(requestManager, listRequest.StoreRelativePath, OperationKind::List, std::move(receiverContext), activityId, timeout, callback, parent)
     , continuationToken_(listRequest.ContinuationToken)
     , shouldIncludeDetails_(listRequest.ShouldIncludeDetails)
     , isRecursive_(listRequest.IsRecursive)
@@ -58,16 +57,16 @@ ErrorCode ProcessListRequestAsyncOperation::EndOperation(
     auto errorCode = CompletedAsyncOperation::End(asyncOperation);
     if(errorCode.IsSuccess())
     {
-        ListReply listReply(move(content_.StoreFiles), move(content_.StoreFolders), this->RequestManagerObj.StoreShareLocation, move(content_.ContinuationToken));
+        ListReply listReply(std::move(content_.StoreFiles), std::move(content_.StoreFolders), this->RequestManagerObj.StoreShareLocation, std::move(content_.ContinuationToken));
         reply = FileStoreServiceMessage::GetClientOperationSuccess(listReply, this->ActivityId);
     }
     return errorCode;
 }
 
 
-size_t ProcessListRequestAsyncOperation::GetContinuationTokenPosition(
-    vector<FileMetadata> const & metadataList, 
-    wstring const & continuationToken)
+std::size_t ProcessListRequestAsyncOperation::GetContinuationTokenPosition(
+    std::vector<FileMetadata> const & metadataList,
+    std::wstring const & continuationToken)
 {
     if(continuationToken.empty() || metadataList[0].Key.compare(continuationToken) >= 0)
     {
@@ -80,12 +79,12 @@ size_t ProcessListRequestAsyncOperation::GetContinuationTokenPosition(
     }
 
     bool found = false;
-    size_t low = 0;
-    size_t high = metadataList.size() - 1;
+    std::size_t low = 0;
+    std::size_t high = metadataList.size() - 1;
 
     do
     {
-        size_t middle = (high - low) / 2 + low;
+        std::size_t middle = (high - low) / 2 + low;
         int result = metadataList[middle].Key.compare(continuationToken);
         if (result == 0)
         {
@@ -113,7 +112,7 @@ size_t ProcessListRequestAsyncOperation::GetContinuationTokenPosition(
 ErrorCode ProcessListRequestAsyncOperation::ListMetadata()
 {
     ErrorCode error(ErrorCodeValue::Success);
-    vector<FileMetadata> metadataList;
+    std::vector<FileMetadata> metadataList;
    
     auto toStoreFileInfo = [](FileMetadata const & metadata, std::wstring const storeRoot, StoreFileInfo & fileInfo) -> ErrorCode
     {
@@ -177,7 +176,7 @@ ErrorCode ProcessListRequestAsyncOperation::ListMetadata()
                 return error;
             }
 
-            return content_.TryAdd(move(fileInfo));
+            return content_.TryAdd(std::move(fileInfo));
         }
         else if (error.IsError(ErrorCodeValue::NotFound))
         {
@@ -204,7 +203,7 @@ ErrorCode ProcessListRequestAsyncOperation::ListMetadata()
                 return error;
             }
 
-            return content_.TryAdd(move(fileInfo));
+            return content_.TryAdd(std::move(fileInfo));
         }
         // if list the specific file failed, try folder
         else if (Directory::Exists(Path::Combine(this->RequestManagerObj.ReplicaObj.StoreRoot, this->StoreRelativePath)))
@@ -228,7 +227,7 @@ ErrorCode ProcessListRequestAsyncOperation::ListMetadata()
         return error;
     }
 
-    size_t startIndex = this->GetContinuationTokenPosition(metadataList, continuationToken_);
+    std::size_t startIndex = this->GetContinuationTokenPosition(metadataList, continuationToken_);
     if (startIndex == metadataList.size())
     {
         return ErrorCodeValue::Success;
@@ -262,7 +261,7 @@ ErrorCode ProcessListRequestAsyncOperation::ListMetadata()
                 }
             }
 
-            error = content_.TryAdd(move(shouldIncludeDetails_ ? fileInfo : StoreFileInfo(metadataList[ix].StoreRelativeLocation, metadataList[ix].CurrentVersion, 0, Common::DateTime::Zero)));
+            error = content_.TryAdd(std::move(shouldIncludeDetails_ ? fileInfo : StoreFileInfo(metadataList[ix].StoreRelativeLocation, metadataList[ix].CurrentVersion, 0, Common::DateTime::Zero)));
             if (!error.IsSuccess())
             {
                 WriteInfo(
@@ -285,7 +284,7 @@ ErrorCode ProcessListRequestAsyncOperation::ListMetadata()
     }
     else
     {
-        wstring folderPath;
+        std::wstring folderPath;
         std::uint16_t fileCounter = 0;
 
         for (std::vector<FileMetadata>::size_type ix = startIndex; ix != metadataList.size(); ++ix)
@@ -329,7 +328,7 @@ ErrorCode ProcessListRequestAsyncOperation::ListMetadata()
                     return error;
                 }
 
-                error = content_.TryAdd(move(fileInfo));
+                error = content_.TryAdd(std::move(fileInfo));
                 if (!error.IsSuccess())
                 {
                     WriteInfo(
@@ -415,16 +414,16 @@ void ProcessListRequestAsyncOperation::NormalizeContinuationToken()
     if (continuationToken_.empty()) { return; }
 
 #if !defined(PLATFORM_UNIX)
-    StringUtility::Replace<wstring>(continuationToken_, L"/", L"\\");
+    StringUtility::Replace<std::wstring>(continuationToken_, L"/", L"\\");
     StringUtility::TrimSpaces(continuationToken_);
-    StringUtility::TrimLeading<wstring>(continuationToken_, L"\\");
-    StringUtility::TrimTrailing<wstring>(continuationToken_, L"\\");
+    StringUtility::TrimLeading<std::wstring>(continuationToken_, L"\\");
+    StringUtility::TrimTrailing<std::wstring>(continuationToken_, L"\\");
     StringUtility::ToLower(continuationToken_);
 #else
-    StringUtility::Replace<wstring>(continuationToken_, L"\\", L"/");
+    StringUtility::Replace<std::wstring>(continuationToken_, L"\\", L"/");
     StringUtility::TrimSpaces(continuationToken_);
-    StringUtility::TrimLeading<wstring>(continuationToken_, L"/");
-    StringUtility::TrimTrailing<wstring>(continuationToken_, L"/");
+    StringUtility::TrimLeading<std::wstring>(continuationToken_, L"/");
+    StringUtility::TrimTrailing<std::wstring>(continuationToken_, L"/");
 #endif
 }
 

@@ -7,6 +7,7 @@
 #include "Test.Infrastructure.TestEntity.h"
 #include "Test.Infrastructure.Utility.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -18,7 +19,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -51,7 +51,7 @@ protected:
 
     void FinalSetup(bool addTimer, bool addPerfCounter)
     {
-        set_ = make_unique<EntitySet>(EntitySet::Parameters(L"set name", Id, addPerfCounter ? &perfCtr_ : nullptr));
+        set_ = std::make_unique<EntitySet>(EntitySet::Parameters(L"set name", Id, addPerfCounter ? &perfCtr_ : nullptr));
         utContext_->RA.Test_GetSetCollection().Add(Id, *set_, addTimer ? timer_.get() : nullptr);
     }
 
@@ -67,7 +67,7 @@ protected:
 
     void RecreateQueue()
     {
-        queue_ = make_unique<StateMachineActionQueue>();
+        queue_ = std::make_unique<StateMachineActionQueue>();
     }
 
     void ExecuteAndDrain(bool value)
@@ -114,11 +114,11 @@ protected:
 
     EntityEntryBaseSPtr entity_;
     PerformanceCounterData perfCtr_;
-    unique_ptr<EntitySet> set_;
-    unique_ptr<SetMembershipFlag> flag_;
-    unique_ptr<RetryTimer> timer_;
+    std::unique_ptr<EntitySet> set_;
+    std::unique_ptr<SetMembershipFlag> flag_;
+    std::unique_ptr<RetryTimer> timer_;
     UnitTestContextUPtr utContext_;
-    unique_ptr<StateMachineActionQueue> queue_;
+    std::unique_ptr<StateMachineActionQueue> queue_;
 private:
 };
 
@@ -127,8 +127,8 @@ bool TestSetMembership::TestSetup()
     utContext_ = UnitTestContext::Create(UnitTestContext::Option::TestAssertEnabled | UnitTestContext::Option::StubJobQueueManager);
     perfCtr_ = PerformanceCounterData();
     entity_ = CreateTestEntityEntry(L"a", utContext_->RA);
-    timer_ = make_unique<RetryTimer>(L"id", utContext_->RA, utContext_->Config.PeriodicStateCleanupIntervalEntry, L"p", [](wstring const &, ReconfigurationAgent&) {});
-    flag_ = make_unique<SetMembershipFlag>(Id);    
+    timer_ = std::make_unique<RetryTimer>(L"id", utContext_->RA, utContext_->Config.PeriodicStateCleanupIntervalEntry, L"p", [](std::wstring const &, ReconfigurationAgent&) {});
+    flag_ = std::make_unique<SetMembershipFlag>(Id);
     RecreateQueue();
     return true;
 }

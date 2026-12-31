@@ -9,19 +9,18 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
 CandidateSolution::CandidateSolution(
     Placement const * originalPlacement,
-    vector<Movement> && creations,
-    vector<Movement> && migrations,
+    std::vector<Movement> && creations,
+    std::vector<Movement> && migrations,
     PLBSchedulerActionType::Enum currentSchedulerAction,
     SearchInsight&& searchInsight)
     : originalPlacement_(originalPlacement),
-    creations_(move(creations)),
-    migrations_(move(migrations)),
+    creations_(std::move(creations)),
+    migrations_(std::move(migrations)),
     nodePlacements_(&(originalPlacement->NodePlacements)),
     nodeMovingInPlacements_(&(originalPlacement->NodeMovingInPlacements)),
     partitionPlacements_(&(originalPlacement->PartitionPlacements)),
@@ -55,9 +54,9 @@ CandidateSolution::CandidateSolution(
         &dynamicNodeLoads_),
     currentSchedulerAction_(currentSchedulerAction),
     servicePackagePlacements_(&(originalPlacement_->ServicePackagePlacements)),
-    solutionSearchInsight_(move(searchInsight))
+    solutionSearchInsight_(std::move(searchInsight))
 {
-    for (size_t i = 0; i < MaxNumberOfCreationAndMigration; i++)
+    for (std::size_t i = 0; i < MaxNumberOfCreationAndMigration; i++)
     {
         Movement const& movement = GetMovement(i);
         if (!movement.IsValid)
@@ -87,31 +86,31 @@ CandidateSolution::CandidateSolution(
 
 CandidateSolution::CandidateSolution(CandidateSolution && other)
     : originalPlacement_(other.originalPlacement_),
-    creations_(move(other.creations_)),
-    migrations_(move(other.migrations_)),
-    replicaMovementPositions_(move(other.replicaMovementPositions_)),
-    nodePlacements_(move(other.nodePlacements_)),
-    nodeMovingInPlacements_(move(other.nodeMovingInPlacements_)),
-    partitionPlacements_(move(other.partitionPlacements_)),
-    inBuildCountsPerNode_(move(other.inBuildCountsPerNode_)),
-    applicationPlacements_(move(other.applicationPlacements_)),
-    applicationNodeCounts_(move(other.applicationNodeCounts_)),
-    applicationTotalLoad_(move(other.applicationTotalLoad_)),
-    applicationNodeLoads_(move(other.applicationNodeLoads_)),
-    applicationReservedLoads_(move(other.applicationReservedLoads_)),
-    faultDomainStructures_(move(other.faultDomainStructures_)),
-    upgradeDomainStructures_(move(other.upgradeDomainStructures_)),
-    nodeChanges_(move(other.nodeChanges_)),
-    nodeMovingInChanges_(move(other.nodeMovingInChanges_)),
+    creations_(std::move(other.creations_)),
+    migrations_(std::move(other.migrations_)),
+    replicaMovementPositions_(std::move(other.replicaMovementPositions_)),
+    nodePlacements_(std::move(other.nodePlacements_)),
+    nodeMovingInPlacements_(std::move(other.nodeMovingInPlacements_)),
+    partitionPlacements_(std::move(other.partitionPlacements_)),
+    inBuildCountsPerNode_(std::move(other.inBuildCountsPerNode_)),
+    applicationPlacements_(std::move(other.applicationPlacements_)),
+    applicationNodeCounts_(std::move(other.applicationNodeCounts_)),
+    applicationTotalLoad_(std::move(other.applicationTotalLoad_)),
+    applicationNodeLoads_(std::move(other.applicationNodeLoads_)),
+    applicationReservedLoads_(std::move(other.applicationReservedLoads_)),
+    faultDomainStructures_(std::move(other.faultDomainStructures_)),
+    upgradeDomainStructures_(std::move(other.upgradeDomainStructures_)),
+    nodeChanges_(std::move(other.nodeChanges_)),
+    nodeMovingInChanges_(std::move(other.nodeMovingInChanges_)),
     moveCost_(other.moveCost_),
     validSwapCount_(other.validSwapCount_),
     validMoveCount_(other.validMoveCount_),
     validAddCount_(other.validAddCount_),
-    score_(move(other.score_)),
-    currentSchedulerAction_(move(other.currentSchedulerAction_)),
-    servicePackagePlacements_(move(other.servicePackagePlacements_)),
-    dynamicNodeLoads_(move(other.dynamicNodeLoads_)),
-    solutionSearchInsight_(move(other.solutionSearchInsight_))
+    score_(std::move(other.score_)),
+    currentSchedulerAction_(std::move(other.currentSchedulerAction_)),
+    servicePackagePlacements_(std::move(other.servicePackagePlacements_)),
+    dynamicNodeLoads_(std::move(other.dynamicNodeLoads_)),
+    solutionSearchInsight_(std::move(other.solutionSearchInsight_))
 {
     score_.DynamicNodeLoads = &dynamicNodeLoads_;
 }
@@ -121,32 +120,32 @@ CandidateSolution& CandidateSolution::operator=(CandidateSolution && other)
     if (this != &other)
     {
         originalPlacement_ = other.originalPlacement_;
-        creations_ = move(other.creations_);
-        migrations_ = move(other.migrations_);
-        replicaMovementPositions_ = move(other.replicaMovementPositions_);
-        nodePlacements_ = move(other.nodePlacements_);
-        nodeMovingInPlacements_ = move(other.nodeMovingInPlacements_);
-        partitionPlacements_ = move(other.partitionPlacements_);
-        inBuildCountsPerNode_ = move(other.inBuildCountsPerNode_);
-        applicationPlacements_ = move(other.applicationPlacements_);
-        applicationNodeCounts_ = move(other.applicationNodeCounts_);
-        applicationTotalLoad_ = move(other.applicationTotalLoad_);
-        applicationNodeLoads_ = move(other.applicationNodeLoads_);
-        applicationReservedLoads_ = move(other.applicationReservedLoads_);
-        faultDomainStructures_ = move(other.faultDomainStructures_);
-        upgradeDomainStructures_ = move(other.upgradeDomainStructures_);
-        nodeChanges_ = move(other.nodeChanges_);
-        nodeMovingInChanges_ = move(other.nodeMovingInChanges_);
+        creations_ = std::move(other.creations_);
+        migrations_ = std::move(other.migrations_);
+        replicaMovementPositions_ = std::move(other.replicaMovementPositions_);
+        nodePlacements_ = std::move(other.nodePlacements_);
+        nodeMovingInPlacements_ = std::move(other.nodeMovingInPlacements_);
+        partitionPlacements_ = std::move(other.partitionPlacements_);
+        inBuildCountsPerNode_ = std::move(other.inBuildCountsPerNode_);
+        applicationPlacements_ = std::move(other.applicationPlacements_);
+        applicationNodeCounts_ = std::move(other.applicationNodeCounts_);
+        applicationTotalLoad_ = std::move(other.applicationTotalLoad_);
+        applicationNodeLoads_ = std::move(other.applicationNodeLoads_);
+        applicationReservedLoads_ = std::move(other.applicationReservedLoads_);
+        faultDomainStructures_ = std::move(other.faultDomainStructures_);
+        upgradeDomainStructures_ = std::move(other.upgradeDomainStructures_);
+        nodeChanges_ = std::move(other.nodeChanges_);
+        nodeMovingInChanges_ = std::move(other.nodeMovingInChanges_);
         moveCost_ = other.moveCost_;
         validSwapCount_ = other.validSwapCount_;
         validMoveCount_ = other.validMoveCount_;
         validAddCount_ = other.validAddCount_;
-        score_ = move(other.score_);
-        currentSchedulerAction_ = move(other.currentSchedulerAction_);
-        servicePackagePlacements_ = move(other.servicePackagePlacements_);
+        score_ = std::move(other.score_);
+        currentSchedulerAction_ = std::move(other.currentSchedulerAction_);
+        servicePackagePlacements_ = std::move(other.servicePackagePlacements_);
         dynamicNodeLoads_ = other.dynamicNodeLoads_;
         score_.DynamicNodeLoads = &dynamicNodeLoads_;
-        solutionSearchInsight_ = move(other.solutionSearchInsight_);
+        solutionSearchInsight_ = std::move(other.solutionSearchInsight_);
     }
     return *this;
 }
@@ -211,15 +210,15 @@ void CandidateSolution::ApplyChange(TempSolution const& tempSolution, Score && n
 {
     ApplyChange(tempSolution.MoveChanges);
 
-    score_ = move(newScore);
+    score_ = std::move(newScore);
 
     if (tempSolution.HasSearchInsight())
     {
-        solutionSearchInsight_ = move(const_cast<TempSolution&>(tempSolution).SolutionSearchInsight);
+        solutionSearchInsight_ = std::move(const_cast<TempSolution&>(tempSolution).SolutionSearchInsight);
     }
 }
 
-void CandidateSolution::ApplyChange(std::map<size_t, Movement> const& moveChanges)
+void CandidateSolution::ApplyChange(std::map<std::size_t, Movement> const& moveChanges)
 {
     for (auto itTempMove = moveChanges.begin(); itTempMove != moveChanges.end(); ++itTempMove)
     {
@@ -246,7 +245,7 @@ void CandidateSolution::ApplyChange(TempSolution const& tempSolution)
     if (!tempSolution.IsEmpty)
     {
         Score newScore = TryChange(tempSolution);
-        ApplyChange(tempSolution, move(newScore));
+        ApplyChange(tempSolution, std::move(newScore));
     }
 }
 
@@ -256,12 +255,12 @@ void CandidateSolution::ApplyMoveChange(TempSolution const& tempSolution)
 
     if (!tempSolution.IsEmpty)
     {
-        std::map<size_t, Movement> moveChanges;
+        std::map<std::size_t, Movement> moveChanges;
         for (auto itTempMove = tempSolution.MoveChanges.begin(); itTempMove != tempSolution.MoveChanges.end(); ++itTempMove)
         {
             if (!itTempMove->second.IsAdd)
             {
-                moveChanges.insert(make_pair(itTempMove->first, itTempMove->second));
+                moveChanges.insert(std::make_pair(itTempMove->first, itTempMove->second));
             }
         }
 
@@ -269,7 +268,7 @@ void CandidateSolution::ApplyMoveChange(TempSolution const& tempSolution)
     }
 }
 
-size_t CandidateSolution::GetReplicaMovementPosition(PlacementReplica const* replica) const
+std::size_t CandidateSolution::GetReplicaMovementPosition(PlacementReplica const* replica) const
 {
     auto it = replicaMovementPositions_.find(replica);
     if (it != replicaMovementPositions_.end())
@@ -284,7 +283,7 @@ size_t CandidateSolution::GetReplicaMovementPosition(PlacementReplica const* rep
 
 NodeEntry const* CandidateSolution::GetReplicaLocation(PlacementReplica const* replica) const
 {
-    size_t position = GetReplicaMovementPosition(replica);
+    std::size_t position = GetReplicaMovementPosition(replica);
 
     if (position == SIZE_MAX)
     {
@@ -328,7 +327,7 @@ BoundedSet<PlacementReplica const*> CandidateSolution::GetUnplacedReplicas() con
 {
     BoundedSet<PlacementReplica const*> unplacedReplicas(PLBConfig::GetConfig().MaxInvalidReplicasToTrace);
 
-    for (size_t i = 0; i < originalPlacement_->NewReplicaCount && unplacedReplicas.CanAdd(); ++i)
+    for (std::size_t i = 0; i < originalPlacement_->NewReplicaCount && unplacedReplicas.CanAdd(); ++i)
     {
         PlacementReplica const* replica = originalPlacement_->SelectNewReplica(i);
         if (GetReplicaMovementPosition(replica) == SIZE_MAX)
@@ -344,7 +343,7 @@ BoundedSet<PlacementReplica const*> CandidateSolution::GetUnplacedReplicas() con
 // private members
 ////////////////////////////////////////////////////////
 
-void CandidateSolution::ModifyAll(Movement const & oldMove, Movement const & newMove, size_t index)
+void CandidateSolution::ModifyAll(Movement const & oldMove, Movement const & newMove, std::size_t index)
 {
     ModifyReplicaMovementPositions(oldMove, newMove, index);
     nodePlacements_.ChangeMovement(oldMove, newMove);
@@ -383,7 +382,7 @@ void CandidateSolution::ModifyAll(Movement const & oldMove, Movement const & new
     ModifyValidMoveCount(oldMove, newMove);
 }
 
-void CandidateSolution::ModifyReplicaMovementPositions(Movement const & oldMove, Movement const & newMove, size_t index)
+void CandidateSolution::ModifyReplicaMovementPositions(Movement const & oldMove, Movement const & newMove, std::size_t index)
 {
     if (oldMove.IsValid)
     {

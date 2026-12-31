@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <string>
 #include "Common/AssertWF.h"
 
 import std;
@@ -12,13 +11,12 @@ import opensf.common.formatting;
 import opensf.fabrictypes;
 import opensf.servicemodel.queryresults;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
 std::wstring ServiceModel::EntryPointStatus::ToString(Enum const & val)
 {
-    wstring entryPointStatus;
+    std::wstring entryPointStatus;
     StringWriter(entryPointStatus).Write(val);
     return entryPointStatus;
 }   

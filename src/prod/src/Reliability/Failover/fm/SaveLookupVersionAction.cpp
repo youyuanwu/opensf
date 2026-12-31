@@ -12,7 +12,6 @@ import opensf.failover.fm.events;
 import opensf.failover.fm.manager;
 
 using namespace Common;
-using namespace std;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
 

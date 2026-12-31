@@ -15,7 +15,6 @@ import std;
 import opensf.common.tracing;
 import opensf.failover.fm.events;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;
@@ -233,8 +232,8 @@ void FailoverUnitMessageProcessor::DropReplicaReplyProcessor(LockedFailoverUnitP
 
 void FailoverUnitMessageProcessor::DeleteReplicaReplyProcessor(
     LockedFailoverUnitPtr & failoverUnit,
-    wstring const& action,
-    unique_ptr<ReplicaReplyMessageBody> && body,
+    std::wstring const& action,
+    std::unique_ptr<ReplicaReplyMessageBody> && body,
     NodeInstance const & from) const
 {
     if (body->ErrorCode.IsSuccess())
@@ -250,7 +249,7 @@ void FailoverUnitMessageProcessor::DeleteReplicaReplyProcessor(
             {
                 if (fm_.FailoverUnitCacheObj.FailoverUnitExists(body->FailoverUnitDescription.FailoverUnitId))
                 {
-                    FailoverUnitMessageTask<ReplicaReplyMessageBody>::ProcessRequest(action, move(body), fm_, from);
+                    FailoverUnitMessageTask<ReplicaReplyMessageBody>::ProcessRequest(action, std::move(body), fm_, from);
                 }
                 else
                 {
@@ -266,19 +265,19 @@ void FailoverUnitMessageProcessor::DeleteReplicaReplyProcessor(
 
 void FailoverUnitMessageProcessor::RemoveInstanceReplyProcessor(
     LockedFailoverUnitPtr & failoverUnit,
-    wstring const& action,
-    unique_ptr<ReplicaReplyMessageBody> && body,
+    std::wstring const& action,
+    std::unique_ptr<ReplicaReplyMessageBody> && body,
     NodeInstance const & from) const
 {
-    DeleteReplicaReplyProcessor(failoverUnit, action, move(body), from);
+    DeleteReplicaReplyProcessor(failoverUnit, action, std::move(body), from);
 }
 
 void FailoverUnitMessageProcessor::ReplicaDroppedProcessor(
     LockedFailoverUnitPtr & failoverUnit,
-    wstring const& action,
-    unique_ptr<ReplicaMessageBody> && body,
+    std::wstring const& action,
+    std::unique_ptr<ReplicaMessageBody> && body,
     NodeInstance const & from,
-    vector<StateMachineActionUPtr> & actions) const
+    std::vector<StateMachineActionUPtr> & actions) const
 {
     ErrorCode result;
 
@@ -294,7 +293,7 @@ void FailoverUnitMessageProcessor::ReplicaDroppedProcessor(
         {
             if (fm_.FailoverUnitCacheObj.FailoverUnitExists(body->FailoverUnitDescription.FailoverUnitId))
             {
-                FailoverUnitMessageTask<ReplicaMessageBody>::ProcessRequest(action, move(body), fm_, from);
+                FailoverUnitMessageTask<ReplicaMessageBody>::ProcessRequest(action, std::move(body), fm_, from);
                 return;
             }
             else
@@ -312,14 +311,14 @@ void FailoverUnitMessageProcessor::ReplicaDroppedProcessor(
         body->ReplicaDescription,
         result);
 
-    actions.push_back(make_unique<ReplicaDroppedReplyAction>(move(replyBody), from));
+    actions.push_back(std::make_unique<ReplicaDroppedReplyAction>(std::move(replyBody), from));
 }
 
 void FailoverUnitMessageProcessor::ReplicaEndpointUpdatedProcessor(
     LockedFailoverUnitPtr & failoverUnit,
-    unique_ptr<ReplicaMessageBody> && body,
+    std::unique_ptr<ReplicaMessageBody> && body,
     NodeInstance const & from,
-    vector<StateMachineActionUPtr> & actions) const
+    std::vector<StateMachineActionUPtr> & actions) const
 {
     ErrorCode error(ErrorCodeValue::Success);
 
@@ -369,7 +368,7 @@ void FailoverUnitMessageProcessor::ReplicaEndpointUpdatedProcessor(
         body->ReplicaDescription,
         error);
 
-    actions.push_back(make_unique<ReplicaEndpointUpdatedReplyAction>(move(replyBody), from));
+    actions.push_back(std::make_unique<ReplicaEndpointUpdatedReplyAction>(std::move(replyBody), from));
 }
 
 void FailoverUnitMessageProcessor::ReplicaDownProcessor(
@@ -503,8 +502,8 @@ void FailoverUnitMessageProcessor::ReconfigurationReplyProcessor(LockedFailoverU
                             replica->ServiceLocation,
                             replica->ReplicationEndpoint);
 
-                        it->ServiceLocation = move(replica->ServiceLocation);
-                        it->ReplicationEndpoint = move(replica->ReplicationEndpoint);
+                        it->ServiceLocation = std::move(replica->ServiceLocation);
+                        it->ReplicationEndpoint = std::move(replica->ReplicationEndpoint);
                     }
 
                     if (it->IsCurrentConfigurationPrimary)
@@ -540,7 +539,7 @@ void FailoverUnitMessageProcessor::ChangeConfigurationProcessor(
     LockedFailoverUnitPtr & failoverUnit,
     ConfigurationMessageBody const& body,
     NodeInstance const & from,
-    vector<StateMachineActionUPtr> & actions) const
+    std::vector<StateMachineActionUPtr> & actions) const
 {
     if (!failoverUnit->IsInReconfiguration)
     {
@@ -558,7 +557,7 @@ void FailoverUnitMessageProcessor::ChangeConfigurationProcessor(
     ReplicaIterator downHighestReplica = failoverUnit->EndIterator;
     ReplicaDescription const * newPrimaryDesc = nullptr;
 
-    vector<ReplicaIterator> newPrimaryList;
+    std::vector<ReplicaIterator> newPrimaryList;
 
     for (ReplicaIterator it = failoverUnit->BeginIterator; it != failoverUnit->EndIterator; it++)
     {
@@ -658,7 +657,7 @@ void FailoverUnitMessageProcessor::ChangeConfigurationProcessor(
         failoverUnit->SwapPrimary(newPrimary);
         failoverUnit->UpdateEpochForConfigurationChange(true /*isPrimaryChange*/, false /* Keep LSN */);
 
-        actions.push_back(make_unique<DoReconfigurationAction>(*failoverUnit));
+        actions.push_back(std::make_unique<DoReconfigurationAction>(*failoverUnit));
     }
 
     if (!failoverUnit->PreviousConfiguration.Primary->IsCurrentConfigurationSecondary)
@@ -666,13 +665,13 @@ void FailoverUnitMessageProcessor::ChangeConfigurationProcessor(
         failoverUnit->IsSwappingPrimary = false;
     }
 
-    actions.push_back(make_unique<ChangeConfigurationReplyAction>(*failoverUnit, from));
+    actions.push_back(std::make_unique<ChangeConfigurationReplyAction>(*failoverUnit, from));
 }
 
 void FailoverUnitMessageProcessor::DatalossReportProcessor(
     LockedFailoverUnitPtr & failoverUnit,
     ConfigurationMessageBody const& body,
-    vector<StateMachineActionUPtr> & actions) const
+    std::vector<StateMachineActionUPtr> & actions) const
 {
     if (!failoverUnit->IsInReconfiguration)
     {
@@ -686,7 +685,7 @@ void FailoverUnitMessageProcessor::DatalossReportProcessor(
 
     failoverUnit.EnableUpdate();
 
-    actions.push_back(make_unique<TraceDataLossAction>(failoverUnit->Id, failoverUnit->CurrentConfigurationEpoch));
+    actions.push_back(std::make_unique<TraceDataLossAction>(failoverUnit->Id, failoverUnit->CurrentConfigurationEpoch));
 
     failoverUnit->UpdateEpochForDataLoss();
 

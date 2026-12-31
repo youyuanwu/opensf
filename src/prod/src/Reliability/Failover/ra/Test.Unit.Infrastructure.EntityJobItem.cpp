@@ -7,6 +7,7 @@
 #include "Test.Infrastructure.TestEntity.h"
 #include "Test.Infrastructure.Utility.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -18,7 +19,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -36,13 +36,13 @@ namespace
     class StateMachineActionStub : public StateMachineAction
     {
     public:
-        typedef function<void (EntityEntryBaseSPtr const & entry)> OnPerformActionFunctionPtr;
-        typedef function<void ()> OnCancelActionFunctionPtr;
+        typedef std::function<void (EntityEntryBaseSPtr const & entry)> OnPerformActionFunctionPtr;
+        typedef std::function<void ()> OnCancelActionFunctionPtr;
 
         OnPerformActionFunctionPtr OnPerformActionStub;
         OnCancelActionFunctionPtr OnCancelActionStub;
 
-        void OnPerformAction(wstring const & activityId, EntityEntryBaseSPtr const & entry, ReconfigurationAgent & ) override
+        void OnPerformAction(std::wstring const & activityId, EntityEntryBaseSPtr const & entry, ReconfigurationAgent & ) override
         {
             ASSERT_IF(activityId.empty(), "activity id cant be empty to action stub");
             if (OnPerformActionStub != nullptr)
@@ -99,14 +99,14 @@ protected:
     void JobItemFlowTestHelper(bool callEnableUpdate, bool returnValue, bool expectedShouldCommit);
 
     void CreateAndExecuteJobItemAndValidateWorkIsCompleted(
-        function<void()> setup,
+        std::function<void()> setup,
         ProcessorFunc func, 
         PersistenceResult::Enum persistenceResult);
 
     void CreateAndExecuteJobItemWithWork(
-        function<void()> setup,
+        std::function<void()> setup,
         ProcessorFunc func,
-        function<void()> workCallback,
+        std::function<void()> workCallback,
         PersistenceResult::Enum persistenceResult);
 
     void PostProcessWithCommitFailureTestHelper(
@@ -131,7 +131,7 @@ protected:
 bool EntityJobItemTest::TestSetup()
 {
     utContext_ = InfrastructureTestUtility::CreateUnitTestContextWithTestEntityMap();
-    utility_ = make_unique<InfrastructureTestUtility>(*utContext_);
+    utility_ = std::make_unique<InfrastructureTestUtility>(*utContext_);
     return true;
 }
 
@@ -160,7 +160,7 @@ TestJobItemSPtr EntityJobItemTest::CreateJobItemWithDescription(ProcessorFunc fu
         JobItemCheck::None,
         description);
 
-    return make_shared<TestJobItem>(move(parameters));
+    return std::make_shared<TestJobItem>(std::move(parameters));
 }
 
 TestJobItemSPtr EntityJobItemTest::CreateJobItem(ProcessorFunc func, MultipleEntityWorkSPtr const & work)
@@ -172,7 +172,7 @@ TestJobItemSPtr EntityJobItemTest::CreateJobItem(ProcessorFunc func, MultipleEnt
         JobItemCheck::None,
         DefaultTraceParameters);
 
-    return make_shared<TestJobItem>(move(parameters));
+    return std::make_shared<TestJobItem>(std::move(parameters));
 }
 
 TestJobItemSPtr EntityJobItemTest::CreateJobItem(ProcessorFunc func, JobItemCheck::Enum check)
@@ -184,7 +184,7 @@ TestJobItemSPtr EntityJobItemTest::CreateJobItem(ProcessorFunc func, JobItemChec
         check,
         DefaultTraceParameters);
 
-    return make_shared<TestJobItem>(move(parameters));
+    return std::make_shared<TestJobItem>(std::move(parameters));
 }
 
 void EntityJobItemTest::ScheduleJobItem(TestJobItemSPtr const & ji)
@@ -234,12 +234,12 @@ bool EntityJobItemTest::CreateAndExecuteJobItem(ProcessorFunc func, PersistenceR
 }
 
 void EntityJobItemTest::CreateAndExecuteJobItemWithWork(
-    function<void()> setup,
+    std::function<void()> setup,
     ProcessorFunc func,
-    function<void()> workCallback,
+    std::function<void()> workCallback,
     PersistenceResult::Enum)
 {
-    auto work = make_shared<MultipleEntityWork>(L"aid", [&](MultipleEntityWork const &, ReconfigurationAgent &)
+    auto work = std::make_shared<MultipleEntityWork>(L"aid", [&](MultipleEntityWork const &, ReconfigurationAgent &)
     {
         workCallback();
     });
@@ -247,15 +247,15 @@ void EntityJobItemTest::CreateAndExecuteJobItemWithWork(
     setup();
 
     auto ji = CreateJobItem(func, work);
-    work->AddFailoverUnitJob(move(ji));
+    work->AddFailoverUnitJob(std::move(ji));
 
-    utContext_->RA.JobQueueManager.ExecuteMultipleFailoverUnitWork(move(work));
+    utContext_->RA.JobQueueManager.ExecuteMultipleFailoverUnitWork(std::move(work));
 
     Drain();
 }
 
 void EntityJobItemTest::CreateAndExecuteJobItemAndValidateWorkIsCompleted(
-    function<void()> setup,
+    std::function<void()> setup,
     ProcessorFunc func,
     PersistenceResult::Enum persistenceResult)
 {
@@ -275,10 +275,10 @@ void EntityJobItemTest::EnqueueActionStub(
     StateMachineActionStub::OnPerformActionFunctionPtr performFunc,
     StateMachineActionStub::OnCancelActionFunctionPtr cancelFunc)
 {
-    auto action = make_unique<StateMachineActionStub>();
+    auto action = std::make_unique<StateMachineActionStub>();
     action->OnPerformActionStub = performFunc;
     action->OnCancelActionStub = cancelFunc;
-    handlerParameters.ActionQueue.Enqueue(move(action));
+    handlerParameters.ActionQueue.Enqueue(std::move(action));
 }
 
 void EntityJobItemTest::JobItemFlowTestHelper(bool callEnableUpdate, bool returnValue, bool expectedShouldCommit)
@@ -441,7 +441,7 @@ void Cases::Flow_NoUpdate_DoesNotTrace()
 
     ExecuteJobItem(ji);
 
-    vector<EntityJobItemTraceInformation> traces;
+    std::vector<EntityJobItemTraceInformation> traces;
     ji->Trace("id", traces, utContext_->RA);
 
     Verify::IsTrue(traces.empty(), L"should not trace");

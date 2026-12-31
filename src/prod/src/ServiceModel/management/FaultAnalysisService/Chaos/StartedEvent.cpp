@@ -5,7 +5,6 @@
 
 
 #include "Common/DateTimeInterop.h"
-#include <memory>
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 
@@ -17,7 +16,6 @@ import opensf.servicemodel.chaos;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 using namespace Management::FaultAnalysisService;
 using enum FABRIC_CHAOS_EVENT_KIND;
@@ -31,8 +29,8 @@ StartedEvent::StartedEvent()
 }
 
 StartedEvent::StartedEvent(StartedEvent && other)
-: ChaosEventBase(move(other))
-, chaosParametersUPtr_(move(other.chaosParametersUPtr_))
+: ChaosEventBase(std::move(other))
+, chaosParametersUPtr_(std::move(other.chaosParametersUPtr_))
 {
 }
 
@@ -40,10 +38,10 @@ StartedEvent & StartedEvent::operator = (StartedEvent && other)
 {
     if (this != &other)
     {
-        chaosParametersUPtr_ = move(other.chaosParametersUPtr_);
+        chaosParametersUPtr_ = std::move(other.chaosParametersUPtr_);
     }
 
-    ChaosEventBase::operator=(move(other));
+    ChaosEventBase::operator=(std::move(other));
 
     return *this;
 }
@@ -69,7 +67,7 @@ ErrorCode StartedEvent::FromPublicApi(
         return error;
     }
 
-    chaosParametersUPtr_ = make_unique<ChaosParameters>(move(chaosParameters));
+    chaosParametersUPtr_ = std::make_unique<ChaosParameters>(std::move(chaosParameters));
 
     return ErrorCodeValue::Success;
 }

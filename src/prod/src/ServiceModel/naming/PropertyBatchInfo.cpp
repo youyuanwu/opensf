@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
-
 import std;
 import opensf.common.strings;
 import opensf.fabrictypes;
@@ -12,7 +10,6 @@ import opensf.servicemodel.naming;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
 
     PropertyBatchInfo::PropertyBatchInfo()

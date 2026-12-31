@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <memory>
 #include "Common/SizeEstimationMacros.h"
 
 import std;
@@ -11,7 +10,6 @@ import opensf.common.error;
 import opensf.common.serialization;
 import opensf.servicemodel.modelv2;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel::ModelV2;
 
@@ -41,7 +39,7 @@ bool AutoScalingResourceMetric::Equals(AutoScalingMetricSPtr const & other, bool
         return false;
     }
 
-    auto castedOther = static_pointer_cast<AutoScalingResourceMetric> (other);
+    auto castedOther = std::static_pointer_cast<AutoScalingResourceMetric> (other);
 
     if (!ignoreDynamicContent)
     {

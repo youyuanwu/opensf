@@ -39,7 +39,6 @@ using namespace ktl;
 using namespace Reliability::ReplicationComponent;
 using namespace TxnReplicator;
 using namespace ServiceModel;
-using namespace std;
 using namespace Store;
 
 #define TRY_GET_STORE_ROOT() \
@@ -101,7 +100,7 @@ public:
         /* [in] */ KtlSystem & ktlSystem,
         Guid const & partitionId,
         FABRIC_REPLICA_ID replicaId)
-        : localStore_(move(localStore))
+        : localStore_(std::move(localStore))
         , ktlSystem_(ktlSystem)
         , replicaId_(replicaId)
         , singletonInfo_()
@@ -266,7 +265,7 @@ private:
             return localStore_->FromNtStatus("LogManager->Create", status); 
         }
 
-        shared_ptr<KtlLogger::SharedLogSettings> sharedLogSettings;
+        std::shared_ptr<KtlLogger::SharedLogSettings> sharedLogSettings;
 
         if (localStore_->ktlLogger_.get() != nullptr)
         {
@@ -277,7 +276,7 @@ private:
 
         if (sharedLogSettings.get() == nullptr && publicSettings != nullptr)
         {
-            unique_ptr<KtlLoggerSharedLogSettings> internalSettingsUPtr;
+            std::unique_ptr<KtlLoggerSharedLogSettings> internalSettingsUPtr;
             auto error = KtlLoggerSharedLogSettings::FromPublicApi(*publicSettings, internalSettingsUPtr);
             if (!error.IsSuccess())
             {
@@ -290,7 +289,7 @@ private:
                 return error;
             }
 
-            sharedLogSettings = make_shared<KtlLogger::SharedLogSettings>();
+            sharedLogSettings = std::make_shared<KtlLogger::SharedLogSettings>();
             error = sharedLogSettings->FromServiceModel(*internalSettingsUPtr);
             if (!error.IsSuccess())
             {
@@ -463,11 +462,11 @@ private:
         }
     }
 
-    ErrorCode CreateDefaultSharedLogSettings(/* [out] */ shared_ptr<KtlLogger::SharedLogSettings> & result)
+    ErrorCode CreateDefaultSharedLogSettings(/* [out] */ std::shared_ptr<KtlLogger::SharedLogSettings> & result)
     {
-        auto settings = make_unique<KtlLogManager::SharedLogContainerSettings>();
+        auto settings = std::make_unique<KtlLogManager::SharedLogContainerSettings>();
 
-        wstring dataRoot;
+        std::wstring dataRoot;
         auto error = FabricEnvironment::GetFabricDataRoot(dataRoot);
         if (!error.IsSuccess())
         {
@@ -514,7 +513,7 @@ private:
         settings->MaximumRecordSize = KtlLogger::KtlLoggerConfig::GetConfig().SystemSharedLogMaximumRecordSizeInKB * 1024;
         settings->Flags = KtlLogger::KtlLoggerConfig::GetConfig().SystemSharedLogCreateFlags;
 
-        result = make_shared<KtlLogger::SharedLogSettings>(move(settings));
+        result = std::make_shared<KtlLogger::SharedLogSettings>(std::move(settings));
 
         return ErrorCodeValue::Success;
     }
@@ -543,33 +542,33 @@ public:
         Reliability::ReplicationComponent::ReplicatorSettingsUPtr && replicatorSettings,
         TSReplicatedStoreSettingsUPtr && storeSettings)
     {
-        replicatedStore_ = make_unique<TSReplicatedStore>(
+        replicatedStore_ = std::make_unique<TSReplicatedStore>(
             partitionId,
             replicaId,
-            move(replicatorSettings),
-            move(storeSettings),
+            std::move(replicatorSettings),
+            std::move(storeSettings),
             IStoreEventHandlerPtr(),
             ISecondaryEventHandlerPtr(),
             *this);
     }
 
-    static shared_ptr<InnerStoreRoot> Create(
+    static std::shared_ptr<InnerStoreRoot> Create(
         Common::Guid const & partitionId,
         ::FABRIC_REPLICA_ID replicaId,
         Reliability::ReplicationComponent::ReplicatorSettingsUPtr && replicatorSettings,
         TSReplicatedStoreSettingsUPtr && storeSettings)
     {
-        return shared_ptr<InnerStoreRoot>(new InnerStoreRoot(
+        return std::shared_ptr<InnerStoreRoot>(new InnerStoreRoot(
             partitionId, 
             replicaId, 
-            move(replicatorSettings),
-            move(storeSettings)));
+            std::move(replicatorSettings),
+            std::move(storeSettings)));
     }
 
     TSReplicatedStore * GetReplicatedStore() const { return replicatedStore_.get(); }
 
 private:
-    unique_ptr<TSReplicatedStore> replicatedStore_;
+    std::unique_ptr<TSReplicatedStore> replicatedStore_;
 };
 
 TSLocalStore::TSLocalStore(
@@ -577,7 +576,7 @@ TSLocalStore::TSLocalStore(
     KtlLogger::KtlLoggerNodeSPtr const & ktlLogger)
     : PartitionedReplicaTraceComponent(Guid(), 0)
     , TSComponent()
-    , storeSettings_(move(storeSettings))
+    , storeSettings_(std::move(storeSettings))
     , ktlLogger_(ktlLogger)
     , mockPartitionId_(Guid::Empty())
     , mockReplicaId_(0)
@@ -653,7 +652,7 @@ ErrorCode TSLocalStore::CreateEnumerationByTypeAndKey(
     return storeRoot->GetReplicatedStore()->CreateEnumerationByTypeAndKey(transaction, type, keyStart, enumSPtr);
 }
 
-ErrorCode TSLocalStore::Initialize(wstring const &)
+ErrorCode TSLocalStore::Initialize(std::wstring const &)
 {
     WriteWarning(
         TraceComponent,
@@ -665,7 +664,7 @@ ErrorCode TSLocalStore::Initialize(wstring const &)
 
 // Used by RA
 //
-ErrorCode TSLocalStore::Initialize(wstring const & instanceName, Federation::NodeId const & nodeId)
+ErrorCode TSLocalStore::Initialize(std::wstring const & instanceName, Federation::NodeId const & nodeId)
 {
     return this->InnerInitialize(instanceName, ToGuid(nodeId), 0, nullptr);
 }
@@ -673,7 +672,7 @@ ErrorCode TSLocalStore::Initialize(wstring const & instanceName, Federation::Nod
 // Used by KeyValueStoreMigrator
 //
 ErrorCode TSLocalStore::Initialize(
-    wstring const & instanceName, 
+    std::wstring const & instanceName,
     Guid const & partitionId, 
     FABRIC_REPLICA_ID replicaId,
     FABRIC_EPOCH const & epoch)
@@ -686,10 +685,10 @@ ErrorCode TSLocalStore::Initialize(
 }
 
 ErrorCode TSLocalStore::InnerInitialize(
-    wstring const & instanceName, 
+    std::wstring const & instanceName,
     Guid const & partitionId, 
     FABRIC_REPLICA_ID replicaId,
-    unique_ptr<FABRIC_EPOCH> const & epoch)
+    std::unique_ptr<FABRIC_EPOCH> const & epoch)
 {
     mockPartitionId_ = partitionId;
     mockReplicaId_ = replicaId;
@@ -716,8 +715,8 @@ ErrorCode TSLocalStore::InnerInitialize(
         innerStore_ = InnerStoreRoot::Create(
             mockPartitionId_,
             mockReplicaId_,
-            move(replicatorSettings),
-            make_unique<TSReplicatedStoreSettings>(*storeSettings_));
+            std::move(replicatorSettings),
+            std::make_unique<TSReplicatedStoreSettings>(*storeSettings_));
     }
 
     auto error = this->InnerOpen();
@@ -871,7 +870,7 @@ ErrorCode TSLocalStore::Insert(
     std::wstring const & type,
     std::wstring const & key,
     void const * value,
-    size_t valueSizeInBytes,
+    std::size_t valueSizeInBytes,
     std::int64_t operationNumber,
     FILETIME const * lastModifiedOnPrimaryUtc)
 {
@@ -890,7 +889,7 @@ ErrorCode TSLocalStore::Update(
     /* [in] */ std::int64_t checkOperationNumber,
     /* [in] */ std::wstring const & newKey,
     /* [in][optional] */ void const * newValue,
-    /* [in] */ size_t valueSizeInBytes,
+    /* [in] */ std::size_t valueSizeInBytes,
     /* [in] */ std::int64_t operationNumber,
     /* [in] */ FILETIME const * lastModifiedOnPrimaryUtc)
 {
@@ -952,7 +951,7 @@ ErrorCode TSLocalStore::GetLastChangeOperationLSN(
     return ErrorCodeValue::NotImplemented;
 }
 
-ErrorCode TSLocalStore::DeleteDatabaseFiles(wstring const & sharedLogFilePath)
+ErrorCode TSLocalStore::DeleteDatabaseFiles(std::wstring const & sharedLogFilePath)
 {
     return storeSettings_->DeleteDatabaseFiles(mockPartitionId_, mockReplicaId_, sharedLogFilePath);
 }
@@ -974,7 +973,7 @@ ErrorCode TSLocalStore::Flush()
 
 #endif
 
-shared_ptr<TSLocalStore::InnerStoreRoot> TSLocalStore::GetStoreRoot() const
+std::shared_ptr<TSLocalStore::InnerStoreRoot> TSLocalStore::GetStoreRoot() const
 {
     AcquireReadLock lock(innerStoreLock_);
 
@@ -1065,7 +1064,7 @@ ErrorCode TSLocalStore::InnerOpen()
     return ErrorCode::FromHResult(hr);
 }
 
-ErrorCode TSLocalStore::InnerChangeRolePrimary(unique_ptr<FABRIC_EPOCH> const & epochPtr)
+ErrorCode TSLocalStore::InnerChangeRolePrimary(std::unique_ptr<FABRIC_EPOCH> const & epochPtr)
 {
     AutoResetEvent event(false);
 
@@ -1151,7 +1150,7 @@ ErrorCode TSLocalStore::InnerChangeRolePrimary(unique_ptr<FABRIC_EPOCH> const & 
 
     event.WaitOne();
 
-    wstring unused;
+    std::wstring unused;
     auto error = storeRoot->GetReplicatedStore()->EndChangeRole(operation, unused);
 
     if (!error.IsSuccess())
@@ -1258,7 +1257,7 @@ StringLiteral const & TSLocalStore::GetTraceComponent() const
     return TraceComponent;
 }
 
-wstring const & TSLocalStore::GetTraceId() const
+std::wstring const & TSLocalStore::GetTraceId() const
 {
     return this->TraceId;
 }

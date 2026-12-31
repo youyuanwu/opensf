@@ -10,7 +10,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;
@@ -118,7 +117,7 @@ protected:
             return;
         }
 
-        vector<FileMetadata> metadataList;
+        std::vector<FileMetadata> metadataList;
         error = owner_.ReplicaStoreWrapperUPtr->ReadPrefix(*storeTx, L"", metadataList);
         if(!error.IsSuccess())
         {
@@ -273,7 +272,7 @@ protected:
         }
     }
 
-    void DeleteOrphanedFiles(ActivityId const & activityId, vector<FileMetadata> const & filesToDelete, AsyncOperationSPtr const & thisSPtr)
+    void DeleteOrphanedFiles(ActivityId const & activityId, std::vector<FileMetadata> const & filesToDelete, AsyncOperationSPtr const & thisSPtr)
     {
         auto operation = AsyncOperation::CreateAndStart<StoreTransactionAsyncOperation>(
             owner_,
@@ -286,7 +285,7 @@ protected:
         this->OnStoreTransactionCompleted(activityId, operation, true);
     }
 
-    ErrorCode DeleteMetadata(StoreTransaction const & storeTx, ActivityId const & activityId, vector<FileMetadata> const & filesToDelete)
+    ErrorCode DeleteMetadata(StoreTransaction const & storeTx, ActivityId const & activityId, std::vector<FileMetadata> const & filesToDelete)
     {
         for (auto const & metadata : filesToDelete)
         {         
@@ -363,7 +362,7 @@ protected:
 
         auto const & thisSPtr = operation->Parent;
 
-        vector<wstring> secondaryShares;
+        std::vector<std::wstring> secondaryShares;
         auto error = owner_.ReplicaObj.StoreClient->EndInternalGetStoreLocations(operation, secondaryShares);
 
         if (!error.IsSuccess())
@@ -537,8 +536,8 @@ protected:
 
 private:
     RequestManager & owner_;
-    vector<FileMetadata> filesToCopy_;
-    vector<FileMetadata> filesToDelete_;
+    std::vector<FileMetadata> filesToCopy_;
+    std::vector<FileMetadata> filesToDelete_;
 
     int pendingRecoveryCount_;
     ErrorCode completionError_;
@@ -579,8 +578,8 @@ RequestManager::RequestManager(
 {
     this->SetTraceId(serviceReplicaHolder.Value.PartitionedReplicaId.TraceId);
 
-    this->uploadSessionMap_ = make_unique<Management::FileStoreService::UploadSessionMap>(*this,  serviceReplicaHolder.Root);
-    wstring tempStagingFolderName = Guid::NewGuid().ToString();
+    this->uploadSessionMap_ = std::make_unique<Management::FileStoreService::UploadSessionMap>(*this,  serviceReplicaHolder.Root);
+    std::wstring tempStagingFolderName = Guid::NewGuid().ToString();
     localStagingLocation_ = Path::Combine(serviceReplicaHolder.Value.StagingRoot, tempStagingFolderName);
     stagingShareLocation_ = Path::Combine(stagingShareLocation, tempStagingFolderName);
 }
@@ -591,21 +590,21 @@ RequestManager::~RequestManager()
 
 ErrorCode RequestManager::Open()
 {
-    replicatedStoreWrapper_ = make_unique<ReplicatedStoreWrapper>(*this);
+    replicatedStoreWrapper_ = std::make_unique<ReplicatedStoreWrapper>(*this);
 
-    requestProcessingJobQueue_ = make_unique<DefaultJobQueue<RequestManager>>(
+    requestProcessingJobQueue_ = std::make_unique<DefaultJobQueue<RequestManager>>(
         wformatString("{0}+{1}", TraceId, L"requestProcessing"),
         *this,
         true /*forceEnqueue*/,
         FileStoreServiceConfig::GetConfig().MaxRequestProcessingThreads);
 
-    fileOperationProcessingJobQueue_ = make_unique<DefaultTimedJobQueue<RequestManager>>(
+    fileOperationProcessingJobQueue_ = std::make_unique<DefaultTimedJobQueue<RequestManager>>(
         wformatString("{0}+{1}", TraceId, L"fileOperationProcessing"),
         *this,
         false /*forceEnqueue*/,
         FileStoreServiceConfig::GetConfig().MaxFileOperationThreads);
 
-    storeTransactionProcessingJobQueue_ = make_unique<DefaultTimedJobQueue<RequestManager>>(
+    storeTransactionProcessingJobQueue_ = std::make_unique<DefaultTimedJobQueue<RequestManager>>(
         wformatString("{0}+{1}", TraceId, L"storeTransactionProcessing"),
         *this,
         false /*forceEnqueue*/,
@@ -614,7 +613,7 @@ ErrorCode RequestManager::Open()
     storeTransactionProcessingJobQueue_->SetExtraTracing(FileStoreServiceConfig::GetConfig().EnableTxQueueTracing);
 
     auto root = this->CreateAsyncOperationRoot();
-    auto operation = make_shared<RecoverAsyncOperation>(
+    auto operation = std::make_shared<RecoverAsyncOperation>(
         *this,
         [this] (AsyncOperationSPtr const & operation) { this->OnRecoveryCompleted(operation, false); },
         root);
@@ -719,7 +718,7 @@ void RequestManager::OnAbort()
     {
         AcquireWriteLock lock(recoveryOperationLock_);
 
-        snap = move(recoveryOperation_);
+        snap = std::move(recoveryOperation_);
     }
 
     if (snap.get() != nullptr)
@@ -850,18 +849,18 @@ void RequestManager::ProcessRequest(
     MessageUPtr && request,
     IpcReceiverContextUPtr && receiverContext)
 {
-    MoveUPtr<Message> messageMover(move(request));
-    MoveUPtr<IpcReceiverContext> contextMover(move(receiverContext));
+    MoveUPtr<Message> messageMover(std::move(request));
+    MoveUPtr<IpcReceiverContext> contextMover(std::move(receiverContext));
 
     auto jobItem = DefaultJobItem<RequestManager>(
         [messageMover, contextMover, this](RequestManager & ) mutable
         { 
             MessageUPtr message = messageMover.TakeUPtr();
             IpcReceiverContextUPtr context = contextMover.TakeUPtr();
-            this->OnProcessRequest(move(message), move(context));
+            this->OnProcessRequest(std::move(message), std::move(context));
         });
 
-    bool success = this->requestProcessingJobQueue_->Enqueue(move(jobItem));
+    bool success = this->requestProcessingJobQueue_->Enqueue(std::move(jobItem));
     TESTASSERT_IFNOT(success, "JobItem should always enqueue since queue is never closed");    
 }
 
@@ -869,7 +868,7 @@ void RequestManager::OnProcessRequest(
     MessageUPtr && request,
     IpcReceiverContextUPtr && receiverContext)
 {    
-    wstring rejectReason;
+    std::wstring rejectReason;
     if(!ValidateClientMessage(request, rejectReason))
     {
         WriteWarning(
@@ -916,15 +915,15 @@ void RequestManager::OnProcessRequest(
     if(action == FileStoreServiceTcpMessage::GetStagingLocationAction)
     {
         ShareLocationReply shareLocationReply(stagingShareLocation_);
-        auto replyMessage = move(FileStoreServiceMessage::GetClientOperationSuccess(shareLocationReply, activityId));
-        routingAgentProxy_.SendIpcReply(move(replyMessage), *receiverContext);
+        auto replyMessage = std::move(FileStoreServiceMessage::GetClientOperationSuccess(shareLocationReply, activityId));
+        routingAgentProxy_.SendIpcReply(std::move(replyMessage), *receiverContext);
         return;
     }
     else if(action == FileStoreServiceTcpMessage::GetStoreLocationAction || action == FileStoreServiceTcpMessage::GetStoreLocationsAction)
     {
         ShareLocationReply shareLocationReply(storeShareLocation_);
-        auto replyMessage = move(FileStoreServiceMessage::GetClientOperationSuccess(shareLocationReply, activityId));
-        routingAgentProxy_.SendIpcReply(move(replyMessage), *receiverContext);
+        auto replyMessage = std::move(FileStoreServiceMessage::GetClientOperationSuccess(shareLocationReply, activityId));
+        routingAgentProxy_.SendIpcReply(std::move(replyMessage), *receiverContext);
         return;
     }
     else if(action == FileStoreServiceTcpMessage::UploadAction)
@@ -937,15 +936,15 @@ void RequestManager::OnProcessRequest(
         }
 
 #if defined(PLATFORM_UNIX)
-        wstring storeRelativePath = uploadRequest.StoreRelativePath;
+        std::wstring storeRelativePath = uploadRequest.StoreRelativePath;
         std::replace(storeRelativePath.begin(),storeRelativePath.end(), '\\', '/');
         uploadRequest.StoreRelativePath = storeRelativePath;
 #endif
         this->ReplicaObj.FileStoreServiceCounters->OnUploadActionRequest();
         AsyncOperation::CreateAndStart<ProcessUploadRequestAsyncOperation>(
             *this,
-            move(uploadRequest),
-            move(receiverContext),
+            std::move(uploadRequest),
+            std::move(receiverContext),
             activityId,
             timeout,
             [this](AsyncOperationSPtr const & asyncOperation)
@@ -966,8 +965,8 @@ void RequestManager::OnProcessRequest(
         this->ReplicaObj.FileStoreServiceCounters->OnCopyActionRequest();
         AsyncOperation::CreateAndStart<ProcessCopyRequestAsyncOperation>(
             *this,
-            move(copyRequest),
-            move(receiverContext),
+            std::move(copyRequest),
+            std::move(receiverContext),
             activityId,
             timeout,
             [this](AsyncOperationSPtr const & asyncOperation)
@@ -997,8 +996,8 @@ void RequestManager::OnProcessRequest(
 
         AsyncOperation::CreateAndStart<ProcessCheckExistenceRequestAsyncOperation>(
             *this,
-            move(checkExistenceRequest),
-            move(receiverContext),
+            std::move(checkExistenceRequest),
+            std::move(receiverContext),
             activityId,
             timeout,
             [this](AsyncOperationSPtr const & asyncOperation)
@@ -1018,8 +1017,8 @@ void RequestManager::OnProcessRequest(
 
         AsyncOperation::CreateAndStart<ProcessListRequestAsyncOperation>(
             *this,
-            move(listRequest),
-            move(receiverContext),
+            std::move(listRequest),
+            std::move(receiverContext),
             activityId,
             timeout,
             [this](AsyncOperationSPtr const & asyncOperation)
@@ -1040,8 +1039,8 @@ void RequestManager::OnProcessRequest(
         this->ReplicaObj.FileStoreServiceCounters->OnInternalListRequest();
         AsyncOperation::CreateAndStart<ProcessInternalListRequestAsyncOperation>(
             *this,
-            move(listRequest),
-            move(receiverContext),
+            std::move(listRequest),
+            std::move(receiverContext),
             activityId,
             timeout,
             [this](AsyncOperationSPtr const & asyncOperation)
@@ -1062,8 +1061,8 @@ void RequestManager::OnProcessRequest(
         this->ReplicaObj.FileStoreServiceCounters->OnDeleteRequest();
         AsyncOperation::CreateAndStart<ProcessDeleteRequestAsyncOperation>(
             *this,
-            move(deleteRequest),
-            move(receiverContext),
+            std::move(deleteRequest),
+            std::move(receiverContext),
             activityId,
             timeout,
             [this](AsyncOperationSPtr const & asyncOperation)
@@ -1103,12 +1102,12 @@ void RequestManager::OnProcessRequest(
             messageId,
             this->GetState());
 
-        wstring storeRelativePath = uploadSessionRequest.StoreRelativePath;
+        std::wstring storeRelativePath = uploadSessionRequest.StoreRelativePath;
         Guid sessionId = uploadSessionRequest.SessionId;
         AsyncOperation::CreateAndStart<ProcessListUploadSessionRequestAsyncOperation>(
             *this,
-            move(uploadSessionRequest),
-            move(receiverContext),
+            std::move(uploadSessionRequest),
+            std::move(receiverContext),
             activityId,
             timeout,
             [this, storeRelativePath, sessionId](AsyncOperationSPtr const & asyncOperation)
@@ -1151,8 +1150,8 @@ void RequestManager::OnProcessRequest(
         Guid sessionId = deleteUploadSessionRequest.SessionId;
         AsyncOperation::CreateAndStart<ProcessDeleteUploadSessionRequestAsyncOperation>(
             *this,
-            move(deleteUploadSessionRequest),
-            move(receiverContext),
+            std::move(deleteUploadSessionRequest),
+            std::move(receiverContext),
             activityId,
             timeout,
             [this, sessionId](AsyncOperationSPtr const & asyncOperation)
@@ -1212,12 +1211,12 @@ void RequestManager::OnProcessRequest(
 
         this->ReplicaObj.FileStoreServiceCounters->OnCreateUploadSessionRequest();
 
-        wstring storeRelativePath = createUploadSessionRequest.StoreRelativePath;
+        std::wstring storeRelativePath = createUploadSessionRequest.StoreRelativePath;
         Guid sessionId = createUploadSessionRequest.SessionId;
         AsyncOperation::CreateAndStart<ProcessCreateUploadSessionRequestAsyncOperation>(
             *this,
-            move(createUploadSessionRequest),
-            move(receiverContext),
+            std::move(createUploadSessionRequest),
+            std::move(receiverContext),
             activityId,
             timeout,
             [this, sessionId, storeRelativePath](AsyncOperationSPtr const & asyncOperation)
@@ -1280,8 +1279,8 @@ void RequestManager::OnProcessRequest(
         Guid sessionId = uploadChunkRequest.SessionId;
         AsyncOperation::CreateAndStart<ProcessUploadChunkRequestAsyncOperation>(
             *this,
-            move(uploadChunkRequest),
-            move(receiverContext),
+            std::move(uploadChunkRequest),
+            std::move(receiverContext),
             activityId,
             timeout,
             [this, sessionId](AsyncOperationSPtr const & asyncOperation)
@@ -1325,8 +1324,8 @@ void RequestManager::OnProcessRequest(
         Guid sessionId = uploadChunkContentRequest.SessionId;
         AsyncOperation::CreateAndStart<ProcessUploadChunkContentRequestAsyncOperation>(
             *this,
-            move(uploadChunkContentRequest),
-            move(receiverContext),
+            std::move(uploadChunkContentRequest),
+            std::move(receiverContext),
             activityId,
             timeout,
             [this, sessionId](AsyncOperationSPtr const & asyncOperation)
@@ -1385,13 +1384,13 @@ void RequestManager::OnProcessRequest(
             this->GetState());
 
         this->ReplicaObj.FileStoreServiceCounters->OnCommitUploadSessionRequest();
-        wstring storeRelativePath = uploadSessionRequest.StoreRelativePath;
+        std::wstring storeRelativePath = uploadSessionRequest.StoreRelativePath;
         Guid sessionId = uploadSessionRequest.SessionId;
         std::int64_t startTime(Stopwatch::GetTimestamp());
         AsyncOperation::CreateAndStart<ProcessCommitUploadSessionRequestAsyncOperation>(
             *this,
-            move(uploadSessionRequest),
-            move(receiverContext),
+            std::move(uploadSessionRequest),
+            std::move(receiverContext),
             activityId,
             timeout,
             [this, storeRelativePath, sessionId, startTime](AsyncOperationSPtr const & asyncOperation)
@@ -1412,7 +1411,7 @@ void RequestManager::OnProcessRequest(
 void RequestManager::OnProcessChunkRequestComplete(
     Common::AsyncOperationSPtr const & operation,
     Guid const& sessionId,
-    wstring const &storeRelativePath,
+    std::wstring const &storeRelativePath,
     std::int64_t startTime)
 {
     IpcReceiverContextUPtr receiverContext;
@@ -1521,7 +1520,7 @@ void RequestManager::OnProcessChunkRequestComplete(
         }
 
         ASSERT_IFNOT(reply, "Reply should be set if the request is processed successfully");
-        routingAgentProxy_.SendIpcReply(move(reply), *receiverContext);
+        routingAgentProxy_.SendIpcReply(std::move(reply), *receiverContext);
     }
     else
     {
@@ -1561,7 +1560,7 @@ void RequestManager::OnProcessRequestComplete(AsyncOperationSPtr const & operati
     if(error.IsSuccess())
     {
         ASSERT_IFNOT(reply, "Reply should be set if the request is processed successfully");
-        routingAgentProxy_.SendIpcReply(move(reply), *receiverContext);
+        routingAgentProxy_.SendIpcReply(std::move(reply), *receiverContext);
     }
     else
     {
@@ -1569,7 +1568,7 @@ void RequestManager::OnProcessRequestComplete(AsyncOperationSPtr const & operati
     }
 }
 
-bool RequestManager::ValidateClientMessage(/* [in] */ Transport::MessageUPtr & message, /* [out] */ wstring & rejectReason)
+bool RequestManager::ValidateClientMessage(/* [in] */ Transport::MessageUPtr & message, /* [out] */ std::wstring & rejectReason)
 {
     bool success = true;
 

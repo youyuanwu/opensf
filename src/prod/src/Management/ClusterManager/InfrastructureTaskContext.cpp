@@ -12,7 +12,6 @@ import opensf.common.tracing;
 import opensf.clustermanager.rollout;
 
 using namespace Common;
-using namespace std;
 using namespace Management::ClusterManager;
 
 StringLiteral const TraceComponent("InfrastructureTaskContext");
@@ -29,11 +28,11 @@ InfrastructureTaskContext::InfrastructureTaskContext()
 }
 
 InfrastructureTaskContext::InfrastructureTaskContext(InfrastructureTaskContext && other)
-    : RolloutContext(move(other))
-    , description_(move(other.description_))
-    , state_(move(other.state_))
+    : RolloutContext(std::move(other))
+    , description_(std::move(other.description_))
+    , state_(std::move(other.state_))
     , isInterrupted_(false)
-    , healthCheckElapsedTime_(move(other.healthCheckElapsedTime_))
+    , healthCheckElapsedTime_(std::move(other.healthCheckElapsedTime_))
 {
 }
 
@@ -41,11 +40,11 @@ InfrastructureTaskContext & InfrastructureTaskContext::operator =(Infrastructure
 {
     if (this != &other)
     {
-        __super::operator = (move(other));
-        description_ = move(other.description_);
-        state_ = move(other.state_);
+        __super::operator = (std::move(other));
+        description_ = std::move(other.description_);
+        state_ = std::move(other.state_);
         isInterrupted_ = false;
-        healthCheckElapsedTime_ = move(other.healthCheckElapsedTime_);
+        healthCheckElapsedTime_ = std::move(other.healthCheckElapsedTime_);
     }
 
     return *this;

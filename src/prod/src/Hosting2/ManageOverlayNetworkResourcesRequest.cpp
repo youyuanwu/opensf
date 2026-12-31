@@ -7,15 +7,14 @@ import std;
 import opensf.common.formatting;
 import opensf.hosting.activation;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
 ManageOverlayNetworkResourcesRequest::ManageOverlayNetworkResourcesRequest(
-    wstring const & nodeId,
-    wstring const & nodeName,
-    wstring const & nodeIpAddress,
-    wstring const & servicePackageId,
+    std::wstring const & nodeId,
+    std::wstring const & nodeName,
+    std::wstring const & nodeIpAddress,
+    std::wstring const & servicePackageId,
     std::map<std::wstring, std::vector<std::wstring>> const & codePackageNetworkNames,
     ManageOverlayNetworkAction::Enum action)
     : nodeId_(nodeId),

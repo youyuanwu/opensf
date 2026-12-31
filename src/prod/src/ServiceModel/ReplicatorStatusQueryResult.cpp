@@ -12,7 +12,6 @@ import opensf.common.serialization;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -47,12 +46,12 @@ ReplicatorStatusQueryResultSPtr ReplicatorStatusQueryResult::CreateSPtr(FABRIC_R
     switch (role)
     {
     case FABRIC_REPLICA_ROLE_PRIMARY:
-        return move(make_shared<PrimaryReplicatorStatusQueryResult>());
+        return std::move(std::make_shared<PrimaryReplicatorStatusQueryResult>());
     case FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY:
     case FABRIC_REPLICA_ROLE_IDLE_SECONDARY:
-        return move(make_shared<SecondaryReplicatorStatusQueryResult>());
+        return std::move(std::make_shared<SecondaryReplicatorStatusQueryResult>());
     default:
-        return move(make_shared<ReplicatorStatusQueryResult>());
+        return std::move(std::make_shared<ReplicatorStatusQueryResult>());
     }
 }
 
@@ -116,7 +115,7 @@ void ReplicatorStatusQueryResult::WriteTo(TextWriter& w, FormatOptions const &) 
     w.Write(ToString());
 }
 
-wstring ReplicatorStatusQueryResult::ToString() const
+std::wstring ReplicatorStatusQueryResult::ToString() const
 {
     return wformatString("Role = {0}", role_);
 }

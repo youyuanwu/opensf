@@ -15,7 +15,6 @@ namespace Common { template <class R> class CommonTimedJobQueue; }
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace ServiceModel;
@@ -148,7 +147,7 @@ public:
     static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ TReply & reply)
     {
         auto thisPtr = AsyncOperation::End<NISRequestAsyncOperation>(operation);
-        reply = move(thisPtr->reply_);
+        reply = std::move(thisPtr->reply_);
         return thisPtr->Error;
     }
 
@@ -161,7 +160,7 @@ protected:
 
         MessageUPtr request = CreateMessageRequest();
 
-        auto operation = owner_.reliability_.FederationWrapperBase.BeginRequestToFM(move(request),
+        auto operation = owner_.reliability_.FederationWrapperBase.BeginRequestToFM(std::move(request),
             timeoutHelper_.GetRemainingTime(),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation) { OnRequestCompleted(operation, false); },
@@ -206,7 +205,7 @@ private:
 
     MessageUPtr CreateMessageRequest()
     {
-        MessageUPtr message = make_unique<Transport::Message>(requestMessageBody_);
+        MessageUPtr message = std::make_unique<Transport::Message>(requestMessageBody_);
 
         message->Headers.Add(ActorHeader(Actor::NetworkInventoryService));
         message->Headers.Add(ActionHeader(TRequest::ActionName));
@@ -214,7 +213,7 @@ private:
         WriteInfo(TraceType, owner_.Root.TraceId, "NetworkInventoryAgent:CreateMessageRequest: Message={0}, Body={1}",
             *message, requestMessageBody_);
 
-        return move(message);
+        return std::move(message);
     }
 
     TimeoutHelper timeoutHelper_;
@@ -247,7 +246,7 @@ public:
         /* [out] */ TReply & reply)
     {
         auto thisPtr = AsyncOperation::End<NISRequestAsyncOperationApi>(operation);
-        reply = move(thisPtr->reply_);
+        reply = std::move(thisPtr->reply_);
         return thisPtr->Error;
     }
 
@@ -260,7 +259,7 @@ protected:
 
         MessageUPtr request = CreateMessageRequest();
 
-        auto operation = owner_.reliability_.FederationWrapperBase.BeginRequestToFM(move(request),
+        auto operation = owner_.reliability_.FederationWrapperBase.BeginRequestToFM(std::move(request),
             timeoutHelper_.GetRemainingTime(),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation) { OnRequestCompleted(operation, false); },
@@ -409,7 +408,7 @@ void NetworkInventoryAgent::ProcessMessage(
     /* [in] */ Transport::MessageUPtr & message,
     /* [in] */ Federation::RequestReceiverContextUPtr & context)
 {
-    wstring const & action = message->Action;
+    std::wstring const & action = message->Action;
     if (action == PublishNetworkTablesRequestMessage::ActionName)
     {
         this->ProcessNetworkMappingTables(message, context);
@@ -460,7 +459,7 @@ void NetworkInventoryAgent::ProcessNetworkMappingTables(
 
         NetworkErrorCodeResponseMessage inReply(0, error);
         Transport::MessageUPtr replyMsg = std::make_unique<Transport::Message>(inReply);
-        ctx->Reply(move(replyMsg));
+        ctx->Reply(std::move(replyMsg));
     },
         Root.CreateAsyncOperationRoot());
 }

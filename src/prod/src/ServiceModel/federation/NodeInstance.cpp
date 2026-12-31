@@ -10,7 +10,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 
@@ -19,15 +18,15 @@ void NodeInstance::WriteTo(TextWriter& w, FormatOptions const&) const
     w.Write("{0}:{1}", id_, instanceId_);
 }
 
-wstring NodeInstance::ToString() const
+std::wstring NodeInstance::ToString() const
 {
     return wformatString(*this);
 }
 
-string NodeInstance::AddField(Common::TraceEvent & traceEvent, string const & name)
+std::string NodeInstance::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    string format = "{0}:{1}";
-    size_t index = 0;
+    std::string format = "{0}:{1}";
+    std::size_t index = 0;
 
     traceEvent.AddEventField<Federation::NodeId>(format, name + ".id", index);
     traceEvent.AddEventField<std::uint64_t>(format, name + ".instance", index);
@@ -41,16 +40,16 @@ void NodeInstance::FillEventData(TraceEventContext & context) const
     context.Write<std::uint64_t>(instanceId_);
 }
 
-bool NodeInstance::TryParse(wstring const & data, /* [out] */ NodeInstance & nodeInstance)
+bool NodeInstance::TryParse(std::wstring const & data, /* [out] */ NodeInstance & nodeInstance)
 {
-    size_t splitLoc = data.find(L":", 0);
+    std::size_t splitLoc = data.find(L":", 0);
     if (splitLoc == std::wstring::npos || splitLoc == 0 || splitLoc == data.size() - 1)
     {
         return false;
     }
             
-    wstring nodeIdStr = data.substr(0, splitLoc);
-    wstring iIdStr = data.substr(splitLoc + 1);
+    std::wstring nodeIdStr = data.substr(0, splitLoc);
+    std::wstring iIdStr = data.substr(splitLoc + 1);
 
     std::uint64_t instanceId;
     if (!StringUtility::TryFromWString<std::uint64_t>(iIdStr, instanceId))

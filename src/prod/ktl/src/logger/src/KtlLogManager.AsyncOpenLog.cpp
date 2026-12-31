@@ -14,6 +14,8 @@
 
 #include "InternalKtlLogger.h"
 
+import std;
+
 //** OpenLog
 class RvdLogManagerImp::AsyncOpenLogImp : public RvdLogManager::AsyncOpenLog
 {

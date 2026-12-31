@@ -5,24 +5,20 @@
 
 #include <cstdint>
 #include <cstring>
-#include <random>
 #include "Common/BigInteger.h"
 #include "Common/DateTime.h"
 #include "Common/LargeInteger.h"
-#if defined(PLATFORM_UNIX)
-#include <chrono>
-#endif
 
+import std;
 
-using namespace std;
 using namespace Common;
 
 const std::uint32_t MAX = 0xFFFFFFFF;
 const std::uint32_t SEED = static_cast<std::uint32_t>(DateTime::Now().Ticks);
-mt19937 engine(SEED);
-uniform_int_distribution<std::uint32_t> highestWordDistribution(1, MAX);
-uniform_int_distribution<std::uint32_t> wordDistribution(0, MAX);
-uniform_int_distribution<std::uint32_t> lengthDistribution(1, 100);
+std::mt19937 engine(SEED);
+std::uniform_int_distribution<std::uint32_t> highestWordDistribution(1, MAX);
+std::uniform_int_distribution<std::uint32_t> wordDistribution(0, MAX);
+std::uniform_int_distribution<std::uint32_t> lengthDistribution(1, 100);
 
 BigInteger::BigInteger(std::uint32_t * digits, int size)
 {

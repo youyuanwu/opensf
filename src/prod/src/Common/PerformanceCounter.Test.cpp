@@ -4,11 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/PerformanceCounter.h"
-#include <iterator>
-#include <memory>
-#include <string>
-#include <utility>
-#include <vector>
 #include <stddef.h>
 #include "Common/Guid.h"
 #include "Common/macro.h"
@@ -24,6 +19,7 @@
 #include "Common/PerformanceCounterSetDefinition.h"
 #include "Common/PerformanceProviderDefinition.h"
 
+import std;
 import boost.ut;
 
 using boost::ut::expect;

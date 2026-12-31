@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/NamingUri.h"
 #include "Common/ScopedHeap.h"
 #include "Common/Win32Types.h"
@@ -14,7 +13,6 @@ import opensf.fabrictypes;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::ClusterManager;
 
@@ -41,10 +39,10 @@ ApplicationDescription::ApplicationDescription(
 }
 
 ApplicationDescription::ApplicationDescription(ApplicationDescription && other) 
-    : applicationName_(move(other.applicationName_))
-    , applicationTypeName_(move(other.applicationTypeName_))
-    , applicationTypeVersion_(move(other.applicationTypeVersion_))
-    , applicationParameters_(move(other.applicationParameters_))
+    : applicationName_(std::move(other.applicationName_))
+    , applicationTypeName_(std::move(other.applicationTypeName_))
+    , applicationTypeVersion_(std::move(other.applicationTypeVersion_))
+    , applicationParameters_(std::move(other.applicationParameters_))
 { 
 }
 
@@ -52,13 +50,13 @@ Common::ErrorCode ApplicationDescription::FromPublicApi(FABRIC_APPLICATION_DESCR
 {
     if (!NamingUri::TryParse(publicDescription.ApplicationName, applicationName_))
     {
-        Trace.WriteWarning(TraceComponent, "Cannot parse '{0}' as Naming Uri", wstring(publicDescription.ApplicationName));
+        Trace.WriteWarning(TraceComponent, "Cannot parse '{0}' as Naming Uri", std::wstring(publicDescription.ApplicationName));
 
         return ErrorCodeValue::InvalidNameUri;
     }
 
-    applicationTypeName_ = wstring(publicDescription.ApplicationTypeName);
-    applicationTypeVersion_ = wstring(publicDescription.ApplicationTypeVersion);
+    applicationTypeName_ = std::wstring(publicDescription.ApplicationTypeName);
+    applicationTypeVersion_ = std::wstring(publicDescription.ApplicationTypeVersion);
 
     if (publicDescription.ApplicationParameters != NULL)
     {
@@ -66,7 +64,7 @@ Common::ErrorCode ApplicationDescription::FromPublicApi(FABRIC_APPLICATION_DESCR
         {
             FABRIC_APPLICATION_PARAMETER parameter = publicDescription.ApplicationParameters->Items[ix];
 
-            applicationParameters_[wstring(parameter.Name)] = wstring(parameter.Value);
+            applicationParameters_[std::wstring(parameter.Name)] = std::wstring(parameter.Value);
         }
     }
 

@@ -39,6 +39,7 @@ import opensf.win32.certificates;
 #include "Common/ExpiringSet.h"
 #include "Common/CryptoTest.h"
 
+import std;
 import boost.ut;
 import opensf.common.strings;
 import opensf.common.tracing;
@@ -47,9 +48,8 @@ using boost::ut::expect;
 using boost::ut::fatal;
 
 using namespace Common;
-using namespace std;
 
-wstring const TestCertCN = L"WinFabricCryptoUtilityTestCertCN";
+std::wstring const TestCertCN = L"WinFabricCryptoUtilityTestCertCN";
 
 namespace Common
 {
@@ -57,14 +57,14 @@ namespace Common
     {
     protected:
         void InstallTest();
-        wstring GetNewCommonName();
-        bool CreateAndVerfiyCertificateThumbprint(wstring const subjectName, X509FindValue::SPtr findValue);
+        std::wstring GetNewCommonName();
+        bool CreateAndVerfiyCertificateThumbprint(std::wstring const subjectName, X509FindValue::SPtr findValue);
         bool VerfiyCertificateThumbprint(
             X509FindValue::SPtr const & findValue,
-            wstring const & expectedThumbprintStr,
-            wstring const & x509Path = L"");
+            std::wstring const & expectedThumbprintStr,
+            std::wstring const & x509Path = L"");
 
-        bool VerfiyCertificateThumbprint(CertContext* loadedCert, wstring const expectedThumbprintStr);
+        bool VerfiyCertificateThumbprint(CertContext* loadedCert, std::wstring const expectedThumbprintStr);
 
         SecurityTestSetup securityTestSetup_;
     };
@@ -166,8 +166,8 @@ namespace Common
 
     void Cases::LoadCertificateByThumbprint()
     {
-        wstring commonName = GetNewCommonName();
-        wstring subjectName = (L"CN=" + commonName);
+        std::wstring commonName = GetNewCommonName();
+        std::wstring subjectName = (L"CN=" + commonName);
         InstallTestCertInScope testCert(subjectName);
 
         auto thumbprintStr = testCert.Thumbprint()->ToStrings().first;
@@ -186,8 +186,8 @@ namespace Common
 
     void Cases::LoadCertificateBySubjectName()
     {
-        wstring commonName = GetNewCommonName();
-        wstring subjectName = (L"CN=" + commonName);
+        std::wstring commonName = GetNewCommonName();
+        std::wstring subjectName = (L"CN=" + commonName);
 
         X509FindValue::SPtr findValue;
         auto error = X509FindValue::Create(X509FindType::FindBySubjectName, subjectName, findValue);
@@ -197,8 +197,8 @@ namespace Common
 
     void Cases::LoadCertificateByCommonName()
     {
-        wstring commonName = GetNewCommonName();
-        wstring subjectName = (L"CN=" + commonName);
+        std::wstring commonName = GetNewCommonName();
+        std::wstring subjectName = (L"CN=" + commonName);
 
         X509FindValue::SPtr findValue;
         auto error = X509FindValue::Create(X509FindType::FindBySubjectName, commonName, findValue);
@@ -208,8 +208,8 @@ namespace Common
 
     void Cases::MatchCountTest()
     {
-        wstring commonName = L"MatchCountTest." + Guid::NewGuid().ToString();
-        wstring subjectName = (L"CN=" + commonName);
+        std::wstring commonName = L"MatchCountTest." + Guid::NewGuid().ToString();
+        std::wstring subjectName = (L"CN=" + commonName);
         InstallTestCertInScope testCert(subjectName);
 
         Trace.WriteInfo(TraceType, "FindBySubjectName with common name");
@@ -272,8 +272,8 @@ namespace Common
     {
         InstallTestCertInScope testCert;
 
-        wstring plainText = L"The lazy fox jumped";
-        wstring cipherText;
+        std::wstring plainText = L"The lazy fox jumped";
+        std::wstring cipherText;
         auto error = CryptoUtility::EncryptText(
             plainText,
             testCert.Thumbprint()->ToStrings().first,
@@ -299,7 +299,7 @@ namespace Common
         InstallTestCertInScope testCert;
 
         ComPointer<IFabricStringResult> encryptedResult;
-        wstring text = L"The lazy fox jumped";
+        std::wstring text = L"The lazy fox jumped";
         auto hr  = ::FabricEncryptText(
             text.c_str(),
             testCert.Thumbprint()->ToStrings().first.c_str(),
@@ -346,7 +346,7 @@ namespace Common
         
         // The max length is specified by MaxLongStringSize (1024) in Common.Test.exe.cfg.
         // The value of MaxLongStringSize controls TRY_COM_PARSE_PUBLIC_LONG_STRING marco.
-        text = wstring(2048, 't');
+        text = std::wstring(2048, 't');
         hr = ::FabricEncryptText(
             text.c_str(),
             testCert.Thumbprint()->ToStrings().first.c_str(),
@@ -360,7 +360,7 @@ namespace Common
 
     void Cases::LoadCertificateByAltSubjectName()
     {
-        vector<wstring> subjectAltNames;
+        std::vector<std::wstring> subjectAltNames;
         subjectAltNames.push_back(L"TestDns");
         subjectAltNames.push_back(L"TestDns.TestSubDomain");
         subjectAltNames.push_back(L"TestDns.TestSubDomain.Microsoft.Com");
@@ -375,7 +375,7 @@ namespace Common
             // Try searching search string as is, its lower case variant and upper case varient.
             for (int j = 0; j < 3; j++)
             {
-                wstring searchString = subjectAltNames[i];
+                std::wstring searchString = subjectAltNames[i];
                 switch (j)
                 {
                 case 1:
@@ -389,7 +389,7 @@ namespace Common
                 }
 
                 X509FindValue::SPtr findValue;
-                wstring findValueString = L"2.5.29.17:3=" + searchString;
+                std::wstring findValueString = L"2.5.29.17:3=" + searchString;
                 auto error = X509FindValue::Create(X509FindType::FindByExtension, findValueString, findValue);
                 expect(error.IsSuccess()) << fatal;
                 expect(VerfiyCertificateThumbprint(findValue, thumbprintStr)) << fatal;
@@ -423,7 +423,7 @@ namespace Common
         InstallTestCertInScope testCert;
 
         ComPointer<IFabricStringResult> encryptedResult;
-        wstring text = L"The lazy fox jumped";
+        std::wstring text = L"The lazy fox jumped";
         auto hr = ::FabricEncryptText(
             text.c_str(),
             testCert.Thumbprint()->ToStrings().first.c_str(),
@@ -446,8 +446,8 @@ namespace Common
 
     void Cases::EncryptTest_CertFile()
     {
-        const wstring certFileName = L"WinFabric-Test-SAN1-Alice.cer";
-        wstring bins;
+        const std::wstring certFileName = L"WinFabric-Test-SAN1-Alice.cer";
+        std::wstring bins;
         if (!Environment::GetEnvironmentVariableW(L"_NTTREE", bins, Common::NOTHROW()))
         {
             bins = Directory::GetCurrentDirectoryW();
@@ -455,13 +455,13 @@ namespace Common
         
         if (!File::Exists(certFileName))
         {
-            wstring certFileInBins = Path::Combine(bins, L"FabricUnitTests\\" + certFileName);
+            std::wstring certFileInBins = Path::Combine(bins, L"FabricUnitTests\\" + certFileName);
             // copy the binplaced certificate file
             expect(File::Copy(certFileInBins, certFileName).IsSuccess()) << fatal;
         }
 
         ComPointer<IFabricStringResult> encryptedResult;
-        wstring text = L"The lazy fox jumped";
+        std::wstring text = L"The lazy fox jumped";
         auto hr = ::FabricEncryptText2(
             text.c_str(),
             L"WinFabric-Test-SAN1-Alice.cer",
@@ -506,7 +506,7 @@ namespace Common
         return (PCRYPT_KEY_PROV_INFO)pvData;
     }
 
-    static void CreateSelfSignedCertificate_Keyset_Impl(wstring commonName, bool fMachineKeyset)
+    static void CreateSelfSignedCertificate_Keyset_Impl(std::wstring commonName, bool fMachineKeyset)
     {
         CertContextUPtr cert = nullptr;
         ErrorCode error = CryptoUtility::CreateSelfSignedCertificate(
@@ -566,10 +566,10 @@ namespace Common
         auto cacheCopy = cache.Test_GetCacheCopy();
         expect(cacheCopy.empty()) << fatal;
 
-        auto offlineReported = make_shared<AutoResetEvent>(false);
-        auto recoveryReported = make_shared<AutoResetEvent>(false);
-        auto bothCertsAdded = make_shared<AutoResetEvent>(false);
-        cache.SetHealthReportCallback([=] (size_t cacheSize, wstring const&)
+        auto offlineReported = std::make_shared<AutoResetEvent>(false);
+        auto recoveryReported = std::make_shared<AutoResetEvent>(false);
+        auto bothCertsAdded = std::make_shared<AutoResetEvent>(false);
+        cache.SetHealthReportCallback([=] (std::size_t cacheSize, std::wstring const&)
         {
             if (cacheSize == 0)
             {
@@ -933,10 +933,10 @@ namespace Common
 
         Trace.WriteInfo(TraceType, "add in parallel"); 
         const unsigned int testFlag = opensf::win32::CheckEndCert;
-        const size_t thrCount = 12;
+        const std::size_t thrCount = 12;
         atomic_uint64 completedThreads(0);
         AutoResetEvent allThreadsCompleted(false);
-        for (size_t i = 0; i < thrCount; ++i)
+        for (std::size_t i = 0; i < thrCount; ++i)
         {
             Threadpool::Post([&, i]
             {
@@ -949,7 +949,7 @@ namespace Common
                 else
                 {
                     cache.AddError(*(c4.Thumbprint()), c4.CertContext(), testFlag); 
-                    this_thread::yield();
+                    std::this_thread::yield();
                     cache.AddError(*(c5.Thumbprint()), c5.CertContext(), testFlag); 
                 }
 
@@ -990,7 +990,7 @@ namespace Common
 
         Trace.WriteInfo(TraceType, "remove in parallel"); 
         completedThreads.store(0);
-        for (size_t i = 0; i < thrCount; ++i)
+        for (std::size_t i = 0; i < thrCount; ++i)
         {
             Threadpool::Post([&, i]
             {
@@ -1003,7 +1003,7 @@ namespace Common
                 else
                 {
                     cache.TryRemoveError(*(c2.Thumbprint()), testFlag);
-                    this_thread::yield();
+                    std::this_thread::yield();
                     cache.TryRemoveError(*(c4.Thumbprint()), testFlag);
                 }
 
@@ -1119,7 +1119,7 @@ namespace Common
         CryptoBitBlob bb9(bb7);
         expect(bb9 == bb7) << fatal;
 
-        CryptoBitBlob bb10(move(bb7));
+        CryptoBitBlob bb10(std::move(bb7));
         expect(bb10.Data().size() > 0) << fatal;
         expect(bb10 != bb7) << fatal;
         expect(bb10 == bb9) << fatal;
@@ -1128,7 +1128,7 @@ namespace Common
         bb9 = bb8;
         expect(bb9 == bb8) << fatal;
 
-        bb10 = move(bb8);
+        bb10 = std::move(bb8);
         expect(bb10 == bb9) << fatal;
         expect(bb8 == bb) << fatal;
         expect(bb10 != bb8) << fatal;
@@ -1204,7 +1204,7 @@ namespace Common
     };
     }
 
-    bool CryptoUtilityTest::CreateAndVerfiyCertificateThumbprint(wstring const subjectName, X509FindValue::SPtr findValue)
+    bool CryptoUtilityTest::CreateAndVerfiyCertificateThumbprint(std::wstring const subjectName, X509FindValue::SPtr findValue)
     {
         // create cert with given subjectName
         InstallTestCertInScope testCert(subjectName);
@@ -1218,8 +1218,8 @@ namespace Common
 
     bool CryptoUtilityTest::VerfiyCertificateThumbprint(
         X509FindValue::SPtr const & findValue,
-        const wstring & expectedThumbprintStr,
-        const wstring & x509Path)
+        const std::wstring & expectedThumbprintStr,
+        const std::wstring & x509Path)
     {
         // Load cert using given "X509FindValue" findValue
         CertContextUPtr loadedCert;
@@ -1234,7 +1234,7 @@ namespace Common
         return VerfiyCertificateThumbprint((CertContext*)loadedCert.get(), expectedThumbprintStr);
     }
 
-    bool CryptoUtilityTest::VerfiyCertificateThumbprint(CertContext* loadedCert, const wstring expectedThumbprintStr)
+    bool CryptoUtilityTest::VerfiyCertificateThumbprint(CertContext* loadedCert, const std::wstring expectedThumbprintStr)
     {
         Thumbprint loadedThumbprint;
         auto error = loadedThumbprint.Initialize(loadedCert);
@@ -1257,7 +1257,7 @@ namespace Common
             st.wYear, st.wMonth, st.wDay,
             st.wHour, st.wMinute, st.wSecond, st.wMilliseconds);
 
-        wstring commonName = TestCertCN + postfix;
+        std::wstring commonName = TestCertCN + postfix;
         return commonName;
     }
 
@@ -1286,7 +1286,7 @@ namespace Common
         long buflen = 16384;
 
         auto uid = geteuid();
-        unique_ptr<char[]> buf(new char[buflen]);
+        std::unique_ptr<char[]> buf(new char[buflen]);
         struct passwd pwbuf, *pwbufp;
         auto errorCode = getpwuid_r(uid, &pwbuf, buf.get(), buflen, &pwbufp);
         expect(errorCode == 0) << fatal;
@@ -1303,7 +1303,7 @@ namespace Common
         KFinally ([&x509Folder] { SecurityConfig::GetConfig().X509Folder = x509Folder; });
 
         auto const path = testCert.X509ContextRef().FilePath();
-        wstring pathw;
+        std::wstring pathw;
         StringUtility::Utf8ToUtf16(path, pathw);
         error = X509FindValue::Create(X509FindType::FindByThumbprint, L"", findValue); //find value to match "anything"
         expect(error.ReadValue() == ErrorCodeValue::Success) << fatal;

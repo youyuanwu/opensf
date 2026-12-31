@@ -23,14 +23,13 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Query;
 using namespace Common;
 using namespace ServiceModel;
 
-vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
+std::vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 {
-    vector<QuerySpecificationSPtr> resultSPtr;
+    std::vector<QuerySpecificationSPtr> resultSPtr;
 
     resultSPtr.reserve(QueryNames::LAST_QUERY_PLUS_ONE);
 
@@ -45,7 +44,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
         {
         case QueryNames::GetQueries:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetGateway()));
                 break;
@@ -53,13 +52,13 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetApplicationList:
             {
-                resultSPtr.push_back(make_shared<GetApplicationListQuerySpecification>());
+                resultSPtr.push_back(std::make_shared<GetApplicationListQuerySpecification>());
                 break;
             }
 
         case QueryNames::GetApplicationTypeList:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetCM(),
                     QueryArgument(Query::QueryResourceProperties::ApplicationType::ApplicationTypeName, false)));
@@ -68,7 +67,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetApplicationTypePagedList:
         {
-            resultSPtr.push_back(make_shared<QuerySpecification>(
+            resultSPtr.push_back(std::make_shared<QuerySpecification>(
                 queryName,
                 Query::QueryAddresses::GetCM(),
                 QueryArgument(Query::QueryResourceProperties::ApplicationType::ApplicationTypeName, false),
@@ -85,24 +84,24 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
                 auto tempResults = GetNodeListQuerySpecification::CreateSpecifications();
                 for (auto it = tempResults.begin(); it != tempResults.end(); ++it)
                 {
-                    resultSPtr.push_back(move(*it));
+                    resultSPtr.push_back(std::move(*it));
                 }
                 break;
             }
 
         case QueryNames::GetApplicationServiceList:
             {
-                auto tempResults = move(GetApplicationServiceListQuerySpecification::CreateSpecifications());
+                auto tempResults = std::move(GetApplicationServiceListQuerySpecification::CreateSpecifications());
                 for (auto it = tempResults.begin(); it != tempResults.end(); ++it)
                 {
-                    resultSPtr.push_back(move(*it));
+                    resultSPtr.push_back(std::move(*it));
                 }
                 break;
             }
 
         case QueryNames::GetApplicationServiceGroupMemberList:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetFM(),
                     QueryArgument(QueryResourceProperties::Application::ApplicationName, false),
@@ -112,7 +111,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetServiceTypeList:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetCM(),
                     QueryArgument(Query::QueryResourceProperties::ApplicationType::ApplicationTypeName, true),
@@ -123,7 +122,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetServiceGroupMemberTypeList:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetCM(),
                     QueryArgument(Query::QueryResourceProperties::ApplicationType::ApplicationTypeName, true),
@@ -134,33 +133,33 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetSystemServicesList:
             {
-                resultSPtr.push_back(make_shared<GetSystemServiceListQuerySpecification>());
+                resultSPtr.push_back(std::make_shared<GetSystemServiceListQuerySpecification>());
                 break;
             }
 
         case QueryNames::GetServicePartitionList:
             {
-                auto tempResults = move(GetServicePartitionListQuerySpecification::CreateSpecifications());
+                auto tempResults = std::move(GetServicePartitionListQuerySpecification::CreateSpecifications());
                 for (auto it = tempResults.begin(); it != tempResults.end(); ++it)
                 {
-                    resultSPtr.push_back(move(*it));
+                    resultSPtr.push_back(std::move(*it));
                 }
                 break;
             }
 
         case QueryNames::GetServicePartitionReplicaList:
             {
-                auto tempResults = move(GetServicePartitionReplicaListQuerySpecification::CreateSpecifications());
+                auto tempResults = std::move(GetServicePartitionReplicaListQuerySpecification::CreateSpecifications());
                 for (auto it = tempResults.begin(); it != tempResults.end(); ++it)
                 {
-                    resultSPtr.push_back(move(*it));
+                    resultSPtr.push_back(std::move(*it));
                 }
                 break;
             }
 
         case QueryNames::GetNodeHealth:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetHM(),
                     QueryArgument(Query::QueryResourceProperties::Node::Id, true, L"id"),
@@ -171,7 +170,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
             }
         case QueryNames::GetServicePartitionHealth:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetHM(),
                     QueryArgument(Query::QueryResourceProperties::Partition::PartitionId),
@@ -184,7 +183,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetServicePartitionReplicaHealth:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetHM(),
                     QueryArgument(Query::QueryResourceProperties::Partition::PartitionId),
@@ -196,7 +195,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetPartitionLoadInformation:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetFM(),
                     QueryArgument(Query::QueryResourceProperties::Partition::PartitionId)));
@@ -205,7 +204,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetServiceHealth:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetHM(),
                     QueryArgument(Query::QueryResourceProperties::Service::ServiceName),
@@ -218,7 +217,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetApplicationHealth:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetHM(),
                     QueryArgument(Query::QueryResourceProperties::Application::ApplicationName),
@@ -232,7 +231,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetClusterHealth:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetHM(),
                     QueryArgument(Query::QueryResourceProperties::Health::ClusterHealthPolicy, false),
@@ -246,7 +245,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetDeployedApplicationHealth:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetHM(),
                     QueryArgument(Query::QueryResourceProperties::Application::ApplicationName),
@@ -261,7 +260,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetDeployedServicePackageHealth:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetHM(),
                     QueryArgument(Query::QueryResourceProperties::Application::ApplicationName),
@@ -276,7 +275,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetAggregatedNodeHealthList:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetHM(),
                     QueryArgument(Query::QueryResourceProperties::Node::Name, false),
@@ -287,7 +286,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetAggregatedDeployedApplicationHealthList:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetHM(),
                     QueryArgument(Query::QueryResourceProperties::Application::ApplicationName, true),
@@ -297,7 +296,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetAggregatedDeployedApplicationsOnNodeHealthPagedList:
         {
-            resultSPtr.push_back(make_shared<QuerySpecification>(
+            resultSPtr.push_back(std::make_shared<QuerySpecification>(
                 queryName,
                 Query::QueryAddresses::GetHM(),
                 QueryArgument(Query::QueryResourceProperties::Node::Name, true),
@@ -309,7 +308,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetAggregatedDeployedServicePackageHealthList:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetHM(),
                     QueryArgument(Query::QueryResourceProperties::Node::Id, false),
@@ -321,7 +320,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetAggregatedServicePartitionReplicaHealthList:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetHM(),
                     QueryArgument(Query::QueryResourceProperties::Partition::PartitionId, true),
@@ -334,7 +333,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetAggregatedServicePartitionHealthList:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetHM(),
                     QueryArgument(Query::QueryResourceProperties::Service::ServiceName, false),
@@ -346,7 +345,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetAggregatedServiceHealthList:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetHM(),
                     QueryArgument(Query::QueryResourceProperties::Application::ApplicationName, true),
@@ -359,7 +358,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetClusterHealthChunk:
         {
-            resultSPtr.push_back(make_shared<QuerySpecification>(
+            resultSPtr.push_back(std::make_shared<QuerySpecification>(
                 queryName,
                 Query::QueryAddresses::GetHM(),
                 QueryArgument(Query::QueryResourceProperties::Health::ClusterHealthPolicy, false),
@@ -371,7 +370,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetAggregatedApplicationHealthList:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetHM(),
                     QueryArgument(Query::QueryResourceProperties::Application::ApplicationName, false),
@@ -383,7 +382,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetApplicationManifest:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetCM(),
                     QueryArgument(Query::QueryResourceProperties::ApplicationType::ApplicationTypeName, true),
@@ -393,7 +392,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetClusterManifest:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetCM(),
                     QueryArgument(Query::QueryResourceProperties::Cluster::ConfigVersionFilter, false)));
@@ -402,7 +401,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetClusterVersion:
         {
-            resultSPtr.push_back(make_shared<QuerySpecification>(
+            resultSPtr.push_back(std::make_shared<QuerySpecification>(
                 queryName,
                 Query::QueryAddresses::GetCM()));
             break;
@@ -410,7 +409,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetApplicationListDeployedOnNode:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetHosting(),
                     QueryArgument(Query::QueryResourceProperties::Node::Name, true),
@@ -420,17 +419,17 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetApplicationPagedListDeployedOnNode:
         {
-            auto tempResults = move(GetApplicationPagedListDeployedOnNodeQuerySpecification::CreateSpecifications());
+            auto tempResults = std::move(GetApplicationPagedListDeployedOnNodeQuerySpecification::CreateSpecifications());
             for (auto it = tempResults.begin(); it != tempResults.end(); ++it)
             {
-                resultSPtr.push_back(move(*it));
+                resultSPtr.push_back(std::move(*it));
             }
             break;
         }
 
         case QueryNames::GetServiceManifest:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetCM(),
                     QueryArgument(Query::QueryResourceProperties::ApplicationType::ApplicationTypeName, true),
@@ -441,7 +440,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetServiceManifestListDeployedOnNode:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetHosting(),
                     QueryArgument(Query::QueryResourceProperties::Node::Name, true),
@@ -452,7 +451,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetServiceTypeListDeployedOnNode:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetHosting(),
                     QueryArgument(Query::QueryResourceProperties::Node::Name, true),
@@ -464,7 +463,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetCodePackageListDeployedOnNode:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetHosting(),
                     QueryArgument(Query::QueryResourceProperties::Node::Name, true),
@@ -476,7 +475,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetServiceReplicaListDeployedOnNode:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetRA(),
                     QueryArgument(Query::QueryResourceProperties::Node::Name, true),
@@ -488,7 +487,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::AddUnreliableTransportBehavior:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetHosting(),
                     QueryArgument(Query::QueryResourceProperties::Node::Name, true),
@@ -499,7 +498,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::RemoveUnreliableTransportBehavior:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetHosting(),
                     QueryArgument(Query::QueryResourceProperties::Node::Name, true),
@@ -509,7 +508,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::AddUnreliableLeaseBehavior:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetTestability(),
                     QueryArgument(Query::QueryResourceProperties::Node::Name, true),
@@ -520,7 +519,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::RemoveUnreliableLeaseBehavior:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetTestability(),
                     QueryArgument(Query::QueryResourceProperties::Node::Name, true),
@@ -530,7 +529,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetTransportBehaviors:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetTestability(),
                     QueryArgument(Query::QueryResourceProperties::Node::Name, true)));
@@ -539,7 +538,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::StopNode:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetHosting(),
                     QueryArgument(Query::QueryResourceProperties::Node::Name, true),
@@ -552,7 +551,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::RestartDeployedCodePackage:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetHosting(),
                     QueryArgument(Query::QueryResourceProperties::Node::Name, true),
@@ -566,7 +565,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetContainerInfoDeployedOnNode:
         {
-            resultSPtr.push_back(make_shared<QuerySpecification>(
+            resultSPtr.push_back(std::make_shared<QuerySpecification>(
                 queryName,
                 Query::QueryAddresses::GetHosting(),
                 QueryArgument(Query::QueryResourceProperties::Node::Name, true),
@@ -580,7 +579,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::InvokeContainerApiOnNode:
         {
-            resultSPtr.push_back(make_shared<QuerySpecification>(
+            resultSPtr.push_back(std::make_shared<QuerySpecification>(
                 queryName,
                 Query::QueryAddresses::GetHosting(),
                 QueryArgument(Query::QueryResourceProperties::Node::Name, true),
@@ -594,7 +593,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetInfrastructureTask:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetCM()));
                 break;
@@ -602,7 +601,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetDeployedServiceReplicaDetail:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetRA(),
                     QueryArgument(Query::QueryResourceProperties::Node::Name, true),
@@ -613,7 +612,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetRepairList:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetRM(),
                     QueryArgument(Query::QueryResourceProperties::Repair::Scope, true),
@@ -625,7 +624,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetClusterLoadInformation:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     QueryNames::GetClusterLoadInformation,
                     Query::QueryAddresses::GetFM()));
                 break;
@@ -633,7 +632,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetProvisionedFabricCodeVersionList:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetCM(),
                     QueryArgument(Query::QueryResourceProperties::Cluster::CodeVersionFilter, false)));
@@ -642,7 +641,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetProvisionedFabricConfigVersionList:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetCM(),
                     QueryArgument(Query::QueryResourceProperties::Cluster::ConfigVersionFilter, false)));
@@ -651,7 +650,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetDeletedApplicationsList:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetCM(),
                     QueryArgument(Query::QueryResourceProperties::Application::ApplicationIds, true)));
@@ -659,7 +658,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
             }
         case QueryNames::DeployServicePackageToNode:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetHosting(),
                     QueryArgument(Query::QueryResourceProperties::Node::Name, true),
@@ -672,7 +671,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
             }
         case QueryNames::GetProvisionedApplicationTypePackages:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetCM(),
                     QueryArgument(Query::QueryResourceProperties::ApplicationType::ApplicationTypeName, true)));
@@ -681,20 +680,20 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetFMNodeList:
             {
-                auto specification = make_shared<QuerySpecification>(
+                auto specification = std::make_shared<QuerySpecification>(
                     QueryNames::GetNodeList,
                     Query::QueryAddresses::GetFM(),
                     QueryArgument(Query::QueryResourceProperties::Node::Name, false));
 
                 specification->querySpecificationId_ = QueryNames::ToString(queryName);
-                resultSPtr.push_back(move(specification));
+                resultSPtr.push_back(std::move(specification));
 
                 break;
             }
 
         case QueryNames::GetNodeLoadInformation:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     QueryNames::GetNodeLoadInformation,
                     Query::QueryAddresses::GetFM(),
                     QueryArgument(Query::QueryResourceProperties::Node::Name)));
@@ -703,7 +702,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetReplicaLoadInformation:
             {
-                resultSPtr.push_back(make_shared<QuerySpecification>(
+                resultSPtr.push_back(std::make_shared<QuerySpecification>(
                     queryName,
                     Query::QueryAddresses::GetFM(),
                     QueryArgument(Query::QueryResourceProperties::Partition::PartitionId),
@@ -714,30 +713,30 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
         case QueryNames::GetUnplacedReplicaInformation:
           {
 
-              auto specification = make_shared<QuerySpecification>(
+              auto specification = std::make_shared<QuerySpecification>(
                   queryName,
                   Query::QueryAddresses::GetFM(),
                   QueryArgument(QueryResourceProperties::Service::ServiceName, true),
                   QueryArgument(Query::QueryResourceProperties::Partition::PartitionId, false),
                   QueryArgument(QueryResourceProperties::QueryMetadata::OnlyQueryPrimaries, false));
               specification->querySpecificationId_ = MAKE_QUERY_SPEC_ID(QueryNames::ToString(QueryNames::GetUnplacedReplicaInformation), L"/FM");
-              resultSPtr.push_back(move(specification));
+              resultSPtr.push_back(std::move(specification));
 
-              specification = make_shared<QuerySpecification>(
+              specification = std::make_shared<QuerySpecification>(
                   queryName,
                   Query::QueryAddresses::GetFMM(),
                   QueryArgument(QueryResourceProperties::Service::ServiceName, true),
                   QueryArgument(Query::QueryResourceProperties::Partition::PartitionId, false),
                   QueryArgument(QueryResourceProperties::QueryMetadata::OnlyQueryPrimaries, false));
               specification->querySpecificationId_ = MAKE_QUERY_SPEC_ID(QueryNames::ToString(QueryNames::GetUnplacedReplicaInformation), L"/FMM");
-              resultSPtr.push_back(move(specification));
+              resultSPtr.push_back(std::move(specification));
 
             break;
           }
 
         case QueryNames::MovePrimary:
         {
-                auto specification = make_shared<QuerySpecification>(
+                auto specification = std::make_shared<QuerySpecification>(
                     QueryNames::MovePrimary,
                     Query::QueryAddresses::GetFM(),
                     QueryArgument(Query::QueryResourceProperties::Node::Name, false),
@@ -745,9 +744,9 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
                     QueryArgument(QueryResourceProperties::QueryMetadata::ForceMove, false));
 
                 specification->querySpecificationId_ = MAKE_QUERY_SPEC_ID(QueryNames::ToString(QueryNames::MovePrimary), L"/FM");
-                resultSPtr.push_back(move(specification));
+                resultSPtr.push_back(std::move(specification));
 
-                specification = make_shared<QuerySpecification>(
+                specification = std::make_shared<QuerySpecification>(
                     QueryNames::MovePrimary,
                     Query::QueryAddresses::GetFMM(),
                     QueryArgument(Query::QueryResourceProperties::Node::Name, false),
@@ -755,14 +754,14 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
                     QueryArgument(QueryResourceProperties::QueryMetadata::ForceMove, false));
 
                 specification->querySpecificationId_ = MAKE_QUERY_SPEC_ID(QueryNames::ToString(QueryNames::MovePrimary), L"/FMM");
-                resultSPtr.push_back(move(specification));
+                resultSPtr.push_back(std::move(specification));
 
                 break;
         }
 
         case QueryNames::MoveSecondary:
         {
-               auto specification = make_shared<QuerySpecification>(
+               auto specification = std::make_shared<QuerySpecification>(
                    QueryNames::MoveSecondary,
                    Query::QueryAddresses::GetFM(),
                    QueryArgument(Query::QueryResourceProperties::Node::CurrentNodeName, true),
@@ -771,9 +770,9 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
                    QueryArgument(QueryResourceProperties::QueryMetadata::ForceMove, false));
 
                 specification->querySpecificationId_ = MAKE_QUERY_SPEC_ID(QueryNames::ToString(QueryNames::MoveSecondary), L"/FM");
-                resultSPtr.push_back(move(specification));
+                resultSPtr.push_back(std::move(specification));
 
-                specification = make_shared<QuerySpecification>(
+                specification = std::make_shared<QuerySpecification>(
                     QueryNames::MoveSecondary,
                     Query::QueryAddresses::GetFMM(),
                     QueryArgument(Query::QueryResourceProperties::Node::CurrentNodeName, true),
@@ -782,14 +781,14 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
                     QueryArgument(QueryResourceProperties::QueryMetadata::ForceMove, false));
 
                 specification->querySpecificationId_ = MAKE_QUERY_SPEC_ID(QueryNames::ToString(QueryNames::MoveSecondary), L"/FMM");
-                resultSPtr.push_back(move(specification));
+                resultSPtr.push_back(std::move(specification));
 
                 break;
         }
 
         case QueryNames::GetApplicationLoadInformation:
         {
-            resultSPtr.push_back(make_shared<QuerySpecification>(
+            resultSPtr.push_back(std::make_shared<QuerySpecification>(
                 QueryNames::GetApplicationLoadInformation,
                 Query::QueryAddresses::GetFM(),
                 QueryArgument(Query::QueryResourceProperties::Application::ApplicationName)));
@@ -798,7 +797,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetTestCommandList:
         {
-            resultSPtr.push_back(make_shared<QuerySpecification>(
+            resultSPtr.push_back(std::make_shared<QuerySpecification>(
                 QueryNames::GetTestCommandList,
                 Query::QueryAddresses::GetTS(),
                 QueryArgument(Query::QueryResourceProperties::Action::StateFilter),
@@ -808,7 +807,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetClusterConfiguration:
         {
-            resultSPtr.push_back(make_shared<QuerySpecification>(
+            resultSPtr.push_back(std::make_shared<QuerySpecification>(
                 queryName,
                 Query::QueryAddresses::GetUOS()));
             break;
@@ -816,28 +815,28 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetServiceName:
         {
-            auto specification = make_shared<QuerySpecification>(
+            auto specification = std::make_shared<QuerySpecification>(
                 QueryNames::GetServiceName,
                 Query::QueryAddresses::GetFM(),
                 QueryArgument(Query::QueryResourceProperties::Partition::PartitionId));
 
             specification->querySpecificationId_ = MAKE_QUERY_SPEC_ID(QueryNames::ToString(QueryNames::GetServiceName), L"/FM");
-            resultSPtr.push_back(move(specification));
+            resultSPtr.push_back(std::move(specification));
 
-            specification = make_shared<QuerySpecification>(
+            specification = std::make_shared<QuerySpecification>(
                 QueryNames::GetServiceName,
                 Query::QueryAddresses::GetFMM(),
                 QueryArgument(Query::QueryResourceProperties::Partition::PartitionId));
 
             specification->querySpecificationId_ = MAKE_QUERY_SPEC_ID(QueryNames::ToString(QueryNames::GetServiceName), L"/FMM");
-            resultSPtr.push_back(move(specification));
+            resultSPtr.push_back(std::move(specification));
 
             break;
         }
 
         case QueryNames::GetApplicationName:
         {
-            resultSPtr.push_back(make_shared<QuerySpecification>(
+            resultSPtr.push_back(std::make_shared<QuerySpecification>(
                 QueryNames::GetApplicationName,
                 Query::QueryAddresses::GetGateway(),
                 QueryArgument(Query::QueryResourceProperties::Service::ServiceName)));
@@ -846,7 +845,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetComposeDeploymentStatusList:
         {
-            resultSPtr.push_back(make_shared<QuerySpecification>(
+            resultSPtr.push_back(std::make_shared<QuerySpecification>(
                 QueryNames::GetComposeDeploymentStatusList,
                 Query::QueryAddresses::GetCM(),
                 QueryArgument(Query::QueryResourceProperties::Deployment::DeploymentName, false),
@@ -858,7 +857,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetComposeDeploymentUpgradeProgress:
         {
-            resultSPtr.push_back(make_shared<QuerySpecification>(
+            resultSPtr.push_back(std::make_shared<QuerySpecification>(
                 QueryNames::GetComposeDeploymentUpgradeProgress,
                 Query::QueryAddresses::GetCM(),
                 QueryArgument(Query::QueryResourceProperties::Deployment::DeploymentName)));
@@ -873,7 +872,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetReplicaListByServiceNames:
         {
-            resultSPtr.push_back(make_shared<QuerySpecification>(
+            resultSPtr.push_back(std::make_shared<QuerySpecification>(
                 QueryNames::GetReplicaListByServiceNames,
                 Query::QueryAddresses::GetFM(),
                 QueryArgument(Query::QueryResourceProperties::Service::ServiceNames, true)));
@@ -882,29 +881,29 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetApplicationResourceList:
         {
-            resultSPtr.push_back(make_shared<GetApplicationResourceListQuerySpecification>());
+            resultSPtr.push_back(std::make_shared<GetApplicationResourceListQuerySpecification>());
             break;
         }
 
         case QueryNames::GetServiceResourceList:
         {
-            resultSPtr.push_back(make_shared<GetServiceResourceListQuerySpecification>());
+            resultSPtr.push_back(std::make_shared<GetServiceResourceListQuerySpecification>());
             break;
         }
         case QueryNames::GetContainerCodePackageLogs:
         {
-            resultSPtr.push_back(make_shared<GetContainerCodePackageLogsQuerySpecification>());
+            resultSPtr.push_back(std::make_shared<GetContainerCodePackageLogsQuerySpecification>());
             break;
         }
         case QueryNames::GetReplicaResourceList:
         {
-            resultSPtr.push_back(make_shared<GetReplicaResourceListQuerySpecification>());
+            resultSPtr.push_back(std::make_shared<GetReplicaResourceListQuerySpecification>());
             break;
         }
 
         case QueryNames::GetApplicationUnhealthyEvaluation:
         {
-            resultSPtr.push_back(make_shared<QuerySpecification>(
+            resultSPtr.push_back(std::make_shared<QuerySpecification>(
                 queryName,
                 Query::QueryAddresses::GetHMViaCM(),
                 QueryArgument(Query::QueryResourceProperties::Application::ApplicationName, false),
@@ -915,7 +914,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetVolumeResourceList:
         {
-            resultSPtr.push_back(make_shared<QuerySpecification>(
+            resultSPtr.push_back(std::make_shared<QuerySpecification>(
                 queryName,
                 QueryAddresses::GetCM(),
                 QueryArgument(Query::QueryResourceProperties::VolumeResource::VolumeName, false),
@@ -925,7 +924,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
         }
         case QueryNames::GetGatewayResourceList:
         {
-            resultSPtr.push_back(make_shared<QuerySpecification>(
+            resultSPtr.push_back(std::make_shared<QuerySpecification>(
                 queryName,
                 QueryAddresses::GetGRM(),
                 QueryArgument(Query::QueryResourceProperties::GatewayResource::GatewayName, false),
@@ -936,7 +935,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetNetworkList:
         {
-            resultSPtr.push_back(make_shared<QuerySpecification>(
+            resultSPtr.push_back(std::make_shared<QuerySpecification>(
                 QueryNames::GetNetworkList,
                 Query::QueryAddresses::GetFM(),
                 QueryArgument(Query::QueryResourceProperties::Network::NetworkName, false),
@@ -948,7 +947,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetNetworkApplicationList:
         {
-            resultSPtr.push_back(make_shared<QuerySpecification>(
+            resultSPtr.push_back(std::make_shared<QuerySpecification>(
                 QueryNames::GetNetworkApplicationList,
                 Query::QueryAddresses::GetFM(),
                 QueryArgument(Query::QueryResourceProperties::Network::NetworkName, true),
@@ -960,7 +959,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetNetworkNodeList:
         {
-            resultSPtr.push_back(make_shared<QuerySpecification>(
+            resultSPtr.push_back(std::make_shared<QuerySpecification>(
                 QueryNames::GetNetworkNodeList,
                 Query::QueryAddresses::GetFM(),
                 QueryArgument(Query::QueryResourceProperties::Network::NetworkName, true),
@@ -972,7 +971,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetApplicationNetworkList:
         {
-            resultSPtr.push_back(make_shared<QuerySpecification>(
+            resultSPtr.push_back(std::make_shared<QuerySpecification>(
                 QueryNames::GetApplicationNetworkList,
                 Query::QueryAddresses::GetFM(),
                 QueryArgument(Query::QueryResourceProperties::Application::ApplicationName, true),
@@ -983,7 +982,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetDeployedNetworkList:
         {
-            resultSPtr.push_back(make_shared<QuerySpecification>(
+            resultSPtr.push_back(std::make_shared<QuerySpecification>(
                 QueryNames::GetDeployedNetworkList,
                 Query::QueryAddresses::GetHosting(),
                 QueryArgument(Query::QueryResourceProperties::Node::Name, true),
@@ -994,7 +993,7 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
 
         case QueryNames::GetDeployedNetworkCodePackageList:
         {
-            resultSPtr.push_back(make_shared<QuerySpecification>(
+            resultSPtr.push_back(std::make_shared<QuerySpecification>(
                 QueryNames::GetDeployedNetworkCodePackageList,
                 Query::QueryAddresses::GetHosting(),
                 QueryArgument(Query::QueryResourceProperties::Node::Name, true),
@@ -1012,13 +1011,13 @@ vector<QuerySpecificationSPtr> QuerySpecification::CreateSpecifications()
         }
     }
 
-    return move(resultSPtr);
+    return std::move(resultSPtr);
 }
 
 //
 // Return an unique identifier for the query specification.
 //
-wstring QuerySpecification::GetSpecificationId(
+std::wstring QuerySpecification::GetSpecificationId(
     QueryNames::Enum queryName,
     QueryArgumentMap const & queryArgs)
 {
@@ -1237,13 +1236,13 @@ QuerySpecification::QuerySpecification(
 
 void QuerySpecification::InitializeArgumentSets()
 {
-    set<wstring> remainingSets;
+    std::set<std::wstring> remainingSets;
 
     for (auto itArgument = arguments_.begin(); itArgument != arguments_.end(); ++itArgument)
     {
-        for (wstring const & name : itArgument->ArgumentSets)
+        for (std::wstring const & name : itArgument->ArgumentSets)
         {
-            if (find(argumentSets_.begin(), argumentSets_.end(), name) == argumentSets_.end())
+            if (std::find(argumentSets_.begin(), argumentSets_.end(), name) == argumentSets_.end())
             {
                 argumentSets_.push_back(name);
                 remainingSets.insert(name);
@@ -1262,7 +1261,7 @@ void QuerySpecification::InitializeArgumentSets()
 Common::ErrorCode QuerySpecification::GenerateAddress(
     Common::ActivityId const & activityId,
     ServiceModel::QueryArgumentMap const & queryArgs,
-    /* [out] */ wstring & address)
+    /* [out] */ std::wstring & address)
 {
     return queryAddressGenerator_.GenerateQueryAddress(activityId, queryArgs, address);
 }
@@ -1274,7 +1273,7 @@ Common::ErrorCode QuerySpecification::HasRequiredArguments(QueryArgumentMap cons
         return ErrorCode::Success();
     }
 
-    wstring setName;
+    std::wstring setName;
     if (argumentSets_.size() > 0)
     {
         for (auto itArgument = arguments_.begin(); itArgument != arguments_.end(); ++itArgument)
@@ -1301,7 +1300,7 @@ Common::ErrorCode QuerySpecification::HasRequiredArguments(QueryArgumentMap cons
     {
         if (setName.size() == 0 ||
             itArgument->ArgumentSets.size() == 0 ||
-            find(itArgument->ArgumentSets.begin(), itArgument->ArgumentSets.end(), setName) != itArgument->ArgumentSets.end())
+            std::find(itArgument->ArgumentSets.begin(), itArgument->ArgumentSets.end(), setName) != itArgument->ArgumentSets.end())
         {
             if (queryArgsCopy.ContainsKey(itArgument->Name))
             {
@@ -1309,7 +1308,7 @@ Common::ErrorCode QuerySpecification::HasRequiredArguments(QueryArgumentMap cons
             }
             else if (itArgument->IsRequired)
             {
-                wstring queryName = QueryNames::ToString(queryName_);
+                std::wstring queryName = QueryNames::ToString(queryName_);
                 QueryEventSource::EventSource->QueryArgsMissing(
                     itArgument->Name,
                     queryName);
@@ -1321,7 +1320,7 @@ Common::ErrorCode QuerySpecification::HasRequiredArguments(QueryArgumentMap cons
     // Extra argument.
     if (queryArgsCopy.Size > 0)
     {
-        wstring queryName = QueryNames::ToString(queryName_);
+        std::wstring queryName = QueryNames::ToString(queryName_);
         QueryEventSource::EventSource->QueryUnknownArgument(
             queryArgsCopy.FirstKey(),
             queryName);

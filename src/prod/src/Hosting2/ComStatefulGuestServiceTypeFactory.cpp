@@ -14,7 +14,6 @@ import std;
 import opensf.common.tracing;
 import opensf.fabrictypes;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -43,8 +42,8 @@ SfResult ComStatefulGuestServiceTypeFactory::CreateReplica(
     /* [in] */ FABRIC_REPLICA_ID replicaId,
     /* [retval][out] */ IFabricStatefulServiceReplica **serviceReplica)
 {
-    wstring serviceTypeStr(serviceTypeName);
-    wstring serviceNameStr(serviceName);
+    std::wstring serviceTypeStr(serviceTypeName);
+    std::wstring serviceNameStr(serviceName);
     Guid partitionIdGuid(partitionId);
 
     WriteNoise(

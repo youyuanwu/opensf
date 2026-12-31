@@ -11,7 +11,6 @@ import opensf.common.tracing;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace Transport;
     using namespace Store;
@@ -72,7 +71,7 @@ namespace Naming
 
     void UpdateServiceAtAuthorityAsyncOperation::StartUpdateService(AsyncOperationSPtr const & thisSPtr)
     {
-        wstring const & hierarchyNameEntryType = Constants::HierarchyNameEntryType;
+        std::wstring const & hierarchyNameEntryType = Constants::HierarchyNameEntryType;
 
         TransactionSPtr txSPtr;
         auto error = store_.CreateTransaction(this->ActivityHeader, txSPtr);
@@ -145,7 +144,7 @@ namespace Naming
 
         if (error.IsSuccess())
         {
-            wstring const & userServiceUpdateDataType = Constants::UserServiceUpdateDataType;
+            std::wstring const & userServiceUpdateDataType = Constants::UserServiceUpdateDataType;
 
             if (isUpdateComplete_)
             {
@@ -179,7 +178,7 @@ namespace Naming
         if (error.IsSuccess())
         {
             auto operation = NamingStore::BeginCommit(
-                move(txSPtr),
+                std::move(txSPtr),
                 timeoutHelper_.GetRemainingTime(),
                 [this](AsyncOperationSPtr const & operation) { this->OnCommitComplete(operation, false); },
                 thisSPtr);
@@ -188,7 +187,7 @@ namespace Naming
         else
         {
             txSPtr.reset();
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
         }
     }
 
@@ -203,6 +202,6 @@ namespace Naming
 
         ErrorCode error = NamingStore::EndCommit(operation);
 
-        this->TryComplete(operation->Parent, move(error));
+        this->TryComplete(operation->Parent, std::move(error));
     }
 }

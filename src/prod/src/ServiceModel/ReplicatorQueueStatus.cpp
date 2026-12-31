@@ -11,7 +11,6 @@ import opensf.common.formatting;
 import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -99,7 +98,7 @@ void ReplicatorQueueStatus::WriteTo(TextWriter& w, FormatOptions const &) const
     w.Write(ToString());
 }
 
-wstring ReplicatorQueueStatus::ToString() const
+std::wstring ReplicatorQueueStatus::ToString() const
 {
     return wformatString(
         "queueUtilizationPercentage = '{0}', FirstSequenceNumber = '{1}', committedSequenceNumber = '{2}', completedSequenceNumber = '{3}', lastSequenceNumber = '{4}', QueueMemorySize = '{5}'",

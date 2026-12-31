@@ -7,7 +7,6 @@ import opensf.common.error;
 import opensf.common.formatting;
 import opensf.hosting.ipc;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -16,7 +15,7 @@ GetImagesReply::GetImagesReply()
 {
 }
 
-GetImagesReply::GetImagesReply(std::vector<wstring> const & images, Common::ErrorCode error)
+GetImagesReply::GetImagesReply(std::vector<std::wstring> const & images, Common::ErrorCode error)
     : images_(images),
     error_(error)
 {

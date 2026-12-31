@@ -9,6 +9,7 @@ module;
 #include "Reliability/Failover/common/Constants.h"
 
 export module opensf.query.specifications;
+import std;
 
 // Parse the delayed merge and result wrapper templates before importing them.
 template class Query::AggregateHealthParallelQuerySpecificationBase<ServiceModel::ApplicationQueryResult, std::wstring>;

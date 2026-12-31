@@ -150,7 +150,6 @@ import opensf.servicemodel.federation;
 #include "api/wrappers/ComSecretsResult.h"
 #include "api/wrappers/ComSecretReferencesResult.h"
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 using namespace ServiceModel;
@@ -202,7 +201,7 @@ public:
         HRESULT hr = owner_.QueryInterface(IID_IUnknown, rootCPtr.VoidInitializationAddress());
         if (FAILED(hr)) { return hr; }
 
-        result = CreateClientRoot(move(rootCPtr));
+        result = CreateClientRoot(std::move(rootCPtr));
 
         return S_OK;
     }
@@ -393,12 +392,12 @@ public:
         /* [in] */ const FABRIC_PROVISION_APPLICATION_TYPE_DESCRIPTION * description,
         /* [in] */ DWORD timeoutMilliSeconds,
         /* [in] */ IFabricAsyncOperationCallback * callback,
-        /* [out] */ wstring & errorMessage)
+        /* [out] */ std::wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
 
-        description_ = make_unique<ProvisionApplicationTypeDescription>();
+        description_ = std::make_unique<ProvisionApplicationTypeDescription>();
         auto error = description_->FromPublicApi(*description);
         if (!error.IsSuccess())
         {
@@ -413,12 +412,12 @@ public:
         /* [in] */ const FABRIC_PROVISION_APPLICATION_TYPE_DESCRIPTION_BASE * description,
         /* [in] */ DWORD timeoutMilliSeconds,
         /* [in] */ IFabricAsyncOperationCallback * callback,
-        /* [out] */ wstring & errorMessage)
+        /* [out] */ std::wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
 
-        description_ = make_unique<ProvisionApplicationTypeDescription>();
+        description_ = std::make_unique<ProvisionApplicationTypeDescription>();
         auto error = description_->FromPublicApi(*description);
         if (!error.IsSuccess())
         {
@@ -457,7 +456,7 @@ private:
         TryComplete(operation->Parent, error);
     }
 
-    unique_ptr<ProvisionApplicationTypeDescription> description_;
+    std::unique_ptr<ProvisionApplicationTypeDescription> description_;
 };
 
 // {bf7cbf61-5493-43c9-96b9-cabd29980ffb}
@@ -493,7 +492,7 @@ public:
         if (FAILED(hr)) { return hr; }
 
         auto error = description_.FromPublicApi(*description);
-        if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(move(error)); }
+        if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(std::move(error)); }
 
         return S_OK;
     }
@@ -559,7 +558,7 @@ public:
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
 
-        appDesc_ = move(appDesc);
+        appDesc_ = std::move(appDesc);
 
         return S_OK;
     }
@@ -626,7 +625,7 @@ public:
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
 
-        appUpdateDesc_ = move(appUpdateDesc);
+        appUpdateDesc_ = std::move(appUpdateDesc);
 
         return S_OK;
     }
@@ -694,7 +693,7 @@ public:
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
 
-        appUpgradeDesc_ = move(appUpgradeDesc);
+        appUpgradeDesc_ = std::move(appUpgradeDesc);
 
         return S_OK;
     }
@@ -851,7 +850,7 @@ public:
             callback);
         if (FAILED(hr)) { return hr; }
 
-        return ComAsyncOperationContext::StartAndDetach(move(operation), context);
+        return ComAsyncOperationContext::StartAndDetach(std::move(operation), context);
     }
 
     HRESULT Initialize(
@@ -941,7 +940,7 @@ public:
 
         if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-        return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+        return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
     }
 
     DeleteApplicationOperation(ComFabricClient& owner)
@@ -979,7 +978,7 @@ public:
         ErrorCode err = description_.FromPublicApi(*description);
         if (!err.IsSuccess())
         {
-            return ComUtility::OnPublicApiReturn(move(err));
+            return ComUtility::OnPublicApiReturn(std::move(err));
         }
 
         return S_OK;
@@ -1167,7 +1166,7 @@ private:
         this->TryComplete(operation->Parent, error);
     }
 
-    wstring deploymentName_;
+    std::wstring deploymentName_;
     ComposeDeploymentUpgradeProgress progress_;
 };
 
@@ -1313,7 +1312,7 @@ private:
     }
 
     NamingUri appName_;
-    wstring nextUpgradeDomain_;
+    std::wstring nextUpgradeDomain_;
 };
 
 // {8475fe6a-7b10-4f14-ab99-fa47ef8ec36d}
@@ -1405,9 +1404,9 @@ private:
         TryComplete(operation->Parent, error);
     }
 
-    wstring applicationTypeName_;
-    wstring applicationTypeVersion_;
-    wstring applicationManifest_;
+    std::wstring applicationTypeName_;
+    std::wstring applicationTypeVersion_;
+    std::wstring applicationManifest_;
 };
 
 // {99f68f95-b7d5-4947-be44-4cfda980fb77}
@@ -1480,13 +1479,13 @@ public:
             nodeName_);
         if (FAILED(hr)) { return hr; }
 
-        vector<PackageSharingPolicyQueryObject> sharingPolicy;
+        std::vector<PackageSharingPolicyQueryObject> sharingPolicy;
 
          if(sharedPackages != NULL)
         {
             for(ULONG i = 0; i < sharedPackages->Count; i++)
             {
-                wstring packageName;
+                std::wstring packageName;
                 if(sharedPackages->Items[i].PackageName != nullptr)
                 {
 
@@ -1508,7 +1507,7 @@ public:
                     return error.ToHResult();
                 }
                 PackageSharingPolicyQueryObject packageSharingPolicy(packageName, packageSharingType);
-                sharingPolicy.push_back(move(packageSharingPolicy));
+                sharingPolicy.push_back(std::move(packageSharingPolicy));
             }
         }
 
@@ -1555,11 +1554,11 @@ private:
         TryComplete(operation->Parent, error);
     }
 private:
-    wstring applicationTypeName_;
-    wstring applicationTypeVersion_;
-    wstring serviceManifestName_;
-    wstring nodeName_;
-    wstring packageSharingPolicies_;
+    std::wstring applicationTypeName_;
+    std::wstring applicationTypeVersion_;
+    std::wstring serviceManifestName_;
+    std::wstring nodeName_;
+    std::wstring packageSharingPolicies_;
 };
 
 // {df0f9add-a0d8-42cb-8354-6293f20e62f6}
@@ -1785,8 +1784,8 @@ private:
         TryComplete(operation->Parent, error);
     }
 
-    wstring codePath_;
-    wstring clusterManifestPath_;
+    std::wstring codePath_;
+    std::wstring clusterManifestPath_;
 };
 
 // {e27b242c-8f9f-4ea2-a6a3-2be2b7562c4a}
@@ -1823,7 +1822,7 @@ public:
         auto err = upgradeDescription_.FromPublicApi(*upgradeDescription);
         if (!err.IsSuccess())
         {
-            return ComUtility::OnPublicApiReturn(move(err));
+            return ComUtility::OnPublicApiReturn(std::move(err));
         }
 
         return S_OK;
@@ -1979,7 +1978,7 @@ public:
             callback);
         if (FAILED(hr)) { return hr; }
 
-        return ComAsyncOperationContext::StartAndDetach(move(operation), context);
+        return ComAsyncOperationContext::StartAndDetach(std::move(operation), context);
     }
 
 
@@ -2223,7 +2222,7 @@ private:
         TryComplete(operation->Parent, error);
     }
 
-    wstring nextDomain_;
+    std::wstring nextDomain_;
 };
 
 // {06ce9621-56f7-4b27-967f-76cd0c682c3f}
@@ -2337,7 +2336,7 @@ public:
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
 
-        wstring parsedTaskId;
+        std::wstring parsedTaskId;
         hr = StringUtility::LpcwstrToWstring(
             taskId,
             false /*acceptNull*/,
@@ -2422,7 +2421,7 @@ public:
 
         if (codeVersion != NULL)
         {
-            wstring codeVersionString;
+            std::wstring codeVersionString;
             hr = StringUtility::LpcwstrToWstring(
                 codeVersion,
                 false /*acceptNull*/,
@@ -2437,7 +2436,7 @@ public:
 
         if (configVersion != NULL)
         {
-            wstring configVersionString;
+            std::wstring configVersionString;
             hr = StringUtility::LpcwstrToWstring(
                 configVersion,
                 false /*acceptNull*/,
@@ -2565,7 +2564,7 @@ private:
     }
 
     ClusterManifestQueryDescription queryDescription_;
-    wstring clusterManifestResult_;
+    std::wstring clusterManifestResult_;
 };
 
 // {6857cc45-db6c-4f37-8875-84b506d0931c}
@@ -2797,7 +2796,7 @@ public:
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
 
-        serviceName_ = wstring(serviceName);
+        serviceName_ = std::wstring(serviceName);
 
         return S_OK;
     }
@@ -2829,7 +2828,7 @@ private:
         TryComplete(operation->Parent, error);
     }
 
-    wstring serviceName_;
+    std::wstring serviceName_;
 };
 
 // {9BB52971-6559-499C-A44D-83AA4966F27A}
@@ -3141,7 +3140,7 @@ public:
         if (SUCCEEDED(hr))
         {
             Common::ComPointer<IFabricGetUnplacedReplicaInformationResult> unplacedReplicaInformationResult =
-                make_com<ComGetUnplacedReplicaInformationResult, IFabricGetUnplacedReplicaInformationResult>(move(thisOperation->UnplacedReplicaInformation_));
+                make_com<ComGetUnplacedReplicaInformationResult, IFabricGetUnplacedReplicaInformationResult>(std::move(thisOperation->UnplacedReplicaInformation_));
             *result = unplacedReplicaInformationResult.DetachNoRelease();
         }
 
@@ -3215,7 +3214,7 @@ public:
         ErrorCode err = svcFromTemplateDesc_.FromPublicApi(*serviceFromTemplateDesc);
         if (!err.IsSuccess())
         {
-            return ComUtility::OnPublicApiReturn(move(err));
+            return ComUtility::OnPublicApiReturn(std::move(err));
         }
 
         return S_OK;
@@ -3236,7 +3235,7 @@ public:
         auto err = svcFromTemplateDesc_.FromPublicApi(appName, serviceName, serviceTypeName, initializationDataSize, initializationData);
         if (!err.IsSuccess())
         {
-            return ComUtility::OnPublicApiReturn(move(err));
+            return ComUtility::OnPublicApiReturn(std::move(err));
         }
 
         return S_OK;
@@ -3307,7 +3306,7 @@ public:
         hr = NamingUri::TryParse(serviceName, Constants::FabricClientTrace, serviceName_);
         if (FAILED(hr)) { return hr; }
 
-        updateDescription_ = move(updateDescription);
+        updateDescription_ = std::move(updateDescription);
 
         return S_OK;
     }
@@ -3381,7 +3380,7 @@ public:
 
         if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-        return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+        return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
     }
 
     DeleteServiceOperation(ComFabricClient& owner)
@@ -3419,7 +3418,7 @@ public:
         ErrorCode err = description_.FromPublicApi(*description);
         if (!err.IsSuccess())
         {
-            return ComUtility::OnPublicApiReturn(move(err));
+            return ComUtility::OnPublicApiReturn(std::move(err));
         }
 
         return S_OK;
@@ -3531,10 +3530,10 @@ private:
 
         if (error.IsSuccess())
         {
-            description_ = make_com<ComServiceDescriptionResult, IFabricServiceDescriptionResult>(move(psd));
+            description_ = make_com<ComServiceDescriptionResult, IFabricServiceDescriptionResult>(std::move(psd));
         }
 
-        TryComplete(operation->Parent, move(error));
+        TryComplete(operation->Parent, std::move(error));
     }
 
     void OnCompleteFromCache(/* [in] */ AsyncOperationSPtr const& operation, bool expectedCompletedSynchronously)
@@ -3546,10 +3545,10 @@ private:
 
         if (error.IsSuccess())
         {
-            description_ = make_com<ComServiceDescriptionResult, IFabricServiceDescriptionResult>(move(psd));
+            description_ = make_com<ComServiceDescriptionResult, IFabricServiceDescriptionResult>(std::move(psd));
         }
 
-        TryComplete(operation->Parent, move(error));
+        TryComplete(operation->Parent, std::move(error));
     }
 
     void FetchFromCache(AsyncOperationSPtr const & proxySPtr)
@@ -3633,7 +3632,7 @@ public:
         case FABRIC_PARTITION_KEY_TYPE_STRING:
             {
                 LPCWSTR partitionKeyPtr = reinterpret_cast<LPCWSTR>(partitionKey);
-                wstring partitionKeyString;
+                std::wstring partitionKeyString;
                 hr = StringUtility::LpcwstrToWstring(partitionKeyPtr, false, partitionKeyString);
                 if (FAILED(hr)) { return hr; }
                 key_ = Naming::PartitionKey(partitionKeyString);
@@ -3795,10 +3794,10 @@ private:
         TryComplete(operation->Parent, error);
     }
 
-    wstring applicationTypeName_;
-    wstring applicationTypeVersion_;
-    wstring serviceManifestName_;
-    wstring serviceManifest_;
+    std::wstring applicationTypeName_;
+    std::wstring applicationTypeVersion_;
+    std::wstring serviceManifestName_;
+    std::wstring serviceManifest_;
 };
 
 // {1D80DB37-94A2-4163-9CE5-A0562B3B85D9}
@@ -3869,7 +3868,7 @@ public:
 
         if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-        return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+        return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
     }
 
     ReportFaultAsyncOperation(ComFabricClient& owner)
@@ -3940,7 +3939,7 @@ private:
         TryComplete(operation->Parent, error);
     }
 
-    wstring nodeName_;
+    std::wstring nodeName_;
     Guid partitionId_;
     std::int64_t replicaId_;
     Reliability::FaultType::Enum faultType_;
@@ -4053,7 +4052,7 @@ public:
         ErrorCode err = svcGroupFromTemplateDesc_.FromPublicApi(*serviceGroupFromTemplateDesc);
         if (!err.IsSuccess())
         {
-            return ComUtility::OnPublicApiReturn(move(err));
+            return ComUtility::OnPublicApiReturn(std::move(err));
         }
 
         return S_OK;
@@ -4074,7 +4073,7 @@ public:
         auto err = svcGroupFromTemplateDesc_.FromPublicApi(appName, serviceName, serviceTypeName, initializationDataSize, initializationData);
         if (!err.IsSuccess())
         {
-            return ComUtility::OnPublicApiReturn(move(err));
+            return ComUtility::OnPublicApiReturn(std::move(err));
         }
 
         return S_OK;
@@ -4599,7 +4598,7 @@ public:
         auto hr = thisOperation->ComAsyncOperationContextEnd();
         if (SUCCEEDED(hr))
         {
-            ComPointer<ComNameEnumerationResult> resultCPtr = make_com<ComNameEnumerationResult>(move(thisOperation->enumResult_));
+            ComPointer<ComNameEnumerationResult> resultCPtr = make_com<ComNameEnumerationResult>(std::move(thisOperation->enumResult_));
             *result = resultCPtr.DetachNoRelease();
         }
 
@@ -4683,7 +4682,7 @@ public:
             return FABRIC_E_VALUE_TOO_LARGE;
         }
 
-        data_ = vector<::byte>(data, data + dataLength);
+        data_ = std::vector<::byte>(data, data + dataLength);
         typeId_ = propertyType;
         return S_OK;
     }
@@ -4702,7 +4701,7 @@ public:
             name_,
             propertyName_,
             typeId_,
-            move(data_),
+            std::move(data_),
             Timeout,
             [this](AsyncOperationSPtr const & operation)
             {
@@ -4719,7 +4718,7 @@ private:
     }
 
     NamingUri name_;
-    wstring propertyName_;
+    std::wstring propertyName_;
     ByteBuffer data_;
     FABRIC_PROPERTY_TYPE_ID typeId_;
 };
@@ -4798,7 +4797,7 @@ private:
     }
 
     NamingUri name_;
-    wstring propertyName_;
+    std::wstring propertyName_;
 };
 
 // dd5e50bf-3ba3-4465-84f6-82e527e88205
@@ -4858,7 +4857,7 @@ public:
         auto hr = thisOperation->ComAsyncOperationContextEnd();
         if (SUCCEEDED(hr))
         {
-            ComNamedPropertyCPtr resultCPtr = make_com<ComNamedProperty>(move(thisOperation->propertyResult_));
+            ComNamedPropertyCPtr resultCPtr = make_com<ComNamedProperty>(std::move(thisOperation->propertyResult_));
             *result = resultCPtr.DetachNoRelease();
         }
         return hr;
@@ -4921,7 +4920,7 @@ private:
     }
 
     NamingUri name_;
-    wstring propertyName_;
+    std::wstring propertyName_;
     bool includeValues_;
     Naming::NamePropertyResult propertyResult_;
     Naming::NamePropertyMetadataResult metadataResult_;
@@ -4990,13 +4989,13 @@ public:
                 auto op = reinterpret_cast<FABRIC_PUT_PROPERTY_OPERATION*>(operation.Value);
                 if (op == NULL) { return E_POINTER; }
 
-                vector<::byte> data;
+                std::vector<::byte> data;
                 hr = GetOperationBytes(op->PropertyTypeId, op->PropertyValue, data);
                 if (FAILED(hr)) { return hr; }
 
                 batch_.AddPutPropertyOperation(
                     op->PropertyName,
-                    move(data),
+                    std::move(data),
                     op->PropertyTypeId);
                 break;
             }
@@ -5049,15 +5048,15 @@ public:
                     return E_INVALIDARG;
                 }
 
-                vector<::byte> data;
+                std::vector<::byte> data;
                 hr = GetOperationBytes(op->PropertyTypeId, op->PropertyValue, data);
                 if (FAILED(hr)) { return hr; }
 
                 batch_.AddPutCustomPropertyOperation(
                     op->PropertyName,
-                    move(data),
+                    std::move(data),
                     op->PropertyTypeId,
-                    move(wstring(op->PropertyCustomTypeId)));
+                    std::move(std::wstring(op->PropertyCustomTypeId)));
 
                 break;
             }
@@ -5078,13 +5077,13 @@ public:
                     return E_INVALIDARG;
                 }
 
-                vector<::byte> data;
+                std::vector<::byte> data;
                 hr = GetOperationBytes(op->PropertyTypeId, op->PropertyValue, data);
                 if (FAILED(hr)) { return hr; }
 
                 batch_.AddCheckValuePropertyOperation(
                     op->PropertyName,
-                    move(data),
+                    std::move(data),
                     op->PropertyTypeId);
                 break;
             }
@@ -5100,7 +5099,7 @@ public:
     static HRESULT GetOperationBytes(
         FABRIC_PROPERTY_TYPE_ID propertyTypeId,
         void * propertyValue,
-        /* [out] */ vector<::byte> & bytes)
+        /* [out] */ std::vector<::byte> & bytes)
     {
         BYTE * data = NULL;
         ULONG dataLength = 0;
@@ -5145,7 +5144,7 @@ public:
             return E_INVALIDARG;
         }
 
-        bytes = vector<::byte>(data, data + dataLength);
+        bytes = std::vector<::byte>(data, data + dataLength);
         return S_OK;
     }
 
@@ -5180,7 +5179,7 @@ public:
     virtual void OnStart(AsyncOperationSPtr const & proxySPtr)
     {
         Owner.propertyMgmtClient_->BeginSubmitPropertyBatch(
-            move(batch_),
+            std::move(batch_),
             Timeout,
             [this](AsyncOperationSPtr const & operation)
             {
@@ -5259,7 +5258,7 @@ public:
         auto hr = thisOperation->ComAsyncOperationContextEnd();
         if (SUCCEEDED(hr))
         {
-            ComEnumeratePropertiesResultCPtr resultCPtr = make_com<ComEnumeratePropertiesResult>(move(thisOperation->result_));
+            ComEnumeratePropertiesResultCPtr resultCPtr = make_com<ComEnumeratePropertiesResult>(std::move(thisOperation->result_));
             *result = resultCPtr.DetachNoRelease();
         }
         return hr;
@@ -5365,7 +5364,7 @@ public:
             name_,
             propertyName_,
             typeId_,
-            move(data_),
+            std::move(data_),
             customTypeId_,
             Timeout,
             [this](AsyncOperationSPtr const & operation)
@@ -5383,10 +5382,10 @@ private:
     }
 
     NamingUri name_;
-    wstring propertyName_;
+    std::wstring propertyName_;
     FABRIC_PROPERTY_TYPE_ID typeId_;
     ByteBuffer data_;
-    wstring customTypeId_;
+    std::wstring customTypeId_;
 };
 
 // {3f849613-edf6-4d61-af8e-f756ec04a405}
@@ -5413,7 +5412,7 @@ public:
     virtual ~QueryOperation() {};
 
     HRESULT Initialize(
-        /* [in] */ wstring &queryName,
+        /* [in] */ std::wstring &queryName,
         /* [in] */ QueryArgumentMap & queryArgs,
         /* [in] */ DWORD timeoutMilliSeconds,
         /* [in] */ IFabricAsyncOperationCallback * callback)
@@ -5421,8 +5420,8 @@ public:
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
 
-        queryName_ = move(queryName);
-        TakeQueryArguments(queryArgs_, move(queryArgs));
+        queryName_ = std::move(queryName);
+        TakeQueryArguments(queryArgs_, std::move(queryArgs));
 
         return S_OK;
     }
@@ -5433,7 +5432,7 @@ public:
 
         ComPointer<QueryOperation> thisOperation(context, CLSID_ComFabricClient_QueryOperation);
 
-        ComPointer<IInternalFabricQueryResult> queryResult = make_com<ComInternalQueryResult, IInternalFabricQueryResult>(move(thisOperation->nativeResult_));
+        ComPointer<IInternalFabricQueryResult> queryResult = make_com<ComInternalQueryResult, IInternalFabricQueryResult>(std::move(thisOperation->nativeResult_));
 
         auto hr = thisOperation->ComAsyncOperationContextEnd();
         if (SUCCEEDED(hr))
@@ -5450,7 +5449,7 @@ public:
 
         ComPointer<QueryOperation> thisOperation(context, CLSID_ComFabricClient_QueryOperation);
 
-        auto queryResult = make_com<ComInternalQueryResult, IInternalFabricQueryResult2>(move(thisOperation->nativeResult_));
+        auto queryResult = make_com<ComInternalQueryResult, IInternalFabricQueryResult2>(std::move(thisOperation->nativeResult_));
 
         auto hr = thisOperation->ComAsyncOperationContextEnd();
         if (SUCCEEDED(hr))
@@ -5489,7 +5488,7 @@ private:
     }
 
     QueryResult nativeResult_;
-    wstring queryName_;
+    std::wstring queryName_;
     QueryArgumentMap queryArgs_;
 };
 
@@ -5524,14 +5523,14 @@ public:
     }
 
 protected:
-    __declspec(property(get=get_TaskId)) wstring const &TaskId;
+    __declspec(property(get=get_TaskId)) std::wstring const &TaskId;
     __declspec(property(get=get_InstanceId)) ULONGLONG InstanceId;
 
-    wstring const & get_TaskId() { return taskId_; }
+    std::wstring const & get_TaskId() { return taskId_; }
     ULONGLONG get_InstanceId() { return instanceId_; }
 
 private:
-    wstring taskId_;
+    std::wstring taskId_;
     ULONGLONG instanceId_;
 };
 
@@ -6147,7 +6146,7 @@ public:
         if (SUCCEEDED(hr))
         {
             ComPointer<IFabricGetRepairTaskListResult> repairResult =
-                make_com<ComGetRepairTaskListResult, IFabricGetRepairTaskListResult>(move(thisOperation->taskResult_));
+                make_com<ComGetRepairTaskListResult, IFabricGetRepairTaskListResult>(std::move(thisOperation->taskResult_));
             *result = repairResult.DetachNoRelease();
         }
         return hr;
@@ -6178,10 +6177,10 @@ private:
     }
 
     Management::RepairManager::RepairScopeIdentifierBaseSPtr scope_;
-    wstring taskIdFilter_;
+    std::wstring taskIdFilter_;
     Management::RepairManager::RepairTaskState::Enum stateMask_;
-    wstring executorFilter_;
-    vector<Management::RepairManager::RepairTask> taskResult_;
+    std::wstring executorFilter_;
+    std::vector<Management::RepairManager::RepairTask> taskResult_;
 };
 
 // {C114AE67-CE41-4720-935C-F172665FCEBD}
@@ -6342,8 +6341,8 @@ private:
         TryComplete(operation->Parent, error);
     }
 
-    wstring command_;
-    wstring result_;
+    std::wstring command_;
+    std::wstring result_;
     Guid targetPartitionId_;
 };
 
@@ -6440,8 +6439,8 @@ private:
 
     bool isAdminOperation_;
     NamingUri serviceName_;
-    wstring command_;
-    wstring result_;
+    std::wstring command_;
+    std::wstring result_;
 };
 
 // {5B6FE4A2-0FC5-40DD-A60A-824EFFCF6CA8}
@@ -6472,7 +6471,7 @@ public:
         FABRIC_START_UPGRADE_DESCRIPTION const * description,
         /* [in] */ DWORD timeoutMilliSeconds,
         /* [in] */ IFabricAsyncOperationCallback * callback,
-        /* [out] */ wstring & errorMessage)
+        /* [out] */ std::wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -6547,11 +6546,11 @@ public:
     HRESULT Initialize(
         /* [in] */ DWORD timeoutMilliSeconds,
         /* [in] */ IFabricAsyncOperationCallback * callback,
-        /* [out] */ wstring & errorMessage)
+        /* [out] */ std::wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
-        errorMessage = wstring();
+        errorMessage = std::wstring();
         return S_OK;
     }
 
@@ -6657,7 +6656,7 @@ public:
     virtual void OnStart(AsyncOperationSPtr const & proxySPtr)
     {
         Owner.clusterMgmtClient_->BeginGetClusterConfiguration(
-            move(apiVersion_),
+            std::move(apiVersion_),
             Timeout,
             [this](AsyncOperationSPtr const & operation)
         {
@@ -6673,8 +6672,8 @@ private:
         TryComplete(operation->Parent, error);
     }
 
-    wstring clusterConfiguration_;
-    wstring apiVersion_;
+    std::wstring clusterConfiguration_;
+    std::wstring apiVersion_;
 };
 
 
@@ -6704,11 +6703,11 @@ public:
     HRESULT Initialize(
         /* [in] */ DWORD timeoutMilliSeconds,
         /* [in] */ IFabricAsyncOperationCallback * callback,
-        /* [out] */ wstring & errorMessage)
+        /* [out] */ std::wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
-        errorMessage = wstring();
+        errorMessage = std::wstring();
         return S_OK;
     }
 
@@ -6769,11 +6768,11 @@ public:
     HRESULT Initialize(
         /* [in] */ DWORD timeoutMilliSeconds,
         /* [in] */ IFabricAsyncOperationCallback * callback,
-        /* [out] */ wstring & errorMessage)
+        /* [out] */ std::wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
-        errorMessage = wstring();
+        errorMessage = std::wstring();
         return S_OK;
     }
 
@@ -6876,7 +6875,7 @@ private:
         TryComplete(operation->Parent, error);
     }
 
-    wstring serviceState_;
+    std::wstring serviceState_;
 };
 
 // {9A5F0909-FB89-4009-8F29-50EEADBE910F}
@@ -6938,7 +6937,7 @@ public:
     virtual void OnStart(AsyncOperationSPtr const & proxySPtr)
     {
         Owner.clusterMgmtClient_->BeginSetUpgradeOrchestrationServiceState(
-            move(inputState_),
+            std::move(inputState_),
             Timeout,
             [this](AsyncOperationSPtr const & operation)
             {
@@ -6986,7 +6985,7 @@ public:
         /* [in] */ BOOLEAN includeValue,
         /* [in] */ DWORD timeoutMilliSeconds,
         /* [in] */ IFabricAsyncOperationCallback * callback,
-        /* [out] */ wstring & errorMessage)
+        /* [out] */ std::wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -7034,7 +7033,7 @@ private:
     void OnGetSecretsComplete(/* [in] */ AsyncOperationSPtr const& operation)
     {
         auto error = Owner.secretStoreClient_->EndGetSecrets(operation, result_);
-        TryComplete(operation->Parent, move(error));
+        TryComplete(operation->Parent, std::move(error));
     }
 
     GetSecretsDescription description_;
@@ -7068,7 +7067,7 @@ public:
         /* [in] */ FABRIC_SECRET_LIST const * secrets,
         /* [in] */ DWORD timeoutMilliSeconds,
         /* [in] */ IFabricAsyncOperationCallback * callback,
-        /* [out] */ wstring & errorMessage)
+        /* [out] */ std::wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -7116,7 +7115,7 @@ private:
     void OnSetSecretsComplete(/* [in] */ AsyncOperationSPtr const& operation)
     {
         auto error = Owner.secretStoreClient_->EndSetSecrets(operation, result_);
-        TryComplete(operation->Parent, move(error));
+        TryComplete(operation->Parent, std::move(error));
     }
 
     SecretsDescription description_;
@@ -7150,7 +7149,7 @@ public:
         /* [in] */ FABRIC_SECRET_REFERENCE_LIST const * secretReferences,
         /* [in] */ DWORD timeoutMilliSeconds,
         /* [in] */ IFabricAsyncOperationCallback * callback,
-        /* [out] */ wstring & errorMessage)
+        /* [out] */ std::wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -7198,7 +7197,7 @@ private:
     void OnRemoveSecretsComplete(/* [in] */ AsyncOperationSPtr const& operation)
     {
         auto error = Owner.secretStoreClient_->EndRemoveSecrets(operation, result_);
-        TryComplete(operation->Parent, move(error));
+        TryComplete(operation->Parent, std::move(error));
     }
 
     SecretReferencesDescription description_;
@@ -7232,7 +7231,7 @@ public:
         /* [in] */ FABRIC_SECRET_REFERENCE_LIST const * secretReferences,
         /* [in] */ DWORD timeoutMilliSeconds,
         /* [in] */ IFabricAsyncOperationCallback * callback,
-        /* [out] */ wstring & errorMessage)
+        /* [out] */ std::wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -7280,7 +7279,7 @@ private:
     void OnGetSecretVersionsComplete(/* [in] */ AsyncOperationSPtr const& operation)
     {
         auto error = Owner.secretStoreClient_->EndGetSecretVersions(operation, result_);
-        TryComplete(operation->Parent, move(error));
+        TryComplete(operation->Parent, std::move(error));
     }
 
     SecretReferencesDescription description_;
@@ -7316,7 +7315,7 @@ public:
         FABRIC_START_PARTITION_DATA_LOSS_DESCRIPTION const * publicInvokeDataLossDescription,
         /* [in] */ DWORD timeoutMilliSeconds,
         /* [in] */ IFabricAsyncOperationCallback * callback,
-        /* [out] */ wstring & errorMessage)
+        /* [out] */ std::wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -7477,7 +7476,7 @@ public:
         FABRIC_START_PARTITION_QUORUM_LOSS_DESCRIPTION const * publicInvokeQuorumLossDescription,
         /* [in] */ DWORD timeoutMilliSeconds,
         /* [in] */ IFabricAsyncOperationCallback * callback,
-        /* [out] */ wstring & errorMessage)
+        /* [out] */ std::wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -7641,7 +7640,7 @@ public:
         FABRIC_START_PARTITION_RESTART_DESCRIPTION const * publicRestartPartitionDescription,
         /* [in] */ DWORD timeoutMilliSeconds,
         /* [in] */ IFabricAsyncOperationCallback * callback,
-        /* [out] */ wstring & errorMessage)
+        /* [out] */ std::wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -7825,7 +7824,7 @@ public:
         {
             Common::ComPointer<IFabricTestCommandStatusResult> comPtr = make_com<ComGetTestCommandStatusResult, IFabricTestCommandStatusResult>(
 
-            move(thisOperation->commandListResult_));
+            std::move(thisOperation->commandListResult_));
             *result = comPtr.DetachNoRelease();
         }
 
@@ -7857,7 +7856,7 @@ private:
     DWORD commandStateFilter_;
     DWORD commandTypeFilter_;
 
-    vector<TestCommandListQueryResult> commandListResult_;
+    std::vector<TestCommandListQueryResult> commandListResult_;
 };
 
 // {320FC097-A8B0-4A8F-8C2D-EE51001EB387}
@@ -8159,7 +8158,7 @@ public:
         FABRIC_START_CHAOS_DESCRIPTION const * publicStartChaosDescription,
         /* [in] */ DWORD timeoutMilliSeconds,
         /* [in] */ IFabricAsyncOperationCallback * callback,
-        /* [out] */ wstring & errorMessage)
+        /* [out] */ std::wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -8190,7 +8189,7 @@ protected:
     virtual void OnStart(AsyncOperationSPtr const & proxySPtr) override
     {
         auto operation = Owner.testManagementClient_->BeginStartChaos(
-            move(startChaosDescription_),
+            std::move(startChaosDescription_),
             Timeout,
             [this](AsyncOperationSPtr const & operation)
             {
@@ -8300,7 +8299,7 @@ public:
         FABRIC_GET_CHAOS_REPORT_DESCRIPTION const * publicGetChaosReportDescription,
         /* [in] */ DWORD timeoutMilliSeconds,
         /* [in] */ IFabricAsyncOperationCallback * callback,
-        /* [out] */ wstring & errorMessage)
+        /* [out] */ std::wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -8402,7 +8401,7 @@ public:
         FABRIC_CHAOS_EVENTS_SEGMENT_DESCRIPTION const * publicChaosEventsDescription,
         /* [in] */ DWORD timeoutMilliSeconds,
         /* [in] */ IFabricAsyncOperationCallback * callback,
-        /* [out] */ wstring & errorMessage)
+        /* [out] */ std::wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -8650,7 +8649,7 @@ public:
         FABRIC_CHAOS_SERVICE_SCHEDULE_DESCRIPTION const * publicSetChaosScheduleDescription,
         /* [in] */ DWORD timeoutMilliSeconds,
         /* [in] */ IFabricAsyncOperationCallback * callback,
-        /* [out] */ wstring & errorMessage)
+        /* [out] */ std::wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -8681,7 +8680,7 @@ protected:
     virtual void OnStart(AsyncOperationSPtr const & proxySPtr) override
     {
         auto operation = Owner.testManagementClient_->BeginSetChaosSchedule(
-            move(setChaosScheduleDescription_),
+            std::move(setChaosScheduleDescription_),
             Timeout,
             [this](AsyncOperationSPtr const & operation)
             {
@@ -8782,15 +8781,15 @@ public:
 private:
     void OnRestartComplete(
         /* [in] */ AsyncOperationSPtr const & operation,
-        wstring const & nodeName,
-        wstring const & instanceId)
+        std::wstring const & nodeName,
+        std::wstring const & instanceId)
     {
         auto error = this->Owner.faultManagementClient_->EndRestartNode(operation, nodeName, instanceId, restartNodeResultPtr_);
         this->TryComplete(operation->Parent, error);
     }
 
-    wstring nodeName_;
-    wstring instanceId_;
+    std::wstring nodeName_;
+    std::wstring instanceId_;
     bool shouldCreateFabricDump_;
     IRestartNodeResultPtr restartNodeResultPtr_;
 };
@@ -9516,7 +9515,7 @@ public:
         FABRIC_CLUSTER_HEALTH_CHUNK_QUERY_DESCRIPTION const * publicQueryDescription,
         DWORD timeoutMilliSeconds,
         /* [in] */ IFabricAsyncOperationCallback * callback,
-        /* [out] */ wstring & errorMessage)
+        /* [out] */ std::wstring & errorMessage)
     {
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
@@ -9553,7 +9552,7 @@ public:
     virtual void OnStart(AsyncOperationSPtr const & proxySPtr)
     {
         Owner.healthClient_->BeginGetClusterHealthChunk(
-            move(queryDescription_),
+            std::move(queryDescription_),
             this->Timeout,
             [this](AsyncOperationSPtr const & operation) { this->OnGetClusterHealthChunkComplete(operation); },
             proxySPtr);
@@ -9866,11 +9865,11 @@ public:
         hr = StringUtility::LpcwstrToWstring(name, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, name_);
         if (FAILED(hr)) { return hr; }
 
-        wstring destinationString;
+        std::wstring destinationString;
         hr = StringUtility::LpcwstrToWstring(behavior.Destination, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, destinationString);
         if (FAILED(hr)) { return hr; }
 
-        wstring actionString;
+        std::wstring actionString;
         hr = StringUtility::LpcwstrToWstring(behavior.Action, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, actionString);
         if (FAILED(hr)) { return hr; }
 
@@ -9879,7 +9878,7 @@ public:
 
         // the current UnreliableTransportSettings.ini format separates behavior from rest with a = sign.
         // Changing the design from INI to XML should solve this problem
-        if (name_.find(L'=') != wstring::npos) { return E_INVALIDARG; }
+        if (name_.find(L'=') != std::wstring::npos) { return E_INVALIDARG; }
 
 
         Federation::NodeId sourceNodeId;
@@ -9889,7 +9888,7 @@ public:
             return error.ToHResult();
         }
 
-        wstring destinationNodeId = destinationString;
+        std::wstring destinationNodeId = destinationString;
         if (!StringUtility::AreEqualCaseInsensitive(destinationNodeId, L"*"))
         {
             Federation::NodeId nodeId;
@@ -9902,16 +9901,16 @@ public:
             destinationNodeId = nodeId.ToString();
         }
 
-        wstring filters;
+        std::wstring filters;
         if (behavior.Filters != NULL)
         {
             for (ULONG i = 0; i < behavior.Filters->Count; i++)
             {
-                wstring filterName;
+                std::wstring filterName;
                 hr = StringUtility::LpcwstrToWstring(behavior.Filters->Items[i].Name, false, filterName);
                 if (FAILED(hr)) { return hr; }
 
-                wstring value;
+                std::wstring value;
                 hr = StringUtility::LpcwstrToWstring(behavior.Filters->Items[i].Value, false, value);
                 if (FAILED(hr)) { return hr; }
 
@@ -9970,9 +9969,9 @@ private:
         this->TryComplete(operation->Parent, error);
     }
 
-    wstring nodeName_;
-    wstring name_;
-    wstring behaviorString_;
+    std::wstring nodeName_;
+    std::wstring name_;
+    std::wstring behaviorString_;
 };
 
 
@@ -10050,8 +10049,8 @@ private:
         this->TryComplete(operation->Parent, error);
     }
 
-    wstring nodeName_;
-    wstring name_;
+    std::wstring nodeName_;
+    std::wstring name_;
 };
 
 // d0ea9398-ef47-4c9b-a406-04bb1fe0e60e
@@ -10135,9 +10134,9 @@ private:
         this->TryComplete(operation->Parent, error);
     }
 
-    wstring nodeName_;
-    wstring alias_;
-    wstring behaviorString_;
+    std::wstring nodeName_;
+    std::wstring alias_;
+    std::wstring behaviorString_;
 };
 
 // 4165a459-6d96-4628-a747-97dfbb547baf
@@ -10214,8 +10213,8 @@ private:
         this->TryComplete(operation->Parent, error);
     }
 
-    wstring nodeName_;
-    wstring alias_;
+    std::wstring nodeName_;
+    std::wstring alias_;
 };
 
 // be479a04-845c-4d9b-afbc-f0c7fc1399f8
@@ -10297,8 +10296,8 @@ private:
         this->TryComplete(operation->Parent, error);
     }
 
-    wstring nodeName_;
-    wstring instanceId_;
+    std::wstring nodeName_;
+    std::wstring instanceId_;
     bool restart_;
     bool createFabricDump_;
 };
@@ -10383,9 +10382,9 @@ private:
         this->TryComplete(operation->Parent, error);
     }
 
-    wstring nodeName_;
+    std::wstring nodeName_;
     std::uint64_t instanceId_;
-    wstring ipAddressOrFQDN_;
+    std::wstring ipAddressOrFQDN_;
     ULONG clusterConnectionPort_;
 };
 
@@ -10473,7 +10472,7 @@ private:
             this->TryComplete(operation->Parent, error);
         }
 
-        wstring nodeName_;
+        std::wstring nodeName_;
         Common::Guid partitionId_;
         bool ignoreConstraints_;
     };
@@ -10567,8 +10566,8 @@ private:
             this->TryComplete(operation->Parent, error);
         }
 
-        wstring currentNodeName_;
-        wstring newNodeName_;
+        std::wstring currentNodeName_;
+        std::wstring newNodeName_;
         Common::Guid partitionId_;
         bool ignoreConstraints_;
     };
@@ -10663,11 +10662,11 @@ private:
         this->TryComplete(operation->Parent, error);
     }
 
-    wstring nodeName_;
-    wstring serviceManifestName_;
-    wstring codePackageName_;
+    std::wstring nodeName_;
+    std::wstring serviceManifestName_;
+    std::wstring codePackageName_;
     NamingUri applicationName_;
-    wstring instanceId_;
+    std::wstring instanceId_;
 };
 
 // 710285e0-adcb-4163-a81f-449990645792
@@ -11128,7 +11127,7 @@ public:
         auto error = queryDescription_.FromPublicApi(*queryDescription);
         if (!error.IsSuccess())
         {
-            return ComUtility::OnPublicApiReturn(move(error));
+            return ComUtility::OnPublicApiReturn(std::move(error));
         }
 
         excludeStoppedNodeInfo_ = excludeStoppedNodeInfo == 0 ? false : true;
@@ -11146,7 +11145,7 @@ public:
         if (SUCCEEDED(hr))
         {
             auto nodeListResult = make_com<ComGetNodeListResult, IFabricGetNodeListResult>(
-                move(thisOperation->nodeList_), move(thisOperation->pagingStatus_));
+                std::move(thisOperation->nodeList_), std::move(thisOperation->pagingStatus_));
             *result = nodeListResult.DetachNoRelease();
         }
 
@@ -11163,7 +11162,7 @@ public:
         if (SUCCEEDED(hr))
         {
             auto nodeListResult = make_com<ComGetNodeListResult, IFabricGetNodeListResult2>(
-                move(thisOperation->nodeList_), move(thisOperation->pagingStatus_));
+                std::move(thisOperation->nodeList_), std::move(thisOperation->pagingStatus_));
             *result = nodeListResult.DetachNoRelease();
         }
 
@@ -11192,7 +11191,7 @@ private:
 
 private:
     NodeQueryDescription queryDescription_;
-    vector<NodeQueryResult> nodeList_;
+    std::vector<NodeQueryResult> nodeList_;
     PagingStatusUPtr pagingStatus_;
     bool excludeStoppedNodeInfo_;
 };
@@ -11251,7 +11250,7 @@ public:
         if (SUCCEEDED(hr))
         {
             Common::ComPointer<IFabricGetApplicationTypeListResult> applicationTypeListResult =
-                make_com<ComGetApplicationTypeListResult, IFabricGetApplicationTypeListResult>(move(thisOperation->applicationTypeList_));
+                make_com<ComGetApplicationTypeListResult, IFabricGetApplicationTypeListResult>(std::move(thisOperation->applicationTypeList_));
             *result = applicationTypeListResult.DetachNoRelease();
         }
 
@@ -11278,8 +11277,8 @@ private:
     }
 
 private:
-    wstring applicationTypeNameFilter_;
-    vector<ApplicationTypeQueryResult> applicationTypeList_;
+    std::wstring applicationTypeNameFilter_;
+    std::vector<ApplicationTypeQueryResult> applicationTypeList_;
 };
 
 // {2C0B33A7-A117-4706-86A3-D5E4082451B7}
@@ -11329,7 +11328,7 @@ public:
         auto hr = thisOperation->ComAsyncOperationContextEnd();
         if (SUCCEEDED(hr))
         {
-            ComStringCollectionResult::ReturnStringCollectionResult(move(thisOperation->transportBehaviorList_), result);
+            ComStringCollectionResult::ReturnStringCollectionResult(std::move(thisOperation->transportBehaviorList_), result);
         }
 
         return hr;
@@ -11352,8 +11351,8 @@ private:
         this->TryComplete(operation->Parent, error);
     }
 
-    wstring nodeName_;
-    vector<wstring> transportBehaviorList_;
+    std::wstring nodeName_;
+    std::vector<std::wstring> transportBehaviorList_;
 };
 
 
@@ -11426,7 +11425,7 @@ public:
         if (SUCCEEDED(hr))
         {
             Common::ComPointer<IFabricGetServiceTypeListResult> serviceTypeListResult =
-                make_com<ComGetServiceTypeListResult, IFabricGetServiceTypeListResult>(move(thisOperation->serviceTypeList_));
+                make_com<ComGetServiceTypeListResult, IFabricGetServiceTypeListResult>(std::move(thisOperation->serviceTypeList_));
             *result = serviceTypeListResult.DetachNoRelease();
         }
 
@@ -11455,10 +11454,10 @@ private:
     }
 
 private:
-    wstring applicationTypeName_;
-    wstring applicationTypeVersion_;
-    wstring serviceTypeNameFilter_;
-    vector<ServiceTypeQueryResult> serviceTypeList_;
+    std::wstring applicationTypeName_;
+    std::wstring applicationTypeVersion_;
+    std::wstring serviceTypeNameFilter_;
+    std::vector<ServiceTypeQueryResult> serviceTypeList_;
 };
 
 // c8e904a9-157d-4bda-8e2c-4a4532845bff
@@ -11530,7 +11529,7 @@ public:
         if (SUCCEEDED(hr))
         {
             Common::ComPointer<IFabricGetServiceGroupMemberTypeListResult> serviceGroupMemberTypeListResult =
-                make_com<ComGetServiceGroupMemberTypeListResult, IFabricGetServiceGroupMemberTypeListResult>(move(thisOperation->serviceGroupMemberTypeList_));
+                make_com<ComGetServiceGroupMemberTypeListResult, IFabricGetServiceGroupMemberTypeListResult>(std::move(thisOperation->serviceGroupMemberTypeList_));
             *result = serviceGroupMemberTypeListResult.DetachNoRelease();
         }
 
@@ -11559,10 +11558,10 @@ private:
     }
 
 private:
-    wstring applicationTypeName_;
-    wstring applicationTypeVersion_;
-    wstring serviceGroupTypeNameFilter_;
-    vector<ServiceGroupMemberTypeQueryResult> serviceGroupMemberTypeList_;
+    std::wstring applicationTypeName_;
+    std::wstring applicationTypeVersion_;
+    std::wstring serviceGroupTypeNameFilter_;
+    std::vector<ServiceGroupMemberTypeQueryResult> serviceGroupMemberTypeList_;
 };
 
 // d7617a8a-b9e9-4cd2-81a4-1662349d34cb
@@ -11601,7 +11600,7 @@ public:
         ErrorCode err = applicationQueryDescription_.FromPublicApi(*queryDescription);
         if (!err.IsSuccess())
         {
-            return ComUtility::OnPublicApiReturn(move(err));
+            return ComUtility::OnPublicApiReturn(std::move(err));
         }
 
         return S_OK;
@@ -11629,7 +11628,7 @@ public:
         if (SUCCEEDED(hr))
         {
             auto applicationListResult = make_com<ComGetApplicationListResult, IFabricGetApplicationListResult>(
-                move(thisOperation->applicationList_), move(thisOperation->pagingStatus_));
+                std::move(thisOperation->applicationList_), std::move(thisOperation->pagingStatus_));
             *result = applicationListResult.DetachNoRelease();
         }
 
@@ -11646,7 +11645,7 @@ public:
         if (SUCCEEDED(hr))
         {
             auto applicationListResult = make_com<ComGetApplicationListResult, IFabricGetApplicationListResult2>(
-                move(thisOperation->applicationList_), move(thisOperation->pagingStatus_));
+                std::move(thisOperation->applicationList_), std::move(thisOperation->pagingStatus_));
             *result = applicationListResult.DetachNoRelease();
         }
 
@@ -11662,7 +11661,7 @@ private:
 
 private:
     ApplicationQueryDescription applicationQueryDescription_;
-    vector<ApplicationQueryResult> applicationList_;
+    std::vector<ApplicationQueryResult> applicationList_;
     PagingStatusUPtr pagingStatus_;
 };
 
@@ -11702,7 +11701,7 @@ public:
         ErrorCode err = dockerComposeDeploymentStatusQueryDescription_.FromPublicApi(*queryDescription);
         if (!err.IsSuccess())
         {
-            return ComUtility::OnPublicApiReturn(move(err));
+            return ComUtility::OnPublicApiReturn(std::move(err));
         }
 
         return S_OK;
@@ -11718,8 +11717,8 @@ public:
         if (SUCCEEDED(hr))
         {
             auto listResult = make_com<ComGetComposeDeploymentStatusListResult, IFabricGetComposeDeploymentStatusListResult>(
-                move(thisOperation->dockerComposeDeploymentStatusList_),
-                move(thisOperation->pagingStatus_));
+                std::move(thisOperation->dockerComposeDeploymentStatusList_),
+                std::move(thisOperation->pagingStatus_));
             *result = listResult.DetachNoRelease();
         }
 
@@ -11746,7 +11745,7 @@ private:
     }
 
     ComposeDeploymentStatusQueryDescription dockerComposeDeploymentStatusQueryDescription_;
-    vector<ComposeDeploymentStatusQueryResult> dockerComposeDeploymentStatusList_;
+    std::vector<ComposeDeploymentStatusQueryResult> dockerComposeDeploymentStatusList_;
     PagingStatusUPtr pagingStatus_;
 };
 
@@ -11788,7 +11787,7 @@ public:
 
         if (!err.IsSuccess())
         {
-            return ComUtility::OnPublicApiReturn(move(err));
+            return ComUtility::OnPublicApiReturn(std::move(err));
         }
         return S_OK;
     }
@@ -11803,7 +11802,7 @@ public:
         if (SUCCEEDED(hr))
         {
             auto serviceListResult = make_com<ComGetServiceListResult, IFabricGetServiceListResult>(
-                move(thisOperation->serviceList_), move(thisOperation->pagingStatus_));
+                std::move(thisOperation->serviceList_), std::move(thisOperation->pagingStatus_));
             *result = serviceListResult.DetachNoRelease();
         }
 
@@ -11820,7 +11819,7 @@ public:
         if (SUCCEEDED(hr))
         {
             auto serviceListResult = make_com<ComGetServiceListResult, IFabricGetServiceListResult2>(
-                move(thisOperation->serviceList_), move(thisOperation->pagingStatus_));
+                std::move(thisOperation->serviceList_), std::move(thisOperation->pagingStatus_));
             *result = serviceListResult.DetachNoRelease();
         }
 
@@ -11848,7 +11847,7 @@ private:
 
 private:
     ServiceQueryDescription serviceQueryDescription_;
-    vector<ServiceQueryResult> serviceList_;
+    std::vector<ServiceQueryResult> serviceList_;
     PagingStatusUPtr pagingStatus_;
 };
 
@@ -11910,7 +11909,7 @@ public:
         if (SUCCEEDED(hr))
         {
             Common::ComPointer<IFabricGetServiceGroupMemberListResult> serviceGroupMemberListResult =
-                make_com<ComGetServiceGroupMemberListResult, IFabricGetServiceGroupMemberListResult>(move(thisOperation->serviceGroupMemberList_));
+                make_com<ComGetServiceGroupMemberListResult, IFabricGetServiceGroupMemberListResult>(std::move(thisOperation->serviceGroupMemberList_));
             *result = serviceGroupMemberListResult.DetachNoRelease();
         }
 
@@ -11940,7 +11939,7 @@ private:
 private:
     NamingUri applicationName_;
     NamingUri serviceNameFilter_;
-    vector<ServiceGroupMemberQueryResult> serviceGroupMemberList_;
+    std::vector<ServiceGroupMemberQueryResult> serviceGroupMemberList_;
 };
 
 // 1f5fdce9-6d9c-4c04-b88d-ec27dd26958d
@@ -12017,7 +12016,7 @@ public:
         if (SUCCEEDED(hr))
         {
             auto partitionListResult = make_com<ComGetPartitionListResult, IFabricGetPartitionListResult>(
-                move(thisOperation->partitionList_), move(thisOperation->pagingStatus_));
+                std::move(thisOperation->partitionList_), std::move(thisOperation->pagingStatus_));
             *result = partitionListResult.DetachNoRelease();
         }
 
@@ -12034,7 +12033,7 @@ public:
         if (SUCCEEDED(hr))
         {
             auto partitionListResult = make_com<ComGetPartitionListResult, IFabricGetPartitionListResult2>(
-                move(thisOperation->partitionList_), move(thisOperation->pagingStatus_));
+                std::move(thisOperation->partitionList_), std::move(thisOperation->pagingStatus_));
             *result = partitionListResult.DetachNoRelease();
         }
 
@@ -12065,8 +12064,8 @@ private:
 private:
     NamingUri serviceName_;
     Guid partitionIdFilter_;
-    wstring continuationToken_;
-    vector<ServicePartitionQueryResult> partitionList_;
+    std::wstring continuationToken_;
+    std::vector<ServicePartitionQueryResult> partitionList_;
     PagingStatusUPtr pagingStatus_;
 };
 
@@ -12141,7 +12140,7 @@ public:
         if (SUCCEEDED(hr))
         {
             auto replicaListResult = make_com<ComGetReplicaListResult, IFabricGetReplicaListResult>(
-                move(thisOperation->replicaList_), move(thisOperation->pagingStatus_));
+                std::move(thisOperation->replicaList_), std::move(thisOperation->pagingStatus_));
             *result = replicaListResult.DetachNoRelease();
         }
 
@@ -12158,7 +12157,7 @@ public:
         if (SUCCEEDED(hr))
         {
             auto replicaListResult = make_com<ComGetReplicaListResult, IFabricGetReplicaListResult2>(
-                move(thisOperation->replicaList_), move(thisOperation->pagingStatus_));
+                std::move(thisOperation->replicaList_), std::move(thisOperation->pagingStatus_));
             *result = replicaListResult.DetachNoRelease();
         }
 
@@ -12191,8 +12190,8 @@ private:
     Guid partitionId_;
     std::int64_t replicaIdOrInstanceIdFilter_;
     DWORD replicaStatusFilter_;
-    wstring continuationToken_;
-    vector<ServiceReplicaQueryResult> replicaList_;
+    std::wstring continuationToken_;
+    std::vector<ServiceReplicaQueryResult> replicaList_;
     PagingStatusUPtr pagingStatus_;
 };
 
@@ -12261,7 +12260,7 @@ public:
         if (SUCCEEDED(hr))
         {
             Common::ComPointer<IFabricGetDeployedApplicationListResult> deployedApplicationListResult =
-                make_com<ComGetDeployedApplicationListResult, IFabricGetDeployedApplicationListResult>(move(thisOperation->deployedApplicationList_));
+                make_com<ComGetDeployedApplicationListResult, IFabricGetDeployedApplicationListResult>(std::move(thisOperation->deployedApplicationList_));
             *result = deployedApplicationListResult.DetachNoRelease();
         }
 
@@ -12289,9 +12288,9 @@ private:
     }
 
 private:
-    wstring nodeName_;
+    std::wstring nodeName_;
     NamingUri applicationNameFilter_;
-    vector<DeployedApplicationQueryResult> deployedApplicationList_;
+    std::vector<DeployedApplicationQueryResult> deployedApplicationList_;
 };
 
 // b66702a0-b019-4a80-b47a-6c5203f38bf8
@@ -12360,7 +12359,7 @@ public:
         if (SUCCEEDED(hr))
         {
             Common::ComPointer<IFabricGetDeployedServicePackageListResult> deployedServiceManifestListResult =
-                make_com<ComGetDeployedServiceManifestListResult, IFabricGetDeployedServicePackageListResult>(move(thisOperation->deployedServiceManifestList_));
+                make_com<ComGetDeployedServiceManifestListResult, IFabricGetDeployedServicePackageListResult>(std::move(thisOperation->deployedServiceManifestList_));
             *result = deployedServiceManifestListResult.DetachNoRelease();
         }
 
@@ -12389,10 +12388,10 @@ private:
     }
 
 private:
-    wstring nodeName_;
+    std::wstring nodeName_;
     NamingUri applicationName_;
-    wstring serviceManifestNameFilter_;
-    vector<DeployedServiceManifestQueryResult> deployedServiceManifestList_;
+    std::wstring serviceManifestNameFilter_;
+    std::vector<DeployedServiceManifestQueryResult> deployedServiceManifestList_;
 };
 
 // 4d9c3005-4485-48bb-a98a-cdc7916e7c38
@@ -12473,7 +12472,7 @@ public:
         if (SUCCEEDED(hr))
         {
             Common::ComPointer<IFabricGetDeployedServiceTypeListResult> deployedServiceTypeListResult =
-                make_com<ComGetDeployedServiceTypeListResult, IFabricGetDeployedServiceTypeListResult>(move(thisOperation->deployedServiceTypeList_));
+                make_com<ComGetDeployedServiceTypeListResult, IFabricGetDeployedServiceTypeListResult>(std::move(thisOperation->deployedServiceTypeList_));
             *result = deployedServiceTypeListResult.DetachNoRelease();
         }
 
@@ -12503,11 +12502,11 @@ private:
     }
 
 private:
-    wstring nodeName_;
+    std::wstring nodeName_;
     NamingUri applicationName_;
-    wstring serviceManifestNameFilter_;
-    wstring serviceTypeNameFilter_;
-    vector<DeployedServiceTypeQueryResult> deployedServiceTypeList_;
+    std::wstring serviceManifestNameFilter_;
+    std::wstring serviceTypeNameFilter_;
+    std::vector<DeployedServiceTypeQueryResult> deployedServiceTypeList_;
 };
 
 
@@ -12587,7 +12586,7 @@ public:
         if (SUCCEEDED(hr))
         {
             Common::ComPointer<IFabricGetDeployedCodePackageListResult> deployedCodePackageListResult =
-                make_com<ComGetDeployedCodePackageListResult, IFabricGetDeployedCodePackageListResult>(move(thisOperation->deployedCodePackageList_));
+                make_com<ComGetDeployedCodePackageListResult, IFabricGetDeployedCodePackageListResult>(std::move(thisOperation->deployedCodePackageList_));
             *result = deployedCodePackageListResult.DetachNoRelease();
         }
 
@@ -12617,11 +12616,11 @@ private:
     }
 
 private:
-    wstring nodeName_;
+    std::wstring nodeName_;
     NamingUri applicationName_;
-    wstring serviceManifestNameFilter_;
-    wstring codePackageNameFilter_;
-    vector<DeployedCodePackageQueryResult> deployedCodePackageList_;
+    std::wstring serviceManifestNameFilter_;
+    std::wstring codePackageNameFilter_;
+    std::vector<DeployedCodePackageQueryResult> deployedCodePackageList_;
 };
 
 // 2aece6b2-45b4-48f1-8110-d01c72c5966b
@@ -12696,7 +12695,7 @@ public:
         if (SUCCEEDED(hr))
         {
             Common::ComPointer<IFabricGetDeployedReplicaListResult> deployedReplicaListResult =
-                make_com<ComGetDeployedReplicaListResult, IFabricGetDeployedReplicaListResult>(move(thisOperation->deployedReplicaList_));
+                make_com<ComGetDeployedReplicaListResult, IFabricGetDeployedReplicaListResult>(std::move(thisOperation->deployedReplicaList_));
             *result = deployedReplicaListResult.DetachNoRelease();
         }
 
@@ -12726,11 +12725,11 @@ private:
     }
 
 private:
-    wstring nodeName_;
+    std::wstring nodeName_;
     NamingUri applicationName_;
-    wstring serviceManifestName_;
+    std::wstring serviceManifestName_;
     Guid partitionIdFilter_;
-    vector<DeployedServiceReplicaQueryResult> deployedReplicaList_;
+    std::vector<DeployedServiceReplicaQueryResult> deployedReplicaList_;
 };
 
 // 4623AC11-2D90-4934-B541-E34D85815C4F
@@ -12791,7 +12790,7 @@ public:
         if (SUCCEEDED(hr))
         {
             Common::ComPointer<IFabricGetDeployedServiceReplicaDetailResult> replicatorStatusResult =
-                make_com<ComGetDeployedServiceReplicaDetailResult, IFabricGetDeployedServiceReplicaDetailResult>(move(thisOperation->result_));
+                make_com<ComGetDeployedServiceReplicaDetailResult, IFabricGetDeployedServiceReplicaDetailResult>(std::move(thisOperation->result_));
             *result = replicatorStatusResult.DetachNoRelease();
         }
 
@@ -12820,7 +12819,7 @@ private:
     }
 
 private:
-    wstring nodeName_;
+    std::wstring nodeName_;
     Guid partitionId_;
     FABRIC_REPLICA_ID replicaId_;
     DeployedServiceReplicaDetailQueryResult result_;
@@ -12870,7 +12869,7 @@ public:
         if (SUCCEEDED(hr))
         {
             Common::ComPointer<IFabricGetClusterLoadInformationResult> dataListResult =
-                make_com<ComGetClusterLoadInformationResult, IFabricGetClusterLoadInformationResult>(move(thisOperation->clusterLoadInformation_));
+                make_com<ComGetClusterLoadInformationResult, IFabricGetClusterLoadInformationResult>(std::move(thisOperation->clusterLoadInformation_));
             *result = dataListResult.DetachNoRelease();
         }
 
@@ -12946,7 +12945,7 @@ public:
         if (SUCCEEDED(hr))
         {
             Common::ComPointer<IFabricGetPartitionLoadInformationResult> partitionInformationResult =
-                make_com<ComGetPartitionLoadInformationResult, IFabricGetPartitionLoadInformationResult>(move(thisOperation->partitionLoadInformation_));
+                make_com<ComGetPartitionLoadInformationResult, IFabricGetPartitionLoadInformationResult>(std::move(thisOperation->partitionLoadInformation_));
             *result = partitionInformationResult.DetachNoRelease();
         }
 
@@ -13029,7 +13028,7 @@ public:
         if (SUCCEEDED(hr))
         {
             Common::ComPointer<IFabricGetProvisionedCodeVersionListResult> clusterCodeVersionListResult =
-                make_com<ComGetProvisionedFabricCodeVersionListResult, IFabricGetProvisionedCodeVersionListResult>(move(thisOperation->result_));
+                make_com<ComGetProvisionedFabricCodeVersionListResult, IFabricGetProvisionedCodeVersionListResult>(std::move(thisOperation->result_));
             *result = clusterCodeVersionListResult.DetachNoRelease();
         }
 
@@ -13056,8 +13055,8 @@ private:
     }
 
 private:
-    wstring codeVersionFilter_;
-    vector<ProvisionedFabricCodeVersionQueryResultItem> result_;
+    std::wstring codeVersionFilter_;
+    std::vector<ProvisionedFabricCodeVersionQueryResultItem> result_;
 };
 
 // {2450DF8E-5FC5-45FD-AB78-BC3F9031FB8F}
@@ -13112,7 +13111,7 @@ public:
         if (SUCCEEDED(hr))
         {
             Common::ComPointer<IFabricGetProvisionedConfigVersionListResult> clusterConfigVersionListResult =
-                make_com<ComGetProvisionedFabricConfigVersionListResult, IFabricGetProvisionedConfigVersionListResult>(move(thisOperation->result_));
+                make_com<ComGetProvisionedFabricConfigVersionListResult, IFabricGetProvisionedConfigVersionListResult>(std::move(thisOperation->result_));
             *result = clusterConfigVersionListResult.DetachNoRelease();
         }
 
@@ -13139,8 +13138,8 @@ private:
     }
 
 private:
-    wstring configVersionFilter_;
-    vector<ProvisionedFabricConfigVersionQueryResultItem> result_;
+    std::wstring configVersionFilter_;
+    std::vector<ProvisionedFabricConfigVersionQueryResultItem> result_;
 };
 
 // {C5D4E311-B1C2-4FEF-CA2b-D3331CFE19F3}
@@ -13193,7 +13192,7 @@ public:
         if (SUCCEEDED(hr))
         {
             Common::ComPointer<IFabricGetNodeLoadInformationResult> dataListResult =
-                make_com<ComGetNodeLoadInformationResult, IFabricGetNodeLoadInformationResult>(move(thisOperation->NodeLoadInformation_));
+                make_com<ComGetNodeLoadInformationResult, IFabricGetNodeLoadInformationResult>(std::move(thisOperation->NodeLoadInformation_));
             *result = dataListResult.DetachNoRelease();
         }
 
@@ -13273,7 +13272,7 @@ public:
         if (SUCCEEDED(hr))
         {
             Common::ComPointer<IFabricGetReplicaLoadInformationResult> replicaLoadInformationResult =
-                make_com<ComGetReplicaLoadInformationResult, IFabricGetReplicaLoadInformationResult>(move(thisOperation->ReplicaLoadInformation_));
+                make_com<ComGetReplicaLoadInformationResult, IFabricGetReplicaLoadInformationResult>(std::move(thisOperation->ReplicaLoadInformation_));
             *result = replicaLoadInformationResult.DetachNoRelease();
         }
 
@@ -13357,7 +13356,7 @@ public:
         if (SUCCEEDED(hr))
         {
             Common::ComPointer<IFabricGetApplicationLoadInformationResult> dataListResult =
-                make_com<ComGetApplicationLoadInformationResult, IFabricGetApplicationLoadInformationResult>(move(thisOperation->ApplicationLoadInformation_));
+                make_com<ComGetApplicationLoadInformationResult, IFabricGetApplicationLoadInformationResult>(std::move(thisOperation->ApplicationLoadInformation_));
             *result = dataListResult.DetachNoRelease();
         }
 
@@ -13436,7 +13435,7 @@ public:
         if (SUCCEEDED(hr))
         {
             Common::ComPointer<IFabricGetServiceNameResult> nameResult =
-                make_com<ComGetServiceNameResult, IFabricGetServiceNameResult>(move(thisOperation->serviceName_));
+                make_com<ComGetServiceNameResult, IFabricGetServiceNameResult>(std::move(thisOperation->serviceName_));
             *result = nameResult.DetachNoRelease();
         }
 
@@ -13520,7 +13519,7 @@ public:
         if (SUCCEEDED(hr))
         {
             Common::ComPointer<IFabricGetApplicationNameResult> nameResult =
-                make_com<ComGetApplicationNameResult, IFabricGetApplicationNameResult>(move(thisOperation->applicationName_));
+                make_com<ComGetApplicationNameResult, IFabricGetApplicationNameResult>(std::move(thisOperation->applicationName_));
             *result = nameResult.DetachNoRelease();
         }
 
@@ -13599,7 +13598,7 @@ public:
             callback);
         if (FAILED(hr)) { return hr; }
 
-        return ComAsyncOperationContext::StartAndDetach(move(operation), context);
+        return ComAsyncOperationContext::StartAndDetach(std::move(operation), context);
     }
 
     HRESULT Initialize(
@@ -13700,7 +13699,7 @@ public:
             callback);
         if (FAILED(hr)) { return hr; }
 
-        return ComAsyncOperationContext::StartAndDetach(move(operation), context);
+        return ComAsyncOperationContext::StartAndDetach(std::move(operation), context);
     }
 
     HRESULT Initialize(
@@ -13789,7 +13788,7 @@ public:
 
         if (!err.IsSuccess())
         {
-            return ComUtility::OnPublicApiReturn(move(err));
+            return ComUtility::OnPublicApiReturn(std::move(err));
         }
 
         return S_OK;
@@ -13806,7 +13805,7 @@ public:
         if (SUCCEEDED(hr))
         {
             Common::ComPointer<IFabricGetApplicationTypePagedListResult> applicationTypeListResult =
-                make_com<ComGetApplicationTypePagedListResult, IFabricGetApplicationTypePagedListResult>(move(thisOperation->applicationTypeList_), move(thisOperation->pagingStatus_));
+                make_com<ComGetApplicationTypePagedListResult, IFabricGetApplicationTypePagedListResult>(std::move(thisOperation->applicationTypeList_), std::move(thisOperation->pagingStatus_));
             *result = applicationTypeListResult.DetachNoRelease();
         }
 
@@ -13836,7 +13835,7 @@ private:
 private:
     ApplicationTypeQueryDescription pagedApplicationTypeQueryDescription_;
     PagingStatusUPtr pagingStatus_;
-    vector<ApplicationTypeQueryResult> applicationTypeList_;
+    std::vector<ApplicationTypeQueryResult> applicationTypeList_;
 };
 
 // 1d4e8c86-1987-4c57-91d9-34fb3d175c09
@@ -13935,10 +13934,10 @@ private:
         this->TryComplete(operation->Parent, error);
     }
 
-    wstring deploymentName_;
-    wstring dockerComposeFilePath_;
-    wstring repositoryUserName_;
-    wstring repositoryPassword_;
+    std::wstring deploymentName_;
+    std::wstring dockerComposeFilePath_;
+    std::wstring repositoryUserName_;
+    std::wstring repositoryPassword_;
     bool isPasswordEncrypted_;
 };
 
@@ -14007,7 +14006,7 @@ private:
         TryComplete(operation->Parent, error);
     }
 
-    wstring deploymentName_;
+    std::wstring deploymentName_;
 };
 
 // 1760D4C4-ECFE-49F1-93A2-ADA82FCF520D
@@ -14043,7 +14042,7 @@ public:
         if (FAILED(hr)) { return hr; }
 
         auto error = internaldescription_.FromPublicApi(*upgradeDescription);
-        if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(move(error)); }
+        if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(std::move(error)); }
 
         return S_OK;
     }
@@ -14114,7 +14113,7 @@ public:
 
         if (!err.IsSuccess())
         {
-            return ComUtility::OnPublicApiReturn(move(err));
+            return ComUtility::OnPublicApiReturn(std::move(err));
         }
 
         return S_OK;
@@ -14130,7 +14129,7 @@ public:
         if (SUCCEEDED(hr))
         {
             Common::ComPointer<IFabricGetDeployedApplicationPagedListResult> deployedApplicationListResult =
-                make_com<ComGetDeployedApplicationPagedListResult, IFabricGetDeployedApplicationPagedListResult>(move(thisOperation->deployedApplicationList_), move(thisOperation->pagingStatus_));
+                make_com<ComGetDeployedApplicationPagedListResult, IFabricGetDeployedApplicationPagedListResult>(std::move(thisOperation->deployedApplicationList_), std::move(thisOperation->pagingStatus_));
             *result = deployedApplicationListResult.DetachNoRelease();
         }
 
@@ -14158,7 +14157,7 @@ private:
 
 private:
     DeployedApplicationQueryDescription queryDescription_;
-    vector<DeployedApplicationQueryResult> deployedApplicationList_;
+    std::vector<DeployedApplicationQueryResult> deployedApplicationList_;
     PagingStatusUPtr pagingStatus_;
 };
 
@@ -14195,7 +14194,7 @@ public:
 
         TRY_COM_PARSE_PUBLIC_STRING_OUT(deploymentName, parsedDeploymentName, false);
 
-        this->deploymentName_ = move(parsedDeploymentName);
+        this->deploymentName_ = std::move(parsedDeploymentName);
 
         return S_OK;
     }
@@ -14224,10 +14223,10 @@ private:
     void OnRollbackComplete(/* [in] */ AsyncOperationSPtr const& operation)
     {
         auto error = Owner.composeMgmtClient_->EndRollbackComposeDeployment(operation);
-        TryComplete(operation->Parent, move(error));
+        TryComplete(operation->Parent, std::move(error));
     }
 
-    wstring deploymentName_;
+    std::wstring deploymentName_;
 };
 
 // {15d0270d-8da4-4430-a1ec-6d77410166ad}
@@ -14255,7 +14254,7 @@ public:
     virtual ~CreateNetworkOperation() {};
 
     HRESULT Initialize(
-        /* [in] */ wstring &networkName,
+        /* [in] */ std::wstring &networkName,
         /* [in] */ NetworkDescription &networkDesc,
         /* [in] */ DWORD timeoutMilliSeconds,
         /* [in] */ IFabricAsyncOperationCallback * callback)
@@ -14265,7 +14264,7 @@ public:
 
         ServiceModel::ModelV2::NetworkResourceDescription networkResourceDescription(networkName, networkDesc);
 
-        networkDesc_ = move(networkResourceDescription);
+        networkDesc_ = std::move(networkResourceDescription);
 
         return S_OK;
     }
@@ -14333,7 +14332,7 @@ public:
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
 
-        deleteNetworkDesc_ = move(deleteNetworkDesc);
+        deleteNetworkDesc_ = std::move(deleteNetworkDesc);
 
         return S_OK;
     }
@@ -14421,7 +14420,7 @@ public:
         auto hr = thisOperation->ComAsyncOperationContextEnd();
         if (SUCCEEDED(hr))
         {
-            vector<NetworkInformation> networkInformationList;
+            std::vector<NetworkInformation> networkInformationList;
 
             for (auto iter = thisOperation->networkList_.begin();
                 iter != thisOperation->networkList_.end();
@@ -14429,11 +14428,11 @@ public:
             {
                 NetworkInformation networkInformation(iter->NetworkName, iter->NetworkAddressPrefix, iter->NetworkType, iter->NetworkStatus);
 
-                networkInformationList.push_back(move(networkInformation));
+                networkInformationList.push_back(std::move(networkInformation));
             }
 
             Common::ComPointer<IFabricGetNetworkListResult> networkListResult =
-                make_com<ComGetNetworkListResult, IFabricGetNetworkListResult>(move(networkInformationList), move(thisOperation->pagingStatus_));
+                make_com<ComGetNetworkListResult, IFabricGetNetworkListResult>(std::move(networkInformationList), std::move(thisOperation->pagingStatus_));
             *result = networkListResult.DetachNoRelease();
         }
 
@@ -14461,7 +14460,7 @@ private:
     }
 
     NetworkQueryDescription networkQueryDesc_;
-    vector<ModelV2::NetworkResourceDescriptionQueryResult> networkList_;
+    std::vector<ModelV2::NetworkResourceDescriptionQueryResult> networkList_;
     PagingStatusUPtr pagingStatus_;
 };
 
@@ -14518,7 +14517,7 @@ public:
         if (SUCCEEDED(hr))
         {
             Common::ComPointer<IFabricGetNetworkApplicationListResult> networkApplicationListResult =
-                make_com<ComGetNetworkApplicationListResult, IFabricGetNetworkApplicationListResult>(move(thisOperation->networkApplicationList_), move(thisOperation->pagingStatus_));
+                make_com<ComGetNetworkApplicationListResult, IFabricGetNetworkApplicationListResult>(std::move(thisOperation->networkApplicationList_), std::move(thisOperation->pagingStatus_));
             *result = networkApplicationListResult.DetachNoRelease();
         }
 
@@ -14546,7 +14545,7 @@ private:
     }
 
     NetworkApplicationQueryDescription networkApplicationQueryDesc_;
-    vector<NetworkApplicationQueryResult> networkApplicationList_;
+    std::vector<NetworkApplicationQueryResult> networkApplicationList_;
     PagingStatusUPtr pagingStatus_;
 };
 
@@ -14603,7 +14602,7 @@ public:
         if (SUCCEEDED(hr))
         {
             Common::ComPointer<IFabricGetNetworkNodeListResult> networkNodeListResult =
-                make_com<ComGetNetworkNodeListResult, IFabricGetNetworkNodeListResult>(move(thisOperation->networkNodeList_), move(thisOperation->pagingStatus_));
+                make_com<ComGetNetworkNodeListResult, IFabricGetNetworkNodeListResult>(std::move(thisOperation->networkNodeList_), std::move(thisOperation->pagingStatus_));
             *result = networkNodeListResult.DetachNoRelease();
         }
 
@@ -14631,7 +14630,7 @@ private:
     }
 
     NetworkNodeQueryDescription networkNodeQueryDesc_;
-    vector<NetworkNodeQueryResult> networkNodeList_;
+    std::vector<NetworkNodeQueryResult> networkNodeList_;
     PagingStatusUPtr pagingStatus_;
 };
 
@@ -14688,7 +14687,7 @@ public:
         if (SUCCEEDED(hr))
         {
             Common::ComPointer<IFabricGetApplicationNetworkListResult> applicationNetworkListResult =
-                make_com<ComGetApplicationNetworkListResult, IFabricGetApplicationNetworkListResult>(move(thisOperation->applicationNetworkList_), move(thisOperation->pagingStatus_));
+                make_com<ComGetApplicationNetworkListResult, IFabricGetApplicationNetworkListResult>(std::move(thisOperation->applicationNetworkList_), std::move(thisOperation->pagingStatus_));
             *result = applicationNetworkListResult.DetachNoRelease();
         }
 
@@ -14716,7 +14715,7 @@ private:
     }
 
     ApplicationNetworkQueryDescription applicationNetworkQueryDesc_;
-    vector<ApplicationNetworkQueryResult> applicationNetworkList_;
+    std::vector<ApplicationNetworkQueryResult> applicationNetworkList_;
     PagingStatusUPtr pagingStatus_;
 };
 
@@ -14773,7 +14772,7 @@ public:
         if (SUCCEEDED(hr))
         {
             Common::ComPointer<IFabricGetDeployedNetworkListResult> deployedNetworkListResult =
-                make_com<ComGetDeployedNetworkListResult, IFabricGetDeployedNetworkListResult>(move(thisOperation->deployedNetworkList_), move(thisOperation->pagingStatus_));
+                make_com<ComGetDeployedNetworkListResult, IFabricGetDeployedNetworkListResult>(std::move(thisOperation->deployedNetworkList_), std::move(thisOperation->pagingStatus_));
             *result = deployedNetworkListResult.DetachNoRelease();
         }
 
@@ -14801,7 +14800,7 @@ private:
     }
 
     DeployedNetworkQueryDescription deployedNetworkQueryDesc_;
-    vector<DeployedNetworkQueryResult> deployedNetworkList_;
+    std::vector<DeployedNetworkQueryResult> deployedNetworkList_;
     PagingStatusUPtr pagingStatus_;
 };
 
@@ -14858,7 +14857,7 @@ public:
         if (SUCCEEDED(hr))
         {
             Common::ComPointer<IFabricGetDeployedNetworkCodePackageListResult> deployedNetworkCodePackageListResult =
-                make_com<ComGetDeployedNetworkCodePackageListResult, IFabricGetDeployedNetworkCodePackageListResult>(move(thisOperation->deployedNetworkCodePackageList_), move(thisOperation->pagingStatus_));
+                make_com<ComGetDeployedNetworkCodePackageListResult, IFabricGetDeployedNetworkCodePackageListResult>(std::move(thisOperation->deployedNetworkCodePackageList_), std::move(thisOperation->pagingStatus_));
             *result = deployedNetworkCodePackageListResult.DetachNoRelease();
         }
 
@@ -14886,7 +14885,7 @@ private:
     }
 
     DeployedNetworkCodePackageQueryDescription deployedNetworkCodePackageQueryDesc_;
-    vector<DeployedNetworkCodePackageQueryResult> deployedNetworkCodePackageList_;
+    std::vector<DeployedNetworkCodePackageQueryResult> deployedNetworkCodePackageList_;
     PagingStatusUPtr pagingStatus_;
 };
 
@@ -14995,7 +14994,7 @@ HRESULT ComFabricClient::CreateComFabricClient(IClientFactoryPtr const&factory, 
     auto hr = clientCPtr->Initialize();
     if (!FAILED(hr))
     {
-        resultCPtr = move(clientCPtr);
+        resultCPtr = std::move(clientCPtr);
     }
 
     return hr;
@@ -15015,12 +15014,12 @@ HRESULT ComFabricClient::SetSecurityCredentials(
 
     Transport::SecuritySettings securitySettings;
     auto error = Transport::SecuritySettings::FromPublicApi(*securityCredentials, securitySettings);
-    if(!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(move(error)); }
+    if(!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(std::move(error)); }
 
-    Common::ErrorCode errorCode = settingsClient_->SetSecurity(move(securitySettings));
+    Common::ErrorCode errorCode = settingsClient_->SetSecurity(std::move(securitySettings));
     if (!errorCode.IsSuccess())
     {
-        return ComUtility::OnPublicApiReturn(move(errorCode));
+        return ComUtility::OnPublicApiReturn(std::move(errorCode));
     }
 
     return S_OK;
@@ -15053,7 +15052,7 @@ HRESULT ComFabricClient::GetSettings(
     FabricClientSettings settings = settingsClient_->GetSettings();
 
     ComPointer<IFabricClientSettingsResult> resultCPtr =
-        make_com<ComClientSettingsResult, IFabricClientSettingsResult>(move(settings));
+        make_com<ComClientSettingsResult, IFabricClientSettingsResult>(std::move(settings));
 
     *result = resultCPtr.DetachNoRelease();
 
@@ -15072,13 +15071,13 @@ HRESULT ComFabricClient::SetSettings(
     Common::ErrorCode errorCode = settings.FromPublicApi(*fabricClientSettings);
     if (!errorCode.IsSuccess())
     {
-        return ComUtility::OnPublicApiReturn(move(errorCode));
+        return ComUtility::OnPublicApiReturn(std::move(errorCode));
     }
 
-    errorCode = settingsClient_->SetSettings(move(settings));
+    errorCode = settingsClient_->SetSettings(std::move(settings));
     if (!errorCode.IsSuccess())
     {
-        return ComUtility::OnPublicApiReturn(move(errorCode));
+        return ComUtility::OnPublicApiReturn(std::move(errorCode));
     }
 
     return S_OK;
@@ -15106,7 +15105,7 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginNodeStateRemoved(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT STDMETHODCALLTYPE ComFabricClient::EndNodeStateRemoved(
@@ -15132,7 +15131,7 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginRecoverPartitions(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT STDMETHODCALLTYPE ComFabricClient::EndRecoverPartitions(
@@ -15160,7 +15159,7 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginRecoverPartition(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT STDMETHODCALLTYPE ComFabricClient::EndRecoverPartition(
@@ -15188,7 +15187,7 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginRecoverServicePartitions(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT STDMETHODCALLTYPE ComFabricClient::EndRecoverServicePartitions(
@@ -15214,7 +15213,7 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginRecoverSystemPartitions(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT STDMETHODCALLTYPE ComFabricClient::EndRecoverSystemPartitions(
@@ -15242,7 +15241,7 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginResetPartitionLoad(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT STDMETHODCALLTYPE ComFabricClient::EndResetPartitionLoad(
@@ -15270,7 +15269,7 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginToggleVerboseServicePlacementHea
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT STDMETHODCALLTYPE ComFabricClient::EndToggleVerboseServicePlacementHealthReporting(
@@ -15306,7 +15305,7 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginDeactivateNode(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT STDMETHODCALLTYPE ComFabricClient::EndDeactivateNode(
@@ -15334,7 +15333,7 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginActivateNode(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT STDMETHODCALLTYPE ComFabricClient::EndActivateNode(
@@ -15367,7 +15366,7 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginProvisionFabric(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT STDMETHODCALLTYPE ComFabricClient::EndProvisionFabric(
@@ -15396,7 +15395,7 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginUpgradeFabric(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT STDMETHODCALLTYPE ComFabricClient::EndUpgradeFabric(
@@ -15422,7 +15421,7 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginGetFabricUpgradeProgress(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT STDMETHODCALLTYPE ComFabricClient::EndGetFabricUpgradeProgress(
@@ -15454,7 +15453,7 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginMoveNextFabricUpgradeDomain(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT STDMETHODCALLTYPE ComFabricClient::EndMoveNextFabricUpgradeDomain(
@@ -15482,7 +15481,7 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginMoveNextFabricUpgradeDomain2(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT STDMETHODCALLTYPE ComFabricClient::EndMoveNextFabricUpgradeDomain2(
@@ -15510,7 +15509,7 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginStartInfrastructureTask(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT STDMETHODCALLTYPE ComFabricClient::EndStartInfrastructureTask(
@@ -15541,7 +15540,7 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginFinishInfrastructureTask(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT STDMETHODCALLTYPE ComFabricClient::EndFinishInfrastructureTask(
@@ -15572,7 +15571,7 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginUnprovisionFabric(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT STDMETHODCALLTYPE ComFabricClient::EndUnprovisionFabric(
@@ -15599,7 +15598,7 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginGetClusterManifest(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT STDMETHODCALLTYPE ComFabricClient::EndGetClusterManifest(
@@ -15633,7 +15632,7 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginUpdateFabricUpgrade(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT STDMETHODCALLTYPE ComFabricClient::EndUpdateFabricUpgrade(
@@ -15678,7 +15677,7 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginGetClusterManifest2(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT STDMETHODCALLTYPE ComFabricClient::EndGetClusterManifest2(
@@ -15906,7 +15905,7 @@ HRESULT ComFabricClient::BeginGetClusterHealth2(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetClusterHealth2(
@@ -15935,7 +15934,7 @@ HRESULT ComFabricClient::BeginGetNodeHealth2(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetNodeHealth2(
@@ -15964,7 +15963,7 @@ HRESULT ComFabricClient::BeginGetApplicationHealth2(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetApplicationHealth2(
@@ -15993,7 +15992,7 @@ HRESULT ComFabricClient::BeginGetServiceHealth2(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetServiceHealth2(
@@ -16022,7 +16021,7 @@ HRESULT ComFabricClient::BeginGetPartitionHealth2(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetPartitionHealth2(
@@ -16051,7 +16050,7 @@ HRESULT ComFabricClient::BeginGetReplicaHealth2(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetReplicaHealth2(
@@ -16080,7 +16079,7 @@ HRESULT ComFabricClient::BeginGetDeployedApplicationHealth2(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetDeployedApplicationHealth2(
@@ -16109,7 +16108,7 @@ HRESULT ComFabricClient::BeginGetDeployedServicePackageHealth2(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetDeployedServicePackageHealth2(
@@ -16136,15 +16135,15 @@ HRESULT ComFabricClient::BeginGetClusterHealthChunk(
 
     auto operation = make_com<GetClusterHealthChunkOperation>(*this);
 
-    wstring errorMessage;
+    std::wstring errorMessage;
     HRESULT hr = operation->Initialize(
         queryDescription,
         timeoutMilliseconds,
         callback,
         errorMessage);
-    if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr, move(errorMessage)); }
+    if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr, std::move(errorMessage)); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetClusterHealthChunk(
@@ -16171,22 +16170,22 @@ HRESULT ComFabricClient::ReportHealth2(
     Common::ErrorCode error = healthReport.FromPublicApi(*publicHealthReport);
     if (!error.IsSuccess())
     {
-        return ComUtility::OnPublicApiReturn(move(error));
+        return ComUtility::OnPublicApiReturn(std::move(error));
     }
 
     HealthReportSendOptionsUPtr sendOptions;
     if (publicSendOptions != nullptr)
     {
-        sendOptions = make_unique<HealthReportSendOptions>();
+        sendOptions = std::make_unique<HealthReportSendOptions>();
         error = sendOptions->FromPublicApi(*publicSendOptions);
 
         if (!error.IsSuccess())
         {
-            return ComUtility::OnPublicApiReturn(move(error));
+            return ComUtility::OnPublicApiReturn(std::move(error));
         }
     }
 
-    return ComUtility::OnPublicApiReturn(healthClient_->ReportHealth(move(healthReport), move(sendOptions)));
+    return ComUtility::OnPublicApiReturn(healthClient_->ReportHealth(std::move(healthReport), std::move(sendOptions)));
 }
 
 //
@@ -16711,7 +16710,7 @@ HRESULT ComFabricClient::BeginCreateServiceGroup(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndCreateServiceGroup(
@@ -16747,7 +16746,7 @@ HRESULT ComFabricClient::BeginCreateServiceGroupFromTemplate(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndCreateServiceGroupFromTemplate(
@@ -16775,7 +16774,7 @@ HRESULT ComFabricClient::BeginCreateServiceGroupFromTemplate2(
     HRESULT hr = operation->Initialize(serviceGroupFromTemplateDesc, timeoutMilliseconds, callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndCreateServiceGroupFromTemplate2(
@@ -16804,7 +16803,7 @@ HRESULT ComFabricClient::BeginDeleteServiceGroup(
 
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndDeleteServiceGroup(
@@ -16833,7 +16832,7 @@ HRESULT ComFabricClient::BeginGetServiceGroupDescription(
 
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetServiceGroupDescription(
@@ -16870,7 +16869,7 @@ HRESULT ComFabricClient::BeginUpdateServiceGroup(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 
 }
 
@@ -16903,7 +16902,7 @@ HRESULT ComFabricClient::BeginCreateService(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndCreateService(
@@ -16940,7 +16939,7 @@ HRESULT ComFabricClient::BeginCreateServiceFromTemplate(
 
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndCreateServiceFromTemplate(
@@ -16968,7 +16967,7 @@ HRESULT ComFabricClient::BeginCreateServiceFromTemplate2(
     HRESULT hr = operation->Initialize(serviceFromTemplateDesc, timeoutMilliseconds, callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndCreateServiceFromTemplate2(
@@ -16994,19 +16993,19 @@ HRESULT ComFabricClient::BeginUpdateService(
 
     if (!error.IsSuccess())
     {
-        return ComUtility::OnPublicApiReturn(move(error));
+        return ComUtility::OnPublicApiReturn(std::move(error));
     }
 
     ComPointer<UpdateServiceOperation> operation = make_com<UpdateServiceOperation>(*this);
 
     HRESULT hr = operation->Initialize(
         serviceName,
-        move(updateDescription),
+        std::move(updateDescription),
         timeoutMilliseconds,
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndUpdateService(
@@ -17035,7 +17034,7 @@ HRESULT ComFabricClient::BeginDeleteService(
 
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndDeleteService(
@@ -17086,7 +17085,7 @@ HRESULT ComFabricClient::BeginGetServiceDescription(
 
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 
 }
 
@@ -17118,7 +17117,7 @@ HRESULT ComFabricClient::BeginGetCachedServiceDescription(
 
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 
 }
 
@@ -17161,12 +17160,12 @@ HRESULT ComFabricClient::BeginResolveServicePartition(
         name,
         partitionKeyType,
         partitionKey,
-        move(previous),
+        std::move(previous),
         timeoutMilliseconds,
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndResolveServicePartition(
@@ -17199,7 +17198,7 @@ HRESULT ComFabricClient::BeginGetServiceManifest(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetServiceManifest(
@@ -17330,15 +17329,15 @@ HRESULT ComFabricClient::BeginProvisionApplicationType2(
 
     ComPointer<ProvisionApplicationTypeOperation> operation = make_com<ProvisionApplicationTypeOperation>(*this);
 
-    wstring errorMessage;
+    std::wstring errorMessage;
     HRESULT hr = operation->Initialize(
         description,
         timeoutMilliseconds,
         callback,
         errorMessage);
-    if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr, move(errorMessage)); }
+    if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr, std::move(errorMessage)); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndProvisionApplicationType2(
@@ -17361,15 +17360,15 @@ HRESULT ComFabricClient::BeginProvisionApplicationType3(
 
     ComPointer<ProvisionApplicationTypeOperation> operation = make_com<ProvisionApplicationTypeOperation>(*this);
 
-    wstring errorMessage;
+    std::wstring errorMessage;
     HRESULT hr = operation->Initialize(
         description,
         timeoutMilliseconds,
         callback,
         errorMessage);
-    if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr, move(errorMessage)); }
+    if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr, std::move(errorMessage)); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndProvisionApplicationType3(
@@ -17428,7 +17427,7 @@ HRESULT ComFabricClient::BeginUnprovisionApplicationType2(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndUnprovisionApplicationType2(
@@ -17457,7 +17456,7 @@ HRESULT ComFabricClient::BeginUpdateApplicationUpgrade(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndUpdateApplicationUpgrade(
@@ -17502,7 +17501,7 @@ HRESULT ComFabricClient::CopyApplicationPackage(
         applicationPackagePathInImageStore,
         true);
 
-    return ComUtility::OnPublicApiReturn(move(error));
+    return ComUtility::OnPublicApiReturn(std::move(error));
 }
 
 HRESULT ComFabricClient::RemoveApplicationPackage(
@@ -17518,7 +17517,7 @@ HRESULT ComFabricClient::RemoveApplicationPackage(
         imageStoreConnectionString,
         applicationPackagePathInImageStore);
 
-    return ComUtility::OnPublicApiReturn(move(error));
+    return ComUtility::OnPublicApiReturn(std::move(error));
 }
 
 HRESULT ComFabricClient::BeginCreateApplication(
@@ -17544,7 +17543,7 @@ HRESULT ComFabricClient::BeginCreateApplication(
     {
         return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::InitializeAndComplete(
             error,
-            move(operation),
+            std::move(operation),
             callback,
             context));
     }
@@ -17555,7 +17554,7 @@ HRESULT ComFabricClient::BeginCreateApplication(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndCreateApplication(
@@ -17592,7 +17591,7 @@ HRESULT ComFabricClient::BeginUpdateApplication(
         return ComUtility::OnPublicApiReturn(hr);
     }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndUpdateApplication(
@@ -17623,7 +17622,7 @@ HRESULT ComFabricClient::BeginUpgradeApplication(
     {
         return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::InitializeAndComplete(
             error,
-            move(operation),
+            std::move(operation),
             callback,
             context));
     }
@@ -17634,7 +17633,7 @@ HRESULT ComFabricClient::BeginUpgradeApplication(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndUpgradeApplication(
@@ -17663,7 +17662,7 @@ HRESULT ComFabricClient::BeginDeleteApplication(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndDeleteApplication(
@@ -17711,7 +17710,7 @@ HRESULT ComFabricClient::BeginGetApplicationUpgradeProgress(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetApplicationUpgradeProgress(
@@ -17743,7 +17742,7 @@ HRESULT ComFabricClient::BeginMoveNextApplicationUpgradeDomain(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndMoveNextApplicationUpgradeDomain(
@@ -17773,7 +17772,7 @@ HRESULT ComFabricClient::BeginMoveNextApplicationUpgradeDomain2(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndMoveNextApplicationUpgradeDomain2(
@@ -17803,7 +17802,7 @@ HRESULT ComFabricClient::BeginGetApplicationManifest(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetApplicationManifest(
@@ -17833,7 +17832,7 @@ HRESULT ComFabricClient::BeginRunCommand(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndRunCommand(
@@ -17865,7 +17864,7 @@ HRESULT ComFabricClient::BeginInvokeInfrastructureCommand(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndInvokeInfrastructureCommand(
@@ -17897,7 +17896,7 @@ HRESULT ComFabricClient::BeginInvokeInfrastructureQuery(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndInvokeInfrastructureQuery(
@@ -17928,7 +17927,7 @@ HRESULT ComFabricClient::BeginReportStartTaskSuccess(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndReportStartTaskSuccess(
@@ -17958,7 +17957,7 @@ HRESULT ComFabricClient::BeginReportFinishTaskSuccess(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndReportFinishTaskSuccess(
@@ -17988,7 +17987,7 @@ HRESULT ComFabricClient::BeginReportTaskFailure(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndReportTaskFailure(
@@ -18011,15 +18010,15 @@ HRESULT ComFabricClient::BeginStartPartitionDataLoss(
     ComPointer<InvokeDataLossAsyncOperation> operation =
         make_com<InvokeDataLossAsyncOperation>(*this);
 
-    wstring errorMessage;
+    std::wstring errorMessage;
     HRESULT hr = operation->Initialize(
         invokeDataLossDescription,
         timeoutMilliseconds,
         callback,
         errorMessage);
-    if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr, move(errorMessage)); }
+    if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr, std::move(errorMessage)); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndStartPartitionDataLoss(
@@ -18046,7 +18045,7 @@ HRESULT ComFabricClient::BeginGetPartitionDataLossProgress(
         return ComUtility::OnPublicApiReturn(hr);
     }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetPartitionDataLossProgress(
@@ -18074,15 +18073,15 @@ HRESULT ComFabricClient::BeginStartPartitionQuorumLoss(
     ComPointer<InvokeQuorumLossAsyncOperation> operation =
         make_com<InvokeQuorumLossAsyncOperation>(*this);
 
-    wstring errorMessage;
+    std::wstring errorMessage;
     HRESULT hr = operation->Initialize(
         invokeQuorumLossDescription,
         timeoutMilliseconds,
         callback,
         errorMessage);
-    if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr, move(errorMessage)); }
+    if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr, std::move(errorMessage)); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndStartPartitionQuorumLoss(
@@ -18109,7 +18108,7 @@ HRESULT ComFabricClient::BeginGetPartitionQuorumLossProgress(
         return ComUtility::OnPublicApiReturn(hr);
     }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetPartitionQuorumLossProgress(
@@ -18134,15 +18133,15 @@ HRESULT ComFabricClient::BeginStartPartitionRestart(
     ComPointer<RestartPartitionAsyncOperation> operation =
         make_com<RestartPartitionAsyncOperation>(*this);
 
-    wstring errorMessage;
+    std::wstring errorMessage;
     HRESULT hr = operation->Initialize(
         restartPartitionDescription,
         timeoutMilliseconds,
         callback,
         errorMessage);
-    if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr, move(errorMessage)); }
+    if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr, std::move(errorMessage)); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndStartPartitionRestart(
@@ -18168,7 +18167,7 @@ HRESULT ComFabricClient::BeginGetPartitionRestartProgress(
         return ComUtility::OnPublicApiReturn(hr);
     }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetPartitionRestartProgress(
@@ -18196,7 +18195,7 @@ HRESULT ComFabricClient::BeginGetTestCommandStatusList(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetTestCommandStatusList(
@@ -18226,7 +18225,7 @@ HRESULT ComFabricClient::BeginCancelTestCommand(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndCancelTestCommand(
@@ -18263,7 +18262,7 @@ HRESULT ComFabricClient::BeginStartNodeTransition(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-        return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+        return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndStartNodeTransition(
@@ -18289,7 +18288,7 @@ HRESULT ComFabricClient::BeginGetNodeTransitionProgress(
         return ComUtility::OnPublicApiReturn(hr);
     }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetNodeTransitionProgress(
@@ -18321,15 +18320,15 @@ HRESULT ComFabricClient::BeginStartChaos(
     ComPointer<StartChaosAsyncOperation> operation =
     make_com<StartChaosAsyncOperation>(*this);
 
-    wstring errorMessage;
+    std::wstring errorMessage;
     HRESULT hr = operation->Initialize(
         startChaosDescription,
         timeoutMilliseconds,
         callback,
         errorMessage);
-    if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr, move(errorMessage)); }
+    if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr, std::move(errorMessage)); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndStartChaos(
@@ -18360,7 +18359,7 @@ HRESULT ComFabricClient::BeginStopChaos(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndStopChaos(
@@ -18386,15 +18385,15 @@ HRESULT ComFabricClient::BeginGetChaosReport(
 
     ComPointer<GetChaosReportAsyncOperation> operation = make_com<GetChaosReportAsyncOperation>(*this);
 
-    wstring errorMessage;
+    std::wstring errorMessage;
     HRESULT hr = operation->Initialize(
         getChaosReportDescription,
         timeoutMilliseconds,
         callback,
         errorMessage);
-    if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr, move(errorMessage)); }
+    if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr, std::move(errorMessage)); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetChaosReport(
@@ -18415,11 +18414,11 @@ HRESULT ComFabricClient::BeginGetChaos(
 
     ComPointer<GetChaosAsyncOperation> operation = make_com<GetChaosAsyncOperation>(*this);
 
-    wstring errorMessage;
+    std::wstring errorMessage;
     HRESULT hr = operation->Initialize(timeoutMilliseconds, callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetChaos(
@@ -18444,13 +18443,13 @@ HRESULT ComFabricClient::BeginGetChaosSchedule(
 
     ComPointer<GetChaosScheduleAsyncOperation> operation = make_com<GetChaosScheduleAsyncOperation>(*this);
 
-    wstring errorMessage;
+    std::wstring errorMessage;
     HRESULT hr = operation->Initialize(
         timeoutMilliseconds,
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetChaosSchedule(
@@ -18481,15 +18480,15 @@ HRESULT ComFabricClient::BeginSetChaosSchedule(
 
     ComPointer<SetChaosScheduleAsyncOperation> operation = make_com<SetChaosScheduleAsyncOperation>(*this);
 
-    wstring errorMessage;
+    std::wstring errorMessage;
     HRESULT hr = operation->Initialize(
         setChaosScheduleDescription,
         timeoutMilliseconds,
         callback,
         errorMessage);
-    if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr, move(errorMessage)); }
+    if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr, std::move(errorMessage)); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndSetChaosSchedule(
@@ -18518,15 +18517,15 @@ HRESULT ComFabricClient::BeginGetChaosEvents(
     ComPointer<GetChaosEventsAsyncOperation> operation =
         make_com<GetChaosEventsAsyncOperation>(*this);
 
-    wstring errorMessage;
+    std::wstring errorMessage;
     HRESULT hr = operation->Initialize(
         chaosEventsDescription,
         timeoutMilliseconds,
         callback,
         errorMessage);
-    if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr, move(errorMessage)); }
+    if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr, std::move(errorMessage)); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetChaosEvents(
@@ -18571,7 +18570,7 @@ HRESULT ComFabricClient::BeginRestartNode(
             callback);
         if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-        return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+        return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
     }
     default:
         return ComUtility::OnPublicApiReturn(E_NOTIMPL);
@@ -18610,7 +18609,7 @@ HRESULT ComFabricClient::BeginStartNode(
                 callback);
             if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-            return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+            return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
         }
         default:
             return ComUtility::OnPublicApiReturn(E_NOTIMPL);
@@ -18649,7 +18648,7 @@ HRESULT ComFabricClient::BeginStopNode(
                 callback);
             if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-            return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+            return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
         }
         default:
             return ComUtility::OnPublicApiReturn(E_NOTIMPL);
@@ -18687,7 +18686,7 @@ HRESULT ComFabricClient::BeginStopNodeInternal(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 
 }
 
@@ -18726,7 +18725,7 @@ HRESULT ComFabricClient::BeginRestartDeployedCodePackage(
                 callback);
             if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-            return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+            return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
         }
         default:
             return ComUtility::OnPublicApiReturn(E_NOTIMPL);
@@ -18765,7 +18764,7 @@ HRESULT ComFabricClient::BeginMovePrimary(
                 callback);
             if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-            return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+            return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
         }
         default:
             return ComUtility::OnPublicApiReturn(E_NOTIMPL);
@@ -18804,7 +18803,7 @@ HRESULT ComFabricClient::BeginMoveSecondary(
                 callback);
             if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-            return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+            return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
         }
         default:
             return ComUtility::OnPublicApiReturn(E_NOTIMPL);
@@ -18829,7 +18828,7 @@ HRESULT ComFabricClient::GetNthNamingPartitionId(
 
     Reliability::ConsistencyUnitId cuid;
     auto error = testClient_->GetNthNamingPartitionId(n, cuid);
-    if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(move(error)); }
+    if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(std::move(error)); }
 
     *partitionId = cuid.get_Guid().AsGUID();
     return ComUtility::OnPublicApiReturn(S_OK);
@@ -18853,7 +18852,7 @@ HRESULT ComFabricClient::BeginResolvePartition(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndResolvePartition(
@@ -18881,7 +18880,7 @@ HRESULT ComFabricClient::BeginResolveNameOwner(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndResolveNameOwner(
@@ -18902,7 +18901,7 @@ HRESULT ComFabricClient::NodeIdFromNameOwnerAddress(
 
     Federation::NodeId nodeId;
     auto error = testClient_->NodeIdFromNameOwnerAddress(address, nodeId);
-    if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(move(error)); }
+    if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(std::move(error)); }
 
     std::memcpy(federationNodeId, &nodeId, sizeof(nodeId));
     return ComUtility::OnPublicApiReturn(S_OK);
@@ -18919,7 +18918,7 @@ HRESULT ComFabricClient::NodeIdFromFMAddress(
 
     Federation::NodeId nodeId;
     auto error = testClient_->NodeIdFromFMAddress(address, nodeId);
-    if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(move(error)); }
+    if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(std::move(error)); }
 
     std::memcpy(federationNodeId, &nodeId, sizeof(nodeId));
     return ComUtility::OnPublicApiReturn(S_OK);
@@ -18933,9 +18932,9 @@ HRESULT ComFabricClient::GetCurrentGatewayAddress(
         return ComUtility::OnPublicApiReturn(E_POINTER);
     }
 
-    wstring address;
+    std::wstring address;
     auto error = testClient_->GetCurrentGatewayAddress(address);
-    if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(move(error)); }
+    if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(std::move(error)); }
 
     Common::ComPointer<IFabricStringResult> stringResult = make_com<ComStringResult, IFabricStringResult>(address);
     *gatewayAddress = stringResult.DetachNoRelease();
@@ -18962,7 +18961,7 @@ HRESULT ComFabricClient::BeginGetNodeList(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetNodeList(
@@ -18999,7 +18998,7 @@ HRESULT ComFabricClient::BeginGetNodeListInternal(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 
@@ -19030,7 +19029,7 @@ HRESULT ComFabricClient::BeginGetApplicationTypeList(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetApplicationTypeList(
@@ -19059,7 +19058,7 @@ HRESULT ComFabricClient::BeginGetServiceTypeList(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetServiceTypeList(
@@ -19088,7 +19087,7 @@ HRESULT ComFabricClient::BeginGetServiceGroupMemberTypeList(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetServiceGroupMemberTypeList(
@@ -19116,7 +19115,7 @@ HRESULT ComFabricClient::BeginGetApplicationList(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetApplicationList(
@@ -19151,7 +19150,7 @@ HRESULT ComFabricClient::BeginGetServiceList(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetServiceList(
@@ -19187,7 +19186,7 @@ HRESULT ComFabricClient::BeginGetServiceGroupMemberList(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetServiceGroupMemberList(
@@ -19215,7 +19214,7 @@ HRESULT ComFabricClient::BeginGetPartitionList(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetPartitionList(
@@ -19250,7 +19249,7 @@ HRESULT ComFabricClient::BeginGetReplicaList(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetReplicaList(
@@ -19286,7 +19285,7 @@ HRESULT ComFabricClient::BeginGetDeployedApplicationList(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetDeployedApplicationList(
@@ -19315,7 +19314,7 @@ HRESULT ComFabricClient::BeginGetDeployedServicePackageList(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetDeployedServicePackageList(
@@ -19344,7 +19343,7 @@ HRESULT ComFabricClient::BeginGetDeployedServiceTypeList(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetDeployedServiceTypeList(
@@ -19373,7 +19372,7 @@ HRESULT ComFabricClient::BeginGetDeployedCodePackageList(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetDeployedCodePackageList(
@@ -19402,7 +19401,7 @@ HRESULT ComFabricClient::BeginGetDeployedReplicaList(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetDeployedReplicaList(
@@ -19434,7 +19433,7 @@ HRESULT  ComFabricClient::BeginAddUnreliableTransportBehavior(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT  ComFabricClient::EndAddUnreliableTransportBehavior(
@@ -19458,7 +19457,7 @@ HRESULT  ComFabricClient::BeginRemoveUnreliableTransportBehavior(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT  ComFabricClient::EndRemoveUnreliableTransportBehavior(
@@ -19480,7 +19479,7 @@ HRESULT ComFabricClient::BeginGetTransportBehaviorList(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetTransportBehaviorList(
@@ -19507,7 +19506,7 @@ HRESULT  ComFabricClient::BeginAddUnreliableLeaseBehavior(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT  ComFabricClient::EndAddUnreliableLeaseBehavior(
@@ -19531,7 +19530,7 @@ HRESULT  ComFabricClient::BeginRemoveUnreliableLeaseBehavior(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT  ComFabricClient::EndRemoveUnreliableLeaseBehavior(
@@ -19614,7 +19613,7 @@ HRESULT  ComFabricClient::BeginRestartNodeInternal(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT  ComFabricClient::EndRestartNodeInternal(
@@ -19644,7 +19643,7 @@ HRESULT  ComFabricClient::BeginStartNodeInternal(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT  ComFabricClient::EndStartNodeInternal(
@@ -19678,7 +19677,7 @@ HRESULT ComFabricClient::CopyClusterPackage(
             clusterManifestPath,
             clusterManifestPathInImageStore,
             true);
-        if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(move(error)); }
+        if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(std::move(error)); }
     }
 
     if(codePackagePath != NULL)
@@ -19693,10 +19692,10 @@ HRESULT ComFabricClient::CopyClusterPackage(
             codePackagePath,
             codePackagePathInImageStore,
             true);
-        if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(move(error)); }
+        if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(std::move(error)); }
     }
 
-    return ComUtility::OnPublicApiReturn(move(error));
+    return ComUtility::OnPublicApiReturn(std::move(error));
 }
 
 HRESULT ComFabricClient::RemoveClusterPackage(
@@ -19715,7 +19714,7 @@ HRESULT ComFabricClient::RemoveClusterPackage(
         error = imageStoreClient_->Delete(
             imageStoreConnectionString,
             clusterManifestPathInImageStore);
-        if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(move(error)); }
+        if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(std::move(error)); }
     }
 
     if(codePackagePathInImageStore != NULL)
@@ -19723,10 +19722,10 @@ HRESULT ComFabricClient::RemoveClusterPackage(
         error = imageStoreClient_->Delete(
             imageStoreConnectionString,
             codePackagePathInImageStore);
-        if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(move(error)); }
+        if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(std::move(error)); }
     }
 
-    return ComUtility::OnPublicApiReturn(move(error));
+    return ComUtility::OnPublicApiReturn(std::move(error));
 }
 
 HRESULT ComFabricClient::BeginMovePrimary(
@@ -19747,7 +19746,7 @@ HRESULT ComFabricClient::BeginMovePrimary(
         timeoutMilliseconds,
         callback);
     if (FAILED(hr)){ return ComUtility::OnPublicApiReturn(hr); }
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndMovePrimary(/*[in]*/ IFabricAsyncOperationContext * context)
@@ -19771,7 +19770,7 @@ HRESULT ComFabricClient::BeginMoveSecondary(
         timeoutMilliseconds,
         callback);
     if (FAILED(hr)){ return ComUtility::OnPublicApiReturn(hr); }
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndMoveSecondary(/*[in]*/ IFabricAsyncOperationContext * context)
@@ -19824,7 +19823,7 @@ HRESULT  ComFabricClient::BeginRestartDeployedCodePackageInternal(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT  ComFabricClient::EndRestartDeployedCodePackageInternal(
@@ -19853,7 +19852,7 @@ HRESULT ComFabricClient::BeginGetDeployedReplicaDetail(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetDeployedReplicaDetail(
@@ -19883,7 +19882,7 @@ HRESULT ComFabricClient::BeginGetProvisionedFabricCodeVersionList(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetProvisionedFabricCodeVersionList(
@@ -19914,7 +19913,7 @@ HRESULT ComFabricClient::BeginGetProvisionedFabricConfigVersionList(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetProvisionedFabricConfigVersionList(
@@ -19936,7 +19935,7 @@ HRESULT ComFabricClient::BeginInternalQuery(
         return ComUtility::OnPublicApiReturn(E_POINTER);
     }
 
-    wstring queryNameString = queryName;
+    std::wstring queryNameString = queryName;
     QueryArgumentMap queryArgsMap;
 
     if (queryArgs && queryArgs->Count > 0)
@@ -19967,7 +19966,7 @@ HRESULT ComFabricClient::BeginInternalQuery(
 
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndInternalQuery(
@@ -20003,7 +20002,7 @@ HRESULT ComFabricClient::BeginCreateRepairTask(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndCreateRepairTask(
@@ -20032,7 +20031,7 @@ HRESULT ComFabricClient::BeginCancelRepairTask(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndCancelRepairTask(
@@ -20061,7 +20060,7 @@ HRESULT ComFabricClient::BeginForceApproveRepairTask(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndForceApproveRepairTask(
@@ -20090,7 +20089,7 @@ HRESULT ComFabricClient::BeginDeleteRepairTask(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndDeleteRepairTask(
@@ -20118,7 +20117,7 @@ HRESULT ComFabricClient::BeginUpdateRepairExecutionState(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndUpdateRepairExecutionState(
@@ -20148,7 +20147,7 @@ HRESULT ComFabricClient::BeginGetRepairTaskList(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetRepairTaskList(
@@ -20177,7 +20176,7 @@ HRESULT ComFabricClient::BeginUpdateRepairTaskHealthPolicy(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndUpdateRepairTaskHealthPolicy(
@@ -20248,7 +20247,7 @@ HRESULT ComFabricClient::BeginGetClusterLoadInformation(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetClusterLoadInformation(
@@ -20277,7 +20276,7 @@ HRESULT ComFabricClient::BeginGetPartitionLoadInformation(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetPartitionLoadInformation(
@@ -20308,7 +20307,7 @@ HRESULT ComFabricClient::BeginDeployServicePackageToNode(
         callback);
      if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-     return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+     return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndDeployServicePackageToNode(
@@ -20336,7 +20335,7 @@ HRESULT ComFabricClient::BeginGetNodeLoadInformation(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetNodeLoadInformation(
@@ -20365,7 +20364,7 @@ HRESULT ComFabricClient::BeginGetReplicaLoadInformation(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetReplicaLoadInformation(
@@ -20394,7 +20393,7 @@ HRESULT ComFabricClient::BeginGetUnplacedReplicaInformation(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetUnplacedReplicaInformation(
@@ -20425,7 +20424,7 @@ HRESULT ComFabricClient::BeginGetApplicationLoadInformation(
 
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetApplicationLoadInformation(
@@ -20452,7 +20451,7 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginUpgradeConfiguration(
 
     ComPointer<StartClusterConfigurationUpgradeAsyncOperation> operation = make_com<StartClusterConfigurationUpgradeAsyncOperation>(*this);
 
-    wstring errorMessage;
+    std::wstring errorMessage;
 
     HRESULT hr = operation->Initialize(
         description,
@@ -20461,10 +20460,10 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginUpgradeConfiguration(
         errorMessage);
     if (FAILED(hr))
     {
-        return ComUtility::OnPublicApiReturn(hr, move(errorMessage));
+        return ComUtility::OnPublicApiReturn(hr, std::move(errorMessage));
     }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT STDMETHODCALLTYPE ComFabricClient::EndUpgradeConfiguration(
@@ -20480,7 +20479,7 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginGetClusterConfigurationUpgradeSt
 {
     ComPointer<GetClusterConfigurationUpgradeStatusAsyncOperation> operation = make_com<GetClusterConfigurationUpgradeStatusAsyncOperation>(*this);
 
-    wstring errorMessage;
+    std::wstring errorMessage;
 
     HRESULT hr = operation->Initialize(
         timeoutMilliseconds,
@@ -20488,10 +20487,10 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginGetClusterConfigurationUpgradeSt
         errorMessage);
     if (FAILED(hr))
     {
-        return ComUtility::OnPublicApiReturn(hr, move(errorMessage));
+        return ComUtility::OnPublicApiReturn(hr, std::move(errorMessage));
     }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT STDMETHODCALLTYPE ComFabricClient::EndGetClusterConfigurationUpgradeStatus(
@@ -20523,7 +20522,7 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginGetClusterConfiguration(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT STDMETHODCALLTYPE ComFabricClient::EndGetClusterConfiguration(
@@ -20552,7 +20551,7 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginGetClusterConfiguration2(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT STDMETHODCALLTYPE ComFabricClient::EndGetClusterConfiguration2(
@@ -20579,7 +20578,7 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginGetUpgradeOrchestrationServiceSt
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT STDMETHODCALLTYPE ComFabricClient::EndGetUpgradeOrchestrationServiceState(
@@ -20611,7 +20610,7 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginSetUpgradeOrchestrationServiceSt
         return ComUtility::OnPublicApiReturn(hr);
     }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT STDMETHODCALLTYPE ComFabricClient::EndSetUpgradeOrchestrationServiceState(
@@ -20628,7 +20627,7 @@ HRESULT ComFabricClient::BeginGetUpgradesPendingApproval(
 {
     ComPointer<GetUpgradesPendingApprovalAsyncOperation> operation = make_com<GetUpgradesPendingApprovalAsyncOperation>(*this);
 
-    wstring errorMessage;
+    std::wstring errorMessage;
 
     HRESULT hr = operation->Initialize(
         timeoutMilliseconds,
@@ -20636,10 +20635,10 @@ HRESULT ComFabricClient::BeginGetUpgradesPendingApproval(
         errorMessage);
     if (FAILED(hr))
     {
-        return ComUtility::OnPublicApiReturn(hr, move(errorMessage));
+        return ComUtility::OnPublicApiReturn(hr, std::move(errorMessage));
     }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetUpgradesPendingApproval(
@@ -20660,7 +20659,7 @@ HRESULT ComFabricClient::BeginStartApprovedUpgrades(
 
     ComPointer<StartApprovedUpgradesAsyncOperation> operation = make_com<StartApprovedUpgradesAsyncOperation>(*this);
 
-    wstring errorMessage;
+    std::wstring errorMessage;
 
     HRESULT hr = operation->Initialize(
         timeoutMilliseconds,
@@ -20668,10 +20667,10 @@ HRESULT ComFabricClient::BeginStartApprovedUpgrades(
         errorMessage);
     if (FAILED(hr))
     {
-        return ComUtility::OnPublicApiReturn(hr, move(errorMessage));
+        return ComUtility::OnPublicApiReturn(hr, std::move(errorMessage));
     }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndStartApprovedUpgrades(
@@ -20698,7 +20697,7 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginGetSecrets(
 
     ComPointer<GetSecretsAsyncOperation> operation = make_com<GetSecretsAsyncOperation>(*this);
 
-    wstring errorMessage;
+    std::wstring errorMessage;
 
     HRESULT hr = operation->Initialize(
         secretReferences,
@@ -20708,10 +20707,10 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginGetSecrets(
         errorMessage);
     if (FAILED(hr)) 
     { 
-        return ComUtility::OnPublicApiReturn(hr, move(errorMessage)); 
+        return ComUtility::OnPublicApiReturn(hr, std::move(errorMessage));
     }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT STDMETHODCALLTYPE ComFabricClient::EndGetSecrets(
@@ -20734,7 +20733,7 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginSetSecrets(
 
     ComPointer<SetSecretsAsyncOperation> operation = make_com<SetSecretsAsyncOperation>(*this);
 
-    wstring errorMessage;
+    std::wstring errorMessage;
 
     HRESULT hr = operation->Initialize(
         secrets,
@@ -20743,10 +20742,10 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginSetSecrets(
         errorMessage);
     if (FAILED(hr))
     {
-        return ComUtility::OnPublicApiReturn(hr, move(errorMessage));
+        return ComUtility::OnPublicApiReturn(hr, std::move(errorMessage));
     }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT STDMETHODCALLTYPE ComFabricClient::EndSetSecrets(
@@ -20769,7 +20768,7 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginRemoveSecrets(
 
     ComPointer<RemoveSecretsAsyncOperation> operation = make_com<RemoveSecretsAsyncOperation>(*this);
 
-    wstring errorMessage;
+    std::wstring errorMessage;
 
     HRESULT hr = operation->Initialize(
         secretReferences,
@@ -20778,10 +20777,10 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginRemoveSecrets(
         errorMessage);
     if (FAILED(hr))
     {
-        return ComUtility::OnPublicApiReturn(hr, move(errorMessage));
+        return ComUtility::OnPublicApiReturn(hr, std::move(errorMessage));
     }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT STDMETHODCALLTYPE ComFabricClient::EndRemoveSecrets(
@@ -20804,7 +20803,7 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginGetSecretVersions(
 
     ComPointer<GetSecretVersionsAsyncOperation> operation = make_com<GetSecretVersionsAsyncOperation>(*this);
 
-    wstring errorMessage;
+    std::wstring errorMessage;
 
     HRESULT hr = operation->Initialize(
         secretReferences,
@@ -20813,10 +20812,10 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginGetSecretVersions(
         errorMessage);
     if (FAILED(hr))
     {
-        return ComUtility::OnPublicApiReturn(hr, move(errorMessage));
+        return ComUtility::OnPublicApiReturn(hr, std::move(errorMessage));
     }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT STDMETHODCALLTYPE ComFabricClient::EndGetSecretVersions(
@@ -20842,7 +20841,7 @@ HRESULT ComFabricClient::Upload(
         destinationRelativePath,
         shouldOverwrite == true);
 
-    return ComUtility::OnPublicApiReturn(move(error));
+    return ComUtility::OnPublicApiReturn(std::move(error));
 }
 
 HRESULT ComFabricClient::Delete(
@@ -20857,7 +20856,7 @@ HRESULT ComFabricClient::Delete(
         L"fabric:ImageStore",
         relativePath);
 
-    return ComUtility::OnPublicApiReturn(move(error));
+    return ComUtility::OnPublicApiReturn(std::move(error));
 }
 
 //
@@ -20885,7 +20884,7 @@ HRESULT ComFabricClient::BeginGetServiceName(
 
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetServiceName(
@@ -20916,7 +20915,7 @@ HRESULT ComFabricClient::BeginGetApplicationName(
 
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetApplicationName(
@@ -20948,7 +20947,7 @@ HRESULT ComFabricClient::BeginGetApplicationTypePagedList(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetApplicationTypePagedList(
@@ -20986,7 +20985,7 @@ HRESULT STDMETHODCALLTYPE ComFabricClient::BeginCreateComposeDeployment(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndCreateComposeDeployment(
@@ -21013,7 +21012,7 @@ HRESULT ComFabricClient::BeginGetComposeDeploymentStatusList(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetComposeDeploymentStatusList(
@@ -21045,7 +21044,7 @@ HRESULT ComFabricClient::BeginDeleteComposeDeployment(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndDeleteComposeDeployment(
@@ -21076,7 +21075,7 @@ HRESULT ComFabricClient::BeginUpgradeComposeDeployment(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndUpgradeComposeDeployment(
@@ -21104,7 +21103,7 @@ HRESULT ComFabricClient::BeginGetComposeDeploymentUpgradeProgress(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetComposeDeploymentUpgradeProgress(
@@ -21138,7 +21137,7 @@ HRESULT ComFabricClient::BeginRollbackComposeDeployment(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndRollbackComposeDeployment(
@@ -21171,7 +21170,7 @@ HRESULT ComFabricClient::BeginGetDeployedApplicationPagedList(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetDeployedApplicationPagedList(
@@ -21206,12 +21205,12 @@ HRESULT ComFabricClient::BeginCreateNetwork(
     {
         return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::InitializeAndComplete(
             error,
-            move(operation),
+            std::move(operation),
             callback,
             context));
     }
 
-    wstring networkNameWstring;
+    std::wstring networkNameWstring;
     HRESULT hr = StringUtility::LpcwstrToWstring(
         networkName,
         false, // dont accept null
@@ -21225,7 +21224,7 @@ HRESULT ComFabricClient::BeginCreateNetwork(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndCreateNetwork(
@@ -21254,7 +21253,7 @@ HRESULT ComFabricClient::BeginDeleteNetwork(
     {
         return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::InitializeAndComplete(
             error,
-            move(operation),
+            std::move(operation),
             callback,
             context));
     }
@@ -21265,7 +21264,7 @@ HRESULT ComFabricClient::BeginDeleteNetwork(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 
 }
 
@@ -21296,7 +21295,7 @@ HRESULT ComFabricClient::BeginGetNetworkList(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetNetworkList(
@@ -21326,7 +21325,7 @@ HRESULT ComFabricClient::BeginGetNetworkApplicationList(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetNetworkApplicationList(
@@ -21356,7 +21355,7 @@ HRESULT ComFabricClient::BeginGetNetworkNodeList(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetNetworkNodeList(
@@ -21386,7 +21385,7 @@ HRESULT ComFabricClient::BeginGetApplicationNetworkList(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetApplicationNetworkList(
@@ -21416,7 +21415,7 @@ HRESULT ComFabricClient::BeginGetDeployedNetworkList(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetDeployedNetworkList(
@@ -21446,7 +21445,7 @@ HRESULT ComFabricClient::BeginGetDeployedNetworkCodePackageList(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComFabricClient::EndGetDeployedNetworkCodePackageList(

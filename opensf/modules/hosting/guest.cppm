@@ -15,6 +15,7 @@ module;
 namespace Hosting2 { class ServicePackageInstanceIdentifier; }
 
 export module opensf.hosting.guest;
+import std;
 
 using ::IFabricStatefulServiceFactory;
 using ::IFabricStatefulServiceReplica;

@@ -13,7 +13,6 @@ import opensf.common.tracing;
 using namespace Common;
 using namespace Data::Utilities;
 using namespace ktl;
-using namespace std;
 using namespace Store;
 
 GlobalWString TSComponent::TypeKeyDelimiter = make_global<std::wstring>(L"+");
@@ -120,16 +119,16 @@ ErrorCode TSComponent::FromNtStatus(StringLiteral const & tag, Common::SfStatus 
 
 void TSComponent::SplitKey(
     KString::SPtr const & kString,
-    /* [out] */ wstring & type,
-    /* [out] */ wstring & key)
+    /* [out] */ std::wstring & type,
+    /* [out] */ std::wstring & key)
 {
-    wstring input = this->ToWString(kString);
+    std::wstring input = this->ToWString(kString);
     StringUtility::SplitOnce(input, type, key, *TypeKeyDelimiter);
 }
 
 ErrorCode TSComponent::CreateKey(
-    wstring const & type,
-    wstring const & key,
+    std::wstring const & type,
+    std::wstring const & key,
     /* [in] */ KAllocator & allocator,
     /* [out] */ KString::SPtr & result)
 {
@@ -148,22 +147,22 @@ ErrorCode TSComponent::CreateKey(
 
 std::wstring TSComponent::ToWString(KString::SPtr const & kString)
 {
-    return wstring(static_cast<wchar_t *>(*kString), kString->Length());
+    return std::wstring(static_cast<wchar_t *>(*kString), kString->Length());
 }
 
 std::wstring TSComponent::ToWString(KUri const & kUri)
 {
-    return wstring(static_cast<wchar_t *>(kUri.Get(KUri::UriFieldType::eRaw)));
+    return std::wstring(static_cast<wchar_t *>(kUri.Get(KUri::UriFieldType::eRaw)));
 }
 
 std::vector<::byte> TSComponent::ToByteVector(KBuffer::SPtr const & kBuffer)
 {
     auto data = static_cast<::byte *>(kBuffer->GetBuffer());
 
-    vector<::byte> result;
+    std::vector<::byte> result;
     result.assign(data, data + kBuffer->QuerySize());
 
-    return move(result);
+    return std::move(result);
 }
 
 ErrorCode TSComponent::FromException(StringLiteral const & tag, ktl::Exception const & ex) const

@@ -9,7 +9,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Store;
 
@@ -42,7 +41,7 @@ ErrorCode KeyValueStoreEnumeratorBase::OnMoveNextBase()
         return error;
     }
 
-    wstring currentKey;
+    std::wstring currentKey;
     error = replicatedStoreEnumeration_->CurrentKey(currentKey);
     if (!error.IsSuccess()) { return error; }
 

@@ -12,7 +12,6 @@ import opensf.common.formatting;
 import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -44,19 +43,19 @@ RemoteReplicatorStatus::RemoteReplicatorStatus(
     , isInBuild_(isInBuild)
     , lastReceivedCopySeqNumber_(lastReceivedCopySeqNumber)
     , lastAppliedCopySeqNumber_(lastAppliedCopySeqNumber)
-    , remoteReplicatorAckStatus_(move(remoteReplicatorAcknowledgementStatus))
+    , remoteReplicatorAckStatus_(std::move(remoteReplicatorAcknowledgementStatus))
 {
 }
 
 RemoteReplicatorStatus::RemoteReplicatorStatus(RemoteReplicatorStatus && other)
     : replicaId_(other.replicaId_)
-    , lastAckProcessedTime_(move(other.lastAckProcessedTime_))
+    , lastAckProcessedTime_(std::move(other.lastAckProcessedTime_))
     , lastReceivedReplicationSeqNumber_(other.lastReceivedReplicationSeqNumber_)
     , lastAppliedReplicationSeqNumber_(other.lastAppliedReplicationSeqNumber_)
     , isInBuild_(other.isInBuild_)
     , lastReceivedCopySeqNumber_(other.lastReceivedCopySeqNumber_)
     , lastAppliedCopySeqNumber_(other.lastAppliedCopySeqNumber_)
-    , remoteReplicatorAckStatus_(move(other.remoteReplicatorAckStatus_))
+    , remoteReplicatorAckStatus_(std::move(other.remoteReplicatorAckStatus_))
 {
 }
 
@@ -65,13 +64,13 @@ RemoteReplicatorStatus & RemoteReplicatorStatus::operator=(RemoteReplicatorStatu
     if (this != &other)
     {
         this->replicaId_ = other.replicaId_;
-        this->lastAckProcessedTime_ = move(other.lastAckProcessedTime_);
+        this->lastAckProcessedTime_ = std::move(other.lastAckProcessedTime_);
         this->lastReceivedReplicationSeqNumber_ = other.lastReceivedReplicationSeqNumber_;
         this->lastAppliedReplicationSeqNumber_ = other.lastAppliedReplicationSeqNumber_;
         this->isInBuild_ = other.isInBuild_;
         this->lastReceivedCopySeqNumber_ = other.lastReceivedCopySeqNumber_;
         this->lastAppliedCopySeqNumber_ = other.lastAppliedCopySeqNumber_;
-        this->remoteReplicatorAckStatus_ = move(other.remoteReplicatorAckStatus_);
+        this->remoteReplicatorAckStatus_ = std::move(other.remoteReplicatorAckStatus_);
     }
 
     return *this;

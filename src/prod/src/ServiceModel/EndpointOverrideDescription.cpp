@@ -10,7 +10,6 @@ import opensf.common.strings;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -38,13 +37,13 @@ EndpointOverrideDescription::EndpointOverrideDescription(
 }
 
 EndpointOverrideDescription::EndpointOverrideDescription(EndpointOverrideDescription && other) 
-    : Name(move(other.Name)),
-    Protocol(move(other.Protocol)),
-    Type(move(other.Type)),
-    Port(move(other.Port)),
+    : Name(std::move(other.Name)),
+    Protocol(std::move(other.Protocol)),
+    Type(std::move(other.Type)),
+    Port(std::move(other.Port)),
     ExplicitPortSpecified(other.ExplicitPortSpecified),
-    UriScheme(move(other.UriScheme)),
-    PathSuffix(move(other.PathSuffix))
+    UriScheme(std::move(other.UriScheme)),
+    PathSuffix(std::move(other.PathSuffix))
 {
 }
 
@@ -68,13 +67,13 @@ EndpointOverrideDescription & EndpointOverrideDescription::operator = (EndpointO
 {
     if (this != &other)
     {
-        this->Name = move(other.Name);
-        this->Protocol = move(other.Protocol);
-        this->Type = move(other.Type);
-        this->Port = move(other.Port);
+        this->Name = std::move(other.Name);
+        this->Protocol = std::move(other.Protocol);
+        this->Type = std::move(other.Type);
+        this->Port = std::move(other.Port);
         this->ExplicitPortSpecified = other.ExplicitPortSpecified;
-        this->UriScheme = move(other.UriScheme);
-        this->PathSuffix = move(other.PathSuffix);
+        this->UriScheme = std::move(other.UriScheme);
+        this->PathSuffix = std::move(other.PathSuffix);
     }
 
     return *this;

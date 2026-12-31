@@ -24,7 +24,6 @@ import opensf.common.tracing;
 using namespace Transport;
 using namespace Common;
 using namespace AccessControl;
-using namespace std;
 
 static const StringLiteral TraceType("SecurityContextSsl");
 static const Global<ThumbprintSet> emptyThumbprintSet = make_global<ThumbprintSet>();
@@ -32,7 +31,7 @@ static const Global<ThumbprintSet> emptyThumbprintSet = make_global<ThumbprintSe
 SecurityContextSsl::SecurityContextSsl(
     IConnectionSPtr const & connection,
     TransportSecuritySPtr const & transportSecurity,
-    wstring const & targetName,
+    std::wstring const & targetName,
     ListenInstance localListenInstance)
     : SecurityContext(connection, transportSecurity, targetName, localListenInstance)
 {
@@ -85,7 +84,7 @@ SecurityStatus SecurityContextSsl::CheckClientAuthHeader(MessageUPtr const & inp
 MessageUPtr SecurityContextSsl::CreateClaimsTokenErrorMessage(ErrorCode const & error)
 {
     ConnectionAuthMessage mb(error.Message);
-    MessageUPtr message = make_unique<Message>(mb);
+    MessageUPtr message = std::make_unique<Message>(mb);
     message->Headers.Add(MessageIdHeader());
     message->Headers.Add(ActorHeader(Actor::TransportSendTarget));
     message->Headers.Add(ActionHeader(*Constants::ClaimsTokenError));
@@ -200,7 +199,7 @@ SecurityStatus SecurityContextSsl::OnNegotiateSecurityContext(
         return status;
     }
 
-    vector<::byte> input = GetMergedMessageBody(inputMessage);
+    std::vector<::byte> input = GetMergedMessageBody(inputMessage);
 
     bool shouldAddClientAuthHeader = false;
     if (!inbound_)
@@ -392,7 +391,7 @@ SecurityStatus SecurityContextSsl::ProcessClaimsMessage(MessageUPtr & message)
 
 #ifdef PLATFORM_UNIX
 
-ErrorCode SecurityContextSsl::Encrypt(void const* buffer, size_t len)
+ErrorCode SecurityContextSsl::Encrypt(void const* buffer, std::size_t len)
 {
     auto retval = SSL_write(ssl_.get(), buffer, len);
     ErrorCode error;
@@ -419,12 +418,12 @@ SecurityStatus SecurityContextSsl::DecodeMessage(MessageUPtr & message)
 SecurityStatus SecurityContextSsl::DecodeMessage(bique<::byte> & receiveQueue, bique<::byte> & decrypted)
 {
     // prepare data for decryption
-    size_t totalBufferUsed = receiveQueue.end() - receiveQueue.begin();
+    std::size_t totalBufferUsed = receiveQueue.end() - receiveQueue.begin();
     auto iter = receiveQueue.begin();
     auto endIter = receiveQueue.end();
     while (iter < endIter)
     {
-        size_t chunkSize = (iter + iter.fragment_size() <= endIter)? iter.fragment_size() : (endIter - iter);
+        std::size_t chunkSize = (iter + iter.fragment_size() <= endIter)? iter.fragment_size() : (endIter - iter);
         AddDataToDecrypt(&(*iter), chunkSize); 
         iter += chunkSize;
     }
@@ -446,7 +445,7 @@ SecurityStatus SecurityContextSsl::DecodeMessage(bique<::byte> & receiveQueue, b
     auto decryptIter = decrypted.end();
     auto decryptLimit = decrypted.uninitialized_end();
     Invariant(decryptIter < decryptLimit);
-    size_t decryptedTotal = 0; 
+    std::size_t decryptedTotal = 0;
     SecurityStatus status = SEC_E_OK;
 
     for(;;)
@@ -482,7 +481,7 @@ SecurityStatus SecurityContextSsl::DecodeMessage(bique<::byte> & receiveQueue, b
     return status;
 }
 
-void SecurityContextSsl::AddDataToDecrypt(void const* buffer, size_t len)
+void SecurityContextSsl::AddDataToDecrypt(void const* buffer, std::size_t len)
 {
     //LINUXTODO do we need to clean up inBio_ or SSL_read will clean up?
     auto written = BIO_write(inBio_, buffer, len);
@@ -496,7 +495,7 @@ void SecurityContextSsl::AddDataToDecrypt(void const* buffer, size_t len)
     WriteNoise(TraceType, id_, "AddDataToDecrypt: written = {0}, BIO_ctrl_pending = {1}", written, BIO_ctrl_pending(inBio_));
 }
 
-constexpr size_t SecurityContextSsl::DecryptedPendingMax()
+constexpr std::size_t SecurityContextSsl::DecryptedPendingMax()
 {
     //LINUXTODO, can we avoid hardcoding this?
     return 16*1024; // TLS record size max 
@@ -533,7 +532,7 @@ SecurityStatus SecurityContextSsl::Decrypt(void* buffer, /* [in][out] */ std::in
 
 void SecurityContextSsl::OnInitialize()
 {
-    vector<SecurityCredentialsSPtr> dummy;
+    std::vector<SecurityCredentialsSPtr> dummy;
     transportSecurity_->GetCredentials(credentials_, dummy);
     contextExpiration_ = credentials_.front()->Expiration();
 
@@ -873,7 +872,7 @@ SecurityStatus SecurityContextSsl::DecodeMessage(bique<::byte> & receiveQueue, b
     auto iter = receiveQueue.begin();
     auto endIter = receiveQueue.end();
     auto cipherTextLength = endIter - iter;
-    if (cipherTextLength > numeric_limits<unsigned int>::max())
+    if (cipherTextLength > std::numeric_limits<unsigned int>::max())
     {
         WriteError(TraceType, id_, "ciphertext too long: {0}", cipherTextLength);
         return STATUS_UNSUCCESSFUL;
@@ -1001,7 +1000,7 @@ SecurityStatus SecurityContextSsl::DecodeMessage(bique<::byte> & receiveQueue, b
     SecurityStatus status = SEC_E_OK;
 
     auto cipherTextLength = endIter - iter;
-    if (cipherTextLength > numeric_limits<unsigned int>::max())
+    if (cipherTextLength > std::numeric_limits<unsigned int>::max())
     {
         WriteError(TraceType, id_, "ciphertext too long: {0}", cipherTextLength);
         return STATUS_UNSUCCESSFUL;
@@ -1134,7 +1133,7 @@ SecurityStatus SecurityContextSsl::AuthorizeRemoteEnd()
 }
 
 void SecurityContextSsl::TraceCertificate(
-    wstring const & id,
+    std::wstring const & id,
     PCCERT_CONTEXT certContext,
     Thumbprint const & issuerCertThumbprint)
 {
@@ -1186,7 +1185,7 @@ void SecurityContextSsl::TraceCertificate(
 
 _Use_decl_annotations_
 SecurityStatus SecurityContextSsl::GetCertChainContext(
-    wstring const & id,
+    std::wstring const & id,
     PCCERT_CONTEXT certContext,
     LPSTR usage,
     DWORD certChainFlags,
@@ -1267,11 +1266,11 @@ SecurityStatus SecurityContextSsl::GetCertChainContext(
     {
         Invariant(issuerCertThumbprint);
 
-        size_t issuerCertIndex = 0;
+        std::size_t issuerCertIndex = 0;
         if (CryptoUtility::GetCertificateIssuerChainIndex(certChainContext.get(), issuerCertIndex))
         {
             auto cContext = certChainContext->rgpChain[0]->rgpElement[issuerCertIndex]->pCertContext;
-            *issuerPubKey = make_shared<X509PubKey>(cContext);
+            *issuerPubKey = std::make_shared<X509PubKey>(cContext);
             Thumbprint::SPtr thumbprint;
             auto error = Thumbprint::Create(cContext, thumbprint);
             if (!error.IsSuccess())
@@ -1284,7 +1283,7 @@ SecurityStatus SecurityContextSsl::GetCertChainContext(
         }
         else
         {
-            *issuerCertThumbprint = make_shared<Thumbprint>(); // default constructed Thumbprint will not match any real thumbprint value
+            *issuerCertThumbprint = std::make_shared<Thumbprint>(); // default constructed Thumbprint will not match any real thumbprint value
         }
     }
 
@@ -1292,7 +1291,7 @@ SecurityStatus SecurityContextSsl::GetCertChainContext(
 }
 
 SecurityStatus SecurityContextSsl::TryMatchCertThumbprint(
-    wstring const & id,
+    std::wstring const & id,
     PCCERT_CONTEXT certContext,
     Thumbprint const & incoming,
     SecurityStatus certChainErrorStatus,
@@ -1322,7 +1321,7 @@ SecurityStatus SecurityContextSsl::TryMatchCertThumbprint(
 }
 
 _Use_decl_annotations_ SecurityStatus SecurityContextSsl::VerifyAsServerAuthCert(
-    wstring const & id,
+    std::wstring const & id,
     PCCERT_CONTEXT certContext,
     PCCERT_CHAIN_CONTEXT certChainContext,
     Common::Thumbprint const & certThumbprint,
@@ -1332,7 +1331,7 @@ _Use_decl_annotations_ SecurityStatus SecurityContextSsl::VerifyAsServerAuthCert
     DWORD certChainFlags,
     bool shouldIgnoreCrlOffline,
     bool onlyCrlOfflineEncountered,
-    wstring * nameMatched)
+    std::wstring * nameMatched)
 {
     CERT_CHAIN_POLICY_STATUS policyStatus = { 0 };
     policyStatus.cbSize = sizeof(policyStatus);
@@ -1454,7 +1453,7 @@ SecurityStatus SecurityContextSsl::Test_VerifyCertificate(PCCERT_CONTEXT certCon
 
 _Use_decl_annotations_
 SecurityStatus SecurityContextSsl::VerifyCertificate(
-    wstring const & id,
+    std::wstring const & id,
     const PCCERT_CONTEXT certContext,
     DWORD inputCertChainFlags,
     bool shouldIgnoreCrlOffline,
@@ -1462,7 +1461,7 @@ SecurityStatus SecurityContextSsl::VerifyCertificate(
     ThumbprintSet const & certThumbprintsToMatch,
     SecurityConfig::X509NameMap const & x509NamesToMatch,
     bool traceCert,
-    wstring * commonNameMatched)
+    std::wstring * commonNameMatched)
 {
     Thumbprint certThumbprint;
     auto error = certThumbprint.Initialize(certContext);
@@ -1546,7 +1545,7 @@ SecurityStatus SecurityContextSsl::VerifyCertificate(
             return certChainStatus;
         }
 
-        wstring clientAuthCertCN;
+        std::wstring clientAuthCertCN;
         error = CryptoUtility::GetCertificateCommonName(certContext, clientAuthCertCN);
         if (!error.IsSuccess())
         {
@@ -1654,7 +1653,7 @@ SecurityStatus SecurityContextSsl::VerifyCertificate(
 }
 
 SecurityStatus SecurityContextSsl::VerifySslCertChain(
-    wstring const & id,
+    std::wstring const & id,
     PCCERT_CHAIN_CONTEXT certChainContext,
     DWORD authType,
     DWORD certChainFlags,
@@ -1725,20 +1724,20 @@ SecurityStatus SecurityContextSsl::VerifySslCertChain(
 }
 
 _Use_decl_annotations_
-bool SecurityContextSsl::IsClientAuthenticationCertificate(wstring const & id, PCCERT_CONTEXT certContext)
+bool SecurityContextSsl::IsClientAuthenticationCertificate(std::wstring const & id, PCCERT_CONTEXT certContext)
 {
     return CertCheckEnhancedKeyUsage(id, certContext, szOID_PKIX_KP_CLIENT_AUTH);
 }
 
 _Use_decl_annotations_
-bool SecurityContextSsl::IsServerAuthenticationCertificate(wstring const & id, PCCERT_CONTEXT certContext)
+bool SecurityContextSsl::IsServerAuthenticationCertificate(std::wstring const & id, PCCERT_CONTEXT certContext)
 {
     return CertCheckEnhancedKeyUsage(id, certContext, szOID_PKIX_KP_SERVER_AUTH);
 }
 
 _Use_decl_annotations_
 bool SecurityContextSsl::CertCheckEnhancedKeyUsage(
-    wstring const & id,
+    std::wstring const & id,
     PCCERT_CONTEXT certContext,
     LPCSTR usageIdentifier)
 {
@@ -2139,7 +2138,7 @@ SecurityStatus SecurityContextSsl::EncodeMessage(MessageUPtr & message)
             return status;
         }
 
-        vector<const_buffer> bufferList;
+        std::vector<const_buffer> bufferList;
         bufferList.push_back(const_buffer(bodyData, outputSize));
 
         auto secureMessage = std::unique_ptr<Message>(new Message(bufferList, SecurityContext::FreeByteBuffer, bodyData));
@@ -2192,7 +2191,7 @@ SecurityStatus SecurityContextSsl::SspiDecrypt(_Inout_ byte* input, ULONG inputL
 }
 
 _Use_decl_annotations_
-SecurityStatus SecurityContextSsl::DecryptMessageHeaders(vector<::byte> & input, ByteBique & output)
+SecurityStatus SecurityContextSsl::DecryptMessageHeaders(std::vector<::byte> & input, ByteBique & output)
 {
     if (input.empty())
     {
@@ -2241,7 +2240,7 @@ SecurityStatus SecurityContextSsl::DecryptMessageHeaders(vector<::byte> & input,
 _Use_decl_annotations_
 SecurityStatus SecurityContextSsl::DecryptMessageBody(MessageUPtr & message)
 {
-    const size_t encryptedBodySize = message->SerializedBodySize();
+    const std::size_t encryptedBodySize = message->SerializedBodySize();
     if (encryptedBodySize == 0)
     {
         return SEC_E_OK;
@@ -2252,7 +2251,7 @@ SecurityStatus SecurityContextSsl::DecryptMessageBody(MessageUPtr & message)
     // Extra: decrypted record may occupy two buffers when SSL record span across two adjacent receive chunks
     const ULONG sslRecordSize = (ULONG)decryptionInputMergeBuffer_.size();
     const ULONG receiveChunkSize = (ULONG)TransportConfig::GetConfig().SslReceiveChunkSize;
-    size_t decrypedBufferCountMax = 
+    std::size_t decrypedBufferCountMax =
         (encryptedBodySize +  sslRecordSize - 1) / sslRecordSize /* SSL record count */ +
         (encryptedBodySize + receiveChunkSize - 1) / receiveChunkSize + 1 /* Split SSL record count */;
 
@@ -2384,7 +2383,7 @@ SecurityStatus SecurityContextSsl::DecryptMessageBody(MessageUPtr & message)
 
     if (status == SEC_E_OK)
     {
-        message->UpdateBodyBufferList(move(decryptedBuffers));
+        message->UpdateBodyBufferList(std::move(decryptedBuffers));
     }
 
     return status;

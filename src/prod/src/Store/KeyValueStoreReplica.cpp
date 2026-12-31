@@ -44,7 +44,6 @@ namespace Store
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 using namespace Reliability::ReplicationComponent;
@@ -179,7 +178,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ wstring & serviceLocation)
+    static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ std::wstring & serviceLocation)
     {
         auto casted = AsyncOperation::End<ChangeRoleAsyncOperation>(operation);
 
@@ -230,7 +229,7 @@ private:
 
     KeyValueStoreReplica & owner_;
     FABRIC_REPLICA_ROLE newRole_;
-    wstring serviceLocation_;
+    std::wstring serviceLocation_;
 };
 
 class KeyValueStoreReplica::CloseAsyncOperation : public AsyncOperation
@@ -316,7 +315,7 @@ KeyValueStoreReplica::KeyValueStoreReplica(
 
     ComponentRoot::SetTraceId(this->TraceId);
 
-    deadlockDetector_ = make_shared<DeadlockDetector>(*this);
+    deadlockDetector_ = std::make_shared<DeadlockDetector>(*this);
 }
 
 KeyValueStoreReplica::~KeyValueStoreReplica()
@@ -374,15 +373,15 @@ ErrorCode KeyValueStoreReplica::CreateForPublicStack_V1(
     IStoreEventHandlerPtr const & storeEventHandler,
     ISecondaryEventHandlerPtr const & secondaryEventHandler,
     IClientFactoryPtr const & clientFactory,
-    wstring const & serviceName,
+    std::wstring const & serviceName,
     /* [out] */ IKeyValueStoreReplicaPtr & kvs)
 {
-    auto kvsImpl = make_shared<KeyValueStoreReplica>(
+    auto kvsImpl = std::make_shared<KeyValueStoreReplica>(
         partitionId,
         replicaId);
 
     auto error = kvsImpl->InitializeReplicatedStore_V1(
-        move(replicatorSettings),
+        std::move(replicatorSettings),
         replicatedStoreSettings,
         eseSettings,
         storeEventHandler,
@@ -410,13 +409,13 @@ ErrorCode KeyValueStoreReplica::CreateForPublicStack_V2(
     Api::ISecondaryEventHandlerPtr const & secondaryEventHandler,
     /* [out] */ Api::IKeyValueStoreReplicaPtr & kvs)
 {
-    auto kvsImpl = make_shared<KeyValueStoreReplica>(
+    auto kvsImpl = std::make_shared<KeyValueStoreReplica>(
         partitionId,
         replicaId);
 
     auto error = kvsImpl->InitializeReplicatedStore_V2(
-        move(replicatorSettings),
-        move(storeSettings),
+        std::move(replicatorSettings),
+        std::move(storeSettings),
         storeEventHandler,
         secondaryEventHandler);
 
@@ -432,9 +431,9 @@ ErrorCode KeyValueStoreReplica::CreateForPublicStack_V2(
 
 ErrorCode KeyValueStoreReplica::InitializeForSystemServices(
     bool enableTStore,
-    wstring const & workingDirectory,
-    wstring const & databaseDirectory,
-    wstring const & sharedLogFileName,
+    std::wstring const & workingDirectory,
+    std::wstring const & databaseDirectory,
+    std::wstring const & sharedLogFileName,
     TxnReplicator::SLConfigBase const & sharedLogConfig,
     Guid const & sharedLogGuid,
     ReplicatorSettingsUPtr && replicatorSettings,
@@ -442,7 +441,7 @@ ErrorCode KeyValueStoreReplica::InitializeForSystemServices(
     EseLocalStoreSettings const & eseSettings,
     IClientFactoryPtr const & clientFactory,
     NamingUri const & serviceName,
-    vector<::byte> const & initData,
+    std::vector<::byte> const & initData,
     bool allowRepairUpToQuorum)
 {
     if (sharedLogGuid == Guid::Empty())
@@ -506,17 +505,17 @@ ErrorCode KeyValueStoreReplica::InitializeForSystemServices(
             return error; 
         }
 
-        replicatedStoreSettings_V2_ = make_unique<TSReplicatedStoreSettings>(
+        replicatedStoreSettings_V2_ = std::make_unique<TSReplicatedStoreSettings>(
             Path::Combine(workingDirectory, databaseDirectory),
-            move(sharedLogSettings),
+            std::move(sharedLogSettings),
             notificationMode);
     }
 
     if (isTStoreEnabled)
     {
         auto error = this->InitializeReplicatedStore_V2(
-            move(replicatorSettings),
-            make_unique<TSReplicatedStoreSettings>(*replicatedStoreSettings_V2_),
+            std::move(replicatorSettings),
+            std::make_unique<TSReplicatedStoreSettings>(*replicatedStoreSettings_V2_),
             storeEventHandler,
             secondaryEventHandler);
 
@@ -534,7 +533,7 @@ ErrorCode KeyValueStoreReplica::InitializeForSystemServices(
     else
     {
         auto error = this->InitializeReplicatedStore_V1(
-            move(replicatorSettings),
+            std::move(replicatorSettings),
             replicatedStoreSettings_V1,
             eseSettings,
             storeEventHandler,
@@ -557,14 +556,14 @@ ErrorCode KeyValueStoreReplica::InitializeForSystemServices(
 
     // Migrator depends on initialization of source iReplicatedStore_ first
     //
-    return this->TryInitializeMigrator(move(migrationData));
+    return this->TryInitializeMigrator(std::move(migrationData));
 }
 
 ErrorCode KeyValueStoreReplica::InitializeForTestServices(
     bool enableTStore,
-    wstring const & workingDirectory,
-    wstring const & databaseDirectory,
-    wstring const & sharedLogFileName,
+    std::wstring const & workingDirectory,
+    std::wstring const & databaseDirectory,
+    std::wstring const & sharedLogFileName,
     TxnReplicator::SLConfigBase const & sharedLogConfig,
     Guid const & sharedLogGuid,
     ReplicatorSettingsUPtr && replicatorSettings,
@@ -610,12 +609,12 @@ ErrorCode KeyValueStoreReplica::InitializeForTestServices(
         sharedLogFileName,
         sharedLogConfig,
         sharedLogGuid,
-        move(replicatorSettings),
-        move(replicatedStoreSettings_V1),
+        std::move(replicatorSettings),
+        std::move(replicatedStoreSettings_V1),
         eseSettings,
         clientFactory,
         serviceName,
-        vector<::byte>(), // initialization data
+        std::vector<::byte>(), // initialization data
         allowRepairUpToQuorum);
 }
 
@@ -626,7 +625,7 @@ ErrorCode KeyValueStoreReplica::InitializeReplicatedStore_V1(
     IStoreEventHandlerPtr const & storeEventHandler,
     ISecondaryEventHandlerPtr const & secondaryEventHandler,
     IClientFactoryPtr const & clientFactory,
-    wstring const & serviceName,
+    std::wstring const & serviceName,
     bool allowRepairUpToQuorum)
 {
 #ifdef PLATFORM_UNIX
@@ -647,7 +646,7 @@ ErrorCode KeyValueStoreReplica::InitializeReplicatedStore_V1(
     iReplicatedStore_ = EseReplicatedStore::Create(
         this->PartitionId,
         this->ReplicaId,
-        move(replicatorSettings),
+        std::move(replicatorSettings),
         replicatedStoreSettings,
         eseSettings,
         storeEventHandler,
@@ -674,11 +673,11 @@ ErrorCode KeyValueStoreReplica::InitializeReplicatedStore_V2(
     IStoreEventHandlerPtr const & storeEventHandler,
     ISecondaryEventHandlerPtr const & secondaryEventHandler)
 {
-    iReplicatedStore_ = make_unique<TSReplicatedStore>(
+    iReplicatedStore_ = std::make_unique<TSReplicatedStore>(
         this->PartitionId,
         this->ReplicaId,
-        move(replicatorSettings),
-        move(storeSettings),
+        std::move(replicatorSettings),
+        std::move(storeSettings),
         storeEventHandler,
         secondaryEventHandler,
         *this);
@@ -794,7 +793,7 @@ AsyncOperationSPtr KeyValueStoreReplica::BeginChangeRole(
 
 ErrorCode KeyValueStoreReplica::EndChangeRole(
     AsyncOperationSPtr const & operation, 
-    /* [out] */ wstring & serviceLocation)
+    /* [out] */ std::wstring & serviceLocation)
 {
     this->UntrackLifeCycleAssertEvent(*Constants::LifecycleChangeRole);
 
@@ -825,7 +824,7 @@ void KeyValueStoreReplica::Abort()
     this->OnAbort();
 }
 
-ErrorCode KeyValueStoreReplica::UpdateInitializationData(vector<::byte> && initData)
+ErrorCode KeyValueStoreReplica::UpdateInitializationData(std::vector<::byte> && initData)
 {
     auto migrationData = this->TryDeserializeMigrationInitData(initData);
     
@@ -849,7 +848,7 @@ ErrorCode KeyValueStoreReplica::UpdateInitializationData(vector<::byte> && initD
         {
             startNewMigration = true;
 
-            auto error = this->TryInitializeMigrator_Unlocked(move(migrationData));
+            auto error = this->TryInitializeMigrator_Unlocked(std::move(migrationData));
             if (!error.IsSuccess()) { return error; }
 
             if (iReplicatedStore_->GetIsActivePrimary())
@@ -871,7 +870,7 @@ ErrorCode KeyValueStoreReplica::UpdateInitializationData(vector<::byte> && initD
         {
             this->TryStartMigration_Unlocked(migrator);
         }
-        else if (migrator->TryUpdateInitializationData(move(migrationData)))
+        else if (migrator->TryUpdateInitializationData(std::move(migrationData)))
         {
             this->TransientFault(L"Updating migration phase");
         }
@@ -987,13 +986,13 @@ void KeyValueStoreReplica::OnMigrationComplete(AsyncOperationSPtr const & operat
     }
 }
 
-unique_ptr<MigrationInitData> KeyValueStoreReplica::TryDeserializeMigrationInitData(vector<::byte> const & initData)
+std::unique_ptr<MigrationInitData> KeyValueStoreReplica::TryDeserializeMigrationInitData(std::vector<::byte> const & initData)
 {
-    unique_ptr<MigrationInitData> migrationData;
+    std::unique_ptr<MigrationInitData> migrationData;
 
     if (!initData.empty())
     {
-        migrationData = make_unique<MigrationInitData>();
+        migrationData = std::make_unique<MigrationInitData>();
 
         auto error = migrationData->FromBytes(initData);
 
@@ -1023,14 +1022,14 @@ unique_ptr<MigrationInitData> KeyValueStoreReplica::TryDeserializeMigrationInitD
     return migrationData;
 }
 
-ErrorCode KeyValueStoreReplica::TryInitializeMigrator(unique_ptr<MigrationInitData> && migrationData)
+ErrorCode KeyValueStoreReplica::TryInitializeMigrator(std::unique_ptr<MigrationInitData> && migrationData)
 {
     AcquireExclusiveLock lock(migratorLock_);
 
-    return this->TryInitializeMigrator_Unlocked(move(migrationData));
+    return this->TryInitializeMigrator_Unlocked(std::move(migrationData));
 }
 
-ErrorCode KeyValueStoreReplica::TryInitializeMigrator_Unlocked(unique_ptr<MigrationInitData> && )
+ErrorCode KeyValueStoreReplica::TryInitializeMigrator_Unlocked(std::unique_ptr<MigrationInitData> && )
 {
     WriteInfo(
         TraceComponent, 
@@ -1060,7 +1059,7 @@ ErrorCode KeyValueStoreReplica::CreateTransaction(
     auto error = iReplicatedStore_->CreateTransaction(ActivityId(txId), replicatedStoreTx);
     if (!error.IsSuccess()) { return error; }
 
-    auto keyValueStoreTx = make_shared<KeyValueStoreTransaction>(txId, isolationLevel, replicatedStoreTx, deadlockDetector_);
+    auto keyValueStoreTx = std::make_shared<KeyValueStoreTransaction>(txId, isolationLevel, replicatedStoreTx, deadlockDetector_);
     transaction = ITransactionPtr((ITransaction*)keyValueStoreTx.get(), keyValueStoreTx->CreateComponentRoot());
 
     return ErrorCode(ErrorCodeValue::Success);
@@ -1090,7 +1089,7 @@ ErrorCode KeyValueStoreReplica::CreateTransaction(
     error = iReplicatedStore_->CreateTransaction(ActivityId(txId), settings, replicatedStoreTx);
     if (!error.IsSuccess()) { return error; }
 
-    auto keyValueStoreTx = make_shared<KeyValueStoreTransaction>(txId, isolationLevel, replicatedStoreTx, deadlockDetector_);
+    auto keyValueStoreTx = std::make_shared<KeyValueStoreTransaction>(txId, isolationLevel, replicatedStoreTx, deadlockDetector_);
     transaction = ITransactionPtr((ITransaction*)keyValueStoreTx.get(), keyValueStoreTx->CreateComponentRoot());
 
     return ErrorCode(ErrorCodeValue::Success);
@@ -1098,7 +1097,7 @@ ErrorCode KeyValueStoreReplica::CreateTransaction(
 
 ErrorCode KeyValueStoreReplica::Add(
     ITransactionBasePtr const & transaction,
-    wstring const & key,
+    std::wstring const & key,
     LONG valueSizeInBytes,
     const BYTE * value)
 {
@@ -1109,12 +1108,12 @@ ErrorCode KeyValueStoreReplica::Add(
         *Constants::KeyValueStoreItemType,
         key,
         value,
-        (size_t)valueSizeInBytes);
+        (std::size_t)valueSizeInBytes);
 }
 
 ErrorCode KeyValueStoreReplica::Remove(
     ITransactionBasePtr const & transaction,
-    wstring const & key,
+    std::wstring const & key,
     ::FABRIC_SEQUENCE_NUMBER checkSequenceNumber)
 {
     auto keyValueStoreTx = this->GetCastedTransaction(transaction);
@@ -1128,7 +1127,7 @@ ErrorCode KeyValueStoreReplica::Remove(
 
 ErrorCode KeyValueStoreReplica::Update(
     ITransactionBasePtr const & transaction,
-    wstring const & key,
+    std::wstring const & key,
     LONG valueSizeInBytes,
     const BYTE * value,
     ::FABRIC_SEQUENCE_NUMBER checkSequenceNumber)
@@ -1142,12 +1141,12 @@ ErrorCode KeyValueStoreReplica::Update(
         checkSequenceNumber,
         key,
         value,
-        (size_t)valueSizeInBytes);
+        (std::size_t)valueSizeInBytes);
 }
 
 ErrorCode KeyValueStoreReplica::Get(
     ITransactionBasePtr const & transaction,
-    wstring const & key,
+    std::wstring const & key,
     /* [out] */ IKeyValueStoreItemResultPtr & itemResult)
 {
     auto error = this->TryGet(transaction, key, itemResult);
@@ -1162,7 +1161,7 @@ ErrorCode KeyValueStoreReplica::Get(
 
 ErrorCode KeyValueStoreReplica::TryAdd(
     ITransactionBasePtr const & transaction,
-    wstring const & key,
+    std::wstring const & key,
     LONG valueSizeInBytes,
     const BYTE * value,
     /* [out] */ bool & added)
@@ -1174,7 +1173,7 @@ ErrorCode KeyValueStoreReplica::TryAdd(
         *Constants::KeyValueStoreItemType,
         key,
         value,
-        (size_t)valueSizeInBytes);
+        (std::size_t)valueSizeInBytes);
 
     if (error.IsError(ErrorCodeValue::StoreRecordAlreadyExists))
     {
@@ -1192,7 +1191,7 @@ ErrorCode KeyValueStoreReplica::TryAdd(
 
 ErrorCode KeyValueStoreReplica::TryRemove(
     ITransactionBasePtr const & transaction,
-    wstring const & key,
+    std::wstring const & key,
     ::FABRIC_SEQUENCE_NUMBER checkSequenceNumber,
     /* [out] */ bool & exists)
 {
@@ -1220,7 +1219,7 @@ ErrorCode KeyValueStoreReplica::TryRemove(
 
 ErrorCode KeyValueStoreReplica::TryUpdate(
     ITransactionBasePtr const & transaction,
-    wstring const & key,
+    std::wstring const & key,
     LONG valueSizeInBytes,
     const BYTE * value,
     ::FABRIC_SEQUENCE_NUMBER checkSequenceNumber,
@@ -1235,7 +1234,7 @@ ErrorCode KeyValueStoreReplica::TryUpdate(
         checkSequenceNumber,
         key,
         value,
-        (size_t)valueSizeInBytes);
+        (std::size_t)valueSizeInBytes);
 
     if (error.IsError(ErrorCodeValue::StoreRecordNotFound))
     {
@@ -1253,7 +1252,7 @@ ErrorCode KeyValueStoreReplica::TryUpdate(
 
 ErrorCode KeyValueStoreReplica::TryGet(
     ITransactionBasePtr const & transaction,
-    wstring const & key,
+    std::wstring const & key,
     /* [out] */ IKeyValueStoreItemResultPtr & itemResult)
 {
     itemResult = IKeyValueStoreItemResultPtr();
@@ -1289,7 +1288,7 @@ ErrorCode KeyValueStoreReplica::TryGet(
 
 ErrorCode KeyValueStoreReplica::GetMetadata(
     ITransactionBasePtr const & transaction,
-    wstring const & key,
+    std::wstring const & key,
     /* [out] */ IKeyValueStoreItemMetadataResultPtr & itemMetadataResult)
 {
     auto error = this->TryGetMetadata(transaction, key, itemMetadataResult);
@@ -1304,7 +1303,7 @@ ErrorCode KeyValueStoreReplica::GetMetadata(
 
 ErrorCode KeyValueStoreReplica::TryGetMetadata(
     ITransactionBasePtr const & transaction,
-    wstring const & key,
+    std::wstring const & key,
     /* [out] */ IKeyValueStoreItemMetadataResultPtr & itemMetadataResult)
 {
     itemMetadataResult = IKeyValueStoreItemMetadataResultPtr();
@@ -1340,7 +1339,7 @@ ErrorCode KeyValueStoreReplica::TryGetMetadata(
 
 ErrorCode KeyValueStoreReplica::Contains(
     ITransactionBasePtr const & transaction,
-    wstring const & key,
+    std::wstring const & key,
     /* [out] */ bool & result)
 {
     IKeyValueStoreItemMetadataResultPtr itemMetadataResult;
@@ -1360,14 +1359,14 @@ ErrorCode KeyValueStoreReplica::Enumerate(
 {
    return EnumerateByKey(
        transaction, 
-       wstring(), 
+       std::wstring(),
        false, // strictPrefix
        itemEnumerator); 
 }
 
 ErrorCode KeyValueStoreReplica::EnumerateByKey(
     ITransactionBasePtr const & transaction,
-    wstring const & key,
+    std::wstring const & key,
     bool strictPrefix,
     /* [out] */ IKeyValueStoreItemEnumeratorPtr & itemEnumerator)
 {
@@ -1381,7 +1380,7 @@ ErrorCode KeyValueStoreReplica::EnumerateByKey(
         replicatedStoreEnumeration);
     if (!error.IsSuccess()) { return error; }
 
-    auto keyValueStoreEnum = make_shared<KeyValueStoreItemEnumerator>(key, strictPrefix, replicatedStoreEnumeration);
+    auto keyValueStoreEnum = std::make_shared<KeyValueStoreItemEnumerator>(key, strictPrefix, replicatedStoreEnumeration);
     itemEnumerator = IKeyValueStoreItemEnumeratorPtr(
         (IKeyValueStoreItemEnumerator*)keyValueStoreEnum.get(), 
         keyValueStoreEnum->CreateComponentRoot());
@@ -1395,14 +1394,14 @@ ErrorCode KeyValueStoreReplica::EnumerateMetadata(
 {
     return EnumerateMetadataByKey(
         transaction,
-        wstring(),
+        std::wstring(),
         false, // strictPrefix
         itemMetadataEnumerator);
 }
 
 ErrorCode KeyValueStoreReplica::EnumerateMetadataByKey(
     ITransactionBasePtr const & transaction,
-    wstring const & key,
+    std::wstring const & key,
     bool strictPrefix,
     /* [out] */ IKeyValueStoreItemMetadataEnumeratorPtr & itemMetadataEnumerator)
 {
@@ -1416,7 +1415,7 @@ ErrorCode KeyValueStoreReplica::EnumerateMetadataByKey(
         replicatedStoreEnumeration);
     if (!error.IsSuccess()) { return error; }
 
-    auto keyValueStoreEnum = make_shared<KeyValueStoreItemMetadataEnumerator>(key, strictPrefix, replicatedStoreEnumeration);
+    auto keyValueStoreEnum = std::make_shared<KeyValueStoreItemMetadataEnumerator>(key, strictPrefix, replicatedStoreEnumeration);
     itemMetadataEnumerator = IKeyValueStoreItemMetadataEnumeratorPtr(
         (IKeyValueStoreItemMetadataEnumerator*)keyValueStoreEnum.get(), 
         keyValueStoreEnum->CreateComponentRoot());
@@ -1424,7 +1423,7 @@ ErrorCode KeyValueStoreReplica::EnumerateMetadataByKey(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode KeyValueStoreReplica::Backup(wstring const & dir)
+ErrorCode KeyValueStoreReplica::Backup(std::wstring const & dir)
 {
     return iReplicatedStore_->BackupLocal(dir);
 }
@@ -1453,7 +1452,7 @@ ErrorCode KeyValueStoreReplica::EndBackup(/* [in] */ AsyncOperationSPtr const & 
     return iReplicatedStore_->EndBackupLocal(operation);
 }
 
-ErrorCode KeyValueStoreReplica::Restore(wstring const & dir)
+ErrorCode KeyValueStoreReplica::Restore(std::wstring const & dir)
 {
     return iReplicatedStore_->RestoreLocal(dir);
 }
@@ -1492,7 +1491,7 @@ void KeyValueStoreReplica::TestAssertAndTransientFault(std::wstring const & reas
     partition_->ReportFault(FABRIC_FAULT_TYPE_TRANSIENT);
 }
 
-void KeyValueStoreReplica::TransientFault(wstring const & reason) const
+void KeyValueStoreReplica::TransientFault(std::wstring const & reason) const
 {
     WriteWarning(
         TraceComponent,
@@ -1512,12 +1511,12 @@ KeyValueStoreTransaction * KeyValueStoreReplica::GetCastedTransaction(Api::ITran
 #endif
 }
 
-void KeyValueStoreReplica::TrackLifeCycleAssertEvent(wstring const & eventName, TimeSpan const timeout)
+void KeyValueStoreReplica::TrackLifeCycleAssertEvent(std::wstring const & eventName, TimeSpan const timeout)
 {
     deadlockDetector_->TrackAssertEvent(eventName, timeout);
 }
 
-void KeyValueStoreReplica::UntrackLifeCycleAssertEvent(wstring const & eventName)
+void KeyValueStoreReplica::UntrackLifeCycleAssertEvent(std::wstring const & eventName)
 {
     deadlockDetector_->UntrackAssertEvent(eventName);
 }

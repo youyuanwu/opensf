@@ -11,20 +11,18 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
-
 namespace
 {
-    string NumericAscii(wstring_view input)
+    std::string NumericAscii(std::wstring_view input)
     {
         // Reject non-ASCII code units before narrowing: their low byte may be a digit.
-        if (ranges::any_of(input, [](wchar_t ch) { return static_cast<unsigned>(ch) > 0x7f; })) return {};
-        return string(input.begin(), input.end());
+        if (std::ranges::any_of(input, [](wchar_t ch) { return static_cast<unsigned>(ch) > 0x7f; })) return {};
+        return std::string(input.begin(), input.end());
     }
 
     // Parsing also runs during shutdown, when locale-dependent conversions are unsafe.
     template<typename Number>
-    bool ParseNumber(string_view input, Number & value, unsigned int base = 0)
+    bool ParseNumber(std::string_view input, Number & value, unsigned int base = 0)
     {
         value = 0;
         while (input.starts_with(' ')) input.remove_prefix(1);
@@ -39,8 +37,8 @@ namespace
 
         Number parsed{};
         auto end = input.data() + input.size();
-        from_chars_result result;
-        if constexpr (is_integral_v<Number>)
+        std::from_chars_result result;
+        if constexpr (std::is_integral_v<Number>)
         {
             if (base == 0 && (input.starts_with("0x") || input.starts_with("0X")))
             {
@@ -50,15 +48,15 @@ namespace
             }
             if (base == 0) base = 10;
             if (base < 2 || base > 36) return false;
-            result = from_chars(input.data(), end, parsed, static_cast<int>(base));
+            result = std::from_chars(input.data(), end, parsed, static_cast<int>(base));
         }
         else
         {
-            result = from_chars(input.data(), end, parsed);
-            if (!isfinite(parsed)) return false;
+            result = std::from_chars(input.data(), end, parsed);
+            if (!std::isfinite(parsed)) return false;
         }
 
-        if (result.ec != errc{} || result.ptr != end) return false;
+        if (result.ec != std::errc{} || result.ptr != end) return false;
         value = parsed;
         return true;
     }
@@ -82,12 +80,12 @@ namespace
 
 namespace Common
 {
-    bool TraceParseReturn(bool retval, StringLiteral traceType, wstring const & input, const char* targetType, unsigned int base)
+    bool TraceParseReturn(bool retval, StringLiteral traceType, std::wstring const & input, const char* targetType, unsigned int base)
     {
         return TraceParseReturnT(retval, traceType, input, targetType, base);
     }
 
-    bool TraceParseReturn(bool retval, StringLiteral traceType, string const & input, const char* targetType, unsigned int base)
+    bool TraceParseReturn(bool retval, StringLiteral traceType, std::string const & input, const char* targetType, unsigned int base)
     {
         return TraceParseReturnT(retval, traceType, input, targetType, base);
     }

@@ -14,7 +14,6 @@ import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::FaultAnalysisService;
 
@@ -27,8 +26,8 @@ NodeResult::NodeResult()
 }
 
 NodeResult::NodeResult(NodeResult && other)
-    :nodeName_(move(other.nodeName_))
-    , nodeInstanceId_(move(other.nodeInstanceId_))
+    :nodeName_(std::move(other.nodeName_))
+    , nodeInstanceId_(std::move(other.nodeInstanceId_))
 {
 }
 

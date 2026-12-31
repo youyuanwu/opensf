@@ -15,7 +15,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -40,7 +39,7 @@ DeployedServicePackageHealth::DeployedServicePackageHealth(
     std::vector<HealthEvent> && events,
     FABRIC_HEALTH_STATE aggregatedHealthState,
     std::vector<HealthEvaluation> && unhealthyEvaluations)
-    : EntityHealthBase(move(events), aggregatedHealthState, move(unhealthyEvaluations))
+    : EntityHealthBase(std::move(events), aggregatedHealthState, std::move(unhealthyEvaluations))
     , applicationName_(applicationName)
     , serviceManifestName_(serviceManifestName)
     , servicePackageActivationId_(servicePackageActivationId)

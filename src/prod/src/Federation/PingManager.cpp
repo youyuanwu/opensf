@@ -17,7 +17,6 @@ import std;
 namespace Federation
 {
     using namespace Common;
-    using namespace std;
 
     static const StringLiteral PingTimerTag("Ping");
 
@@ -67,10 +66,10 @@ namespace Federation
         }
     }
 
-    void PingManager::SendPingMessage(PartnerNodeSPtr const & target, vector<VoteTicket> const & tickets)
+    void PingManager::SendPingMessage(PartnerNodeSPtr const & target, std::vector<VoteTicket> const & tickets)
     {
         TimeSpan ttlDelta = siteNode_.GetVoteManager().GetDelta(target->Instance);
-        auto message = FederationMessage::GetPing().CreateMessage(GlobalLease((ttlDelta != TimeSpan::MaxValue ? tickets : vector<VoteTicket>()), ttlDelta), false);
+        auto message = FederationMessage::GetPing().CreateMessage(GlobalLease((ttlDelta != TimeSpan::MaxValue ? tickets : std::vector<VoteTicket>()), ttlDelta), false);
         message->AddBody(siteNode_.GetGlobalStore().AddOutputState(&(target->Instance)), true);
         siteNode_.Table.AddGlobalTimeExchangeHeader(*message, target);
         siteNode_.Send(std::move(message), target);
@@ -81,7 +80,7 @@ namespace Federation
         std::vector<PartnerNodeSPtr> targets;
         siteNode_.Table.GetPingTargets(targets);
 
-        vector<VoteTicket> tickets;
+        std::vector<VoteTicket> tickets;
         siteNode_.GetVoteManager().GenerateGlobalLease(tickets);
 
         while(!targets.empty())
@@ -138,7 +137,7 @@ namespace Federation
 
         if (newEntry)
         {
-            vector<VoteTicket> tickets;
+            std::vector<VoteTicket> tickets;
             siteNode_.GetVoteManager().GenerateGlobalLease(tickets);
 
             SendPingMessage(oneWayReceiverContext.From, tickets);

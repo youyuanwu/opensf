@@ -19,7 +19,6 @@ import std;
 import opensf.common.tracing;
 import opensf.query.address;
 
-using namespace std;
 using namespace Common;
 using namespace Query;
 using namespace ServiceModel;
@@ -27,17 +26,17 @@ using namespace ServiceModel;
 StringLiteral const TraceType("QueryAddressGenerator");
 
 QueryAddressGenerator::QueryAddressGenerator(
-    string const & addressString,
-    wstring const & arg0,
-    wstring const & arg1,
-    wstring const & arg2,
-    wstring const & arg3,
-    wstring const & arg4,
-    wstring const & arg5,
-    wstring const & arg6,
-    wstring const & arg7,
-    wstring const & arg8,
-    wstring const & arg9)
+    std::string const & addressString,
+    std::wstring const & arg0,
+    std::wstring const & arg1,
+    std::wstring const & arg2,
+    std::wstring const & arg3,
+    std::wstring const & arg4,
+    std::wstring const & arg5,
+    std::wstring const & arg6,
+    std::wstring const & arg7,
+    std::wstring const & arg8,
+    std::wstring const & arg9)
     : addressString_(addressString)
     , queryArgValues_()
 {
@@ -75,7 +74,7 @@ QueryAddressGenerator::QueryAddressGenerator(
 ErrorCode QueryAddressGenerator::GenerateQueryAddress(
     Common::ActivityId const & activityId,
     QueryArgumentMap const & queryArgs,
-    /* [out] */ wstring & address)
+    /* [out] */ std::wstring & address)
 {
     auto error = ValidateAddressArguments(activityId, queryArgs);
     if (!error.IsSuccess())
@@ -202,7 +201,7 @@ ErrorCode QueryAddressGenerator::ValidateAddressArguments(
         }
 
         auto pos = queryArgs[arg].find_first_of(*QueryAddress::ReservedCharacters);
-        if (pos != wstring::npos)
+        if (pos != std::wstring::npos)
         {
             WriteWarning(
                 TraceType,

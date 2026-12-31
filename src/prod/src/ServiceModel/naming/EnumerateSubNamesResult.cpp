@@ -13,7 +13,6 @@ import opensf.servicemodel.naming;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
 
     DEFINE_SERIALIZATION_OVERHEAD_ESTIMATE( EnumerateSubNamesResult )
@@ -29,11 +28,11 @@ namespace Naming
     EnumerateSubNamesResult::EnumerateSubNamesResult(
         NamingUri const & name,
         ::FABRIC_ENUMERATION_STATUS enumerationStatus,
-        vector<wstring> && subNames,
+        std::vector<std::wstring> && subNames,
         EnumerateSubNamesToken const & continuationToken)
         : name_(name)
         , enumerationStatus_(enumerationStatus)
-        , subNames_(move(subNames))
+        , subNames_(std::move(subNames))
         , continuationToken_(continuationToken)
     {
     }
@@ -47,7 +46,7 @@ namespace Naming
     {
     }
 
-    size_t EnumerateSubNamesResult::EstimateSerializedSize(NamingUri const & parentName, NamingUri const & subName)
+    std::size_t EnumerateSubNamesResult::EstimateSerializedSize(NamingUri const & parentName, NamingUri const & subName)
     {
         return
             parentName.EstimateDynamicSerializationSize() +
@@ -56,7 +55,7 @@ namespace Naming
             SerializationOverheadEstimate;
     }
 
-    size_t EnumerateSubNamesResult::EstimateSerializedSize(size_t uriLength)
+    std::size_t EnumerateSubNamesResult::EstimateSerializedSize(std::size_t uriLength)
     {
         return
             (uriLength * sizeof(wchar_t) * 3) + // parentName URI, subName continuation token, subname vector entry

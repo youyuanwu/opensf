@@ -7,7 +7,6 @@ import std;
 import opensf.common.tracing;
 import opensf.failover.fm.diagnostics;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
@@ -19,14 +18,14 @@ ServiceContextCounts::ServiceContextCounts()
 {
 }
 
-string ServiceContextCounts::AddField(Common::TraceEvent & traceEvent, string const & name)
+std::string ServiceContextCounts::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    string format = "ServiceToPartitionMapContexts={0}\r\nUpdateServiceContexts={1}\r\nDeleteServiceContexts={2}";
-    size_t index = 0;
+    std::string format = "ServiceToPartitionMapContexts={0}\r\nUpdateServiceContexts={1}\r\nDeleteServiceContexts={2}";
+    std::size_t index = 0;
 
-    traceEvent.AddEventField<size_t>(format, name + ".serviceToPartitionMapContexts", index);
-    traceEvent.AddEventField<size_t>(format, name + ".updateServiceContexts", index);
-    traceEvent.AddEventField<size_t>(format, name + ".deleteServiceContexts", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".serviceToPartitionMapContexts", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".updateServiceContexts", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".deleteServiceContexts", index);
 
     return format;
 }

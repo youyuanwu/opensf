@@ -16,7 +16,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
@@ -49,14 +48,14 @@ ServiceInfo::ServiceInfo(ServiceInfo const & other)
     lastUpdated_(other.lastUpdated_),
     failoverUnitIds_(other.failoverUnitIds_),
     deleteOperation_(other.deleteOperation_),
-    repartitionInfo_(other.repartitionInfo_ ? make_unique<FailoverManagerComponent::RepartitionInfo>(*other.repartitionInfo_) : nullptr),
+    repartitionInfo_(other.repartitionInfo_ ? std::make_unique<FailoverManagerComponent::RepartitionInfo>(*other.repartitionInfo_) : nullptr),
     isStale_(false)
 {
 }
 
 ServiceInfo::ServiceInfo(ServiceInfo const & other, Reliability::ServiceDescription && serviceDescription)
     : StoreData(other.OperationLSN, PersistenceState::ToBeUpdated),
-    serviceDesc_(move(serviceDescription)),
+    serviceDesc_(std::move(serviceDescription)),
     serviceType_(other.serviceType_),
     isServiceUpdateNeeded_(other.isServiceUpdateNeeded_),
     isToBeDeleted_(other.isToBeDeleted_),
@@ -66,7 +65,7 @@ ServiceInfo::ServiceInfo(ServiceInfo const & other, Reliability::ServiceDescript
     lastUpdated_(other.lastUpdated_),
     failoverUnitIds_(other.failoverUnitIds_),
     deleteOperation_(other.deleteOperation_),
-    repartitionInfo_(other.repartitionInfo_ ? make_unique<FailoverManagerComponent::RepartitionInfo>(*other.repartitionInfo_) : nullptr),
+    repartitionInfo_(other.repartitionInfo_ ? std::make_unique<FailoverManagerComponent::RepartitionInfo>(*other.repartitionInfo_) : nullptr),
     isStale_(false)
 {
 }
@@ -92,12 +91,12 @@ ServiceInfo::ServiceInfo(
 {
 }
 
-wstring const& ServiceInfo::GetStoreType()
+std::wstring const& ServiceInfo::GetStoreType()
 {
     return FailoverManagerStore::ServiceInfoType;
 }
 
-wstring const& ServiceInfo::GetStoreKey() const
+std::wstring const& ServiceInfo::GetStoreKey() const
 {
     return Name;
 }
@@ -165,7 +164,7 @@ void ServiceInfo::PostRead(std::int64_t operationLSN)
 
 LoadBalancingComponent::ServiceDescription ServiceInfo::GetPLBServiceDescription() const
 {
-    vector<LoadBalancingComponent::ServiceMetric> metrics;
+    std::vector<LoadBalancingComponent::ServiceMetric> metrics;
     for (auto itMetric = ServiceDescription.Metrics.begin(); itMetric != ServiceDescription.Metrics.end(); ++itMetric)
     {
         double weight;
@@ -188,13 +187,13 @@ LoadBalancingComponent::ServiceDescription ServiceInfo::GetPLBServiceDescription
         }
 
         metrics.push_back(LoadBalancingComponent::ServiceMetric(
-            wstring(itMetric->Name),
+            std::wstring(itMetric->Name),
             weight,
             itMetric->PrimaryDefaultLoad,
             itMetric->SecondaryDefaultLoad));
     }
 
-    wstring affinitizedService;
+    std::wstring affinitizedService;
     bool alignedAffinity = true;
     if (!ServiceDescription.Correlations.empty())
     {
@@ -224,20 +223,20 @@ LoadBalancingComponent::ServiceDescription ServiceInfo::GetPLBServiceDescription
     }
 
     // Append the policies to the placement constraints
-    wstring placementConstraints = ServiceDescription.PlacementConstraints;
+    std::wstring placementConstraints = ServiceDescription.PlacementConstraints;
     ServiceModel::ApplicationServiceDescription::PlacementPoliciesToPlacementConstraints(
         ServiceDescription.PlacementPolicies,
         placementConstraints);
 
     return LoadBalancingComponent::ServiceDescription(
-        wstring(ServiceDescription.Name),
-        wstring(ServiceDescription.Type.QualifiedServiceTypeName),
-        wstring(ServiceDescription.ApplicationName),
+        std::wstring(ServiceDescription.Name),
+        std::wstring(ServiceDescription.Type.QualifiedServiceTypeName),
+        std::wstring(ServiceDescription.ApplicationName),
         ServiceDescription.IsStateful,
-        move(placementConstraints),
-        move(affinitizedService),
+        std::move(placementConstraints),
+        std::move(affinitizedService),
         alignedAffinity,
-        move(metrics),
+        std::move(metrics),
         ServiceDescription.DefaultMoveCost,
         onEveryNode,
         ServiceDescription.PartitionCount,
@@ -246,7 +245,7 @@ LoadBalancingComponent::ServiceDescription ServiceInfo::GetPLBServiceDescription
         ServiceModel::ServicePackageIdentifier(ServiceDescription.Type.ServicePackageId),
         ServiceDescription.PackageActivationMode,
         ServiceDescription.Instance,
-        vector<Reliability::ServiceScalingPolicyDescription>(ServiceDescription.ScalingPolicies));
+        std::vector<Reliability::ServiceScalingPolicyDescription>(ServiceDescription.ScalingPolicies));
 }
 
 std::string ServiceInfo::MakeFlags() const
@@ -301,13 +300,13 @@ void ServiceInfo::WriteTo(TextWriter& writer, FormatOptions const&) const
 std::string ServiceInfo::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
     std::string format = "{0} {1} {2} {3} {4}\r\n{5}";
-    size_t index = 0;
+    std::size_t index = 0;
     traceEvent.AddEventField<Reliability::ServiceDescription>(format, name + ".serviceDescription", index);
     traceEvent.AddEventField<std::string>(format, name + ".flags", index);
     traceEvent.AddEventField<std::int64_t>(format, name + ".healthSequence", index);
     traceEvent.AddEventField<std::int64_t>(format, name + ".lsn", index);
     traceEvent.AddEventField<DateTime>(format, name + ".lastUpdated", index);
-    traceEvent.AddEventField<wstring>(format, name + ".failoverUnitIds", index);
+    traceEvent.AddEventField<std::wstring>(format, name + ".failoverUnitIds", index);
     return format;
 }
 
@@ -326,7 +325,7 @@ ServiceModel::ServiceQueryResult ServiceInfo::ToServiceQueryResult(FabricCodeVer
     Uri serviceName;
     Uri::TryParse(SystemServiceApplicationNameHelper::GetPublicServiceName(Name), serviceName);
 
-    wstring version;
+    std::wstring version;
     if (serviceType_->Type.IsSystemServiceType())
     {
         version = fabricCodeVersion.ToString();
@@ -362,7 +361,7 @@ ServiceModel::ServiceGroupMemberQueryResult ServiceInfo::ToServiceGroupMemberQue
     Uri serviceName;
     Uri::TryParse(SystemServiceApplicationNameHelper::GetPublicServiceName(Name), serviceName);
 
-    wstring version;
+    std::wstring version;
     if (serviceType_->Type.IsSystemServiceType())
     {
         version = fabricCodeVersion.ToString();
@@ -402,9 +401,9 @@ void ServiceInfo::AddFailoverUnitId(FailoverUnitId const& failoverUnitId)
     failoverUnitIds_.insert(failoverUnitId);
 }
 
-bool ServiceInfo::SetFailoverUnitIds(set<FailoverUnitId> && failoverUnitIds)
+bool ServiceInfo::SetFailoverUnitIds(std::set<FailoverUnitId> && failoverUnitIds)
 {
-    size_t oldCount = failoverUnitIds_.size();
+    std::size_t oldCount = failoverUnitIds_.size();
 
     if (oldCount > serviceDesc_.PartitionCount)
     {
@@ -413,7 +412,7 @@ bool ServiceInfo::SetFailoverUnitIds(set<FailoverUnitId> && failoverUnitIds)
 
     failoverUnitIds_.insert(failoverUnitIds.begin(), failoverUnitIds.end());
 
-    size_t newCount = failoverUnitIds_.size();
+    std::size_t newCount = failoverUnitIds_.size();
 
     return (newCount != oldCount);
 }

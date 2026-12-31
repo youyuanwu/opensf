@@ -8,15 +8,14 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Reliability;
 using namespace Management::ClusterManager;
 
-GlobalWString ClusterManagerMessage::OperationSuccessAction = make_global<wstring>(L"OperationSuccessAction");
+GlobalWString ClusterManagerMessage::OperationSuccessAction = make_global<std::wstring>(L"OperationSuccessAction");
 
-void ClusterManagerMessage::SetHeaders(Message & message, wstring const & action)
+void ClusterManagerMessage::SetHeaders(Message & message, std::wstring const & action)
 {
     message.Headers.Add(ActionHeader(action));
     message.Headers.Add(ActorHeader(Actor::CM));

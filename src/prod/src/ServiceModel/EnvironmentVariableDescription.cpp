@@ -13,7 +13,6 @@ import opensf.common.strings;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -34,9 +33,9 @@ Type(other.Type)
 }
 
 EnvironmentVariableDescription::EnvironmentVariableDescription(EnvironmentVariableDescription && other)
-: Name(move(other.Name)),
-Value(move(other.Value)),
-Type(move(other.Type))
+: Name(std::move(other.Name)),
+Value(std::move(other.Value)),
+Type(std::move(other.Type))
 {
 }
 

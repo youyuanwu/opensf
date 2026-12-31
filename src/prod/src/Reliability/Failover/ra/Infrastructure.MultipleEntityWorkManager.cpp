@@ -13,7 +13,6 @@ import opensf.failover.ra.agent;
 import opensf.failover.ra.events;
 import opensf.failover.ra.infrastructure;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
@@ -26,7 +25,7 @@ MultipleEntityWorkManager::MultipleEntityWorkManager(ReconfigurationAgent & ra)
 
 void MultipleEntityWorkManager::Execute(MultipleEntityWorkSPtr && work)
 {
-    auto local = move(work);
+    auto local = std::move(work);
     Execute(local);
 }
 

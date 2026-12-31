@@ -10,7 +10,6 @@ import opensf.naming.gateway;
 
 #include "EntreeService.PingAsyncOperation.h"
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace ClientServerTransport;
@@ -40,12 +39,12 @@ namespace Naming
             this->Properties.Instance,
             this->Properties.NodeName);
 
-        MessageUPtr reply = NamingTcpMessage::GetGatewayPingReply(std::make_unique<PingReplyMessageBody>(move(gateway)))->GetTcpMessage();
+        MessageUPtr reply = NamingTcpMessage::GetGatewayPingReply(std::make_unique<PingReplyMessageBody>(std::move(gateway)))->GetTcpMessage();
         reply->Headers.Add(*ClientProtocolVersionHeader::CurrentVersionHeader);
 
         this->SetReplyAndComplete(
             thisSPtr, 
-            move(reply),
+            std::move(reply),
             ErrorCodeValue::Success);
     }
 

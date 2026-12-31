@@ -10,6 +10,7 @@
 #include "Test.Infrastructure.TestEntity.h"
 #include "Test.Infrastructure.Utility.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -18,7 +19,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -38,7 +38,7 @@ protected:
         perfCtr_ = PerformanceCounterData();
         entity1_ = CreateTestEntityEntry(L"a", utContext_->RA);
         entity2_ = CreateTestEntityEntry(L"b", utContext_->RA);
-        timer_ = make_unique<RetryTimer>(L"id", utContext_->RA, utContext_->Config.PeriodicStateCleanupIntervalEntry, L"p", [](wstring const &, ReconfigurationAgent&) {});
+        timer_ = std::make_unique<RetryTimer>(L"id", utContext_->RA, utContext_->Config.PeriodicStateCleanupIntervalEntry, L"p", [](std::wstring const &, ReconfigurationAgent&) {});
         RecreateQueue();
     }
 
@@ -62,7 +62,7 @@ protected:
 
     void FinalSetup(bool addTimer, bool addPerfCounter)
     {
-        set_ = make_unique<EntitySet>(EntitySet::Parameters(L"set name", Id, addPerfCounter ? &perfCtr_ : nullptr));
+        set_ = std::make_unique<EntitySet>(EntitySet::Parameters(L"set name", Id, addPerfCounter ? &perfCtr_ : nullptr));
         utContext_->RA.Test_GetSetCollection().Add(Id, *set_, addTimer ? timer_.get() : nullptr);
     }
 
@@ -79,8 +79,8 @@ protected:
     void Change(EntityEntryBaseSPtr const & entity, bool isAdd)
     {
         RecreateQueue();
-        auto action = make_unique<EntitySet::ChangeSetMembershipAction>(Id, isAdd);
-        queue_->Enqueue(move(action));
+        auto action = std::make_unique<EntitySet::ChangeSetMembershipAction>(Id, isAdd);
+        queue_->Enqueue(std::move(action));
         Drain(entity);
     }
 
@@ -91,7 +91,7 @@ protected:
 
     void RecreateQueue()
     {
-        queue_ = make_unique<StateMachineActionQueue>();
+        queue_ = std::make_unique<StateMachineActionQueue>();
     }
 
     void VerifyQueueIsEmpty()
@@ -101,7 +101,7 @@ protected:
 
     void Verify(bool entity1Expected, bool entity2Expected)
     {
-        vector<EntityEntryBaseSPtr> expected;
+        std::vector<EntityEntryBaseSPtr> expected;
         
         if (entity1Expected)
         {
@@ -113,10 +113,10 @@ protected:
             expected.push_back(entity2_);
         }
 
-        sort(expected.begin(), expected.end());
+        std::sort(expected.begin(), expected.end());
 
         auto actual = set_->GetEntities();
-        sort(actual.begin(), actual.end());
+        std::sort(actual.begin(), actual.end());
 
         Verify::AreEqual(expected.size(), actual.size(), L"Set size");
 
@@ -149,10 +149,10 @@ protected:
     EntityEntryBaseSPtr entity1_;
     EntityEntryBaseSPtr entity2_;
     PerformanceCounterData perfCtr_;
-    unique_ptr<EntitySet> set_;
-    unique_ptr<RetryTimer> timer_;
+    std::unique_ptr<EntitySet> set_;
+    std::unique_ptr<RetryTimer> timer_;
     UnitTestContextUPtr utContext_;
-    unique_ptr<StateMachineActionQueue> queue_;
+    std::unique_ptr<StateMachineActionQueue> queue_;
 };
 
 namespace Unit
@@ -348,7 +348,7 @@ void Cases::GetRandomEntityIdWithempty()
     FinalSetup(false, false);
 
     auto actual = set_->GetRandomEntityTraceId();
-    Verify::AreEqual(string(), actual, L"Empty");
+    Verify::AreEqual(std::string(), actual, L"Empty");
 }
 
 void Cases::EmptyIsSubsetOfEmpty()

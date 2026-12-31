@@ -7,7 +7,6 @@ import std;
 import opensf.common.formatting;
 import opensf.servicemodel.upgrades;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -20,9 +19,9 @@ ServicePackageUpgradeSpecification::ServicePackageUpgradeSpecification()
 }
 
 ServicePackageUpgradeSpecification::ServicePackageUpgradeSpecification(
-    wstring const & packageName, 
+    std::wstring const & packageName,
     RolloutVersion const & packageRolloutVersion,
-    vector<wstring> const & codePackageNames)
+    std::vector<std::wstring> const & codePackageNames)
     : packageName_(packageName),
     packageRolloutVersion_(packageRolloutVersion),
     isCodePackageInfoIncluded_(true),
@@ -39,10 +38,10 @@ ServicePackageUpgradeSpecification::ServicePackageUpgradeSpecification(ServicePa
 }
 
 ServicePackageUpgradeSpecification::ServicePackageUpgradeSpecification(ServicePackageUpgradeSpecification && other)
-    : packageName_(move(other.packageName_)),
-    packageRolloutVersion_(move(other.packageRolloutVersion_)),
+    : packageName_(std::move(other.packageName_)),
+    packageRolloutVersion_(std::move(other.packageRolloutVersion_)),
     isCodePackageInfoIncluded_(other.isCodePackageInfoIncluded_),
-    codePackageNames_(move(other.codePackageNames_))
+    codePackageNames_(std::move(other.codePackageNames_))
 {
 }
 
@@ -63,10 +62,10 @@ ServicePackageUpgradeSpecification const & ServicePackageUpgradeSpecification::o
 {
     if (this != &other)
     {
-        this->packageName_ = move(other.packageName_);
-        this->packageRolloutVersion_ = move(other.packageRolloutVersion_);
+        this->packageName_ = std::move(other.packageName_);
+        this->packageRolloutVersion_ = std::move(other.packageRolloutVersion_);
         this->isCodePackageInfoIncluded_ = other.isCodePackageInfoIncluded_;
-        this->codePackageNames_ = move(other.codePackageNames_);
+        this->codePackageNames_ = std::move(other.codePackageNames_);
     }
 
     return *this;

@@ -12,7 +12,6 @@ import opensf.common.serialization;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -47,9 +46,9 @@ ReplicaStatusQueryResultSPtr ReplicaStatusQueryResult::CreateSPtr(FABRIC_SERVICE
     switch (kind)
     {
     case FABRIC_SERVICE_REPLICA_KIND_KEY_VALUE_STORE:
-        return move(make_shared<KeyValueStoreQueryResult>());
+        return std::move(std::make_shared<KeyValueStoreQueryResult>());
     default:
-        return move(make_shared<ReplicaStatusQueryResult>());
+        return std::move(std::make_shared<ReplicaStatusQueryResult>());
     }
 }
 
@@ -109,7 +108,7 @@ void ReplicaStatusQueryResult::WriteTo(TextWriter& w, FormatOptions const &) con
     w.Write(ToString());
 }
 
-wstring ReplicaStatusQueryResult::ToString() const
+std::wstring ReplicaStatusQueryResult::ToString() const
 {
     return wformatString("Kind = {0}", static_cast<int>(kind_));
 }

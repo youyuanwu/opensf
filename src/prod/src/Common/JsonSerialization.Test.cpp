@@ -34,6 +34,7 @@ import opensf.common.json;
 #include "Common/JsonReader.h"
 #include "Common/JsonWriter.h"
 
+import std;
 import boost.ut;
 import opensf.common.strings;
 import opensf.common.tracing;
@@ -44,7 +45,6 @@ using boost::ut::fatal;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Naming;
-using namespace std;
 using namespace Management::HealthManager;
 
 namespace Common
@@ -89,11 +89,11 @@ namespace Common
     }
 
     class TempObject;
-    typedef shared_ptr<TempObject> TempObjectSPtr;
+    typedef std::shared_ptr<TempObject> TempObjectSPtr;
     class TempObject1;
-    typedef shared_ptr<TempObject1> TempObject1SPtr;
+    typedef std::shared_ptr<TempObject1> TempObject1SPtr;
     class ObjectBase;
-    typedef shared_ptr<ObjectBase> ObjectBaseSPtr;
+    typedef std::shared_ptr<ObjectBase> ObjectBaseSPtr;
 
     class ObjectBase : public IFabricJsonSerializable
     {
@@ -110,7 +110,7 @@ namespace Common
             StringUtility::GenerateRandomString(10, id_);
         }
 
-        ObjectBase(ObjectKind::Enum kind, wstring const &id)
+        ObjectBase(ObjectKind::Enum kind, std::wstring const &id)
             : kind_(kind)
             , id_(id)
         {
@@ -244,9 +244,9 @@ namespace Common
             : ObjectBase(ObjectKind::OBJECT_KIND_3)
         {}
 
-        TempObjectWithArray(wstring id, vector<int> &&array)
+        TempObjectWithArray(std::wstring id, std::vector<int> &&array)
             : ObjectBase(ObjectKind::OBJECT_KIND_3, id)
-            , array_(move(array))
+            , array_(std::move(array))
         {}
 
         BEGIN_JSON_SERIALIZABLE_PROPERTIES()
@@ -277,7 +277,7 @@ namespace Common
             return true;
         }
 
-        vector<int> array_;
+        std::vector<int> array_;
     };
 
     template<ObjectKind::Enum kind>
@@ -286,7 +286,7 @@ namespace Common
     public:
         static ObjectBaseSPtr CreateSPtr()
         {
-            return make_shared<ObjectBase>(ObjectKind::OBJECT_KIND_INVALID);
+            return std::make_shared<ObjectBase>(ObjectKind::OBJECT_KIND_INVALID);
         }
     };
 
@@ -295,7 +295,7 @@ namespace Common
     public:
         static ObjectBaseSPtr CreateSPtr()
         {
-            return make_shared<TempObject>();
+            return std::make_shared<TempObject>();
         }
     };
 
@@ -304,7 +304,7 @@ namespace Common
     public:
         static ObjectBaseSPtr CreateSPtr()
         {
-            return make_shared<TempObject1>();
+            return std::make_shared<TempObject1>();
         }
     };
 
@@ -313,7 +313,7 @@ namespace Common
     public:
         static ObjectBaseSPtr CreateSPtr()
         {
-            return make_shared<TempObjectWithArray>();
+            return std::make_shared<TempObjectWithArray>();
         }
     };
 
@@ -324,7 +324,7 @@ namespace Common
         case ObjectKind::OBJECT_KIND_1 : { return TypeActivator<ObjectKind::OBJECT_KIND_1>::CreateSPtr(); }
         case ObjectKind::OBJECT_KIND_2 : { return TypeActivator<ObjectKind::OBJECT_KIND_2>::CreateSPtr(); }
         case ObjectKind::OBJECT_KIND_3 : { return TypeActivator<ObjectKind::OBJECT_KIND_3>::CreateSPtr(); }
-        default: return make_shared<ObjectBase>();
+        default: return std::make_shared<ObjectBase>();
         }
     }
 
@@ -366,7 +366,7 @@ namespace Common
                 return false;
             }
 
-            for (size_t i = 0; i < nestedArray_.size(); i++)
+            for (std::size_t i = 0; i < nestedArray_.size(); i++)
             {
                 if (!(nestedArray_[i] == other.nestedArray_[i])) { return false; }
             }
@@ -408,7 +408,7 @@ namespace Common
                 return false;
             }
 
-            for (size_t i = 0; i < nestedArray_.size(); i++)
+            for (std::size_t i = 0; i < nestedArray_.size(); i++)
             {
                 if (!(nestedArray_[i] == other.nestedArray_[i])) { return false; }
             }
@@ -449,19 +449,19 @@ namespace Common
                 return false;
             }
 
-            for (size_t i = 0; i < stringArray_.size(); i++)
+            for (std::size_t i = 0; i < stringArray_.size(); i++)
             {
                 if (!(stringArray_[i] == other.stringArray_[i])) { return false; }
             }
 
-            for (size_t i = 0; i < intArray_.size(); i++)
+            for (std::size_t i = 0; i < intArray_.size(); i++)
             {
                 if (!(intArray_[i] == other.intArray_[i])) { return false; }
             }
             return true;
         }
 
-        std::vector<wstring> stringArray_;
+        std::vector<std::wstring> stringArray_;
         LONG delimiter_;
         std::vector<LONG> intArray_;;
     };
@@ -551,7 +551,7 @@ namespace Common
         :objArray1_(0)
         {};
 
-        NestedObject(wstring name, int val)
+        NestedObject(std::wstring name, int val)
             : obj1_(name, val)
             , obj2_(name + L"1", val+1)
             , obj3_(name + L"2", val+2)
@@ -595,8 +595,8 @@ namespace Common
                 Common::StringUtility::GenerateRandomString(10, str);
                 TempObject obj(str, i);
                 NestedObject nestedObject(str, i);
-                map1_.insert(make_pair(str, obj));
-                map2_.insert(make_pair(i, nestedObject));
+                map1_.insert(std::make_pair(str, obj));
+                map2_.insert(std::make_pair(i, nestedObject));
             }
         }
 
@@ -638,8 +638,8 @@ namespace Common
         END_JSON_SERIALIZABLE_PROPERTIES()
 
         LONG i_;
-        map<wstring, TempObject> map1_;
-        map<LONG, NestedObject> map2_;
+        std::map<std::wstring, TempObject> map1_;
+        std::map<LONG, NestedObject> map2_;
     };
 
 
@@ -648,7 +648,7 @@ namespace Common
     public:
         ObjectWithoutSPtr() {}
 
-        ObjectWithoutSPtr(wstring name)
+        ObjectWithoutSPtr(std::wstring name)
         {
             name_ = name;
         }
@@ -672,7 +672,7 @@ namespace Common
         END_JSON_SERIALIZABLE_PROPERTIES()
 
         ObjectWithoutSPtr startMarkerObject_;
-        map<wstring, wstring> map1_;
+        std::map<std::wstring, std::wstring> map1_;
         ObjectWithoutSPtr endMarkerObject_;
     };
 
@@ -685,7 +685,7 @@ namespace Common
             SERIALIZABLE_PROPERTY_SIMPLE_MAP(L"TestMap", map1_)
         END_JSON_SERIALIZABLE_PROPERTIES()
 
-        map<wstring, vector<wstring>> map1_;
+        std::map<std::wstring, std::vector<std::wstring>> map1_;
     };
 
     class WStringMapTestObject : public IFabricJsonSerializable
@@ -697,7 +697,7 @@ namespace Common
             SERIALIZABLE_PROPERTY_SIMPLE_MAP(L"WStringMap", map1_)
         END_JSON_SERIALIZABLE_PROPERTIES()
 
-        map<wstring, wstring> map1_;
+        std::map<std::wstring, std::wstring> map1_;
     };
 
     class ObjectWithConstProperty : public IFabricJsonSerializable
@@ -723,7 +723,7 @@ namespace Common
     public:
         ObjectWithSPtr() {}
 
-        ObjectWithSPtr(wstring name)
+        ObjectWithSPtr(std::wstring name)
         {
             name_ = name;
         }
@@ -741,7 +741,7 @@ namespace Common
     {
     public:
         ObjectWithSPtrArray() {}
-        ObjectWithSPtrArray(wstring name)
+        ObjectWithSPtrArray(std::wstring name)
         {
             name_ = name;
         }
@@ -751,8 +751,8 @@ namespace Common
             SERIALIZABLE_PROPERTY(L"SPtrArray", objectSPtrArray_)
         END_JSON_SERIALIZABLE_PROPERTIES()
 
-        wstring name_;
-        vector<shared_ptr<ObjectBase>> objectSPtrArray_;
+        std::wstring name_;
+        std::vector<std::shared_ptr<ObjectBase>> objectSPtrArray_;
     };
 
     class TestObjectV1 : public Common::IFabricJsonSerializable
@@ -778,7 +778,7 @@ namespace Common
     {
         public:
             TestObjectV2() {}
-            TestObjectV2(int i, int j, wstring foo)
+            TestObjectV2(int i, int j, std::wstring foo)
             {
                 i_ = i;
                 j_ = j;
@@ -797,8 +797,8 @@ namespace Common
         std::vector<std::shared_ptr<NestedObjectArray>> nestedObjectArray_;
         int i_;
         int j_;
-        wstring foo_;
-        map<int, wstring> map_;
+        std::wstring foo_;
+        std::map<int, std::wstring> map_;
     };
 
     class TestObjectInt64AsNum : public Common::IFabricJsonSerializable
@@ -925,7 +925,7 @@ namespace Common
         test.map1_[L"random"].push_back(L"val1");
         test.map1_[L"random"].push_back(L"val2");
         test.map1_[L"random2"].push_back(L"val1");
-        wstring jsonString;
+        std::wstring jsonString;
 
         auto error = JsonHelper::Serialize(test, jsonString);
         expect(error.IsSuccess()) << fatal;
@@ -940,7 +940,7 @@ namespace Common
     {
         TestObjectV2 test;
         test.j_ = 2;
-        wstring jsonInput = L"{\"NestedObjectArray\":null,\"i\":3,\"j\":null,\"Foo\":null,\"random\":null}";
+        std::wstring jsonInput = L"{\"NestedObjectArray\":null,\"i\":3,\"j\":null,\"Foo\":null,\"random\":null}";
 
         auto error = JsonHelper::Deserialize(test, jsonInput);
 
@@ -966,27 +966,27 @@ namespace Common
     void Cases::PSDTest()
     {
         Reliability::ServiceCorrelationDescription correlation(L"temp", FABRIC_SERVICE_CORRELATION_SCHEME_AFFINITY);
-        vector<Reliability::ServiceCorrelationDescription> correlations;
+        std::vector<Reliability::ServiceCorrelationDescription> correlations;
 
         correlations.push_back(correlation);
         correlations.push_back(correlation);
 
         Reliability::ServiceLoadMetricDescription slmd(L"three", FABRIC_SERVICE_LOAD_METRIC_WEIGHT_HIGH, 2, 3);
-        vector<Reliability::ServiceLoadMetricDescription> slmVector;
+        std::vector<Reliability::ServiceLoadMetricDescription> slmVector;
         slmVector.push_back(slmd);
         slmVector.push_back(slmd);
-        wstring appName = L"appName";
-        wstring serviceName = L"serviceName";
-        wstring typeName = L"serviceTypeName";
-        vector<wstring> partitionNames;
+        std::wstring appName = L"appName";
+        std::wstring serviceName = L"serviceName";
+        std::wstring typeName = L"serviceTypeName";
+        std::vector<std::wstring> partitionNames;
         partitionNames.push_back(L"four");
         partitionNames.push_back(L"five");
         ByteBuffer data;
         data.push_back(0x10);
         data.push_back(0xff);
 
-        auto averageLoadPolicy = make_shared<Reliability::AveragePartitionLoadScalingTrigger>(L"servicefabric:/_MemoryInMB", 0.5, 1.2, 50);
-        auto instanceMechanism = make_shared<Reliability::InstanceCountScalingMechanism>(2, 5, 1);
+        auto averageLoadPolicy = std::make_shared<Reliability::AveragePartitionLoadScalingTrigger>(L"servicefabric:/_MemoryInMB", 0.5, 1.2, 50);
+        auto instanceMechanism = std::make_shared<Reliability::InstanceCountScalingMechanism>(2, 5, 1);
 
         Reliability::ServiceScalingPolicyDescription scalingPolicy(averageLoadPolicy, instanceMechanism);
         std::vector<Reliability::ServiceScalingPolicyDescription> scalingPolicies;
@@ -1010,7 +1010,7 @@ namespace Common
             L"constraints",
             correlations,
             slmVector,
-            vector<ServiceModel::ServicePlacementPolicyDescription>(),
+            std::vector<ServiceModel::ServicePlacementPolicyDescription>(),
             static_cast<FABRIC_STATEFUL_SERVICE_FAILOVER_SETTINGS_FLAGS>(FABRIC_STATEFUL_SERVICE_SETTINGS_REPLICA_RESTART_WAIT_DURATION | FABRIC_STATEFUL_SERVICE_SETTINGS_QUORUM_LOSS_WAIT_DURATION | FABRIC_STATEFUL_SERVICE_SETTINGS_STANDBY_REPLICA_KEEP_DURATION),
             8,
             9,
@@ -1023,7 +1023,7 @@ namespace Common
         PartitionedServiceDescriptor psd;
         PartitionedServiceDescriptor psd1;
 
-        wstring serializedString;
+        std::wstring serializedString;
         auto error = JsonHelper::Serialize(psdWrapper, serializedString);
         expect(error.IsSuccess()) << fatal;
 
@@ -1045,7 +1045,7 @@ namespace Common
         //
         // Verify successful Serialization.
         //
-        wstring data;
+        std::wstring data;
         auto error = JsonHelper::Serialize(objA, data);
         expect(error.IsSuccess()) << fatal;
 
@@ -1060,7 +1060,7 @@ namespace Common
     void Cases::NestedObjectTest()
     {
         NestedObject obj1(L"NestedObject", 1);
-        wstring data;
+        std::wstring data;
 
         //
         // Verify successful Serialization.
@@ -1084,7 +1084,7 @@ namespace Common
         //
         // Verify successful Serialization.
         //
-        wstring data;
+        std::wstring data;
         auto error = JsonHelper::Serialize(obj1, data);
         expect(error.IsSuccess()) << fatal;
 
@@ -1102,7 +1102,7 @@ namespace Common
     void Cases::NestedObjectArraySerializationTest()
     {
         NestedObjectArray objArray(2);
-        wstring data;
+        std::wstring data;
 
         //
         // Verify successful Serialization.
@@ -1125,7 +1125,7 @@ namespace Common
         NestedObjectArray objArray(1);
 
         ComPointer<JsonWriter> jsonWriter = make_com<JsonWriter>();
-        shared_ptr<ByteBuffer> bufferSPtr = make_shared<ByteBuffer>();
+        std::shared_ptr<ByteBuffer> bufferSPtr = std::make_shared<ByteBuffer>();
 
         JsonWriterVisitor writerVisitor(jsonWriter.GetRawPointer());
 
@@ -1155,7 +1155,7 @@ namespace Common
     void Cases::SimpleArrayTest()
     {
         SimpleArray obj(2);
-        wstring data;
+        std::wstring data;
 
         auto error = JsonHelper::Serialize(obj, data);
         expect(error.IsSuccess()) << fatal;
@@ -1169,7 +1169,7 @@ namespace Common
     void Cases::EmptyVector()
     {
         NestedObjectArray objArray(0);
-        wstring data;
+        std::wstring data;
 
         //
         // Verify successful Serialization.
@@ -1186,7 +1186,7 @@ namespace Common
     void Cases::WrongDataTest()
     {
         ObjectSimilarToNestedObjectArray obj(2);
-        wstring data;
+        std::wstring data;
 
         //
         // Verify successful Serialization.
@@ -1203,18 +1203,18 @@ namespace Common
 
     void Cases::NodesTest()
     {
-        wstring name = L"Node1";
-        wstring ip = L"localhost";
-        wstring nodeType = L"TestNode";
-        wstring codeVersion = L"1.0";
-        wstring configVersion = L"1.0";
+        std::wstring name = L"Node1";
+        std::wstring ip = L"localhost";
+        std::wstring nodeType = L"TestNode";
+        std::wstring codeVersion = L"1.0";
+        std::wstring configVersion = L"1.0";
         std::int64_t nodeUpTimeInSeconds = 3600;
         std::int64_t nodeDownTimeInSeconds = 0;
         DateTime nodeUpAt = DateTime::Now();
         DateTime nodeDownAt = DateTime::Zero;
         bool isSeed = true;
-        wstring upgradeDomain = L"TestUpgradeDomain";
-        wstring faultDomain = L"TestFaultDomain";
+        std::wstring upgradeDomain = L"TestUpgradeDomain";
+        std::wstring faultDomain = L"TestFaultDomain";
         Federation::NodeId nodeId;
 
         NodeQueryResult nodeResult(
@@ -1235,7 +1235,7 @@ namespace Common
             0,
             NodeDeactivationQueryResult(),
             0);
-        wstring data;
+        std::wstring data;
 
         //
         // Verify successful Serialization.
@@ -1256,12 +1256,12 @@ namespace Common
     void Cases::ApplicationsTest()
     {
         Uri uri(L"fabric:" L"tempName", L"tempPath");
-        wstring appTypeName = L"appType1";
-        wstring appTypeVersion = L"1.0";
+        std::wstring appTypeName = L"appType1";
+        std::wstring appTypeVersion = L"1.0";
 
         std::map<std::wstring, std::wstring> applicationParameters;
-        ApplicationQueryResult appQueryResult(uri, appTypeName, appTypeVersion, ApplicationStatus::Ready, applicationParameters, FABRIC_APPLICATION_DEFINITION_KIND_SERVICE_FABRIC_APPLICATION_DESCRIPTION, L"", map<wstring, wstring>());
-        wstring data;
+        ApplicationQueryResult appQueryResult(uri, appTypeName, appTypeVersion, ApplicationStatus::Ready, applicationParameters, FABRIC_APPLICATION_DEFINITION_KIND_SERVICE_FABRIC_APPLICATION_DESCRIPTION, L"", std::map<std::wstring, std::wstring>());
+        std::wstring data;
 
         //
         // Verify successful Serialization.
@@ -1289,7 +1289,7 @@ namespace Common
 
         ServiceQueryResult statefulQueryResult =
             ServiceQueryResult::CreateStatefulServiceQueryResult(uri, L"Type1", L"1.0", true, FABRIC_QUERY_SERVICE_STATUS_ACTIVE);
-        wstring data;
+        std::wstring data;
 
         //
         // Verify successful Serialization.
@@ -1317,7 +1317,7 @@ namespace Common
 
         ServiceQueryResult statelessQueryResult =
             ServiceQueryResult::CreateStatelessServiceQueryResult(uri, L"Type1", L"1.0", FABRIC_QUERY_SERVICE_STATUS_ACTIVE);
-        wstring data;
+        std::wstring data;
 
         //
         // Verify successful Serialization.
@@ -1345,7 +1345,7 @@ namespace Common
         ServicePartitionInformation int64Partition = ServicePartitionInformation(partitionId, -1, 1);
         ServicePartitionQueryResult statelessPartQueryResult = ServicePartitionQueryResult::CreateStatelessServicePartitionQueryResult(
             int64Partition, 2, FABRIC_QUERY_SERVICE_PARTITION_STATUS_READY);
-        wstring data;
+        std::wstring data;
 
         //
         // Verify successful Serialization.
@@ -1374,7 +1374,7 @@ namespace Common
         ServicePartitionInformation int64Partition = ServicePartitionInformation(partitionId, -1, 1);
         ServicePartitionQueryResult statefulPartQueryResult = ServicePartitionQueryResult::CreateStatefulServicePartitionQueryResult(
             int64Partition, 4, 2, FABRIC_QUERY_SERVICE_PARTITION_STATUS_READY, 0, primaryEpoch);
-        wstring data;
+        std::wstring data;
 
         //
         // Verify successful Serialization.
@@ -1405,7 +1405,7 @@ namespace Common
             L"Address",
             L"Node",
             0);
-        wstring data;
+        std::wstring data;
 
         //
         // Verify successful Serialization.
@@ -1435,7 +1435,7 @@ namespace Common
             L"Address",
             L"Node",
             0);
-        wstring data;
+        std::wstring data;
 
         //
         // Verify successful Serialization.
@@ -1459,7 +1459,7 @@ namespace Common
 
     void Cases::SerializationToWideCharTest()
     {
-        wstring data;
+        std::wstring data;
         ObjectWithMap obj1(3);
 
         auto error = JsonHelper::Serialize(obj1, data);
@@ -1474,8 +1474,8 @@ namespace Common
         ApplicationHealthPolicy policy1;
         ApplicationHealthPolicy policy2;
 
-        wstring policy1String = policy1.ToString();
-        wstring policy2String = policy2.ToString();
+        std::wstring policy1String = policy1.ToString();
+        std::wstring policy2String = policy2.ToString();
 
         expect(!policy1String.empty()) << fatal;
         expect(!policy2String.empty()) << fatal;
@@ -1489,7 +1489,7 @@ namespace Common
 
     void Cases::HealthEventsTest()
     {
-        wstring data;
+        std::wstring data;
         FILETIME time;
         time.dwHighDateTime = 1234;
         time.dwLowDateTime = 1234;
@@ -1511,7 +1511,7 @@ namespace Common
         std::vector<HealthEvent> healthEvents;
         healthEvents.push_back(healthEvent);
 
-        wstring appname = L"Name";
+        std::wstring appname = L"Name";
 
         ServiceAggregatedHealthState serviceAggregatedHealthState;
         std::vector<ServiceModel::ServiceAggregatedHealthState> serviceAggHealthStates;
@@ -1522,11 +1522,11 @@ namespace Common
         deployedAppHealthStates.push_back(deployedAppHealthState);
 
         HealthEvent healthEventCopy = healthEvent;
-        HealthEvaluation evaluationReason = HealthEvaluation(make_shared<EventHealthEvaluation>(FABRIC_HEALTH_STATE_WARNING, move(healthEventCopy), true));
+        HealthEvaluation evaluationReason = HealthEvaluation(std::make_shared<EventHealthEvaluation>(FABRIC_HEALTH_STATE_WARNING, std::move(healthEventCopy), true));
         std::vector<HealthEvaluation> unhealthyEvaluations;
         unhealthyEvaluations.push_back(evaluationReason);
 
-        auto healthStats = make_unique<HealthStatistics>();
+        auto healthStats = std::make_unique<HealthStatistics>();
         healthStats->Add(EntityKind::Replica, HealthStateCount(100, 10, 20));
         healthStats->Add(EntityKind::Partition, HealthStateCount(100, 10, 20));
         healthStats->Add(EntityKind::Service, HealthStateCount(100, 10, 20));
@@ -1535,12 +1535,12 @@ namespace Common
 
         ApplicationHealth obj1(
             appname,
-            move(healthEvents),
+            std::move(healthEvents),
             FABRIC_HEALTH_STATE_UNKNOWN,
-            move(unhealthyEvaluations),
-            move(serviceAggHealthStates),
-            move(deployedAppHealthStates),
-            move(healthStats));
+            std::move(unhealthyEvaluations),
+            std::move(serviceAggHealthStates),
+            std::move(deployedAppHealthStates),
+            std::move(healthStats));
 
         auto error = JsonHelper::Serialize(obj1, data);
         expect(error.IsSuccess()) << fatal;
@@ -1550,8 +1550,8 @@ namespace Common
         error = JsonHelper::Deserialize(obj2, data);
         expect(error.IsSuccess()) << fatal;
 
-        wstring string1 = obj1.ToString();
-        wstring string2 = obj2.ToString();
+        std::wstring string1 = obj1.ToString();
+        std::wstring string2 = obj2.ToString();
         expect(Common::StringUtility::AreEqualCaseInsensitive(string1, string2)) << fatal;
 
         string1 = obj1.Events[0].ToString();
@@ -1562,7 +1562,7 @@ namespace Common
     void Cases::SerializationOfObjectWithSPtr()
     {
         ObjectWithoutSPtr object1(L"objectOne");
-        wstring data;
+        std::wstring data;
         auto error = JsonHelper::Serialize(object1, data);
         expect(error.IsSuccess()) << fatal;
 
@@ -1572,12 +1572,12 @@ namespace Common
         expect(object1.name_ == object2.name_) << fatal;
         expect(object2.tempObjSPtr_ == nullptr) << fatal;
 
-        wstring data1;
+        std::wstring data1;
         error = JsonHelper::Serialize(object2, data1);
         expect(error.IsSuccess()) << fatal;
         expect(data == data1) << fatal;
 
-        object2.tempObjSPtr_ = make_shared<TempObject>(L"object2", 1);
+        object2.tempObjSPtr_ = std::make_shared<TempObject>(L"object2", 1);
 
         error = JsonHelper::Serialize(object2, data);
         expect(error.IsSuccess()) << fatal;
@@ -1592,11 +1592,11 @@ namespace Common
     {
         ObjectWithSPtrArray object(L"ObjectWithSPtrArray");
 
-        object.objectSPtrArray_.push_back(make_shared<TempObject>(L"1.TempObject", 0xA5A5));
-        object.objectSPtrArray_.push_back(make_shared<TempObject1>(false, 0xDEADBEEF));
-        object.objectSPtrArray_.push_back(make_shared<TempObject>(L"2.TempObject", 0xF00D));
+        object.objectSPtrArray_.push_back(std::make_shared<TempObject>(L"1.TempObject", 0xA5A5));
+        object.objectSPtrArray_.push_back(std::make_shared<TempObject1>(false, 0xDEADBEEF));
+        object.objectSPtrArray_.push_back(std::make_shared<TempObject>(L"2.TempObject", 0xF00D));
 
-        wstring data;
+        std::wstring data;
         auto error = JsonHelper::Serialize(object, data, JsonSerializerFlags::EnumInStringFormat);
         expect(error.IsSuccess()) << fatal;
 
@@ -1604,7 +1604,7 @@ namespace Common
         error = JsonHelper::Deserialize(object1, data, JsonSerializerFlags::EnumInStringFormat);
         expect(error.IsSuccess()) << fatal;
 
-        wstring data1;
+        std::wstring data1;
         error = JsonHelper::Serialize(object1, data1, JsonSerializerFlags::EnumInStringFormat);
         expect(error.IsSuccess()) << fatal;
 
@@ -1613,19 +1613,19 @@ namespace Common
 
     void Cases::DynamicActivationOfSPtr()
     {
-        shared_ptr<TempObject> object = make_shared<TempObject>(L"1.TempObject", 0xA5A5);
-        wstring data;
+        std::shared_ptr<TempObject> object = std::make_shared<TempObject>(L"1.TempObject", 0xA5A5);
+        std::wstring data;
         auto error = JsonHelper::Serialize(*object, data, JsonSerializerFlags::EnumInStringFormat);
         expect(error.IsSuccess()) << fatal;
 
-        shared_ptr<ObjectBase> objectBase;
+        std::shared_ptr<ObjectBase> objectBase;
         error = JsonHelper::Deserialize(objectBase, data, JsonSerializerFlags::EnumInStringFormat);
         expect(error.IsSuccess()) << fatal;
 
-        shared_ptr<TempObject> tempObj = dynamic_pointer_cast<TempObject>(objectBase);
+        std::shared_ptr<TempObject> tempObj = std::dynamic_pointer_cast<TempObject>(objectBase);
         expect(tempObj != nullptr) << fatal;
 
-        wstring data1;
+        std::wstring data1;
         error = JsonHelper::Serialize(*tempObj, data1, JsonSerializerFlags::EnumInStringFormat);
         expect(error.IsSuccess()) << fatal;
         expect(data1 == data) << fatal;
@@ -1635,9 +1635,9 @@ namespace Common
         error = JsonHelper::Deserialize(objectBase, data, JsonSerializerFlags::EnumInStringFormat);
         expect(error.IsSuccess()) << fatal;
 
-        vector<int> numbers{1, 2, 3};
-        TempObjectWithArray tmpObjWithArray(L"SpBYuHd0Mi", move(numbers));
-        shared_ptr<TempObjectWithArray> tempObj1 = dynamic_pointer_cast<TempObjectWithArray>(objectBase);
+        std::vector<int> numbers{1, 2, 3};
+        TempObjectWithArray tmpObjWithArray(L"SpBYuHd0Mi", std::move(numbers));
+        std::shared_ptr<TempObjectWithArray> tempObj1 = std::dynamic_pointer_cast<TempObjectWithArray>(objectBase);
 
         expect(tmpObjWithArray == *tempObj1) << fatal;
     }
@@ -1647,7 +1647,7 @@ namespace Common
         TempObject1 originalDerivedObject(false, 0xDEADBEEF);
         ObjectBase& baseRef = originalDerivedObject;
 
-        wstring data;
+        std::wstring data;
         auto error = JsonHelper::Serialize(baseRef, data);
         expect(error.IsSuccess()) << fatal;
 
@@ -1663,7 +1663,7 @@ namespace Common
         // Serialize instance of "SimilarToTempObject" which will produce json string where json property "ObjectValue" is a quoted string.
         // Then deserialize that json to instance of "TempObject" which will convert proptery "ObjectValue" to type int.
         SimilarToTempObject obj1WithString(L"testObject1", L"123");
-        wstring jsonString;
+        std::wstring jsonString;
         auto error = JsonHelper::Serialize(obj1WithString, jsonString);
         expect(error.IsSuccess()) << fatal;
 
@@ -1685,7 +1685,7 @@ namespace Common
     void Cases::CompatibilityTest()
     {
         TestObjectV1 object1(1, 2);
-        wstring jsonString;
+        std::wstring jsonString;
         auto error = JsonHelper::Serialize(object1, jsonString);
         expect(error.IsSuccess()) << fatal;
 
@@ -1718,7 +1718,7 @@ namespace Common
         error = JsonHelper::Deserialize(object4, jsonString);
         expect(error.IsSuccess()) << fatal;
 
-        wstring jsonString1;
+        std::wstring jsonString1;
         error = JsonHelper::Serialize(object4, jsonString1);
         expect(error.IsSuccess()) << fatal;
 
@@ -1729,7 +1729,7 @@ namespace Common
     {
         SimpleMapTestObject object;
 
-        wstring jsonInput = L"{\"StartMarkerObject\":{\"ObjectName\":\"MyTest\"},\"TestMap\":{\"MyKey1\":\"MyValue1\",\"MyKey2\":\"MyValue2\",\"MyKey3\":\"MyValue3\"},\"EndMarkerObject\":{\"ObjectName\":\"MyTest\"}}";
+        std::wstring jsonInput = L"{\"StartMarkerObject\":{\"ObjectName\":\"MyTest\"},\"TestMap\":{\"MyKey1\":\"MyValue1\",\"MyKey2\":\"MyValue2\",\"MyKey3\":\"MyValue3\"},\"EndMarkerObject\":{\"ObjectName\":\"MyTest\"}}";
 
         auto error = JsonHelper::Deserialize(object, jsonInput);
         expect(error.IsSuccess()) << fatal;
@@ -1741,7 +1741,7 @@ namespace Common
         expect(object.map1_[L"MyKey2"] == L"MyValue2") << fatal;
         expect(object.map1_[L"MyKey3"] == L"MyValue3") << fatal;
 
-        wstring jsonOutput;
+        std::wstring jsonOutput;
         error = JsonHelper::Serialize(object, jsonOutput);
         expect(error.IsSuccess()) << fatal;
 
@@ -1754,7 +1754,7 @@ namespace Common
     {
         WStringMapTestObject object;
 
-        wstring jsonInput = L"{\"WStringMap\":{\"MyKey1\":\"MyValue1\",\"MyKey2\":\"MyValue2\",\"MyKey3\":\"MyValue3\"}}";
+        std::wstring jsonInput = L"{\"WStringMap\":{\"MyKey1\":\"MyValue1\",\"MyKey2\":\"MyValue2\",\"MyKey3\":\"MyValue3\"}}";
 
         auto error = JsonHelper::Deserialize(object, jsonInput);
         expect(error.IsSuccess()) << fatal;
@@ -1764,7 +1764,7 @@ namespace Common
         expect(object.map1_[L"MyKey2"] == L"MyValue2") << fatal;
         expect(object.map1_[L"MyKey3"] == L"MyValue3") << fatal;
 
-        wstring jsonOutput;
+        std::wstring jsonOutput;
         error = JsonHelper::Serialize(object, jsonOutput);
         expect(error.IsSuccess()) << fatal;
 
@@ -1775,7 +1775,7 @@ namespace Common
 
     void Cases::EnumToStringTest()
     {
-        wstring jsonOutput;
+        std::wstring jsonOutput;
         TempObject object(L"TempObject", 10);
         auto error = JsonHelper::Serialize(object, jsonOutput, JsonSerializerFlags::EnumInStringFormat);
         expect(error.IsSuccess()) << fatal;
@@ -1790,7 +1790,7 @@ namespace Common
     void Cases::ConditionalConstantStringTest()
     {
         {
-            wstring jsonOutput;
+            std::wstring jsonOutput;
             ObjectWithConstProperty object(false);
             auto error = JsonHelper::Serialize(
                 object,
@@ -1799,10 +1799,10 @@ namespace Common
             expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo("ConditionalConstantStringTest(false)", "output = {0}", jsonOutput);
-            expect(StringUtility::Contains(jsonOutput, wstring(L"{\"ConditionalConstantProperty\":\"TheValueIsFalse\"}"))) << fatal;
+            expect(StringUtility::Contains(jsonOutput, std::wstring(L"{\"ConditionalConstantProperty\":\"TheValueIsFalse\"}"))) << fatal;
         }
         {
-            wstring jsonOutput;
+            std::wstring jsonOutput;
             ObjectWithConstProperty object(true);
             auto error = JsonHelper::Serialize(
                 object,
@@ -1811,14 +1811,14 @@ namespace Common
             expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo("ConditionalConstantStringTest(true)", "output = {0}", jsonOutput);
-            expect(StringUtility::Contains(jsonOutput, wstring(L"{\"ConditionalConstantProperty\":\"TheValueIsTrue\"}"))) << fatal;
+            expect(StringUtility::Contains(jsonOutput, std::wstring(L"{\"ConditionalConstantProperty\":\"TheValueIsTrue\"}"))) << fatal;
         }
     }
 
     void Cases::Int64AsNumTest()
     {
         {
-            wstring jsonOutput;
+            std::wstring jsonOutput;
             std::uint64_t value1 = 5000000000;
             std::int64_t value2 = 5000000000;
 
@@ -1830,7 +1830,7 @@ namespace Common
             expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo("Int64AsNumTest", "output = {0}", jsonOutput);
-            expect(StringUtility::Contains(jsonOutput, wstring(L"{\"UInt64\":5000000000,\"Int64\":5000000000}"))) << fatal;
+            expect(StringUtility::Contains(jsonOutput, std::wstring(L"{\"UInt64\":5000000000,\"Int64\":5000000000}"))) << fatal;
 
             TestObjectInt64AsNum object1;
             error = JsonHelper::Deserialize(object1, jsonOutput);
@@ -1838,7 +1838,7 @@ namespace Common
             expect(object == object1) << fatal;
         }
         {
-            wstring jsonOutput;
+            std::wstring jsonOutput;
             std::uint64_t value1 = 10;
             std::int64_t value2 = 20;
 
@@ -1850,7 +1850,7 @@ namespace Common
             expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo("Int64AsNumTest", "output = {0}", jsonOutput);
-            expect(StringUtility::Contains(jsonOutput, wstring(L"{\"UInt64\":10,\"Int64\":20}"))) << fatal;
+            expect(StringUtility::Contains(jsonOutput, std::wstring(L"{\"UInt64\":10,\"Int64\":20}"))) << fatal;
 
             TestObjectInt64AsNum object1;
             error = JsonHelper::Deserialize(object1, jsonOutput);
@@ -1858,7 +1858,7 @@ namespace Common
             expect(object == object1) << fatal;
         }
         {
-            wstring jsonOutput;
+            std::wstring jsonOutput;
             std::uint64_t value1 = 18446744073709551615;
             std::int64_t value2 = -9223372036854775807 - 1;
 
@@ -1870,10 +1870,10 @@ namespace Common
             expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo("Int64AsNumTest", "output = {0}", jsonOutput);
-            expect(StringUtility::Contains(jsonOutput, wstring(L"{\"UInt64\":18446744073709551615,\"Int64\":-9223372036854775808}"))) << fatal;
+            expect(StringUtility::Contains(jsonOutput, std::wstring(L"{\"UInt64\":18446744073709551615,\"Int64\":-9223372036854775808}"))) << fatal;
         }
         {
-            wstring jsonOutput;
+            std::wstring jsonOutput;
             std::uint64_t value1 = 18446744073709551615;
             std::int64_t value2 = 9223372036854775807;
 
@@ -1885,10 +1885,10 @@ namespace Common
             expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo("Int64AsNumTest", "output = {0}", jsonOutput);
-            expect(StringUtility::Contains(jsonOutput, wstring(L"{\"UInt64\":18446744073709551615,\"Int64\":9223372036854775807}"))) << fatal;
+            expect(StringUtility::Contains(jsonOutput, std::wstring(L"{\"UInt64\":18446744073709551615,\"Int64\":9223372036854775807}"))) << fatal;
         }
         {
-            wstring jsonOutput;
+            std::wstring jsonOutput;
             std::uint64_t value1 = 10;
             std::int64_t value2 = -20;
 
@@ -1900,7 +1900,7 @@ namespace Common
             expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo("Int64AsNumTest", "output = {0}", jsonOutput);
-            expect(StringUtility::Contains(jsonOutput, wstring(L"{\"UInt64\":10,\"Int64\":-20}"))) << fatal;
+            expect(StringUtility::Contains(jsonOutput, std::wstring(L"{\"UInt64\":10,\"Int64\":-20}"))) << fatal;
 
             TestObjectInt64AsNum object1;
             error = JsonHelper::Deserialize(object1, jsonOutput);
@@ -1913,7 +1913,7 @@ namespace Common
     {
         {
             // All valid values
-            wstring jsonInput = L"{"
+            std::wstring jsonInput = L"{"
                 L"\"Byte\": 1,"
                 L"\"Int\": 1,"
                 L"\"UInt\": 1,"
@@ -1930,7 +1930,7 @@ namespace Common
         }
         {
             // Byte out-of-bounds
-            wstring jsonInput = L"{"
+            std::wstring jsonInput = L"{"
                 L"\"Byte\": -1,"
                 L"\"Int\": 1,"
                 L"\"UInt\": 1,"
@@ -1945,7 +1945,7 @@ namespace Common
         }
         {
             // Int out-of-bounds
-            wstring jsonInput = L"{"
+            std::wstring jsonInput = L"{"
                 L"\"Byte\": 1,"
                 L"\"Int\": –2147483649,"
                 L"\"UInt\": 1,"
@@ -1960,7 +1960,7 @@ namespace Common
         }
         {
             // UInt out-of-bounds
-            wstring jsonInput = L"{"
+            std::wstring jsonInput = L"{"
                 L"\"Byte\": 1,"
                 L"\"Int\": 1,"
                 L"\"UInt\": -1,"
@@ -1975,7 +1975,7 @@ namespace Common
         }
         {
             // LONG out-of-bounds
-            wstring jsonInput = L"{"
+            std::wstring jsonInput = L"{"
                 L"\"Byte\": 1,"
                 L"\"Int\": 1,"
                 L"\"UInt\": 1,"
@@ -1990,7 +1990,7 @@ namespace Common
         }
         {
             // ULONG out-of-bounds
-            wstring jsonInput = L"{"
+            std::wstring jsonInput = L"{"
                 L"\"Byte\": 1,"
                 L"\"Int\": 1,"
                 L"\"UInt\": 1,"
@@ -2005,7 +2005,7 @@ namespace Common
         }
         {
             // Int64 out-of-bounds
-            wstring jsonInput = L"{"
+            std::wstring jsonInput = L"{"
                 L"\"Byte\": 1,"
                 L"\"Int\": 1,"
                 L"\"UInt\": 1,"
@@ -2026,7 +2026,7 @@ namespace Common
         }
         {
             // UInt64 out-of-bounds
-            wstring jsonInput = L"{"
+            std::wstring jsonInput = L"{"
                 L"\"Byte\": 1,"
                 L"\"Int\": 1,"
                 L"\"UInt\": 1,"
@@ -2043,7 +2043,7 @@ namespace Common
         {
             // Int64 lower bound test.
             ObjectWithNums object(0, 0, 0, 0, 0, 0x8000000000000000, 0);
-            wstring data;
+            std::wstring data;
             auto error = JsonHelper::Serialize(object, data);
             expect(error.IsSuccess()) << fatal;
 
@@ -2058,7 +2058,7 @@ namespace Common
     {
         {
             // All valid values
-            wstring jsonInput = L"{"
+            std::wstring jsonInput = L"{"
                 L"\"Byte\": 1,"
                 L"\"Int\": 1,"
                 L"\"UInt\": 1,"
@@ -2075,7 +2075,7 @@ namespace Common
         }
         {
             // Byte out-of-bounds
-            wstring jsonInput = L"{"
+            std::wstring jsonInput = L"{"
                 L"\"Byte\": 256,"
                 L"\"Int\": 1,"
                 L"\"UInt\": 1,"
@@ -2090,7 +2090,7 @@ namespace Common
         }
         {
             // Int out-of-bounds
-            wstring jsonInput = L"{"
+            std::wstring jsonInput = L"{"
                 L"\"Byte\": 1,"
                 L"\"Int\": 2147483648,"
                 L"\"UInt\": 1,"
@@ -2105,7 +2105,7 @@ namespace Common
         }
         {
             // UInt out-of-bounds
-            wstring jsonInput = L"{"
+            std::wstring jsonInput = L"{"
                 L"\"Byte\": 1,"
                 L"\"Int\": 1,"
                 L"\"UInt\": 4294967296,"
@@ -2120,7 +2120,7 @@ namespace Common
         }
         {
             // LONG out-of-bounds
-            wstring jsonInput = L"{"
+            std::wstring jsonInput = L"{"
                 L"\"Byte\": 1,"
                 L"\"Int\": 1,"
                 L"\"UInt\": 1,"
@@ -2135,7 +2135,7 @@ namespace Common
         }
         {
             // ULONG out-of-bounds
-            wstring jsonInput = L"{"
+            std::wstring jsonInput = L"{"
                 L"\"Byte\": 1,"
                 L"\"Int\": 1,"
                 L"\"UInt\": 1,"
@@ -2150,7 +2150,7 @@ namespace Common
         }
         {
             // Int64 out-of-bounds
-            wstring jsonInput = L"{"
+            std::wstring jsonInput = L"{"
                 L"\"Byte\": 1,"
                 L"\"Int\": 1,"
                 L"\"UInt\": 1,"
@@ -2172,7 +2172,7 @@ namespace Common
 
         {
             // UInt64 out-of-bounds
-            wstring jsonInput = L"{"
+            std::wstring jsonInput = L"{"
                 L"\"Byte\": 1,"
                 L"\"Int\": 1,"
                 L"\"UInt\": 1,"
@@ -2189,7 +2189,7 @@ namespace Common
         {
             // Int64 upper bound test.
             ObjectWithNums object(0, 0, 0, 0, 0, 0x7FFFFFFFFFFFFFFF, 0);
-            wstring data;
+            std::wstring data;
             auto error = JsonHelper::Serialize(object, data);
             expect(error.IsSuccess()) << fatal;
 
@@ -2202,7 +2202,7 @@ namespace Common
         {
             // UInt64 upper bound test.
             ObjectWithNums object {0, 0, 0, 0, 0, 0, 0xFFFFFFFFFFFFFFFF};
-            wstring data;
+            std::wstring data;
             auto error = JsonHelper::Serialize(object, data);
             expect(error.IsSuccess()) << fatal;
             
@@ -2241,7 +2241,7 @@ namespace Common
         loadMetricInformation.MaximumNodeLoad = 29.1;
         loadMetricInformation.MinimumNodeLoad = 4.5;
 
-        wstring data;
+        std::wstring data;
 
         //
         // Verify successful Serialization.
@@ -2273,7 +2273,7 @@ namespace Common
         nodeLoadInformation.NodeCapacityRemaining = 2.0;
         nodeLoadInformation.BufferedNodeCapacityRemaining = 0.0;
 
-        wstring data;
+        std::wstring data;
 
         //
         // Verify successful Serialization.
@@ -2294,9 +2294,9 @@ namespace Common
 
     void Cases::ControlCharactersEscapeTest()
     {
-        wstring testData = L"\x1b""[40m""\x1b""[1m""\x1b""[33myellow""\x1b""[39m""\x1b""[22m""\x1b""[49m ""\x1b""[2J""\x1b""[H""\x1b""[37;40m ""\x01""\x02""\x03""\x04""\x05""\x06""\x07""\b\f\n\r\v\t""\x0e""\x0f""\x10""\x11""\x12""\x13""\x14""\x15""\x16""\x17""\x18""\x19""\x1a""\x1b""\x1c""\x1d""\x1e""\x1f"" abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890-=[]\\;',./`~!@#$%^&*()_+{}|:\"<>?""\x00";
-        ContainerInfoData containerInfoData(move(testData));
-        wstring data;
+        std::wstring testData = L"\x1b""[40m""\x1b""[1m""\x1b""[33myellow""\x1b""[39m""\x1b""[22m""\x1b""[49m ""\x1b""[2J""\x1b""[H""\x1b""[37;40m ""\x01""\x02""\x03""\x04""\x05""\x06""\x07""\b\f\n\r\v\t""\x0e""\x0f""\x10""\x11""\x12""\x13""\x14""\x15""\x16""\x17""\x18""\x19""\x1a""\x1b""\x1c""\x1d""\x1e""\x1f"" abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890-=[]\\;',./`~!@#$%^&*()_+{}|:\"<>?""\x00";
+        ContainerInfoData containerInfoData(std::move(testData));
+        std::wstring data;
 
         //
         // Verify successful Serialization.
@@ -2316,21 +2316,21 @@ namespace Common
 
     void Cases::VectorOfObjects()
     {
-        vector<TempObject> vectorObject;
-        vectorObject.push_back(move(TempObject(L"TempObject", 10)));
-        vectorObject.push_back(move(TempObject(L"TempObject\u4e2d\U0001f680", 11)));
+        std::vector<TempObject> vectorObject;
+        vectorObject.push_back(std::move(TempObject(L"TempObject", 10)));
+        vectorObject.push_back(std::move(TempObject(L"TempObject\u4e2d\U0001f680", 11)));
 
         ByteBufferUPtr data;
         auto error = JsonHelper::Serialize(vectorObject, data);
         expect(error.IsSuccess()) << fatal;
 
-        vector<TempObject> vectorObject1;
+        std::vector<TempObject> vectorObject1;
         error = JsonHelper::Deserialize(vectorObject1, data);
         expect(error.IsSuccess()) << fatal;
 
-        wstring text;
+        std::wstring text;
         expect(JsonHelper::Serialize(vectorObject, text).IsSuccess()) << fatal;
-        vector<TempObject> restored;
+        std::vector<TempObject> restored;
         expect(JsonHelper::Deserialize(restored, text).IsSuccess()) << fatal;
         expect(restored == vectorObject) << fatal;
         expect(JsonHelper::Deserialize(restored, L"[").IsError(ErrorCodeValue::SerializationError));

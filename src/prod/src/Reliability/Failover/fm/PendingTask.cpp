@@ -16,7 +16,6 @@ import opensf.failover.fm.operations;
 #include "SaveLookupVersionAction.h"
 #include "PendingTask.h"
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Reliability;
@@ -27,7 +26,7 @@ PendingTask::PendingTask(FailoverManager & fm)
 {
 }
 
-void PendingTask::CheckFailoverUnit(LockedFailoverUnitPtr & lockedFailoverUnit, vector<StateMachineActionUPtr> & actions)
+void PendingTask::CheckFailoverUnit(LockedFailoverUnitPtr & lockedFailoverUnit, std::vector<StateMachineActionUPtr> & actions)
 {
     FailoverUnit & failoverUnit = *lockedFailoverUnit;
     FailoverConfig const & config = FailoverConfig::GetConfig();
@@ -72,7 +71,7 @@ void PendingTask::CheckFailoverUnit(LockedFailoverUnitPtr & lockedFailoverUnit, 
                 }
                 else
                 {
-                    actions.push_back(make_unique<SaveLookupVersionAction>(lockedFailoverUnit->LookupVersion));
+                    actions.push_back(std::make_unique<SaveLookupVersionAction>(lockedFailoverUnit->LookupVersion));
                 }
             }
         }
@@ -99,7 +98,7 @@ void PendingTask::CheckFailoverUnit(LockedFailoverUnitPtr & lockedFailoverUnit, 
 
                 if(partitionCountsMatch || isFTMarkedForRepartitionRemove || failoverUnit.ServiceInfoObj->IsForceDelete)
                 {
-                    actions.push_back(make_unique<DeleteServiceAction>(failoverUnit.ServiceInfoObj, failoverUnit.Id));
+                    actions.push_back(std::make_unique<DeleteServiceAction>(failoverUnit.ServiceInfoObj, failoverUnit.Id));
 
                     lockedFailoverUnit.EnableUpdate();
                     failoverUnit.SetOrphaned(fm_);
@@ -143,7 +142,7 @@ void PendingTask::CheckFailoverUnit(LockedFailoverUnitPtr & lockedFailoverUnit, 
     {
         if (failoverUnit.IsReconfigurationPrimaryActive() && failoverUnit.ShouldGenerateReconfigurationAction())
         {
-            actions.push_back(make_unique<DoReconfigurationAction>(*lockedFailoverUnit.Current));
+            actions.push_back(std::make_unique<DoReconfigurationAction>(*lockedFailoverUnit.Current));
         }
     }
     else
@@ -206,7 +205,7 @@ void PendingTask::CheckFailoverUnit(LockedFailoverUnitPtr & lockedFailoverUnit, 
 
 void PendingTask::ProcessExtraStandByReplicas(LockedFailoverUnitPtr & failoverUnit)
 {
-    vector<ReplicaIterator> standByReplicas;
+    std::vector<ReplicaIterator> standByReplicas;
     for (auto replica = failoverUnit->BeginIterator; replica != failoverUnit->EndIterator; ++replica)
     {
         if (replica->PreviousConfigurationRole == ReplicaRole::None &&
@@ -221,21 +220,21 @@ void PendingTask::ProcessExtraStandByReplicas(LockedFailoverUnitPtr & failoverUn
 
     if (!standByReplicas.empty())
     {
-        size_t idleStandByReplicaCount = standByReplicas.size();
-        size_t maxStandByReplicaCount = static_cast<size_t>(ServiceModel::SystemServiceApplicationNameHelper::IsSystemServiceName(failoverUnit->ServiceName) ?
+        std::size_t idleStandByReplicaCount = standByReplicas.size();
+        std::size_t maxStandByReplicaCount = static_cast<std::size_t>(ServiceModel::SystemServiceApplicationNameHelper::IsSystemServiceName(failoverUnit->ServiceName) ?
             ServiceModelConfig::GetConfig().SystemMaxStandByReplicaCount : ServiceModelConfig::GetConfig().UserMaxStandByReplicaCount);
-        size_t count = idleStandByReplicaCount > maxStandByReplicaCount ? idleStandByReplicaCount - maxStandByReplicaCount : 0;
+        std::size_t count = idleStandByReplicaCount > maxStandByReplicaCount ? idleStandByReplicaCount - maxStandByReplicaCount : 0;
 
         if (count > 0)
         {
-            sort(
+            std::sort(
                 standByReplicas.begin(),
                 standByReplicas.end(),
                 [](ReplicaIterator r1, ReplicaIterator r2) { return r1->LastUpTime < r2->LastUpTime; });
 
             failoverUnit.EnableUpdate();
 
-            for (size_t i = 0; i < count; ++i)
+            for (std::size_t i = 0; i < count; ++i)
             {
                 standByReplicas[i]->IsToBeDroppedByFM = true;
             }

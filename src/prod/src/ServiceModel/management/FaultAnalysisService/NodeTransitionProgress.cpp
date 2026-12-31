@@ -12,7 +12,6 @@ import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::FaultAnalysisService;
 
@@ -25,8 +24,8 @@ NodeTransitionProgress::NodeTransitionProgress()
 }
 
 NodeTransitionProgress::NodeTransitionProgress(NodeTransitionProgress && other)
-: state_(move(other.state_))
-, result_(move(other.result_))
+: state_(std::move(other.state_))
+, result_(std::move(other.result_))
 {
 }
 
@@ -34,8 +33,8 @@ NodeTransitionProgress & NodeTransitionProgress::operator=(NodeTransitionProgres
 {
     if (this != &other)
     {
-        state_ = move(other.state_);
-        result_ = move(other.result_);
+        state_ = std::move(other.state_);
+        result_ = std::move(other.result_);
     }
 
     return *this;
@@ -45,7 +44,7 @@ NodeTransitionProgress::NodeTransitionProgress(
     TestCommandProgressState::Enum state,
     std::shared_ptr<NodeTransitionResult> && result)
     : state_(state)
-    , result_(move(result))
+    , result_(std::move(result))
 {
 }
 
@@ -61,7 +60,7 @@ Common::ErrorCode NodeTransitionProgress::FromPublicApi(/* [in] */ FABRIC_NODE_T
         return error;
     }
 
-    result_ = make_shared<NodeTransitionResult>(result);
+    result_ = std::make_shared<NodeTransitionResult>(result);
 
     return ErrorCodeValue::Success;
 }

@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/TimeSpan.h"
 #include "Common/AsyncOperation.h"
 #include "Common/EnvironmentMap.h"
@@ -17,7 +16,6 @@ import std;
 import opensf.common.tracing;
 import opensf.hosting.subsystem;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace ServiceModel;
@@ -26,7 +24,7 @@ using namespace Management::ImageModel;
 
 StringLiteral TraceType_HostingHelper = "HostingHelper";
 
-EnvironmentMap HostingHelper::ParseDebugEnvironment(wstring block)
+EnvironmentMap HostingHelper::ParseDebugEnvironment(std::wstring block)
 {
     // FromEnvironmentBlock needs an empty entry after the last variable.
     block.push_back(L'\0');
@@ -47,7 +45,7 @@ class HostingHelper::GetSecretStoreRefValuesAsyncOperation
 public:
     GetSecretStoreRefValuesAsyncOperation(
         /* [in] */ HostingSubsystem & hosting,
-        vector<wstring> const & secretStoreRefs,
+        std::vector<std::wstring> const & secretStoreRefs,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : hosting_(hosting),
@@ -63,10 +61,10 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation,
-        /* [out] */ map<wstring, wstring> & decryptedSecretStoreRef)
+        /* [out] */ std::map<std::wstring, std::wstring> & decryptedSecretStoreRef)
     {
         auto thisPtr = AsyncOperation::End<GetSecretStoreRefValuesAsyncOperation>(operation);
-        decryptedSecretStoreRef = move(thisPtr->decryptedSecretStoreRefMap_);
+        decryptedSecretStoreRef = std::move(thisPtr->decryptedSecretStoreRefMap_);
         return thisPtr->get_Error();
     }
 
@@ -76,7 +74,7 @@ protected:
         if (!CentralSecretServiceConfig::IsCentralSecretServiceEnabled())
         {
             ErrorCode err(ErrorCodeValue::InvalidOperation, StringResource::Get(IDS_HOSTING_SecretStoreIsUnavailable));
-            TryComplete(thisSPtr, move(err));
+            TryComplete(thisSPtr, std::move(err));
             return;
         }
 
@@ -94,7 +92,7 @@ protected:
                 error,
                 secretStoreRefs_);
 
-            TryComplete(thisSPtr, move(error));
+            TryComplete(thisSPtr, std::move(error));
             return;
         }
 
@@ -130,43 +128,43 @@ private:
                 error,
                 secretStoreRefs_);
 
-            TryComplete(operation->get_State(), move(error));
+            TryComplete(operation->get_State(), std::move(error));
             return;
         }
 
         std::vector<Secret> secrets = secretsDesc.Secrets;
         for (auto secret : secrets)
         {
-            wstring key = wformatString("{0}:{1}", secret.Name, secret.Version);
-            decryptedSecretStoreRefMap_.insert(make_pair(move(key), move(secret.Value)));
+            std::wstring key = wformatString("{0}:{1}", secret.Name, secret.Version);
+            decryptedSecretStoreRefMap_.insert(std::make_pair(std::move(key), std::move(secret.Value)));
         }
 
-        TryComplete(operation->get_State(), move(error));
+        TryComplete(operation->get_State(), std::move(error));
     }
 
 private:
-    vector<wstring> const secretStoreRefs_;
-    map<wstring, wstring> decryptedSecretStoreRefMap_;
+    std::vector<std::wstring> const secretStoreRefs_;
+    std::map<std::wstring, std::wstring> decryptedSecretStoreRefMap_;
     HostingSubsystem & hosting_;
 };
 
 ErrorCode HostingHelper::GenerateAllConfigSettings(
-    wstring const& applicationId,
-    wstring const& servicePackageName,
+    std::wstring const& applicationId,
+    std::wstring const& servicePackageName,
     RunLayoutSpecification const& runLayout,
-    vector<DigestedConfigPackageDescription> const& digestedConfigPackages,
-    /* [out] */ map<wstring, ConfigSettings> & configSettingsMapResult)
+    std::vector<DigestedConfigPackageDescription> const& digestedConfigPackages,
+    /* [out] */ std::map<std::wstring, ConfigSettings> & configSettingsMapResult)
 {
     for (auto digestedConfigPackage : digestedConfigPackages)
     {
-        wstring configPackageFolder = runLayout.GetConfigPackageFolder(
+        std::wstring configPackageFolder = runLayout.GetConfigPackageFolder(
             applicationId,
             servicePackageName,
             digestedConfigPackage.ConfigPackage.Name,
             digestedConfigPackage.ConfigPackage.Version,
             digestedConfigPackage.IsShared);
 
-        wstring settingsFile = runLayout.GetSettingsFile(configPackageFolder);
+        std::wstring settingsFile = runLayout.GetSettingsFile(configPackageFolder);
 
         if (!File::Exists(settingsFile))
         {
@@ -198,7 +196,7 @@ ErrorCode HostingHelper::GenerateAllConfigSettings(
             configSettings.ApplyOverrides(digestedConfigPackage.ConfigOverrides.SettingsOverride);
         }
 
-        configSettingsMapResult[digestedConfigPackage.ConfigPackage.Name] = move(configSettings);
+        configSettingsMapResult[digestedConfigPackage.ConfigPackage.Name] = std::move(configSettings);
 
     }
 
@@ -206,8 +204,8 @@ ErrorCode HostingHelper::GenerateAllConfigSettings(
 }
 
 ErrorCode HostingHelper::DecryptAndGetSecretStoreRefForConfigSetting(
-    /* [in][out] */ map<wstring, ConfigSettings> & configSettingsMapResult,
-    /* [out] */ vector<wstring> & secretStoreRef)
+    /* [in][out] */ std::map<std::wstring, ConfigSettings> & configSettingsMapResult,
+    /* [out] */ std::vector<std::wstring> & secretStoreRef)
 {
     for (auto & sections : configSettingsMapResult)
     {
@@ -217,7 +215,7 @@ ErrorCode HostingHelper::DecryptAndGetSecretStoreRefForConfigSetting(
             {
                 for (auto & parameter : section.second.Parameters)
                 {
-                    wstring value;
+                    std::wstring value;
 
                     if (StringUtility::AreEqualCaseInsensitive(parameter.second.Type, Constants::Encrypted))
                     {
@@ -242,7 +240,7 @@ ErrorCode HostingHelper::DecryptAndGetSecretStoreRefForConfigSetting(
     return ErrorCodeValue::Success;
 }
 
-ErrorCode HostingHelper::WriteSettingsToFile(wstring const& settingName, wstring const& settingValue, wstring const& fileName)
+ErrorCode HostingHelper::WriteSettingsToFile(std::wstring const& settingName, std::wstring const& settingValue, std::wstring const& fileName)
 {
     ErrorCode error;
     try
@@ -285,7 +283,7 @@ ErrorCode HostingHelper::WriteSettingsToFile(wstring const& settingName, wstring
 
 AsyncOperationSPtr HostingHelper::BeginGetSecretStoreRef(
     /* [in] */ HostingSubsystem & hosting,
-    vector<wstring> const & secretStoreRefs,
+    std::vector<std::wstring> const & secretStoreRefs,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
@@ -298,7 +296,7 @@ AsyncOperationSPtr HostingHelper::BeginGetSecretStoreRef(
 
 ErrorCode HostingHelper::EndGetSecretStoreRef(
     AsyncOperationSPtr const & operation,
-    /* [out] */ map<wstring, wstring> & decryptedSecretStoreRef)
+    /* [out] */ std::map<std::wstring, std::wstring> & decryptedSecretStoreRef)
 {
     return GetSecretStoreRefValuesAsyncOperation::End(operation, decryptedSecretStoreRef);
 }

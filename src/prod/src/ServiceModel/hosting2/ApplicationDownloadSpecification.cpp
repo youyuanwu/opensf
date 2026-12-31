@@ -7,7 +7,6 @@ import std;
 import opensf.common.formatting;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -23,12 +22,12 @@ ApplicationDownloadSpecification::ApplicationDownloadSpecification()
 ApplicationDownloadSpecification::ApplicationDownloadSpecification(
     ApplicationIdentifier const & applicationId, 
     ApplicationVersion const & applicationVersion, 
-    wstring const & applicationName,
-    vector<ServicePackageDownloadSpecification> && packageDownloads)
+    std::wstring const & applicationName,
+    std::vector<ServicePackageDownloadSpecification> && packageDownloads)
     : applicationId_(applicationId),
     applicationVersion_(applicationVersion),
     applicationName_(applicationName),
-    packageDownloads_(move(packageDownloads))
+    packageDownloads_(std::move(packageDownloads))
 {
 }
 
@@ -41,10 +40,10 @@ ApplicationDownloadSpecification::ApplicationDownloadSpecification(ApplicationDo
 }
 
 ApplicationDownloadSpecification::ApplicationDownloadSpecification(ApplicationDownloadSpecification && other)
-    : applicationId_(move(other.applicationId_)),
-    applicationVersion_(move(other.applicationVersion_)),
-    applicationName_(move(other.applicationName_)),
-    packageDownloads_(move(other.packageDownloads_))
+    : applicationId_(std::move(other.applicationId_)),
+    applicationVersion_(std::move(other.applicationVersion_)),
+    applicationName_(std::move(other.applicationName_)),
+    packageDownloads_(std::move(other.packageDownloads_))
 {
 }
 
@@ -66,10 +65,10 @@ ApplicationDownloadSpecification const & ApplicationDownloadSpecification::opera
 {
     if (this != &other)
     {
-        this->applicationId_ = move(other.applicationId_);
-        this->applicationVersion_ = move(other.applicationVersion_);
-        this->applicationName_ = move(other.applicationName_);
-        this->packageDownloads_ = move(other.packageDownloads_);
+        this->applicationId_ = std::move(other.applicationId_);
+        this->applicationVersion_ = std::move(other.applicationVersion_);
+        this->applicationName_ = std::move(other.applicationName_);
+        this->packageDownloads_ = std::move(other.packageDownloads_);
     }
 
     return *this;

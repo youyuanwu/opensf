@@ -13,7 +13,6 @@ import opensf.servicemodel.events;
 import opensf.servicemodel.failover;
 
 using namespace Common;
-using namespace std;
 
 namespace Reliability
 {
@@ -70,7 +69,7 @@ namespace Reliability
 
     void ConsistencyUnitDescription::WriteToEtw(std::uint16_t contextSequenceId) const
     {
-        wstring partitionKindDetails;
+        std::wstring partitionKindDetails;
         switch (partitionKind_)
         {
         case FABRIC_SERVICE_PARTITION_KIND_INT64_RANGE:

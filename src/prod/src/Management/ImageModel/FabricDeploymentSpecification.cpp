@@ -10,7 +10,6 @@ import std;
 import opensf.common.formatting;
 import opensf.imagemodel;
 
-using namespace std;
 using namespace Common;
 using namespace Management;
 using namespace ImageModel;
@@ -20,13 +19,13 @@ FabricDeploymentSpecification::FabricDeploymentSpecification()
 {
 }
 
-FabricDeploymentSpecification::FabricDeploymentSpecification(wstring const & dataRoot)
+FabricDeploymentSpecification::FabricDeploymentSpecification(std::wstring const & dataRoot)
     : dataRoot_(dataRoot)
 {
     logRoot_ = Path::Combine(dataRoot_, L"Log");
 }
 
-FabricDeploymentSpecification::FabricDeploymentSpecification(wstring const & dataRoot, wstring const & logRoot)
+FabricDeploymentSpecification::FabricDeploymentSpecification(std::wstring const & dataRoot, std::wstring const & logRoot)
     : dataRoot_(dataRoot),
     logRoot_(logRoot)
 {    
@@ -36,7 +35,7 @@ FabricDeploymentSpecification::FabricDeploymentSpecification(FabricDeploymentSpe
 
 FabricDeploymentSpecification & FabricDeploymentSpecification::operator=(FabricDeploymentSpecification const &) = default;
 
-void FabricDeploymentSpecification::set_DataRoot(wstring const & value) 
+void FabricDeploymentSpecification::set_DataRoot(std::wstring const & value)
 { 
     dataRoot_.assign(value); 
     if (logRoot_ == L"")
@@ -45,159 +44,159 @@ void FabricDeploymentSpecification::set_DataRoot(wstring const & value)
     }
 }
 
-wstring FabricDeploymentSpecification::GetLogFolder() const
+std::wstring FabricDeploymentSpecification::GetLogFolder() const
 {
     return logRoot_;
 }
 
-wstring FabricDeploymentSpecification::GetTracesFolder() const
+std::wstring FabricDeploymentSpecification::GetTracesFolder() const
 {
-    wstring logFolder = GetLogFolder();
+    std::wstring logFolder = GetLogFolder();
     return Path::Combine(logFolder, L"Traces");
 }
 
-wstring FabricDeploymentSpecification::GetCrashDumpsFolder() const
+std::wstring FabricDeploymentSpecification::GetCrashDumpsFolder() const
 {
-    wstring logFolder = GetLogFolder();
+    std::wstring logFolder = GetLogFolder();
     return Path::Combine(logFolder, L"CrashDumps");
 }
 
-wstring FabricDeploymentSpecification::GetApplicationCrashDumpsFolder() const
+std::wstring FabricDeploymentSpecification::GetApplicationCrashDumpsFolder() const
 {
-    wstring logFolder = GetLogFolder();
+    std::wstring logFolder = GetLogFolder();
     return Path::Combine(logFolder, L"ApplicationCrashDumps");
 }
 
-wstring FabricDeploymentSpecification::GetAppInstanceDataFolder() const
+std::wstring FabricDeploymentSpecification::GetAppInstanceDataFolder() const
 {
-    wstring logFolder = GetLogFolder();
+    std::wstring logFolder = GetLogFolder();
     return Path::Combine(logFolder, L"AppInstanceData");
 }
 
-wstring FabricDeploymentSpecification::GetAppInstanceEtlDataFolder() const
+std::wstring FabricDeploymentSpecification::GetAppInstanceEtlDataFolder() const
 {
-    wstring appInstanceDataFolder = GetAppInstanceDataFolder();
+    std::wstring appInstanceDataFolder = GetAppInstanceDataFolder();
     return Path::Combine(appInstanceDataFolder, L"Etl");
 }
 
-wstring FabricDeploymentSpecification::GetPerformanceCountersBinaryFolder() const
+std::wstring FabricDeploymentSpecification::GetPerformanceCountersBinaryFolder() const
 {
-    wstring logFolder = GetLogFolder();
+    std::wstring logFolder = GetLogFolder();
     return Path::Combine(logFolder, L"PerformanceCountersBinary");
 }
 
-wstring FabricDeploymentSpecification::GetTargetInformationFile() const
+std::wstring FabricDeploymentSpecification::GetTargetInformationFile() const
 {    
     return Path::Combine(dataRoot_, L"TargetInformation.xml");
 }
 
-wstring FabricDeploymentSpecification::GetNodeFolder(wstring const & nodeName) const
+std::wstring FabricDeploymentSpecification::GetNodeFolder(std::wstring const & nodeName) const
 {
     return Path::Combine(dataRoot_, nodeName);
 }
 
-wstring FabricDeploymentSpecification::GetFabricFolder(wstring const & nodeName) const
+std::wstring FabricDeploymentSpecification::GetFabricFolder(std::wstring const & nodeName) const
 {
-    wstring nodeFolder = GetNodeFolder(nodeName);
+    std::wstring nodeFolder = GetNodeFolder(nodeName);
     return Path::Combine(nodeFolder, L"Fabric");
 }
 
 
-wstring FabricDeploymentSpecification::GetCurrentClusterManifestFile(wstring const & nodeName) const
+std::wstring FabricDeploymentSpecification::GetCurrentClusterManifestFile(std::wstring const & nodeName) const
 {
-    wstring fabricFolder = GetFabricFolder(nodeName);
+    std::wstring fabricFolder = GetFabricFolder(nodeName);
     return Path::Combine(fabricFolder, L"ClusterManifest.current.xml");
 }
 
-wstring FabricDeploymentSpecification::GetVersionedClusterManifestFile(wstring const & nodeName, wstring const & version) const
+std::wstring FabricDeploymentSpecification::GetVersionedClusterManifestFile(std::wstring const & nodeName, std::wstring const & version) const
 {
-    wstring fabricFolder = GetFabricFolder(nodeName);
-    wstring fileName = wformatString("ClusterManifest.{0}.xml", version);
+    std::wstring fabricFolder = GetFabricFolder(nodeName);
+    std::wstring fileName = wformatString("ClusterManifest.{0}.xml", version);
     return Path::Combine(fabricFolder, fileName);
 }
 
-wstring FabricDeploymentSpecification::GetInstallerScriptFile(wstring const & nodeName) const
+std::wstring FabricDeploymentSpecification::GetInstallerScriptFile(std::wstring const & nodeName) const
 {
 #if defined(PLATFORM_UNIX)
-    wstring fileName = wformatString("startservicefabricupdater.{0}.sh", nodeName);
+    std::wstring fileName = wformatString("startservicefabricupdater.{0}.sh", nodeName);
 #else
-    wstring fileName = wformatString("MSIInstaller.{0}.bat", nodeName);
+    std::wstring fileName = wformatString("MSIInstaller.{0}.bat", nodeName);
 #endif
     return Path::Combine(dataRoot_, fileName);
 }
 
-wstring FabricDeploymentSpecification::GetInstallerLogFile(wstring const & nodeName, wstring const & codeVersion) const
+std::wstring FabricDeploymentSpecification::GetInstallerLogFile(std::wstring const & nodeName, std::wstring const & codeVersion) const
 {
-    wstring logFolder = GetTracesFolder();
+    std::wstring logFolder = GetTracesFolder();
 #if defined(PLATFORM_UNIX)
-    wstring logFileName = wformatString("startservicefabricupdater_{0}_{1}_{2}.log", nodeName, codeVersion, DateTime::Now().Ticks);
+    std::wstring logFileName = wformatString("startservicefabricupdater_{0}_{1}_{2}.log", nodeName, codeVersion, DateTime::Now().Ticks);
 #else
-    wstring logFileName = wformatString("MsiInstaller_{0}_{1}_{2}.log", nodeName, codeVersion, DateTime::Now().Ticks);
+    std::wstring logFileName = wformatString("MsiInstaller_{0}_{1}_{2}.log", nodeName, codeVersion, DateTime::Now().Ticks);
 #endif
     return Path::Combine(logFolder, logFileName);
 }
 
 #if defined(PLATFORM_UNIX)
-wstring FabricDeploymentSpecification::GetUpgradeScriptFile(wstring const & nodeName) const
+std::wstring FabricDeploymentSpecification::GetUpgradeScriptFile(std::wstring const & nodeName) const
 {
-    wstring fileName = wformatString("doupgrade.{0}.sh", nodeName);
+    std::wstring fileName = wformatString("doupgrade.{0}.sh", nodeName);
     return Path::Combine(dataRoot_, fileName);
 }
 #endif
 
-wstring FabricDeploymentSpecification::GetInfrastructureManfiestFile(wstring const & nodeName)
+std::wstring FabricDeploymentSpecification::GetInfrastructureManfiestFile(std::wstring const & nodeName)
 {
-    wstring dataFolder = GetDataDeploymentFolder(nodeName);
+    std::wstring dataFolder = GetDataDeploymentFolder(nodeName);
     return Path::Combine(dataFolder, L"InfrastructureManifest.xml");
 }
 
-wstring FabricDeploymentSpecification::GetConfigurationDeploymentFolder(wstring const & nodeName, wstring const & configVersion) const
+std::wstring FabricDeploymentSpecification::GetConfigurationDeploymentFolder(std::wstring const & nodeName, std::wstring const & configVersion) const
 {
-    wstring fabricFolder = GetFabricFolder(nodeName);
-    wstring configFolderName = wformatString("Fabric.Config.{0}", configVersion);
+    std::wstring fabricFolder = GetFabricFolder(nodeName);
+    std::wstring configFolderName = wformatString("Fabric.Config.{0}", configVersion);
     return Path::Combine(fabricFolder, configFolderName);
 }
 
-wstring FabricDeploymentSpecification::GetDataDeploymentFolder(wstring const & nodeName) const
+std::wstring FabricDeploymentSpecification::GetDataDeploymentFolder(std::wstring const & nodeName) const
 {
-    wstring fabricFolder = GetFabricFolder(nodeName);
+    std::wstring fabricFolder = GetFabricFolder(nodeName);
     return Path::Combine(fabricFolder, L"Fabric.Data");
 }
 
-wstring FabricDeploymentSpecification::GetCodeDeploymentFolder(wstring const & nodeName, wstring const & service) const
+std::wstring FabricDeploymentSpecification::GetCodeDeploymentFolder(std::wstring const & nodeName, std::wstring const & service) const
 {
-    wstring fabricFolder = GetFabricFolder(nodeName);
-    wstring codeFolderName = wformatString("{0}.Code", service);
+    std::wstring fabricFolder = GetFabricFolder(nodeName);
+    std::wstring codeFolderName = wformatString("{0}.Code", service);
     return Path::Combine(fabricFolder, codeFolderName);
 }
 
-wstring FabricDeploymentSpecification::GetWorkFolder(wstring const & nodeName) const
+std::wstring FabricDeploymentSpecification::GetWorkFolder(std::wstring const & nodeName) const
 {
-    wstring fabricFolder = GetFabricFolder(nodeName);
+    std::wstring fabricFolder = GetFabricFolder(nodeName);
     return Path::Combine(fabricFolder, L"work");
 }
 
-wstring FabricDeploymentSpecification::GetInstalledBinaryFolder(wstring const & installationDirectory, wstring const & service) const
+std::wstring FabricDeploymentSpecification::GetInstalledBinaryFolder(std::wstring const & installationDirectory, std::wstring const & service) const
 {
-    wstring codeFolderName = wformatString("{0}.Code", service);
+    std::wstring codeFolderName = wformatString("{0}.Code", service);
     return Path::Combine(Path::Combine(installationDirectory, L"Fabric"), codeFolderName);
 }
 
-wstring FabricDeploymentSpecification::GetCurrentFabricPackageFile(wstring const & nodeName) const
+std::wstring FabricDeploymentSpecification::GetCurrentFabricPackageFile(std::wstring const & nodeName) const
 {
-    wstring fabricFolder = GetFabricFolder(nodeName);
+    std::wstring fabricFolder = GetFabricFolder(nodeName);
     return Path::Combine(fabricFolder, L"Fabric.Package.current.xml");
 }
 
-wstring FabricDeploymentSpecification::GetVersionedFabricPackageFile(wstring const & nodeName, wstring const & version) const
+std::wstring FabricDeploymentSpecification::GetVersionedFabricPackageFile(std::wstring const & nodeName, std::wstring const & version) const
 {
-    wstring fabricFolder = GetFabricFolder(nodeName);
-    wstring fileName = wformatString("Fabric.Package.{0}.xml", version);
+    std::wstring fabricFolder = GetFabricFolder(nodeName);
+    std::wstring fileName = wformatString("Fabric.Package.{0}.xml", version);
     return Path::Combine(fabricFolder, fileName);
 }
 
-wstring FabricDeploymentSpecification::GetQueryTraceFolder() const
+std::wstring FabricDeploymentSpecification::GetQueryTraceFolder() const
 {
-    wstring logFolder = GetLogFolder();
+    std::wstring logFolder = GetLogFolder();
     return Path::Combine(logFolder, L"QueryTraces");
 }

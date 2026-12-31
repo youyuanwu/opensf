@@ -9,6 +9,7 @@
 
 #include "Common/Config.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -18,7 +19,6 @@ using boost::ut::fatal;
 namespace Naming
 {
     using ::byte;
-    using namespace std;
     using namespace Common;
     using namespace Reliability;
     using namespace ServiceModel;
@@ -37,11 +37,11 @@ namespace Naming
         bool ClassSetup();
 
         ServiceDescription CreateServiceDescription(std::wstring const & name, int partitionCount);
-        void PartitionedServiceDescriptorTest::CreateServiceGroupDescription(CServiceGroupDescription & description, bool hasPersistedState, size_t memberCount, size_t metricCount);
+        void PartitionedServiceDescriptorTest::CreateServiceGroupDescription(CServiceGroupDescription & description, bool hasPersistedState, std::size_t memberCount, std::size_t metricCount);
 
-        wstring placementConstraints_;
+        std::wstring placementConstraints_;
         int scaleoutCount_;
-        vector<Reliability::ServiceLoadMetricDescription> metrics_;
+        std::vector<Reliability::ServiceLoadMetricDescription> metrics_;
     };
 
 
@@ -117,7 +117,7 @@ namespace Naming
     {
         Trace.WriteInfo(TestSource, "*** TestServiceContains_Named");
         auto description = CreateServiceDescription(L"fabric:/Eastlake", 3);
-        vector<wstring> partitionNames;
+        std::vector<std::wstring> partitionNames;
         partitionNames.push_back(L"Roanoke");
         partitionNames.push_back(L"Yale");
         partitionNames.push_back(L"Fairview");
@@ -139,7 +139,7 @@ namespace Naming
 
         PartitionedServiceDescriptor psd;
         expect(PartitionedServiceDescriptor::Create(description, 20, 100, psd).IsSuccess()) << fatal;
-        vector<ConsistencyUnitId> cuids = psd.Cuids;
+        std::vector<ConsistencyUnitId> cuids = psd.Cuids;
         ConsistencyUnitId cuid;
         expect(psd.TryGetCuid(PartitionKey(20), cuid) && cuids[0] == cuid) << fatal;
         expect(psd.TryGetCuid(PartitionKey(21), cuid) && cuids[0] == cuid) << fatal;
@@ -160,7 +160,7 @@ namespace Naming
 
         PartitionedServiceDescriptor psd2;
         expect(PartitionedServiceDescriptor::Create(description, -100, -20, psd2).IsSuccess()) << fatal;
-        vector<ConsistencyUnitId> cuids2 = psd2.Cuids;
+        std::vector<ConsistencyUnitId> cuids2 = psd2.Cuids;
         expect(psd2.TryGetCuid(PartitionKey(-100), cuid) && cuids2[0] == cuid) << fatal;
         expect(psd2.TryGetCuid(PartitionKey(-80), cuid) && cuids2[0] == cuid) << fatal;
         expect(psd2.TryGetCuid(PartitionKey(-79), cuid) && cuids2[1] == cuid) << fatal;
@@ -177,7 +177,7 @@ namespace Naming
 
         PartitionedServiceDescriptor psd;
         expect(PartitionedServiceDescriptor::Create(description, psd).IsSuccess()) << fatal;
-        vector<ConsistencyUnitId> cuids = psd.Cuids;
+        std::vector<ConsistencyUnitId> cuids = psd.Cuids;
         ConsistencyUnitId cuid;
         expect(1U == cuids.size()) << fatal;
         expect(psd.TryGetCuid(PartitionKey(), cuid)) << fatal;
@@ -187,14 +187,14 @@ namespace Naming
     void Cases::TestGetCuid_Named()
     {
         auto description = CreateServiceDescription(L"fabric:/Wallingford", 3);
-        vector<wstring> partitionNames;
+        std::vector<std::wstring> partitionNames;
         partitionNames.push_back(L"Stone");
         partitionNames.push_back(L"45th");
         partitionNames.push_back(L"Meridian");
 
         PartitionedServiceDescriptor psd;
         expect(PartitionedServiceDescriptor::Create(description, partitionNames, psd).IsSuccess()) << fatal;
-        vector<ConsistencyUnitId> cuids = psd.Cuids;
+        std::vector<ConsistencyUnitId> cuids = psd.Cuids;
         expect(3U == cuids.size()) << fatal;
 
         ConsistencyUnitId cuid;
@@ -209,7 +209,7 @@ namespace Naming
 
         PartitionedServiceDescriptor psd;
         expect(PartitionedServiceDescriptor::Create(description, 10, 20, psd).IsSuccess()) << fatal;
-        vector<ConsistencyUnitId> cuids = psd.Cuids;
+        std::vector<ConsistencyUnitId> cuids = psd.Cuids;
         ConsistencyUnitId cuid;
         expect(psd.TryGetCuid(PartitionKey(10), cuid) && cuids[0] == cuid) << fatal;
         expect(psd.TryGetCuid(PartitionKey(11), cuid) && cuids[0] == cuid) << fatal;
@@ -225,7 +225,7 @@ namespace Naming
 
         PartitionedServiceDescriptor psd2;
         expect(PartitionedServiceDescriptor::Create(description, -20, -10, psd2).IsSuccess()) << fatal;
-        vector<ConsistencyUnitId> cuids2 = psd2.Cuids;
+        std::vector<ConsistencyUnitId> cuids2 = psd2.Cuids;
         expect(psd2.TryGetCuid(PartitionKey(-20), cuid) && cuids2[0] == cuid) << fatal;
         expect(psd2.TryGetCuid(PartitionKey(-19), cuid) && cuids2[0] == cuid) << fatal;
         expect(psd2.TryGetCuid(PartitionKey(-18), cuid) && cuids2[1] == cuid) << fatal;
@@ -244,7 +244,7 @@ namespace Naming
         auto description = CreateServiceDescription(L"fabric:/Magnolia", 1);
         PartitionedServiceDescriptor psd;
         expect(PartitionedServiceDescriptor::Create(description, 7, 7, psd).IsSuccess()) << fatal;
-        vector<ConsistencyUnitId> cuids = psd.Cuids;
+        std::vector<ConsistencyUnitId> cuids = psd.Cuids;
         ConsistencyUnitId cuid;
         expect(psd.TryGetCuid(PartitionKey(7), cuid) && cuids[0] == cuid) << fatal;
     }
@@ -283,7 +283,7 @@ namespace Naming
         expect(!(psd2.TryGetCuid(PartitionKey(L"Denny"), cuid))) << fatal;
         
         auto description3 = CreateServiceDescription(L"fabric:/Broadview", 3);
-        vector<wstring> partitionNames;
+        std::vector<std::wstring> partitionNames;
         partitionNames.push_back(L"Greenwood");
         partitionNames.push_back(L"120th");
         partitionNames.push_back(L"Westminster");
@@ -300,7 +300,7 @@ namespace Naming
 
         PartitionedServiceDescriptor psd;
         expect(PartitionedServiceDescriptor::Create(description, 20, 100, psd).IsSuccess()) << fatal;
-        vector<ConsistencyUnitId> cuids = psd.Cuids;
+        std::vector<ConsistencyUnitId> cuids = psd.Cuids;
         expect(PartitionInfo(20, 40) == psd.GetPartitionInfo(cuids[0])) << fatal;
         expect(PartitionInfo(41, 60) == psd.GetPartitionInfo(cuids[1])) << fatal;
         expect(PartitionInfo(61, 80) == psd.GetPartitionInfo(cuids[2])) << fatal;
@@ -308,7 +308,7 @@ namespace Naming
 
         PartitionedServiceDescriptor psd2;
         expect(PartitionedServiceDescriptor::Create(description, -100, -20, psd2).IsSuccess()) << fatal;
-        vector<ConsistencyUnitId> cuids2 = psd2.Cuids;
+        std::vector<ConsistencyUnitId> cuids2 = psd2.Cuids;
         expect(PartitionInfo(-100, -80) == psd2.GetPartitionInfo(cuids2[0])) << fatal;
         expect(PartitionInfo(-79, -60) == psd2.GetPartitionInfo(cuids2[1])) << fatal;
         expect(PartitionInfo(-59, -40) == psd2.GetPartitionInfo(cuids2[2])) << fatal;
@@ -321,7 +321,7 @@ namespace Naming
 
         PartitionedServiceDescriptor psd;
         expect(PartitionedServiceDescriptor::Create(description, psd).IsSuccess()) << fatal;
-        vector<ConsistencyUnitId> cuids = psd.Cuids;
+        std::vector<ConsistencyUnitId> cuids = psd.Cuids;
         expect(PartitionInfo() == psd.GetPartitionInfo(cuids[0])) << fatal;
         expect(PartitionInfo(FABRIC_PARTITION_SCHEME::FABRIC_PARTITION_SCHEME_SINGLETON) == psd.GetPartitionInfo(cuids[0])) << fatal;
     }
@@ -329,14 +329,14 @@ namespace Naming
     void Cases::TestGetPartitionInfo_Named()
     {
         auto description = CreateServiceDescription(L"fabric:/BeaconHill", 3);
-        vector<wstring> partitionNames;
+        std::vector<std::wstring> partitionNames;
         partitionNames.push_back(L"McClellan");
         partitionNames.push_back(L"Spokane");
         partitionNames.push_back(L"Graham");
         PartitionedServiceDescriptor psd;
         expect(PartitionedServiceDescriptor::Create(description, partitionNames, psd).IsSuccess()) << fatal;
 
-        vector<ConsistencyUnitId> cuids = psd.Cuids;
+        std::vector<ConsistencyUnitId> cuids = psd.Cuids;
         expect(PartitionInfo(L"McClellan") == psd.GetPartitionInfo(cuids[0])) << fatal;
         expect(PartitionInfo(L"Spokane") == psd.GetPartitionInfo(cuids[1])) << fatal;
         expect(PartitionInfo(L"Graham") == psd.GetPartitionInfo(cuids[2])) << fatal;
@@ -348,7 +348,7 @@ namespace Naming
 
         PartitionedServiceDescriptor psd;
         expect(PartitionedServiceDescriptor::Create(description, 10, 20, psd).IsSuccess()) << fatal;
-        vector<ConsistencyUnitId> cuids = psd.Cuids;
+        std::vector<ConsistencyUnitId> cuids = psd.Cuids;
         expect(PartitionInfo(10, 11) == psd.GetPartitionInfo(cuids[0])) << fatal;
         expect(PartitionInfo(12, 13) == psd.GetPartitionInfo(cuids[1])) << fatal;
         expect(PartitionInfo(14, 15) == psd.GetPartitionInfo(cuids[2])) << fatal;
@@ -359,7 +359,7 @@ namespace Naming
 
         PartitionedServiceDescriptor psd2;
         expect(PartitionedServiceDescriptor::Create(description, -20, -10, psd2).IsSuccess()) << fatal;
-        vector<ConsistencyUnitId> cuids2 = psd2.Cuids;
+        std::vector<ConsistencyUnitId> cuids2 = psd2.Cuids;
         expect(PartitionInfo(-20, -19) == psd2.GetPartitionInfo(cuids2[0])) << fatal;
         expect(PartitionInfo(-18, -17) == psd2.GetPartitionInfo(cuids2[1])) << fatal;
         expect(PartitionInfo(-16, -15) == psd2.GetPartitionInfo(cuids2[2])) << fatal;
@@ -374,7 +374,7 @@ namespace Naming
         auto description = CreateServiceDescription(L"fabric:/Northgate", 5);
         PartitionedServiceDescriptor psd;
         expect(PartitionedServiceDescriptor::Create(description, 50, 99, psd).IsSuccess()) << fatal;
-        vector<ConsistencyUnitId> cuids = psd.Cuids;
+        std::vector<ConsistencyUnitId> cuids = psd.Cuids;
 
         expect(PartitionInfo(50, 59) == psd.GetPartitionInfo(cuids[0])) << fatal;
         expect(PartitionInfo(60, 69) == psd.GetPartitionInfo(cuids[1])) << fatal;
@@ -394,12 +394,12 @@ namespace Naming
     void Cases::TestCaseSensitivity()
     {
         auto description = CreateServiceDescription(L"fabric:/Interlaken", 1);
-        vector<wstring> partitionNames;
+        std::vector<std::wstring> partitionNames;
         partitionNames.push_back(L"Boyer");
 
         PartitionedServiceDescriptor psd;
         expect(PartitionedServiceDescriptor::Create(description, partitionNames, psd).IsSuccess()) << fatal;
-        vector<ConsistencyUnitId> cuids = psd.Cuids;
+        std::vector<ConsistencyUnitId> cuids = psd.Cuids;
         expect(1U == cuids.size()) << fatal;
 
         ConsistencyUnitId cuid;
@@ -417,9 +417,9 @@ namespace Naming
         PartitionedServiceDescriptor psd1;
         expect(PartitionedServiceDescriptor::Create(description, 0, 199, psd1).IsSuccess()) << fatal;
 
-        vector<ConsistencyUnitId> cuids = psd1.Cuids;
+        std::vector<ConsistencyUnitId> cuids = psd1.Cuids;
 
-        vector<ConsistencyUnitDescription> cuDescriptions;
+        std::vector<ConsistencyUnitDescription> cuDescriptions;
         for (auto iter = cuids.begin(); iter != cuids.end(); ++iter)
         {
             auto info = psd1.GetPartitionInfo(*iter);
@@ -440,10 +440,10 @@ namespace Naming
 
         expect(psd1 == psd2) << fatal;
 
-        vector<ConsistencyUnitId> const & cuids2 = psd2.Cuids;
+        std::vector<ConsistencyUnitId> const & cuids2 = psd2.Cuids;
 
         bool cuidsMatched = true;
-        for (size_t ix = 0; ix < cuids.size(); ++ix)
+        for (std::size_t ix = 0; ix < cuids.size(); ++ix)
         {
             if (cuids[ix] != cuids2[ix])
             {
@@ -465,49 +465,49 @@ namespace Naming
         ErrorCode error;
         PartitionedServiceDescriptor psd;
 
-        vector<Reliability::ServiceLoadMetricDescription> metrics;
+        std::vector<Reliability::ServiceLoadMetricDescription> metrics;
         metrics.push_back(Reliability::ServiceLoadMetricDescription());
-        description.Metrics = move(metrics);
+        description.Metrics = std::move(metrics);
         VERIFY((error = PartitionedServiceDescriptor::Create(description, 0, 0, psd)).IsError(ErrorCodeValue::InvalidArgument), "{0}", psd);
         VERIFY(StringUtility::StartsWith(error.Message, GET_RC( Invalid_Metric )), "{0}", error.Message);
 
         metrics.clear();
         metrics.push_back(Reliability::ServiceLoadMetricDescription(L"MyMetric", static_cast<FABRIC_SERVICE_LOAD_METRIC_WEIGHT>(FABRIC_SERVICE_LOAD_METRIC_WEIGHT_HIGH + 1), 0u, 0u));
-        description.Metrics = move(metrics);
+        description.Metrics = std::move(metrics);
         VERIFY((error = PartitionedServiceDescriptor::Create(description, 0, 0, psd)).IsError(ErrorCodeValue::InvalidArgument), "{0}", psd);
         VERIFY(StringUtility::StartsWith(error.Message, GET_RC( Invalid_Metric_Range )), "{0}", error.Message);
 
         metrics.clear();
         metrics.push_back(Reliability::ServiceLoadMetricDescription(L"MyMetric", static_cast<FABRIC_SERVICE_LOAD_METRIC_WEIGHT>(FABRIC_SERVICE_LOAD_METRIC_WEIGHT_HIGH), 0u, 1u));
-        description.Metrics = move(metrics);
+        description.Metrics = std::move(metrics);
         VERIFY((error = PartitionedServiceDescriptor::Create(description, 0, 0, psd)).IsError(ErrorCodeValue::InvalidArgument), "{0}", psd);
         VERIFY(StringUtility::StartsWith(error.Message, GET_RC( Invalid_Metric_Load )), "{0}", error.Message);
 
-        description.Metrics = vector<Reliability::ServiceLoadMetricDescription>();
+        description.Metrics = std::vector<Reliability::ServiceLoadMetricDescription>();
 
-        vector<Reliability::ServiceCorrelationDescription> correlations;
+        std::vector<Reliability::ServiceCorrelationDescription> correlations;
         correlations.resize(2);
-        description.Correlations = move(correlations);
+        description.Correlations = std::move(correlations);
         VERIFY((error = PartitionedServiceDescriptor::Create(description, 0, 0, psd)).IsError(ErrorCodeValue::InvalidArgument), "{0}", psd);
         VERIFY(StringUtility::StartsWith(error.Message, GET_RC( Invalid_Affinity_Count )), "{0}", error.Message);
 
         correlations.push_back(Reliability::ServiceCorrelationDescription(L"fabric:/OtherService", static_cast<FABRIC_SERVICE_CORRELATION_SCHEME>(FABRIC_SERVICE_CORRELATION_SCHEME_NONALIGNED_AFFINITY + 1)));
-        description.Correlations = move(correlations);
+        description.Correlations = std::move(correlations);
         VERIFY((error = PartitionedServiceDescriptor::Create(description, 0, 0, psd)).IsError(ErrorCodeValue::InvalidArgument), "{0}", psd);
         VERIFY(StringUtility::StartsWith(error.Message, GET_RC( Invalid_Correlation_Scheme )), "{0}", error.Message);
 
         correlations.resize(1);
-        description.Correlations = move(correlations);
+        description.Correlations = std::move(correlations);
         VERIFY((error = PartitionedServiceDescriptor::Create(description, 0, 0, psd)).IsError(ErrorCodeValue::InvalidArgument), "{0}", psd);
         VERIFY(StringUtility::StartsWith(error.Message, GET_RC( Invalid_Correlation_Service )), "{0}", error.Message);
 
         correlations.push_back(Reliability::ServiceCorrelationDescription(L"fabric:/OtherService", FABRIC_SERVICE_CORRELATION_SCHEME_AFFINITY));
-        description.Correlations = move(correlations);
+        description.Correlations = std::move(correlations);
         description.TargetReplicaSetSize = -1;
         VERIFY((error = PartitionedServiceDescriptor::Create(description, 0, 0, psd)).IsError(ErrorCodeValue::InvalidArgument), "{0}", psd);
         VERIFY(StringUtility::StartsWith(error.Message, GET_RC( Invalid_Correlation )), "{0}", error.Message);
 
-        description.Correlations = vector<Reliability::ServiceCorrelationDescription>();
+        description.Correlations = std::vector<Reliability::ServiceCorrelationDescription>();
         description.TargetReplicaSetSize = 1;
 
         description.ApplicationName = L"fabric:/app";
@@ -562,14 +562,14 @@ namespace Naming
 
         psd.Test_SetPartitionScheme(FABRIC_PARTITION_SCHEME_NAMED);
         psd.MutableService.PartitionCount = 1;
-        psd.Test_SetNames(vector<wstring>());
+        psd.Test_SetNames(std::vector<std::wstring>());
         VERIFY((error = psd.ValidateSkipName()).IsError(ErrorCodeValue::InvalidArgument), "{0}", psd);
         VERIFY(StringUtility::StartsWith(error.Message, GET_RC( Invalid_Names_Count )), "{0}", error.Message);
 
-        vector<wstring> partitionNames;
+        std::vector<std::wstring> partitionNames;
         partitionNames.push_back(L"");
         auto expectedErrorMsg = wformatString(GET_RC( Invalid_Partition_Names ), partitionNames);
-        psd.Test_SetNames(move(partitionNames));
+        psd.Test_SetNames(std::move(partitionNames));
         VERIFY((error = psd.ValidateSkipName()).IsError(ErrorCodeValue::InvalidArgument), "{0}", psd);
         VERIFY(error.Message == expectedErrorMsg, "{0}", error.Message);
 
@@ -577,7 +577,7 @@ namespace Naming
         partitionNames.push_back(L"pName");
         expectedErrorMsg = wformatString(GET_RC( Invalid_Partition_Names ), partitionNames);
         psd.MutableService.PartitionCount = 2;
-        psd.Test_SetNames(move(partitionNames));
+        psd.Test_SetNames(std::move(partitionNames));
         VERIFY((error = psd.ValidateSkipName()).IsError(ErrorCodeValue::InvalidArgument), "{0}", psd);
         VERIFY(error.Message == expectedErrorMsg, "{0}", error.Message);
 
@@ -662,7 +662,7 @@ namespace Naming
     void Cases::TestCompareWithServiceGroup()
     {        
         // check equality
-        for (size_t count = 1; count < 4; ++count)
+        for (std::size_t count = 1; count < 4; ++count)
         {
             CServiceGroupDescription first;
             CServiceGroupDescription second;
@@ -678,8 +678,8 @@ namespace Naming
             expect(!(CServiceGroupDescription::Equals(first, second, false).IsSuccess())) << fatal;
             expect(!(CServiceGroupDescription::Equals(second, first, false).IsSuccess())) << fatal;
 
-            vector<byte> serializedFirst;
-            vector<byte> serializedSecond;
+            std::vector<byte> serializedFirst;
+            std::vector<byte> serializedSecond;
 
             expect(FabricSerializer::Serialize(&first, serializedFirst).IsSuccess()) << fatal;
             expect(FabricSerializer::Serialize(&second, serializedSecond).IsSuccess()) << fatal;
@@ -699,8 +699,8 @@ namespace Naming
             PartitionedServiceDescriptor secondPSD;
             expect(PartitionedServiceDescriptor::Create(description, secondPSD).IsSuccess()) << fatal;
 
-            firstPSD = PartitionedServiceDescriptor(firstPSD, move(serializedFirst));
-            secondPSD = PartitionedServiceDescriptor(secondPSD, move(serializedSecond));
+            firstPSD = PartitionedServiceDescriptor(firstPSD, std::move(serializedFirst));
+            secondPSD = PartitionedServiceDescriptor(secondPSD, std::move(serializedSecond));
 
             firstPSD.IsServiceGroup = true;
             secondPSD.IsServiceGroup = true;
@@ -710,7 +710,7 @@ namespace Naming
         }
 
         // check inequality (member missing)
-        for (size_t count = 1; count < 4; ++count)
+        for (std::size_t count = 1; count < 4; ++count)
         {
             CServiceGroupDescription first;
             CServiceGroupDescription second;
@@ -718,15 +718,15 @@ namespace Naming
             CreateServiceGroupDescription(first, true, count, 2 * count);
             CreateServiceGroupDescription(second, true, count, 2 * count);
 
-            second.ServiceGroupMemberData.erase(begin(second.ServiceGroupMemberData));
+            second.ServiceGroupMemberData.erase(std::begin(second.ServiceGroupMemberData));
 
             expect(!(CServiceGroupDescription::Equals(first, second, true).IsSuccess())) << fatal;
             expect(!(CServiceGroupDescription::Equals(second, first, true).IsSuccess())) << fatal;
             expect(!(CServiceGroupDescription::Equals(first, second, false).IsSuccess())) << fatal;
             expect(!(CServiceGroupDescription::Equals(second, first, false).IsSuccess())) << fatal;
 
-            vector<byte> serializedFirst;
-            vector<byte> serializedSecond;
+            std::vector<byte> serializedFirst;
+            std::vector<byte> serializedSecond;
 
             expect(FabricSerializer::Serialize(&first, serializedFirst).IsSuccess()) << fatal;
             expect(FabricSerializer::Serialize(&second, serializedSecond).IsSuccess()) << fatal;
@@ -743,8 +743,8 @@ namespace Naming
             PartitionedServiceDescriptor secondPSD;
             expect(PartitionedServiceDescriptor::Create(description, secondPSD).IsSuccess()) << fatal;
             
-            firstPSD = PartitionedServiceDescriptor(firstPSD, move(serializedFirst));
-            secondPSD = PartitionedServiceDescriptor(secondPSD, move(serializedSecond));
+            firstPSD = PartitionedServiceDescriptor(firstPSD, std::move(serializedFirst));
+            secondPSD = PartitionedServiceDescriptor(secondPSD, std::move(serializedSecond));
 
             firstPSD.IsServiceGroup = true;
             secondPSD.IsServiceGroup = true;
@@ -754,7 +754,7 @@ namespace Naming
         }
 
         // check inequality (member different)
-        for (size_t count = 1; count < 4; ++count)
+        for (std::size_t count = 1; count < 4; ++count)
         {
             CServiceGroupDescription first;
             CServiceGroupDescription second;
@@ -769,8 +769,8 @@ namespace Naming
             expect(!(CServiceGroupDescription::Equals(first, second, false).IsSuccess())) << fatal;
             expect(!(CServiceGroupDescription::Equals(second, first, false).IsSuccess())) << fatal;
 
-            vector<byte> serializedFirst;
-            vector<byte> serializedSecond;
+            std::vector<byte> serializedFirst;
+            std::vector<byte> serializedSecond;
 
             expect(FabricSerializer::Serialize(&first, serializedFirst).IsSuccess()) << fatal;
             expect(FabricSerializer::Serialize(&second, serializedSecond).IsSuccess()) << fatal;
@@ -787,8 +787,8 @@ namespace Naming
             PartitionedServiceDescriptor secondPSD;
             expect(PartitionedServiceDescriptor::Create(description, secondPSD).IsSuccess()) << fatal;
 
-            firstPSD = PartitionedServiceDescriptor(firstPSD, move(serializedFirst));
-            secondPSD = PartitionedServiceDescriptor(secondPSD, move(serializedSecond));
+            firstPSD = PartitionedServiceDescriptor(firstPSD, std::move(serializedFirst));
+            secondPSD = PartitionedServiceDescriptor(secondPSD, std::move(serializedSecond));
 
             firstPSD.IsServiceGroup = true;
             secondPSD.IsServiceGroup = true;
@@ -798,7 +798,7 @@ namespace Naming
         }
 
         // check inequality (metric missing)
-        for (size_t count = 1; count < 4; ++count)
+        for (std::size_t count = 1; count < 4; ++count)
         {
             CServiceGroupDescription first;
             CServiceGroupDescription second;
@@ -806,15 +806,15 @@ namespace Naming
             CreateServiceGroupDescription(first, true, count, 2 * count);
             CreateServiceGroupDescription(second, true, count, 2 * count);
 
-            second.ServiceGroupMemberData[0].Metrics.erase(begin(second.ServiceGroupMemberData[0].Metrics));
+            second.ServiceGroupMemberData[0].Metrics.erase(std::begin(second.ServiceGroupMemberData[0].Metrics));
 
             expect(!(CServiceGroupDescription::Equals(first, second, true).IsSuccess())) << fatal;
             expect(!(CServiceGroupDescription::Equals(second, first, true).IsSuccess())) << fatal;
             expect(!(CServiceGroupDescription::Equals(first, second, false).IsSuccess())) << fatal;
             expect(!(CServiceGroupDescription::Equals(second, first, false).IsSuccess())) << fatal;
 
-            vector<byte> serializedFirst;
-            vector<byte> serializedSecond;
+            std::vector<byte> serializedFirst;
+            std::vector<byte> serializedSecond;
 
             expect(FabricSerializer::Serialize(&first, serializedFirst).IsSuccess()) << fatal;
             expect(FabricSerializer::Serialize(&second, serializedSecond).IsSuccess()) << fatal;
@@ -831,8 +831,8 @@ namespace Naming
             PartitionedServiceDescriptor secondPSD;
             expect(PartitionedServiceDescriptor::Create(description, secondPSD).IsSuccess()) << fatal;
 
-            firstPSD = PartitionedServiceDescriptor(firstPSD, move(serializedFirst));
-            secondPSD = PartitionedServiceDescriptor(secondPSD, move(serializedSecond));
+            firstPSD = PartitionedServiceDescriptor(firstPSD, std::move(serializedFirst));
+            secondPSD = PartitionedServiceDescriptor(secondPSD, std::move(serializedSecond));
 
             firstPSD.IsServiceGroup = true;
             secondPSD.IsServiceGroup = true;
@@ -842,7 +842,7 @@ namespace Naming
         }
 
         // check inequality (metric different)
-        for (size_t count = 1; count < 4; ++count)
+        for (std::size_t count = 1; count < 4; ++count)
         {
             CServiceGroupDescription first;
             CServiceGroupDescription second;
@@ -857,8 +857,8 @@ namespace Naming
             expect(!(CServiceGroupDescription::Equals(first, second, false).IsSuccess())) << fatal;
             expect(!(CServiceGroupDescription::Equals(second, first, false).IsSuccess())) << fatal;
 
-            vector<byte> serializedFirst;
-            vector<byte> serializedSecond;
+            std::vector<byte> serializedFirst;
+            std::vector<byte> serializedSecond;
 
             expect(FabricSerializer::Serialize(&first, serializedFirst).IsSuccess()) << fatal;
             expect(FabricSerializer::Serialize(&second, serializedSecond).IsSuccess()) << fatal;
@@ -875,8 +875,8 @@ namespace Naming
             PartitionedServiceDescriptor secondPSD;
             expect(PartitionedServiceDescriptor::Create(description, secondPSD).IsSuccess()) << fatal;
 
-            firstPSD = PartitionedServiceDescriptor(firstPSD, move(serializedFirst));
-            secondPSD = PartitionedServiceDescriptor(secondPSD, move(serializedSecond));
+            firstPSD = PartitionedServiceDescriptor(firstPSD, std::move(serializedFirst));
+            secondPSD = PartitionedServiceDescriptor(secondPSD, std::move(serializedSecond));
 
             firstPSD.IsServiceGroup = true;
             secondPSD.IsServiceGroup = true;
@@ -918,46 +918,46 @@ namespace Naming
         Config config;
         placementConstraints_ = L"";
         scaleoutCount_ = 0;
-        metrics_ = vector<Reliability::ServiceLoadMetricDescription>();
+        metrics_ = std::vector<Reliability::ServiceLoadMetricDescription>();
 
         return true;
     }
 
 
-    void PartitionedServiceDescriptorTest::CreateServiceGroupDescription(CServiceGroupDescription & description, bool hasPersistedState, size_t memberCount, size_t metricCount)
+    void PartitionedServiceDescriptorTest::CreateServiceGroupDescription(CServiceGroupDescription & description, bool hasPersistedState, std::size_t memberCount, std::size_t metricCount)
     {
         description.HasPersistedState = hasPersistedState;
 
-        for (size_t i = 0; i < memberCount; ++i)
+        for (std::size_t i = 0; i < memberCount; ++i)
         {
             CServiceGroupMemberDescription member;
             
-            wstring memberName;
+            std::wstring memberName;
             StringWriter name(memberName);
             name.Write("fabric:/application/group#member{0}", i);
             
-            member.ServiceName = move(memberName);
+            member.ServiceName = std::move(memberName);
 
-            wstring typeName;
+            std::wstring typeName;
             StringWriter type(memberName);
             type.Write("MemberType{0}", i);
 
-            member.ServiceType = move(typeName);
+            member.ServiceType = std::move(typeName);
 
             member.ServiceDescriptionType = (i % 2) ? FABRIC_SERVICE_DESCRIPTION_KIND_STATELESS : FABRIC_SERVICE_DESCRIPTION_KIND_STATEFUL;
 
             member.Identifier = Guid::NewGuid().AsGUID();
 
-            for (size_t j = 0; j < i; ++j)
+            for (std::size_t j = 0; j < i; ++j)
             {
                 member.ServiceGroupMemberInitializationData.push_back((byte)(j % 255));
             }
 
-            for (size_t j = 0; j < metricCount; j++)
+            for (std::size_t j = 0; j < metricCount; j++)
             {
                 CServiceGroupMemberLoadMetricDescription metric;
 
-                wstring metricName;
+                std::wstring metricName;
                 StringWriter temp(metricName);
                 temp.Write("Metric{0}", i);
 
@@ -973,7 +973,7 @@ namespace Naming
     }
 
     ServiceDescription PartitionedServiceDescriptorTest::CreateServiceDescription(
-        wstring const & name,
+        std::wstring const & name,
         int partitionCount)
     {
         return ServiceDescription(
@@ -989,12 +989,12 @@ namespace Naming
             TimeSpan::Zero,
             TimeSpan::Zero,
             ServiceModel::ServiceTypeIdentifier(ServiceModel::ServicePackageIdentifier(), L"PsdTestType"), 
-            vector<Reliability::ServiceCorrelationDescription>(),
+            std::vector<Reliability::ServiceCorrelationDescription>(),
             L"",    // placement constraints
             0, 
-            vector<Reliability::ServiceLoadMetricDescription>(), 
+            std::vector<Reliability::ServiceLoadMetricDescription>(),
             0,
-            vector<byte>());
+            std::vector<byte>());
     }
 
 }

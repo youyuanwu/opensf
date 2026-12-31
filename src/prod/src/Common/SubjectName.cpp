@@ -18,17 +18,16 @@ import opensf.common.strings;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 
 static StringLiteral const TraceType("Security");
 
-SubjectName::SubjectName(wstring const & name) : name_(name)
+SubjectName::SubjectName(std::wstring const & name) : name_(name)
 {
 }
 
 ErrorCode SubjectName::Create(std::wstring const & name, SPtr & result)
 {
-    result = make_shared<SubjectName>(name);
+    result = std::make_shared<SubjectName>(name);
     auto error = result->Initialize();
     if (!error.IsSuccess())
     {
@@ -102,7 +101,7 @@ void const * SubjectName::Value() const
     return &nameBlob_;
 }
 
-wstring const & SubjectName::Name() const
+std::wstring const & SubjectName::Name() const
 {
     return name_;
 }

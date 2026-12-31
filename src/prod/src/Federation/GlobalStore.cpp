@@ -10,7 +10,6 @@
 
 import std;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 
@@ -61,7 +60,7 @@ GlobalStoreProviderSPtr GlobalStore::GetProvider(SerializableWithActivationTypes
 
 SerializableWithActivationList GlobalStore::AddOutputState(NodeInstance const* target)
 {
-    vector<GlobalStoreProviderSPtr> providers;
+    std::vector<GlobalStoreProviderSPtr> providers;
     {
         AcquireReadLock grab(lock_);
         providers = providers_;

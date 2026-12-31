@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/StringUtility.h"
-#include <map>
 #include "Common/AsyncOperation.h"
 #include "Common/ErrorCode.h"
 #include "Common/RwLock.h"
@@ -13,7 +12,6 @@
 
 import std;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -25,7 +23,7 @@ struct PendingOperationMap::PendingOperation
      DENY_COPY(PendingOperation)
 
 public:
-    PendingOperation(wstring const & operationId)
+    PendingOperation(std::wstring const & operationId)
         : Status(operationId),
         Operation()
     {
@@ -78,7 +76,7 @@ ErrorCode PendingOperationMap::Get(
 }
 
 ErrorCode PendingOperationMap::GetStatus(
-    wstring const & operationId,
+    std::wstring const & operationId,
     /* [out] */ OperationStatus & status) const
 {
     {
@@ -98,7 +96,7 @@ ErrorCode PendingOperationMap::GetStatus(
     }
 }
 
-ErrorCode PendingOperationMap::GetPendingAsyncOperations(/* [out] */ vector<AsyncOperationSPtr> & pendingAyncOperations) const
+ErrorCode PendingOperationMap::GetPendingAsyncOperations(/* [out] */ std::vector<AsyncOperationSPtr> & pendingAyncOperations) const
 {
     {
         AcquireReadLock lock(lock_);
@@ -117,7 +115,7 @@ ErrorCode PendingOperationMap::GetPendingAsyncOperations(/* [out] */ vector<Asyn
 }
 
 ErrorCode PendingOperationMap::Start(
-    wstring const & operationId,
+    std::wstring const & operationId,
     std::uint64_t instanceId,
     AsyncOperationSPtr const & operation,
     /* [out] */ OperationStatus & status)
@@ -126,7 +124,7 @@ ErrorCode PendingOperationMap::Start(
 }
 
 ErrorCode PendingOperationMap::Start(
-    wstring const & operationId,
+    std::wstring const & operationId,
     std::uint64_t instanceId,
     AsyncOperationSPtr const & operation,
     ShouldReplaceCallback const & shouldReplaceCallback,
@@ -154,13 +152,13 @@ ErrorCode PendingOperationMap::Start(
         }
 
         {
-            auto pendingOperation = make_shared<PendingOperation>(operationId);
+            auto pendingOperation = std::make_shared<PendingOperation>(operationId);
             pendingOperation->Status.State = OperationState::InProgress;
             pendingOperation->Operation = operation;
             pendingOperation->InstanceId = instanceId;
 
             status = pendingOperation->Status;
-            map_.insert(make_pair(operationId, move(pendingOperation)));
+            map_.insert(std::make_pair(operationId, std::move(pendingOperation)));
         }
     }
 
@@ -172,7 +170,7 @@ ErrorCode PendingOperationMap::Start(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode PendingOperationMap::UpdateStatus(wstring const & operationId, std::uint64_t instanceId, OperationStatus const status)
+ErrorCode PendingOperationMap::UpdateStatus(std::wstring const & operationId, std::uint64_t instanceId, OperationStatus const status)
 {
     {
         AcquireWriteLock lock(lock_);
@@ -198,7 +196,7 @@ ErrorCode PendingOperationMap::UpdateStatus(wstring const & operationId, std::ui
     }
 }
 
-ErrorCode PendingOperationMap::Complete(wstring const & operationId, std::uint64_t instanceId, OperationStatus const status)
+ErrorCode PendingOperationMap::Complete(std::wstring const & operationId, std::uint64_t instanceId, OperationStatus const status)
 {
     {
         AcquireWriteLock lock(lock_);
@@ -218,7 +216,7 @@ ErrorCode PendingOperationMap::Complete(wstring const & operationId, std::uint64
     }
 }
 
-void PendingOperationMap::Remove(wstring const & operationId, std::uint64_t instanceId)
+void PendingOperationMap::Remove(std::wstring const & operationId, std::uint64_t instanceId)
 {
     {
         AcquireWriteLock lock(lock_);
@@ -232,9 +230,9 @@ void PendingOperationMap::Remove(wstring const & operationId, std::uint64_t inst
     }
 }
 
-vector<AsyncOperationSPtr> PendingOperationMap::Close()
+std::vector<AsyncOperationSPtr> PendingOperationMap::Close()
 {
-    vector<AsyncOperationSPtr> removed;
+    std::vector<AsyncOperationSPtr> removed;
     {
         AcquireWriteLock lock(lock_);
         if (!isClosed_)

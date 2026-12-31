@@ -12,7 +12,6 @@ import opensf.common.strings;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -33,10 +32,10 @@ EndpointCertificateDescription::EndpointCertificateDescription(EndpointCertifica
 }
 
 EndpointCertificateDescription::EndpointCertificateDescription(EndpointCertificateDescription && other) :
-    X509StoreName(move(other.X509StoreName)),
-    X509FindValue(move(other.X509FindValue)),
-    X509FindType(move(other.X509FindType)),
-    Name(move(other.Name))
+    X509StoreName(std::move(other.X509StoreName)),
+    X509FindValue(std::move(other.X509FindValue)),
+    X509FindType(std::move(other.X509FindType)),
+    Name(std::move(other.Name))
 {
 }
 
@@ -57,10 +56,10 @@ EndpointCertificateDescription const & EndpointCertificateDescription::operator 
 {
     if (this != & other)
     {
-        this->X509StoreName = move(other.X509StoreName);
-        this->X509FindValue = move(other.X509FindValue);
-        this->X509FindType = move(other.X509FindType);
-        this->Name = move(other.Name);
+        this->X509StoreName = std::move(other.X509StoreName);
+        this->X509FindValue = std::move(other.X509FindValue);
+        this->X509FindType = std::move(other.X509FindType);
+        this->Name = std::move(other.Name);
     }
 
     return *this;

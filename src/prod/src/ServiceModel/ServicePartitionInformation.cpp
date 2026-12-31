@@ -13,7 +13,6 @@ import opensf.common.serialization;
 import opensf.fabrictypes;
 import opensf.servicemodel.queryresults;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -56,11 +55,11 @@ ServicePartitionInformation::ServicePartitionInformation(Common::Guid const & pa
 }
 
 ServicePartitionInformation::ServicePartitionInformation(ServicePartitionInformation && other)
-    : partitionKind_(move(other.partitionKind_))
-    , partitionId_(move(other.partitionId_))
-    , partitionName_(move(other.partitionName_))
-    , lowKey_(move(other.lowKey_))
-    , highKey_(move(other.highKey_))
+    : partitionKind_(std::move(other.partitionKind_))
+    , partitionId_(std::move(other.partitionId_))
+    , partitionName_(std::move(other.partitionName_))
+    , lowKey_(std::move(other.lowKey_))
+    , highKey_(std::move(other.highKey_))
 {
 }
 
@@ -68,11 +67,11 @@ ServicePartitionInformation & ServicePartitionInformation::operator=(ServicePart
 {
     if (this != &other)
     {
-        partitionKind_ = move(other.partitionKind_);
-        partitionId_ = move(other.partitionId_);
-        partitionName_ = move(other.partitionName_);
-        lowKey_ = move(other.lowKey_);
-        highKey_ = move(other.highKey_);
+        partitionKind_ = std::move(other.partitionKind_);
+        partitionId_ = std::move(other.partitionId_);
+        partitionName_ = std::move(other.partitionName_);
+        lowKey_ = std::move(other.lowKey_);
+        highKey_ = std::move(other.highKey_);
     }
 
     return *this;
@@ -190,8 +189,8 @@ void ServicePartitionInformation::WriteTo(Common::TextWriter& w, Common::FormatO
 
 std::wstring ServicePartitionInformation::ToString() const
 {
-    wstring partitionKind = L"Invalid";
-    wstring partitionInformation = L"";
+    std::wstring partitionKind = L"Invalid";
+    std::wstring partitionInformation = L"";
 
     if (partitionKind_ == FABRIC_SERVICE_PARTITION_KIND_SINGLETON)
     {

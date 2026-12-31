@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/AssertWF.h"
 #include "Common/ScopedHeap.h"
 
@@ -15,7 +14,6 @@ import opensf.common.xml;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -39,11 +37,11 @@ SecurityGroupDescription::SecurityGroupDescription(
 }
 
 SecurityGroupDescription::SecurityGroupDescription(SecurityGroupDescription && other) 
-    : Name(move(other.Name)),
-    DomainGroupMembers(move(other.DomainGroupMembers)),
-    SystemGroupMembers(move(other.SystemGroupMembers)),
-    DomainUserMembers(move(other.DomainUserMembers)),
-    NTLMAuthenticationPolicy(move(other.NTLMAuthenticationPolicy))
+    : Name(std::move(other.Name)),
+    DomainGroupMembers(std::move(other.DomainGroupMembers)),
+    SystemGroupMembers(std::move(other.SystemGroupMembers)),
+    DomainUserMembers(std::move(other.DomainUserMembers)),
+    NTLMAuthenticationPolicy(std::move(other.NTLMAuthenticationPolicy))
 {
 }
 
@@ -65,11 +63,11 @@ SecurityGroupDescription const & SecurityGroupDescription::operator = (SecurityG
 {
     if (this != &other)
     {
-        this->Name = move(other.Name);
-        this->DomainGroupMembers = move(other.DomainGroupMembers);
-        this->SystemGroupMembers = move(other.SystemGroupMembers);
-        this->DomainUserMembers = move(other.DomainUserMembers);
-        this->NTLMAuthenticationPolicy = move(other.NTLMAuthenticationPolicy);
+        this->Name = std::move(other.Name);
+        this->DomainGroupMembers = std::move(other.DomainGroupMembers);
+        this->SystemGroupMembers = std::move(other.SystemGroupMembers);
+        this->DomainUserMembers = std::move(other.DomainUserMembers);
+        this->NTLMAuthenticationPolicy = std::move(other.NTLMAuthenticationPolicy);
     }
 
     return *this;
@@ -184,7 +182,7 @@ void SecurityGroupDescription::ParseMembership(
                     *SchemaNames::Element_DomainGroup,
                     *SchemaNames::Namespace);
             
-                wstring domainGroupName = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_Name);
+                std::wstring domainGroupName = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_Name);
                 DomainGroupMembers.push_back(domainGroupName);
                 done = false;
                 xmlReader->ReadElement();
@@ -199,7 +197,7 @@ void SecurityGroupDescription::ParseMembership(
                     *SchemaNames::Element_SystemGroup,
                     *SchemaNames::Namespace);
             
-                wstring systemGroupName = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_Name);
+                std::wstring systemGroupName = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_Name);
                 SystemGroupMembers.push_back(systemGroupName);
                 done = false;
                 xmlReader->ReadElement();
@@ -214,7 +212,7 @@ void SecurityGroupDescription::ParseMembership(
                     *SchemaNames::Element_DomainUser,
                     *SchemaNames::Namespace);
             
-                wstring domainUserName = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_Name);
+                std::wstring domainUserName = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_Name);
                 DomainUserMembers.push_back(domainUserName);
                 done = false;
                 xmlReader->ReadElement();
@@ -332,7 +330,7 @@ void SecurityGroupDescription::clear()
 
 void SecurityGroupDescription::ToPublicApi(
     /* [in] */ Common::ScopedHeap & heap,
-    /* [in] */ map<wstring, wstring> const& sids,
+    /* [in] */ std::map<std::wstring, std::wstring> const& sids,
     /* [out] */ FABRIC_SECURITY_GROUP_DESCRIPTION & publicDescription) const
 {
     auto iter = sids.find(this->Name);

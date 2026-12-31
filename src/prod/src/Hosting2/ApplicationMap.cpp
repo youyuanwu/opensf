@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/TimeSpan.h"
 #include "Common/ComponentRoot.h"
 #include "Common/RwLock.h"
@@ -12,7 +11,6 @@ import std;
 import opensf.common.error;
 import opensf.hosting.subsystem;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -52,7 +50,7 @@ ErrorCode ApplicationMap::Add(Application2SPtr const & application)
         }
         else
         {
-            map_.insert(make_pair(application->Id, application));
+            map_.insert(std::make_pair(application->Id, application));
         }
     }
 
@@ -122,9 +120,9 @@ ErrorCode ApplicationMap::Remove(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-vector<Application2SPtr> ApplicationMap::Close()
+std::vector<Application2SPtr> ApplicationMap::Close()
 {
-    vector<Application2SPtr> retval;
+    std::vector<Application2SPtr> retval;
 
     {
         AcquireWriteLock writelock(lock_);
@@ -132,7 +130,7 @@ vector<Application2SPtr> ApplicationMap::Close()
         {
             for(auto i = map_.begin(); i != map_.end(); ++i)
             {
-                retval.push_back(move(i->second));
+                retval.push_back(std::move(i->second));
             }
 
             map_.clear();
@@ -165,7 +163,7 @@ ErrorCode ApplicationMap::VisitUnderLock(ApplicationMap::Visitor const & visitor
      return ErrorCode(ErrorCodeValue::Success);
 }
 
-Common::ErrorCode ApplicationMap::GetApplications(/* [out] */ std::vector<Application2SPtr> & applications, wstring const & filterApplicationName, wstring const & continuationToken)
+Common::ErrorCode ApplicationMap::GetApplications(/* [out] */ std::vector<Application2SPtr> & applications, std::wstring const & filterApplicationName, std::wstring const & continuationToken)
 {
     {
         AcquireReadLock lock(lock_);
@@ -196,7 +194,7 @@ Common::ErrorCode ApplicationMap::GetApplications(/* [out] */ std::vector<Applic
 
 void ApplicationMap::NotifyDcaAboutServicePackages()
 {
-    vector<Application2SPtr> applications;
+    std::vector<Application2SPtr> applications;
     auto error = GetApplications(applications, {}, {});
     if (!error.IsSuccess())
     {

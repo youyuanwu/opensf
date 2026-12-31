@@ -18,8 +18,6 @@
 import std;
 import opensf.os.error;
 
-using namespace std;
-
 namespace Common
 {
     int StringUtility::CompareCaseInsensitive(wchar_t const * a, wchar_t const * b)
@@ -56,58 +54,58 @@ namespace Common
         return TraceParseReturn(!(inputStream >> parsed).fail(), __FUNCTION__, string, "bool");
     }
 
-    void StringUtility::ToUpper(string & str)
+    void StringUtility::ToUpper(std::string & str)
     {
-        transform(str.begin(), str.end(), str.begin(), ToUpperChar);
+        std::transform(str.begin(), str.end(), str.begin(), ToUpperChar);
     }
 
-    void StringUtility::ToUpper(wstring & str)
+    void StringUtility::ToUpper(std::wstring & str)
     {
-        transform(str.begin(), str.end(), str.begin(), ToUpperCharW);
+        std::transform(str.begin(), str.end(), str.begin(), ToUpperCharW);
     }
 
-    void StringUtility::ToLower(string & str)
+    void StringUtility::ToLower(std::string & str)
     {
-        transform(str.begin(), str.end(), str.begin(), ToLowerChar);
+        std::transform(str.begin(), str.end(), str.begin(), ToLowerChar);
     }
 
-    void StringUtility::ToLower(wstring & str)
+    void StringUtility::ToLower(std::wstring & str)
     {
-        transform(str.begin(), str.end(), str.begin(), ToLowerCharW);
+        std::transform(str.begin(), str.end(), str.begin(), ToLowerCharW);
     }
 
-    void StringUtility::TrimSpaces(wstring & str)
+    void StringUtility::TrimSpaces(std::wstring & str)
     {
-        static const wstring space(L" ");
-        Trim<wstring>(str, space);
+        static const std::wstring space(L" ");
+        Trim<std::wstring>(str, space);
     }
 
-    void StringUtility::TrimSpaces(string & str)
+    void StringUtility::TrimSpaces(std::string & str)
     {
-        static const string space(" ");
-        Trim<string>(str, space);
+        static const std::string space(" ");
+        Trim<std::string>(str, space);
     }
 
-    void StringUtility::TrimWhitespaces(wstring & str)
+    void StringUtility::TrimWhitespaces(std::wstring & str)
     {
-        static const wstring whitespaces(L" \t\r\n");
-        Trim<wstring>(str, whitespaces);
+        static const std::wstring whitespaces(L" \t\r\n");
+        Trim<std::wstring>(str, whitespaces);
     }
 
-    void StringUtility::TrimWhitespaces(string & str)
+    void StringUtility::TrimWhitespaces(std::string & str)
     {
-        static const string whitespaces(" \t\r\n");
-        Trim<string>(str, whitespaces);
+        static const std::string whitespaces(" \t\r\n");
+        Trim<std::string>(str, whitespaces);
     }
 
-    void StringUtility::GenerateRandomString(int length, wstring & randomString)
+    void StringUtility::GenerateRandomString(int length, std::wstring & randomString)
     {
         static constexpr wchar_t allowedChars[] =
             L"0123456789"
             L"ABCDEFGHIJKLMNOPQRSTUVWXYZ"
             L"abcdefghijklmnopqrstuvwxyz";
 
-        constexpr size_t numberOfPossibilities = std::size(allowedChars) - 1;
+        constexpr std::size_t numberOfPossibilities = std::size(allowedChars) - 1;
         for (int i = 0; i < length; ++i)
         {
             randomString += allowedChars[ThreadRandom::Next(numberOfPossibilities)];
@@ -119,7 +117,7 @@ namespace Common
 #else
     using Utf16Unit = unsigned short;
 #endif
-    using Utf16Converter = wstring_convert<codecvt_utf8_utf16<Utf16Unit>, Utf16Unit>;
+    using Utf16Converter = std::wstring_convert<std::codecvt_utf8_utf16<Utf16Unit>, Utf16Unit>;
 
     void StringUtility::Utf16ToUtf8(std::wstring const & utf16String, std::string & utf8String)
     {
@@ -127,16 +125,16 @@ namespace Common
         utf8String = convertor.to_bytes(reinterpret_cast<Utf16Unit const *>(utf16String.c_str()));
     }
 
-    string StringUtility::Utf16ToUtf8(std::wstring const & utf16String)
+    std::string StringUtility::Utf16ToUtf8(std::wstring const & utf16String)
     {
-        string utf8String;
+        std::string utf8String;
         Utf16ToUtf8(utf16String, utf8String);
         return utf8String;
     }
 
     void StringUtility::Utf8ToUtf16(std::string const & utf8String, std::wstring & utf16String)
     {
-        if (all_of(utf8String.begin(), utf8String.end(), [](unsigned char c) { return c < 0x80; }))
+        if (std::all_of(utf8String.begin(), utf8String.end(), [](unsigned char c) { return c < 0x80; }))
         {
             utf16String.assign(utf8String.begin(), utf8String.end());
             return;
@@ -150,9 +148,9 @@ namespace Common
         }
     }
 
-    wstring StringUtility::Utf8ToUtf16(std::string const & utf8String)
+    std::wstring StringUtility::Utf8ToUtf16(std::string const & utf8String)
     {
-        wstring utf16String;
+        std::wstring utf16String;
         Utf8ToUtf16(utf8String, utf16String);
         return utf16String;
     }
@@ -177,18 +175,18 @@ namespace Common
         return LpcwstrToWstring2(ptr, acceptNull, output).ToHResult();
     }
 
-    SfResult StringUtility::LpcwstrToWstring(wchar_t const * ptr, bool acceptNull, size_t minSize, size_t maxSize, /* [in][out] */ std::wstring & output)
+    SfResult StringUtility::LpcwstrToWstring(wchar_t const * ptr, bool acceptNull, std::size_t minSize, std::size_t maxSize, /* [in][out] */ std::wstring & output)
     {
         return LpcwstrToWstring2(ptr, acceptNull, minSize, maxSize, output).ToHResult();
     }
 
     ErrorCode StringUtility::LpcwstrToWstring2(wchar_t const * ptr, bool acceptNull, /* [in][out] */ std::wstring & output)
     {
-        size_t minSize = acceptNull ? 0 : ParameterValidator::MinStringSize;
+        std::size_t minSize = acceptNull ? 0 : ParameterValidator::MinStringSize;
         return StringUtility::LpcwstrToWstring2(ptr, acceptNull, minSize, ParameterValidator::MaxStringSize, output);
     }
 
-    ErrorCode StringUtility::LpcwstrToWstring2(wchar_t const * ptr, bool acceptNull, size_t minSize, size_t maxSize, /* [in][out] */ std::wstring & output)
+    ErrorCode StringUtility::LpcwstrToWstring2(wchar_t const * ptr, bool acceptNull, std::size_t minSize, std::size_t maxSize, /* [in][out] */ std::wstring & output)
     {
         if (ptr == nullptr)
         {
@@ -207,14 +205,14 @@ namespace Common
             auto error = ParameterValidator::IsValid(ptr, minSize, maxSize);
             if (error.IsSuccess())
             {
-                output = wstring(ptr);
+                output = std::wstring(ptr);
             }
 
             return error;
         }
     }
 
-    ErrorCode StringUtility::LpcwstrToTruncatedWstring(wchar_t const * ptr, bool acceptNull, size_t minSize, size_t maxSize, /* [in][out] */ std::wstring & output)
+    ErrorCode StringUtility::LpcwstrToTruncatedWstring(wchar_t const * ptr, bool acceptNull, std::size_t minSize, std::size_t maxSize, /* [in][out] */ std::wstring & output)
     {
         if (ptr == nullptr)
         {
@@ -230,7 +228,7 @@ namespace Common
         }
         else
         {
-            size_t length = 0;
+            std::size_t length = 0;
             auto error = ParameterValidator::IsValidTruncated(ptr, minSize, length);
             if (!error.IsSuccess())
             {
@@ -239,12 +237,12 @@ namespace Common
 
             if (length <= maxSize)
             {
-                output = wstring(ptr);
+                output = std::wstring(ptr);
             }
             else
             {
                 // Need to truncate the string as it's longer than allowed size.
-                output = wstring(ptr, maxSize);
+                output = std::wstring(ptr, maxSize);
                 ReplaceEndWithTruncateMarker(output);
             }
 
@@ -252,7 +250,7 @@ namespace Common
         }
     }
 
-    bool StringUtility::TruncateIfNeeded(/* [in] */ std::wstring & s, size_t maxSize)
+    bool StringUtility::TruncateIfNeeded(/* [in] */ std::wstring & s, std::size_t maxSize)
     {
         if (s.size() <= maxSize)
         {
@@ -264,7 +262,7 @@ namespace Common
         return true;
     }
     
-    bool StringUtility::TruncateStartIfNeeded(/* [in] */ std::wstring & s, size_t maxSize)
+    bool StringUtility::TruncateStartIfNeeded(/* [in] */ std::wstring & s, std::size_t maxSize)
     {
         if (s.size() <= maxSize)
         {
@@ -276,10 +274,10 @@ namespace Common
         return true;
     }
 
-    std::wstring StringUtility::LimitNumberOfCharacters(/* [in] */ const std::wstring &s, wchar_t token, size_t maxSize)
+    std::wstring StringUtility::LimitNumberOfCharacters(/* [in] */ const std::wstring &s, wchar_t token, std::size_t maxSize)
     {
-        size_t position = 0;
-        size_t numberOfOccurences = 0;
+        std::size_t position = 0;
+        std::size_t numberOfOccurences = 0;
 
         for (; position < s.size(); ++position)
         {
@@ -299,11 +297,11 @@ namespace Common
     void StringUtility::ReplaceEndWithTruncateMarker(/* [in] */ std::wstring & s)
     {
         // Replace last characters with a marker so users know the string was truncated
-        static wstring TruncateMarker(L" [Truncated]");
+        static std::wstring TruncateMarker(L" [Truncated]");
 
-        size_t size = s.size();
+        std::size_t size = s.size();
         ASSERT_IF(size <= TruncateMarker.size(), "Can't replace last characters in string with truncated marker as maxSize is too small: {0}", size);
-        size_t replaceStart = size - TruncateMarker.size();
+        std::size_t replaceStart = size - TruncateMarker.size();
         s.replace(replaceStart, TruncateMarker.size(), TruncateMarker);
         
 #ifdef DBG
@@ -314,9 +312,9 @@ namespace Common
     void StringUtility::ReplaceStartWithTruncateMarker(/* [in] */ std::wstring & s)
     {
         // Replace first characters with a marker so users know the string was truncated
-        static wstring TruncateMarker(L" [Truncated]");
+        static std::wstring TruncateMarker(L" [Truncated]");
 
-        size_t size = s.size();
+        std::size_t size = s.size();
         ASSERT_IF(size <= TruncateMarker.size(), "Can't replace first characters in string with truncated marker as maxSize is too small: {0}", size);
         s.replace(0, TruncateMarker.size(), TruncateMarker);
 
@@ -338,28 +336,28 @@ namespace Common
         std::vector<std::wstring> temp;
         for (std::uint32_t i = 0; i < count; ++i)
         {
-            wstring result;
+            std::wstring result;
             auto error = StringUtility::LpcwstrToWstring2(items[i], true /*acceptNull*/, 0 /*minStringSize*/, ParameterValidator::MaxStringSize, result);
             if (!error.IsSuccess())
             {
                 return error.ToHResult();
             }
 
-            temp.push_back(move(result));
+            temp.push_back(std::move(result));
         }
 
         output.swap(temp);
         return ErrorCodeValue::Success;
     }
 
-    bool StringUtility::AreStringCollectionsEqualCaseInsensitive(vector<wstring> const & v1, vector<wstring> const & v2)
+    bool StringUtility::AreStringCollectionsEqualCaseInsensitive(std::vector<std::wstring> const & v1, std::vector<std::wstring> const & v2)
     {
         if (v1.size() != v2.size())
         {
             return false;
         }
 
-        for (size_t ix = 0; ix < v1.size(); ++ix)
+        for (std::size_t ix = 0; ix < v1.size(); ++ix)
         {
             if (!StringUtility::AreEqualCaseInsensitive(v1[ix], v2[ix]))
             {
@@ -370,7 +368,7 @@ namespace Common
         return true;
     }
 
-    size_t StringUtility::GetHash(wstring const & value)
+    std::size_t StringUtility::GetHash(std::wstring const & value)
     {
         // Code copied from <cxcache>Microsoft.WindowsAzure.EngSys.External.Windows.sdk.9.1.0\inc\crt\stl100\locale
         // This is to make hash computation same for both windows and linux
@@ -380,7 +378,7 @@ namespace Common
            val = (val << 8 | val >> 24) + value[i];
         }
 
-        return static_cast<size_t>((int)(val));
+        return static_cast<std::size_t>((int)(val));
     }
 
     bool StringUtility::StartsWith(std::wstring const & bigStr, WStringLiteral const & smallStr)

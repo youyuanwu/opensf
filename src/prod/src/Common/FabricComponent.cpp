@@ -11,7 +11,6 @@
 import opensf.common.formatting;
 
 using namespace Common;
-using namespace std;
 
 FabricComponent::FabricComponent(void) : state_()
 {

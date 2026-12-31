@@ -28,7 +28,6 @@ using namespace Common;
 using namespace Client;
 using namespace Reliability;
 using namespace Federation;
-using namespace std;
 using namespace ServiceModel;
 
 namespace Naming
@@ -71,7 +70,7 @@ namespace Naming
                 gatewayMgr = GatewayManagerWrapper::CreateGatewayManager(nodeConfig, activatorClient, root);
             }
 
-            entreeService_ = make_shared<EntreeService>(
+            entreeService_ = std::make_shared<EntreeService>(
                 federationWrapper_.Federation,
                 resolver_,
                 adminClient_,
@@ -176,7 +175,7 @@ namespace Naming
             return entreeService_->NamingServiceCuids;
         }
 
-        wstring const& Test_get_EntreeServiceListenAddress() const 
+        std::wstring const& Test_get_EntreeServiceListenAddress() const
         { 
             return entreeServiceListenAddress_;
         }
@@ -298,7 +297,7 @@ namespace Naming
                 return;
             }
 
-            auto factorySPtr = make_shared<StoreServiceFactory>(
+            auto factorySPtr = std::make_shared<StoreServiceFactory>(
                 owner_.federationWrapper_,
                 owner_.adminClient_,
                 owner_.resolver_,
@@ -350,13 +349,13 @@ namespace Naming
             return error;
         }
 
-        size_t replyThreshold = NamingUtility::GetMessageContentThreshold();
+        std::size_t replyThreshold = NamingUtility::GetMessageContentThreshold();
 
         // Ensure that we will always be able to enumerate (or get) at least one maximum sized named property
         // at a time. That is, verify that the MaxMessageSize and MessageContentBufferRatio configurations
         // are reasonable.
         //
-        size_t maxReplySizeEstimate = EnumeratePropertiesResult::EstimateSerializedSize(
+        std::size_t maxReplySizeEstimate = EnumeratePropertiesResult::EstimateSerializedSize(
             CommonConfig::GetConfig().MaxNamingUriLength,
             ServiceModelConfig::GetConfig().MaxPropertyNameLength,
             ServiceModel::Constants::NamedPropertyMaxValueSize);
@@ -442,7 +441,7 @@ namespace Naming
         Hosting2::IFabricActivatorClientSPtr const & activatorClient,
         ComponentRoot const & root)
         : RootedObject(root)
-        , impl_(make_unique<NamingServiceImpl>(
+        , impl_(std::make_unique<NamingServiceImpl>(
             transport
             , runtimeSharingHelper
             , adminClient
@@ -477,7 +476,7 @@ namespace Naming
 
             // The following values are restricted and cannot be changed.
             //
-            svcDescription.ApplicationName = wstring(SystemServiceApplicationNameHelper::SystemServiceApplicationName);
+            svcDescription.ApplicationName = std::wstring(SystemServiceApplicationNameHelper::SystemServiceApplicationName);
             svcDescription.Name = SystemServiceApplicationNameHelper::CreateInternalNamespaceManagerServiceName(svcTemplate.Name);
             svcDescription.Type = ServiceTypeIdentifier(ServiceTypeIdentifier::NamespaceManagerServiceTypeId);
             svcDescription.Instance = DateTime::Now().Ticks; 
@@ -492,7 +491,7 @@ namespace Naming
             svcDescription.QuorumLossWaitDuration = NamingConfig::GetConfig().QuorumLossWaitDuration;
             svcDescription.StandByReplicaKeepDuration = NamingConfig::GetConfig().StandByReplicaKeepDuration;
 
-            svcResult = move(svcDescription);
+            svcResult = std::move(svcDescription);
             
             return ErrorCodeValue::Success;
         }
@@ -533,7 +532,7 @@ namespace Naming
         return impl_->get_NamingServiceCuids();
     }
 
-    wstring const& NamingService::Test_get_EntreeServiceListenAddress() const 
+    std::wstring const& NamingService::Test_get_EntreeServiceListenAddress() const
     { 
         return impl_->Test_get_EntreeServiceListenAddress();
     }

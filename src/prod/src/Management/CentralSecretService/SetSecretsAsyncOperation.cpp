@@ -12,7 +12,6 @@ import opensf.common.tracing;
 using namespace Common;
 using namespace Federation;
 using namespace Transport;
-using namespace std;
 using namespace ClientServerTransport;
 using namespace Store;
 using namespace ServiceModel;
@@ -33,8 +32,8 @@ SetSecretsAsyncOperation::SetSecretsAsyncOperation(
     : ClientRequestAsyncOperation(
         secretManager,
         resourceManager,
-        move(requestMsg),
-        move(receiverContext),
+        std::move(requestMsg),
+        std::move(receiverContext),
         timeout,
         callback,
         parent)
@@ -107,12 +106,12 @@ void SetSecretsAsyncOperation::CompleteSetSecretsOperation(
         this->TraceId,
         this->TraceComponent);
 
-    vector<wstring> resourceNames;
+    std::vector<std::wstring> resourceNames;
 
-    transform(
+    std::transform(
         this->secrets_.begin(),
         this->secrets_.end(),
-        back_inserter(resourceNames),
+        std::back_inserter(resourceNames),
         [](Secret const & secret)
         {
             return secret.ToResourceName();
@@ -165,7 +164,7 @@ void SetSecretsAsyncOperation::CompleteRegisterResourcesOperation(
     }
     else
     {
-        this->SetReply(make_unique<SecretsDescription>(this->secrets_));
+        this->SetReply(std::make_unique<SecretsDescription>(this->secrets_));
     }
 
     this->Complete(operationSPtr->Parent, error);

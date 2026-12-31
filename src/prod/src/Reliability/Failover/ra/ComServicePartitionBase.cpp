@@ -14,7 +14,6 @@ import opensf.common.formatting;
 import opensf.failover.ra.events;
 import opensf.failover.ra.partitions;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -42,7 +41,7 @@ HRESULT ComServicePartitionBase::ReportLoad(ULONG metricCount, FABRIC_LOAD_METRI
         return ComUtility::OnPublicApiReturn(error);
     }
 
-    vector<LoadBalancingComponent::LoadMetric> loadMetrics;
+    std::vector<LoadBalancingComponent::LoadMetric> loadMetrics;
     for (ULONG i = 0; i < metricCount; i++)
     {
         if (metrics[i].Name == NULL)
@@ -58,7 +57,7 @@ HRESULT ComServicePartitionBase::ReportLoad(ULONG metricCount, FABRIC_LOAD_METRI
 
         if (PLBLoadUtility::IsMetricDefined(failoverUnitProxySPtr->ServiceDescription, metrics[i].Name))
         {
-            loadMetrics.push_back(LoadBalancingComponent::LoadMetric(wstring(metrics[i].Name), metrics[i].Value));
+            loadMetrics.push_back(LoadBalancingComponent::LoadMetric(std::wstring(metrics[i].Name), metrics[i].Value));
         }
         else
         {
@@ -66,7 +65,7 @@ HRESULT ComServicePartitionBase::ReportLoad(ULONG metricCount, FABRIC_LOAD_METRI
         }
     }
 
-    error = failoverUnitProxySPtr->ReportLoad(move(loadMetrics));
+    error = failoverUnitProxySPtr->ReportLoad(std::move(loadMetrics));
     return ComUtility::OnPublicApiReturn(error);
 }
 

@@ -10,7 +10,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Naming;
 using namespace Store;
 using namespace ServiceModel;
@@ -30,7 +29,7 @@ public:
         /* [in] */ ApplicationContext & applicationContext,
         /* [in] */ ApplicationTypeContext & applicationTypeContext,
         DeploymentType::Enum deploymentType,
-        /* [in] */ shared_ptr<StoreData> & storeData,
+        /* [in] */ std::shared_ptr<StoreData> & storeData,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -100,7 +99,7 @@ private:
         {
         case DeploymentType::Enum::V2Application:
         {
-            StoreDataSingleInstanceApplicationInstance singleInstanceApplicationInstance = *(static_pointer_cast<StoreDataSingleInstanceApplicationInstance>(storeData_));
+            StoreDataSingleInstanceApplicationInstance singleInstanceApplicationInstance = *(std::static_pointer_cast<StoreDataSingleInstanceApplicationInstance>(storeData_));
 
             auto storeTx = this->CreateTransaction();
             // Look up volume refs
@@ -110,7 +109,7 @@ private:
                 {
                     for (auto & containerVolumeRef : codePackage.VolumeRefs)
                     {
-                        wstring const & volumeName = containerVolumeRef.Name;
+                        std::wstring const & volumeName = containerVolumeRef.Name;
                         auto storeDataVolume = StoreDataVolume(volumeName);
                         ErrorCode error = storeTx.ReadExact(storeDataVolume);
 
@@ -133,7 +132,7 @@ private:
                                 volumeName,
                                 error,
                                 error.Message);
-                            this->TryComplete(thisSPtr, move(error));
+                            this->TryComplete(thisSPtr, std::move(error));
                         }
 
                         containerVolumeRef.VolumeDescriptionSPtr = storeDataVolume.VolumeDescription;
@@ -192,10 +191,10 @@ private:
 
         auto const & thisSPtr = operation->Parent;
 
-        vector<ServiceModelServiceManifestDescription> serviceManifest;
-        wstring applicationManifest;
+        std::vector<ServiceModelServiceManifestDescription> serviceManifest;
+        std::wstring applicationManifest;
         ApplicationHealthPolicy applicationHealthPolicy;
-        map<wstring, wstring> defaultParamList;
+        std::map<std::wstring, std::wstring> defaultParamList;
 
         ErrorCode error = this->ImageBuilder.EndBuildSingleInstanceApplication(
             operation,
@@ -208,29 +207,29 @@ private:
         this->CommitDigestedApplication(
             thisSPtr,
             error,
-            move(serviceManifest),
-            move(applicationManifest),
-            move(applicationHealthPolicy),
-            move(defaultParamList));
+            std::move(serviceManifest),
+            std::move(applicationManifest),
+            std::move(applicationHealthPolicy),
+            std::move(defaultParamList));
     }
 
     void CommitDigestedApplication(
         AsyncOperationSPtr const & thisSPtr,
         ErrorCode & error,
-        vector<ServiceModelServiceManifestDescription> && serviceManifest,
-        wstring && applicationManifest,
+        std::vector<ServiceModelServiceManifestDescription> && serviceManifest,
+        std::wstring && applicationManifest,
         ApplicationHealthPolicy && applicationHealthPolicy,
-        map<wstring, wstring>  && defaultParamList)
+        std::map<std::wstring, std::wstring>  && defaultParamList)
     {
         if (error.IsSuccess())
         {
-            wstring errorDetails;
+            std::wstring errorDetails;
             if (!appDescription_.TryValidate(errorDetails))
             {
                 error = this->TraceAndGetErrorDetails(
                     CreateSingleInstanceApplicationTraceComponent,
                     ErrorCodeValue::ImageBuilderValidationError,
-                    move(errorDetails));
+                    std::move(errorDetails));
             }
         }
         else
@@ -242,17 +241,17 @@ private:
 
         if (error.IsSuccess())
         {
-            appManifest_ = make_shared<StoreDataApplicationManifest>(
+            appManifest_ = std::make_shared<StoreDataApplicationManifest>(
                 applicationTypeContext_.TypeName,
                 applicationTypeContext_.TypeVersion,
-                move(applicationManifest),
-                move(applicationHealthPolicy),
-                move(defaultParamList));
+                std::move(applicationManifest),
+                std::move(applicationHealthPolicy),
+                std::move(defaultParamList));
 
-            svcManifest_ = make_shared<StoreDataServiceManifest>(
+            svcManifest_ = std::make_shared<StoreDataServiceManifest>(
                 applicationTypeContext_.TypeName,
                 applicationTypeContext_.TypeVersion,
-                move(serviceManifest));
+                std::move(serviceManifest));
 
             applicationTypeContext_.ManifestDataInStore = true;
             applicationTypeContext_.QueryStatusDetails = L"";
@@ -274,7 +273,7 @@ private:
         if (error.IsSuccess())
         {
             auto innerOperation = StoreTransaction::BeginCommit(
-                move(storeTx),
+                std::move(storeTx),
                 SingleInstanceDeploymentContext,
                 [this](AsyncOperationSPtr const & operation) { this->OnCommitBuildComplete(operation, false); },
                 thisSPtr);
@@ -289,7 +288,7 @@ private:
                 this->TraceId,
                 error);
 
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
         }
     }
 
@@ -303,7 +302,7 @@ private:
 
         if (!error.IsSuccess())
         {
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
         }
         else
         {
@@ -340,9 +339,9 @@ private:
 
                         // Persist pending default service in SingleInstanceDeploymentContext
                         ServiceModelServiceNameEx name(serviceContext.AbsoluteServiceName, serviceContext.ServiceDescriptor.Service.ServiceDnsName);
-                        this->SingleInstanceDeploymentContext.AddPendingDefaultService(move(name));
+                        this->SingleInstanceDeploymentContext.AddPendingDefaultService(std::move(name));
 
-                        defaultServices_.push_back(move(serviceContext));
+                        defaultServices_.push_back(std::move(serviceContext));
 
                         break;
                     }
@@ -389,7 +388,7 @@ private:
             if (error.IsSuccess())
             {
                 auto commitOperation = StoreTransaction::BeginCommit(
-                    move(storeTx),
+                    std::move(storeTx),
                     this->SingleInstanceDeploymentContext,
                     [this](AsyncOperationSPtr const & operation) { this->OnCommitPendingDefaultServicesComplete(operation, false); },
                     thisSPtr);
@@ -409,7 +408,7 @@ private:
             *this,
             context_,
             static_cast<long>(defaultServices_.size()),
-            [this](AsyncOperationSPtr const & parallelAsyncOperation, size_t operationIndex, ParallelOperationsCompletedCallback const & callback)->ErrorCode
+            [this](AsyncOperationSPtr const & parallelAsyncOperation, std::size_t operationIndex, ParallelOperationsCompletedCallback const & callback)->ErrorCode
         {
             return this->ScheduleCreateService(parallelAsyncOperation, operationIndex, callback);
         },
@@ -450,7 +449,7 @@ private:
 
             for (auto iter = servicePackages.begin(); iter != servicePackages.end(); ++iter)
             {
-                if (iter->TypeName.size() > static_cast<size_t>(ManagementConfig::GetConfig().MaxServiceTypeNameLength))
+                if (iter->TypeName.size() > static_cast<std::size_t>(ManagementConfig::GetConfig().MaxServiceTypeNameLength))
                 {
                     WriteWarning(
                         CreateSingleInstanceApplicationTraceComponent, 
@@ -502,7 +501,7 @@ private:
         if (error.IsSuccess())
         {
             auto operation = StoreTransaction::BeginCommit(
-                move(storeTx),
+                std::move(storeTx),
                 this->SingleInstanceDeploymentContext,
                 [this](AsyncOperationSPtr const & operation) { this->OnCommitComplete(operation, false); },
                 thisSPtr);
@@ -510,7 +509,7 @@ private:
         }
         else
         {
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
         }
 
     }
@@ -520,7 +519,7 @@ private:
     ProcessSingleInstanceDeploymentContextAsyncOperation & owner_;
     ApplicationTypeContext applicationTypeContext_;
     DeploymentType::Enum deploymentType_;
-    shared_ptr<StoreData> storeData_;
+    std::shared_ptr<StoreData> storeData_;
     bool startedProvision_;
     std::shared_ptr<StoreDataApplicationManifest> appManifest_;
     std::shared_ptr<StoreDataServiceManifest> svcManifest_;
@@ -628,7 +627,7 @@ void ProcessSingleInstanceDeploymentContextAsyncOperation::BuildApplicationPacka
         error = this->Replica.GetApplicationTypeContext(storeTx, applicationTypeContext_);
     }
 
-    shared_ptr<StoreData> storeDataInstance;
+    std::shared_ptr<StoreData> storeDataInstance;
     if (error.IsSuccess())
     {
         error = this->Replica.GetStoreData(
@@ -675,7 +674,7 @@ void ProcessSingleInstanceDeploymentContextAsyncOperation::OnCreateApplicationCo
 
     if (error.IsSuccess())
     {
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
     // Retryable errors
     else if (error.IsError(ErrorCodeValue::OperationCanceled)
@@ -687,7 +686,7 @@ void ProcessSingleInstanceDeploymentContextAsyncOperation::OnCreateApplicationCo
             TraceId,
             error,
             error.Message);
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
     else
     {
@@ -717,7 +716,7 @@ void ProcessSingleInstanceDeploymentContextAsyncOperation::OnCreateApplicationCo
         if (innerError.IsSuccess())
         {
             auto commitOperation = StoreTransaction::BeginCommit(
-                move(storeTx),
+                std::move(storeTx),
                 context_,
                 [this, error](AsyncOperationSPtr const & commitOperation) { this->OnCommitCreateDeploymentFailureComplete(error, commitOperation, false); },
                 thisSPtr);

@@ -9,7 +9,6 @@ import opensf.common.json;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -39,20 +38,20 @@ ErrorCode DeployedApplicationHealthStatesFilter::FromPublicApi(FABRIC_DEPLOYED_A
     return ErrorCode::Success();
 }
 
-wstring DeployedApplicationHealthStatesFilter::ToString() const
+std::wstring DeployedApplicationHealthStatesFilter::ToString() const
 {
-    wstring objectString;
+    std::wstring objectString;
     auto error = opensf::serialize_json(const_cast<DeployedApplicationHealthStatesFilter&>(*this), objectString);
     if (!error.IsSuccess())
     {
-        return wstring();
+        return std::wstring();
     }
 
     return objectString;
 }
 
 ErrorCode DeployedApplicationHealthStatesFilter::FromString(
-    wstring const & str,
+    std::wstring const & str,
     /* [out] */ DeployedApplicationHealthStatesFilter & filter)
 {
     return opensf::deserialize_json(filter, str);

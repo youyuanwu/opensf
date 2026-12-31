@@ -12,7 +12,6 @@ import std;
 import opensf.fabrictypes;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 
 namespace Federation
@@ -41,7 +40,7 @@ namespace Federation
     {
     }
 
-    bool NodeId::TryParse(wstring const& data, /* [out] */ NodeId & id)
+    bool NodeId::TryParse(std::wstring const& data, /* [out] */ NodeId & id)
     {
         return LargeInteger::TryParse(data, id.idValue_);
     }
@@ -188,7 +187,7 @@ namespace Federation
         idValue_.WriteTo(w, options);
     }
 
-    wstring NodeId::ToString() const
+    std::wstring NodeId::ToString() const
     {
         return idValue_.ToString();
     }
@@ -196,7 +195,7 @@ namespace Federation
     std::string NodeId::AddField(Common::TraceEvent & traceEvent, std::string const & name)
     {
         std::string format = "{0}";
-        size_t index = 0;
+        std::size_t index = 0;
 
         traceEvent.AddEventField<Common::LargeInteger>(format, name, index);
 

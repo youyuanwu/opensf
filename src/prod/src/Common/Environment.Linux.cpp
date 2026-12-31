@@ -16,9 +16,8 @@ import opensf.os.system;
 
 namespace Common
 {
-    using namespace std;
 
-    ErrorCode Environment::GetModuleFileName2(ModuleHandle, /* [out] */ wstring & moduleFileName)
+    ErrorCode Environment::GetModuleFileName2(ModuleHandle, /* [out] */ std::wstring & moduleFileName)
     {
         auto path = opensf::os::executable_path();
         if (!path) return ErrorCode::FromErrno(path.error().value());

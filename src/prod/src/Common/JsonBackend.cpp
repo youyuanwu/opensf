@@ -2,6 +2,8 @@
 #include "Common/JsonReader.h"
 #include "Common/JsonWriter.h"
 
+import std;
+
 namespace Common
 {
     std::unique_ptr<IJsonReader, JsonRelease> CreateJsonReader(ByteBuffer const & bytes)

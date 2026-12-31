@@ -13,6 +13,7 @@ module;
 #include "Naming/EntreeService.NamingRequestAsyncOperationBase.h"
 
 export module opensf.naming.gateway;
+import std;
 
 // Parse delayed request, cache and callback templates before writing the module.
 template bool Transport::Message::GetBody(Naming::RecoverPartitionMessageBody &);

@@ -17,7 +17,6 @@ import std;
 import opensf.common.strings;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 
 StringLiteral const TraceCategory("FabricConfigVersion");
@@ -28,7 +27,7 @@ FabricConfigVersion::FabricConfigVersion()
 }
 
 FabricConfigVersion::FabricConfigVersion(
-    wstring const & value)
+    std::wstring const & value)
     : value_(value)
 {
 }
@@ -41,7 +40,7 @@ FabricConfigVersion::FabricConfigVersion(
 
 FabricConfigVersion::FabricConfigVersion(
     FabricConfigVersion && other)
-    : value_(move(other.value_))
+    : value_(std::move(other.value_))
 {
 }
 
@@ -63,7 +62,7 @@ FabricConfigVersion const & FabricConfigVersion::operator = (FabricConfigVersion
 {
     if (this != &other)
     {
-        this->value_ = move(other.value_);
+        this->value_ = std::move(other.value_);
     }
 
     return *this;
@@ -94,20 +93,20 @@ void FabricConfigVersion::WriteTo(/* [in] */ Common::TextWriter& w, Common::Form
     w.Write(ToString());
 }
 
-wstring FabricConfigVersion::ToString() const
+std::wstring FabricConfigVersion::ToString() const
 {
     return value_;
 }
 
-ErrorCode FabricConfigVersion::FromString(wstring const & input)
+ErrorCode FabricConfigVersion::FromString(std::wstring const & input)
 {
-    if (StringUtility::Contains<wstring>(input, FabricVersion::Delimiter))
+    if (StringUtility::Contains<std::wstring>(input, FabricVersion::Delimiter))
     {
         auto msg = wformatString(GET_COMMON_RC(Invalid_FabricVersion), input, FabricVersion::Delimiter);
 
         Trace.WriteWarning(TraceCategory, "{0}", msg);
 
-        return ErrorCode(ErrorCodeValue::InvalidArgument, move(msg));
+        return ErrorCode(ErrorCodeValue::InvalidArgument, std::move(msg));
     }
     else
     {
@@ -116,13 +115,13 @@ ErrorCode FabricConfigVersion::FromString(wstring const & input)
     }
 }
 
-ErrorCode FabricConfigVersion::FromString(wstring const & input, /* [out] */ FabricConfigVersion & result)
+ErrorCode FabricConfigVersion::FromString(std::wstring const & input, /* [out] */ FabricConfigVersion & result)
 {
     FabricConfigVersion configVersion;
     auto error = configVersion.FromString(input);
     if (error.IsSuccess())
     {
-        result = move(configVersion);
+        result = std::move(configVersion);
     }
 
     return error;
@@ -134,17 +133,17 @@ bool FabricConfigVersion::TryParse(std::wstring const & input, /* [out] */ Fabri
     return error.IsSuccess();
 }
 
-string FabricConfigVersion::AddField(Common::TraceEvent & traceEvent, string const & name)
+std::string FabricConfigVersion::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {   
-    string format = "{0}";
-    size_t index = 0;
+    std::string format = "{0}";
+    std::size_t index = 0;
 
-    traceEvent.AddEventField<wstring>(format, name + ".value", index);
+    traceEvent.AddEventField<std::wstring>(format, name + ".value", index);
 
     return format;
 }
 
 void FabricConfigVersion::FillEventData(Common::TraceEventContext & context) const
 {
-    context.Write<wstring>(value_);
+    context.Write<std::wstring>(value_);
 }

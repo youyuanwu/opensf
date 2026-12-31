@@ -12,7 +12,6 @@ import opensf.clustermanager.requests;
 #include "GetUpgradeStatusAsyncOperation.h"
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::ClusterManager;
 
@@ -36,7 +35,7 @@ AsyncOperationSPtr GetUpgradeStatusAsyncOperation::BeginAcceptRequest(
         ApplicationUpgradeStatusDescription statusDescription;
         error = this->Replica.GetApplicationUpgradeStatus(
             body,
-            dynamic_pointer_cast<ClientRequestAsyncOperation>(thisSPtr),
+            std::dynamic_pointer_cast<ClientRequestAsyncOperation>(thisSPtr),
             statusDescription);
 
         if (error.IsSuccess())

@@ -12,7 +12,6 @@ import opensf.clustermanager.requests;
 
 using namespace Common;
 using namespace Transport;
-using namespace std;
 using namespace ClientServerTransport;
 using namespace Management::ClusterManager;
 using namespace ServiceModel;
@@ -26,12 +25,12 @@ AsyncOperationSPtr UpgradeComposeDeploymentAsyncOperation::BeginAcceptRequest(
     AsyncOperationSPtr const & root)
 {
     UpgradeComposeDeploymentRequestHeaderBase requestHeader;
-    vector<const_buffer> body;
+    std::vector<const_buffer> body;
 
     if (!this->Request.GetBody(body))
     {
         return this->Replica.RejectInvalidMessage(
-            move(clientRequest),
+            std::move(clientRequest),
             callback,
             root);
     }
@@ -51,7 +50,7 @@ AsyncOperationSPtr UpgradeComposeDeploymentAsyncOperation::BeginAcceptRequest(
         else
         {
             return this->Replica.RejectInvalidMessage(
-                move(clientRequest),
+                std::move(clientRequest),
                 callback,
                 root);
         }
@@ -71,19 +70,19 @@ AsyncOperationSPtr UpgradeComposeDeploymentAsyncOperation::BeginAcceptRequest(
            requestHeader.ApplicationName);
 
         return this->Replica.RejectInvalidMessage(
-            move(clientRequest),
+            std::move(clientRequest),
             callback,
             root);
     }
 
-    vector<ByteBuffer> composeFiles;
-    vector<ByteBuffer> sfSettingsFiles;
+    std::vector<ByteBuffer> composeFiles;
+    std::vector<ByteBuffer> sfSettingsFiles;
     composeFiles.reserve(requestHeader.ComposeFileSizes.size());
     for (int i = 0; i < requestHeader.ComposeFileSizes.size(); ++i)
     {
         ByteBuffer temp;
         temp.reserve(requestHeader.ComposeFileSizes[i]);
-        composeFiles.push_back(move(temp));
+        composeFiles.push_back(std::move(temp));
     }
 
     auto composeFileLength = requestHeader.ComposeFileSizes[0];
@@ -107,8 +106,8 @@ AsyncOperationSPtr UpgradeComposeDeploymentAsyncOperation::BeginAcceptRequest(
     ComposeDeploymentUpgradeDescription upgradeDescription(
         requestHeader.TakeDeploymentName(),
         requestHeader.TakeApplicationName(),
-        move(composeFiles),
-        move(sfSettingsFiles),
+        std::move(composeFiles),
+        std::move(sfSettingsFiles),
         requestHeader.TakeRepoUserName(),
         requestHeader.TakeRepoPassword(),
         requestHeader.PasswordEncrypted,
@@ -122,7 +121,7 @@ AsyncOperationSPtr UpgradeComposeDeploymentAsyncOperation::BeginAcceptRequest(
 
     return this->Replica.BeginAcceptUpgradeComposeDeployment(
         upgradeDescription,
-        move(clientRequest),
+        std::move(clientRequest),
         timeout,
         callback,
         root);

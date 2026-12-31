@@ -12,7 +12,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 
 TokenHandle::TokenHandle(NativeHandle hValue)
@@ -42,7 +41,7 @@ TokenHandleUPtr TokenHandle::CreateUPtr(NativeHandle hValue)
 {
     try
     {
-        return make_unique<TokenHandle>(hValue);
+        return std::make_unique<TokenHandle>(hValue);
     }
     catch(...)
     {

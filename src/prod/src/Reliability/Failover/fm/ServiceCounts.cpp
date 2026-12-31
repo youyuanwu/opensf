@@ -7,7 +7,6 @@ import std;
 import opensf.common.tracing;
 import opensf.failover.fm.diagnostics;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
@@ -30,27 +29,27 @@ ServiceCounts::ServiceCounts()
 {
 }
 
-string ServiceCounts::AddField(Common::TraceEvent & traceEvent, string const & name)
+std::string ServiceCounts::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    string format = "Services={0}\r\n  Stateless={1}\r\n  Volatile={2}\r\n  Persisted={3}\r\nUpdating={4}\r\nDeleting={5}\r\nDeleted={6}\r\nServiceTypes={7}\r\nApplications={8}\r\nApplicationUpgrades={9}\r\n  Monitored={10}\r\n  Manual={11}\r\n  ForceRestart={12}\r\n  NotificationOnly={13}";
-    size_t index = 0;
+    std::string format = "Services={0}\r\n  Stateless={1}\r\n  Volatile={2}\r\n  Persisted={3}\r\nUpdating={4}\r\nDeleting={5}\r\nDeleted={6}\r\nServiceTypes={7}\r\nApplications={8}\r\nApplicationUpgrades={9}\r\n  Monitored={10}\r\n  Manual={11}\r\n  ForceRestart={12}\r\n  NotificationOnly={13}";
+    std::size_t index = 0;
 
-    traceEvent.AddEventField<size_t>(format, name + ".serviceCount", index);
-    traceEvent.AddEventField<size_t>(format, name + ".statelessCount", index);
-    traceEvent.AddEventField<size_t>(format, name + ".volatileCount", index);
-    traceEvent.AddEventField<size_t>(format, name + ".persistedCount", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".serviceCount", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".statelessCount", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".volatileCount", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".persistedCount", index);
 
-    traceEvent.AddEventField<size_t>(format, name + ".updatingCount", index);
-    traceEvent.AddEventField<size_t>(format, name + ".deletingCount", index);
-    traceEvent.AddEventField<size_t>(format, name + ".deletedCount", index);
-    traceEvent.AddEventField<size_t>(format, name + ".serviceTypeCount", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".updatingCount", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".deletingCount", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".deletedCount", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".serviceTypeCount", index);
 
-    traceEvent.AddEventField<size_t>(format, name + ".applicationCount", index);
-    traceEvent.AddEventField<size_t>(format, name + ".applicationUpgradeCount", index);
-    traceEvent.AddEventField<size_t>(format, name + ".monitoredUpgradeCount", index);
-    traceEvent.AddEventField<size_t>(format, name + ".manualUpgradeCount", index);
-    traceEvent.AddEventField<size_t>(format, name + ".forceRestartUpgradeCount", index);
-    traceEvent.AddEventField<size_t>(format, name + ".notificationOnlyUpgradeCount", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".applicationCount", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".applicationUpgradeCount", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".monitoredUpgradeCount", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".manualUpgradeCount", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".forceRestartUpgradeCount", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".notificationOnlyUpgradeCount", index);
 
     return format;
 }

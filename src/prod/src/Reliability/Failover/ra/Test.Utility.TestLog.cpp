@@ -2,9 +2,9 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include <string>
 #include "Test.Utility.TestLog.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 

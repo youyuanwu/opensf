@@ -21,15 +21,13 @@ import opensf.os.error;
 using boost::ut::expect;
 using boost::ut::fatal;
 
-using namespace std;
-
 namespace Common
 {
     Common::StringLiteral const TraceType("MutexTest");
     namespace MutexTest
     {
 
-    void BasicTest(wstring const& mutexName)
+    void BasicTest(std::wstring const& mutexName)
     {
         auto mutex = MutexHandle::CreateUPtr(mutexName);
         expect(mutex->WaitOne(TimeSpan::Zero).IsSuccess()) << fatal;
@@ -93,7 +91,7 @@ namespace Common
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        wstring mutexName(L"MutexMultiProcessTest." + Guid::NewGuid().ToString());
+        std::wstring mutexName(L"MutexMultiProcessTest." + Guid::NewGuid().ToString());
 
         int pipeToChild[2];
         ZeroRetValAssert(pipe(pipeToChild));
@@ -182,7 +180,7 @@ namespace Common
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        wstring mutexName(L"MutexTestKillProcess." + Guid::NewGuid().ToString());
+        std::wstring mutexName(L"MutexTestKillProcess." + Guid::NewGuid().ToString());
 
         int pipeToChild[2];
         ZeroRetValAssert(pipe(pipeToChild));

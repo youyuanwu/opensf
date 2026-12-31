@@ -11,7 +11,6 @@ import opensf.hosting.subsystem;
 
 #include "Hosting2/CrashDumpProvider.h"
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace Management;
@@ -69,7 +68,7 @@ protected:
         }
 
         GetServiceExes();
-        vector<wstring> exesForCrashDumpCollection(exes_.begin(), exes_.end());
+        std::vector<std::wstring> exesForCrashDumpCollection(exes_.begin(), exes_.end());
         auto operation = owner_.environmentManager_.Hosting.FabricActivatorClientObj->BeginConfigureCrashDumps(
             true,
             packageEnvironmentContext_->ServicePackageInstanceId.ToString(),
@@ -122,7 +121,7 @@ private:
     ServicePackageDescription const servicePackageDescription_;
     ServicePackageInstanceEnvironmentContextSPtr const packageEnvironmentContext_;
     TimeoutHelper timeoutHelper_;
-    set<std::wstring, IsLessCaseInsensitiveComparer<wstring>> exes_;
+    std::set<std::wstring, IsLessCaseInsensitiveComparer<std::wstring>> exes_;
     ErrorCode lastError_;
 };
 
@@ -170,7 +169,7 @@ protected:
             return;
         }
 
-        vector<wstring> emptyExeList;
+        std::vector<std::wstring> emptyExeList;
         auto operation = owner_.environmentManager_.Hosting.FabricActivatorClientObj->BeginConfigureCrashDumps(
             false,
             packageEnvironmentContext_->ServicePackageInstanceId.ToString(),
@@ -243,8 +242,8 @@ protected:
     {
         if (owner_.environmentManager_.Hosting.FabricActivatorClientObj->IsIpcClientInitialized())
         {
-            wstring emptyServicePackageId;
-            vector<wstring> emptyExeList;
+            std::wstring emptyServicePackageId;
+            std::vector<std::wstring> emptyExeList;
             auto operation = owner_.environmentManager_.Hosting.FabricActivatorClientObj->BeginConfigureCrashDumps(
                 false,
                 emptyServicePackageId,
@@ -326,8 +325,8 @@ protected:
 
         if (owner_.environmentManager_.Hosting.FabricActivatorClientObj->IsIpcClientInitialized())
         {
-            wstring emptyServicePackageId;
-            vector<wstring> emptyExeList;
+            std::wstring emptyServicePackageId;
+            std::vector<std::wstring> emptyExeList;
             auto operation = owner_.environmentManager_.Hosting.FabricActivatorClientObj->BeginConfigureCrashDumps(
                 false,
                 emptyServicePackageId,
@@ -385,10 +384,10 @@ CrashDumpProvider::~CrashDumpProvider()
 }
 
 void CrashDumpProvider::SetupApplicationCrashDumps(
-    wstring const & applicationId,
+    std::wstring const & applicationId,
     ServiceModel::ApplicationPackageDescription const & applicationPackageDescription)
 {
-    wstring trueAsString = L"true";
+    std::wstring trueAsString = L"true";
     if (StringUtility::AreEqualCaseInsensitive(
             applicationPackageDescription.DigestedEnvironment.Diagnostics.CrashDumpSource.IsEnabled,
             trueAsString))
@@ -404,7 +403,7 @@ void CrashDumpProvider::SetupApplicationCrashDumps(
 }
 
 void CrashDumpProvider::CleanupApplicationCrashDumps(
-    wstring const & applicationId)
+    std::wstring const & applicationId)
 {
     {
         AcquireWriteLock writeLock(appSetCollectingCrashDumpsLock_);
@@ -415,7 +414,7 @@ void CrashDumpProvider::CleanupApplicationCrashDumps(
     }
 }
 
-bool CrashDumpProvider::ShouldConfigureCrashDumpCollection(wstring const & applicationId)
+bool CrashDumpProvider::ShouldConfigureCrashDumpCollection(std::wstring const & applicationId)
 {
     {
         AcquireWriteLock writeLock(appSetCollectingCrashDumpsLock_);
@@ -475,7 +474,7 @@ ErrorCode CrashDumpProvider::EndCleanupServiceCrashDumps(
 void CrashDumpProvider::CleanupServiceCrashDumps(
     ServicePackageInstanceEnvironmentContextSPtr const & packageEnvironmentContext)
 {
-    auto waiter = make_shared<AsyncOperationWaiter>();
+    auto waiter = std::make_shared<AsyncOperationWaiter>();
         
     this->BeginCleanupServiceCrashDumps(
         packageEnvironmentContext,

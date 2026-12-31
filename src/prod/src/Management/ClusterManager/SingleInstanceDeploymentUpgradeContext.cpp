@@ -14,7 +14,6 @@ import opensf.common.tracing;
 import opensf.clustermanager.rollout;
 
 using namespace Common;
-using namespace std;
 using namespace Naming;
 using namespace ServiceModel;
 using namespace Store;
@@ -38,7 +37,7 @@ SingleInstanceDeploymentUpgradeContext::SingleInstanceDeploymentUpgradeContext()
 {
 }
 
-SingleInstanceDeploymentUpgradeContext::SingleInstanceDeploymentUpgradeContext(wstring const &deploymentName)
+SingleInstanceDeploymentUpgradeContext::SingleInstanceDeploymentUpgradeContext(std::wstring const &deploymentName)
     : RolloutContext(RolloutContextType::SingleInstanceDeploymentUpgrade)
     , deploymentName_(deploymentName)
     , deploymentType_(DeploymentType::Enum::Invalid)
@@ -57,10 +56,10 @@ SingleInstanceDeploymentUpgradeContext::SingleInstanceDeploymentUpgradeContext(w
 SingleInstanceDeploymentUpgradeContext::SingleInstanceDeploymentUpgradeContext(
     ComponentRoot const & replica,
     ClientRequestSPtr const & request,
-    wstring const &deploymentName,
+    std::wstring const &deploymentName,
     DeploymentType::Enum const deploymentType,
     NamingUri const &applicationName,
-    shared_ptr<ApplicationUpgradeDescription> const &upgradeDescription,
+    std::shared_ptr<ApplicationUpgradeDescription> const &upgradeDescription,
     ServiceModelTypeName const &typeName,
     ServiceModelVersion const &currentVersion,
     ServiceModelVersion const &targetVersion)
@@ -80,14 +79,14 @@ SingleInstanceDeploymentUpgradeContext::SingleInstanceDeploymentUpgradeContext(
 
 }
 
-wstring const & SingleInstanceDeploymentUpgradeContext::get_Type() const
+std::wstring const & SingleInstanceDeploymentUpgradeContext::get_Type() const
 {
     return Constants::StoreType_SingleInstanceDeploymentUpgradeContext;
 }
 
-wstring SingleInstanceDeploymentUpgradeContext::ConstructKey() const
+std::wstring SingleInstanceDeploymentUpgradeContext::ConstructKey() const
 {
-    wstring temp;
+    std::wstring temp;
     StringWriter writer(temp);
     writer.Write("{0}", deploymentName_);
     return temp;
@@ -129,7 +128,7 @@ ErrorCode SingleInstanceDeploymentUpgradeContext::StartUnprovision(Store::StoreT
     return storeTx.Update(*this);
 }
 
-ErrorCode SingleInstanceDeploymentUpgradeContext::StartUnprovisionTarget(Store::StoreTransaction const &storeTx, wstring const & statusDetails)
+ErrorCode SingleInstanceDeploymentUpgradeContext::StartUnprovisionTarget(Store::StoreTransaction const &storeTx, std::wstring const & statusDetails)
 {
     InnerUpdateUpgradeStatus(SingleInstanceDeploymentUpgradeState::Enum::UnprovisioningTarget);
     statusDetails_ = statusDetails;
@@ -169,7 +168,7 @@ ErrorCode SingleInstanceDeploymentUpgradeContext::TryInterrupt(StoreTransaction 
     }
     else if (currentStatus_ == SingleInstanceDeploymentUpgradeState::Enum::RollingForward)
     {
-        auto appUpgradeContext = make_unique<ApplicationUpgradeContext>(this->ApplicationName);
+        auto appUpgradeContext = std::make_unique<ApplicationUpgradeContext>(this->ApplicationName);
         auto error = storeTx.ReadExact(*appUpgradeContext);
         if (!error.IsSuccess())
         {

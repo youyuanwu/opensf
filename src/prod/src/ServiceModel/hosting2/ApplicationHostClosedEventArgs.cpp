@@ -3,21 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 import std;
 import opensf.common.formatting;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
 ApplicationHostClosedEventArgs::ApplicationHostClosedEventArgs(
     std::uint64_t const sequenceNumber,
-    wstring const & hostId,
-    vector<ServiceModel::ServiceTypeIdentifier> const & serviceTypes,
+    std::wstring const & hostId,
+    std::vector<ServiceModel::ServiceTypeIdentifier> const & serviceTypes,
     ServiceModel::ServicePackageActivationContext isolationContext,
-    wstring const & servicePackagePublicActivationId,
+    std::wstring const & servicePackagePublicActivationId,
     Common::ActivityDescription const & activityDescription)
     : sequenceNumber_(sequenceNumber)
     , hostId_(hostId)
@@ -40,11 +38,11 @@ ApplicationHostClosedEventArgs::ApplicationHostClosedEventArgs(ApplicationHostCl
 
 ApplicationHostClosedEventArgs::ApplicationHostClosedEventArgs(ApplicationHostClosedEventArgs && other)
     : sequenceNumber_(other.sequenceNumber_)
-    , hostId_(move(other.hostId_))
-    , serviceTypes_(move(other.serviceTypes_))
-    , activationContext_(move(other.activationContext_))
-    , servicePackagePublicActivationId_(move(other.servicePackagePublicActivationId_))
-    , activityDescription_(move(other.activityDescription_))
+    , hostId_(std::move(other.hostId_))
+    , serviceTypes_(std::move(other.serviceTypes_))
+    , activationContext_(std::move(other.activationContext_))
+    , servicePackagePublicActivationId_(std::move(other.servicePackagePublicActivationId_))
+    , activityDescription_(std::move(other.activityDescription_))
 {
 }
 
@@ -68,17 +66,17 @@ ApplicationHostClosedEventArgs const & ApplicationHostClosedEventArgs::operator 
     if (this != &other)
     {
         this->sequenceNumber_ = other.sequenceNumber_;
-        this->hostId_ = move(other.hostId_);
-        this->serviceTypes_ = move(other.serviceTypes_);
-        this->activationContext_ = move(other.activationContext_);
-        this->servicePackagePublicActivationId_ = move(other.servicePackagePublicActivationId_);
+        this->hostId_ = std::move(other.hostId_);
+        this->serviceTypes_ = std::move(other.serviceTypes_);
+        this->activationContext_ = std::move(other.activationContext_);
+        this->servicePackagePublicActivationId_ = std::move(other.servicePackagePublicActivationId_);
         this->activityDescription_ = other.activityDescription_;
     }
 
     return *this;
 }
 
-wstring const & ApplicationHostClosedEventArgs::get_ServicePackagePublicActivationId() const
+std::wstring const & ApplicationHostClosedEventArgs::get_ServicePackagePublicActivationId() const
 {
     return servicePackagePublicActivationId_;
 }

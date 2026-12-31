@@ -11,7 +11,6 @@ import opensf.clustermanager.requests;
 #include "ReportUpgradeHealthAsyncOperation.h"
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::ClusterManager;
 
@@ -27,9 +26,9 @@ AsyncOperationSPtr ReportUpgradeHealthAsyncOperation::BeginAcceptRequest(
     {
         return this->Replica.BeginAcceptReportUpgradeHealth(
             body.ApplicationName,
-            move(body.UpgradeDomains),
+            std::move(body.UpgradeDomains),
             body.UpgradeInstance,
-            move(clientRequest),
+            std::move(clientRequest),
             timeout,
             callback,
             root);
@@ -37,7 +36,7 @@ AsyncOperationSPtr ReportUpgradeHealthAsyncOperation::BeginAcceptRequest(
     else
     {
         return this->Replica.RejectInvalidMessage(
-            move(clientRequest),
+            std::move(clientRequest),
             callback,
             root);
     }

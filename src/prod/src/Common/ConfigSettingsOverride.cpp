@@ -13,7 +13,6 @@ import std;
 import opensf.common.xml;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -28,7 +27,7 @@ ConfigSettingsOverride::ConfigSettingsOverride(ConfigSettingsOverride const & ot
 }
 
 ConfigSettingsOverride::ConfigSettingsOverride(ConfigSettingsOverride && other)
-    : Sections(move(other.Sections))
+    : Sections(std::move(other.Sections))
 {
 }
 
@@ -46,7 +45,7 @@ ConfigSettingsOverride const & ConfigSettingsOverride::operator = (ConfigSetting
 {
     if (this != &other)
     {
-        this->Sections = move(other.Sections);
+        this->Sections = std::move(other.Sections);
     }
 
     return *this;
@@ -119,9 +118,9 @@ void ConfigSettingsOverride::ReadFromXml(XmlReaderUPtr const & xmlReader)
                 ConfigSectionOverride section;
                 section.ReadFromXml(xmlReader);
 
-                wstring sectionName(section.Name);
+                std::wstring sectionName(section.Name);
 
-                if (!TryAddSection(move(section)))
+                if (!TryAddSection(std::move(section)))
                 {
                     Trace.WriteError(
                         "Common",
@@ -148,7 +147,7 @@ void ConfigSettingsOverride::ReadFromXml(XmlReaderUPtr const & xmlReader)
 
 bool ConfigSettingsOverride::TryAddSection(ConfigSectionOverride && section)
 {
-    wstring sectionName(section.Name);
+    std::wstring sectionName(section.Name);
 
     auto iter = this->Sections.find(sectionName);
     if (iter != this->Sections.end())
@@ -157,7 +156,7 @@ bool ConfigSettingsOverride::TryAddSection(ConfigSectionOverride && section)
     }
     else
     {
-        this->Sections.insert(make_pair(move(sectionName), move(section)));
+        this->Sections.insert(std::make_pair(std::move(sectionName), std::move(section)));
         return true;
     }
 }

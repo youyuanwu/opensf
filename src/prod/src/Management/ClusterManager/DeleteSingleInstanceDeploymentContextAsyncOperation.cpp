@@ -2,7 +2,6 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 //------------------------------------------------------------------------------
 
-#include <map>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/Timer.h"
@@ -20,7 +19,6 @@ import opensf.clustermanager.operations;
 #include "DeleteSingleInstanceDeploymentContextAsyncOperation.h"
 
 using namespace Common;
-using namespace std;
 using namespace Store;
 using namespace ServiceModel;
 using namespace Management::ClusterManager;
@@ -62,7 +60,7 @@ protected:
         }
 
         auto operation = StoreTransaction::BeginCommit(
-            move(storeTx),
+            std::move(storeTx),
             owner_.singleInstanceDeploymentContext_,
             [this](AsyncOperationSPtr const & operation) { this->OnCommitComplete(operation, false); },
             thisSPtr);
@@ -94,7 +92,7 @@ DeleteSingleInstanceDeploymentContextAsyncOperation::DeleteSingleInstanceDeploym
         context.TypeName,
         context.TypeVersion,
         L"",
-        map<wstring, wstring>(),
+        std::map<std::wstring, std::wstring>(),
         ApplicationDefinitionKind::Enum::MeshApplicationDescription)
     , applicationTypeContext_(
         context.TypeName,
@@ -123,7 +121,7 @@ void DeleteSingleInstanceDeploymentContextAsyncOperation::DeleteApplication(Asyn
         for (auto iter = singleInstanceDeploymentContext_.PendingDefaultServices.begin(); iter != singleInstanceDeploymentContext_.PendingDefaultServices.end(); ++iter)
         {
             ServiceModelServiceNameEx name(*iter);
-            applicationContext_.AddPendingDefaultService(move(name));
+            applicationContext_.AddPendingDefaultService(std::move(name));
         }
         this->InnerDeleteApplication(thisSPtr);
     }
@@ -325,7 +323,7 @@ ErrorCode DeleteSingleInstanceDeploymentContextAsyncOperation::UpdateContextStat
     }
     else
     {
-        vector<StoreDataSingleInstanceApplicationInstance> singleInstanceApplicationInstances;
+        std::vector<StoreDataSingleInstanceApplicationInstance> singleInstanceApplicationInstances;
         StoreDataSingleInstanceApplicationInstance storeData(
             singleInstanceDeploymentContext_.DeploymentName, 
             singleInstanceDeploymentContext_.TypeVersion);
@@ -392,7 +390,7 @@ void DeleteSingleInstanceDeploymentContextAsyncOperation::FinishDelete(AsyncOper
     }
 
     auto operation = StoreTransaction::BeginCommit(
-        move(storeTx),
+        std::move(storeTx),
         singleInstanceDeploymentContext_,
         [this](AsyncOperationSPtr const & operation) { this->OnFinishDeleteComplete(operation, false); },
         thisSPtr);

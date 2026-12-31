@@ -25,8 +25,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
-
 using namespace Common;
 using namespace Hosting2;
 using namespace Transport;
@@ -88,7 +86,7 @@ namespace
         }
 
         typedef MessageContext<TBody, TEntity> MessageContextType;
-        MessageContextType context(metadata, message.Action, move(body), generationHeader, from, messageProcessor);
+        MessageContextType context(metadata, message.Action, std::move(body), generationHeader, from, messageProcessor);
 
         typedef EntityJobItem<TEntity, MessageContextType> JobItemType;
 
@@ -103,11 +101,11 @@ namespace
             handler,
             context.GetJobItemCheck(),
             *JobItemDescription::MessageProcessing,
-            move(context));
+            std::move(context));
 
-        auto inner = std::make_shared<JobItemType>(move(parameters));
+        auto inner = std::make_shared<JobItemType>(std::move(parameters));
 
-        jobItem = static_pointer_cast<EntityJobItemBase>(inner);
+        jobItem = std::static_pointer_cast<EntityJobItemBase>(inner);
 
         return nullptr;
     }
@@ -146,7 +144,7 @@ template<typename TContext>
 void MessageHandler::RejectAndTrace(
     TContext & context,
     Common::StringLiteral const & reason,
-    wstring const & action,
+    std::wstring const & action,
     Transport::MessageId const & id)
 {
     Reject(context);
@@ -191,7 +189,7 @@ void MessageHandler::ProcessRequestHelper(
 
     auto msgClone = message->Clone();
     auto contextPtr = context.get();
-    MessageProcessingJobItem<ReconfigurationAgent> msgContext(metadata, move(msgClone), move(context));
+    MessageProcessingJobItem<ReconfigurationAgent> msgContext(metadata, std::move(msgClone), std::move(context));
     if (!ra_.Threadpool.EnqueueIntoMessageQueue(msgContext))
     {
         // Accessing context is safe here
@@ -208,7 +206,7 @@ void MessageHandler::ProcessTransportRequest(Transport::MessageUPtr & message, F
         false,
         &ra_.PerfCounters.FederationMessagesReceivedPerSecond,
         message,
-        move(context));
+        std::move(context));
 }
 
 void MessageHandler::ProcessTransportIpcRequest(Transport::MessageUPtr & message, Transport::IpcReceiverContextUPtr && context)
@@ -217,7 +215,7 @@ void MessageHandler::ProcessTransportIpcRequest(Transport::MessageUPtr & message
         true,
         &ra_.PerfCounters.IpcMessagesReceivedPerSecond,
         message,
-        move(context));
+        std::move(context));
 }
 
 void MessageHandler::ProcessTransportRequestResponseRequest(Transport::MessageUPtr & message, Federation::RequestReceiverContextUPtr && context)
@@ -226,7 +224,7 @@ void MessageHandler::ProcessTransportRequestResponseRequest(Transport::MessageUP
         false,
         nullptr,
         message,
-        move(context));
+        std::move(context));
 }
 
 void MessageHandler::ProcessRequest(
@@ -244,7 +242,7 @@ void MessageHandler::ProcessRequest(
 
     Message& request = *requestPtr;
 
-    wstring const & action = request.Action;
+    std::wstring const & action = request.Action;
 
     if (!CanProcessMessageBasedOnNodeLifeCycle(*metadata))
     {
@@ -342,7 +340,7 @@ void MessageHandler::ProcessRequest(
     }
     else if (metadata->Target == MessageTarget::FT)
     {
-        ProcessFTMessage(metadata, move(requestPtr), generationHeader, from);
+        ProcessFTMessage(metadata, std::move(requestPtr), generationHeader, from);
     }
     else
     {
@@ -358,7 +356,7 @@ void MessageHandler::ProcessIpcMessage(
     ASSERT_IF(baseMetadata == nullptr, "Metadata cannot be null. Unknown message should be traced and dropped on receive when metadata is looked up");
     auto metadata = static_cast<Communication::MessageMetadata const *>(baseMetadata);
 
-    MessageUPtr msgPtr = move(messagePtr);
+    MessageUPtr msgPtr = std::move(messagePtr);
     Message & message = *msgPtr;
 
     if (!CanProcessMessageBasedOnNodeLifeCycle(*metadata))
@@ -368,7 +366,7 @@ void MessageHandler::ProcessIpcMessage(
     }
 
     // Route the message to the appropriate handler
-    wstring const& action = message.Action;
+    std::wstring const& action = message.Action;
 
     RAEventSource::Events->MessageReceive(ra_.NodeInstanceIdStr, action, ReconfigurationAgent::InvalidNode, message.MessageId);
 
@@ -384,7 +382,7 @@ void MessageHandler::ProcessIpcMessage(
         else if (action == HealthManagerTcpMessage::ReportHealthAction)
         {
             // Report health handling
-            ra_.ReportHealthReportMessageHandler(move(msgPtr), move(context));
+            ra_.ReportHealthReportMessageHandler(std::move(msgPtr), std::move(context));
         }
         else if (action == Management::ResourceMonitor::ResourceUsageReport::ResourceUsageReportAction)
         {
@@ -398,7 +396,7 @@ void MessageHandler::ProcessIpcMessage(
     }
     else if (metadata->Target == MessageTarget::FT)
     {
-        ProcessFTMessage(metadata, move(msgPtr), GenerationHeader(), ReconfigurationAgent::InvalidNode);
+        ProcessFTMessage(metadata, std::move(msgPtr), GenerationHeader(), ReconfigurationAgent::InvalidNode);
     }
     else
     {
@@ -415,7 +413,7 @@ void MessageHandler::ProcessRequestResponseRequest(
     auto metadata = static_cast<Communication::MessageMetadata const *>(baseMetadata);
 
     Message & request = *requestPtr;
-    wstring const & action = request.Action;
+    std::wstring const & action = request.Action;
 
     if (!CanProcessMessageBasedOnNodeLifeCycle(*metadata))
     {
@@ -428,11 +426,11 @@ void MessageHandler::ProcessRequestResponseRequest(
     {
         if (action == RSMessage::GetQueryRequest().Action)
         {
-            ra_.QueryHelperObj.ProcessMessage(*requestPtr, move(context));
+            ra_.QueryHelperObj.ProcessMessage(*requestPtr, std::move(context));
         }
         else if (action == RSMessage::GetReportFaultRequest().Action)
         {
-            ra_.ClientReportFaultRequestHandler(move(requestPtr), move(context));
+            ra_.ClientReportFaultRequestHandler(std::move(requestPtr), std::move(context));
         }
         else
         {
@@ -457,13 +455,13 @@ void MessageHandler::ProcessFTMessage(
 {
     auto jobItem = CreateJobItemForFTMessage(
         metadata,
-        move(requestPtr),
+        std::move(requestPtr),
         generationHeader,
         from);
 
     if (jobItem != nullptr)
     {
-        ra_.JobQueueManager.ScheduleJobItem(move(jobItem));
+        ra_.JobQueueManager.ScheduleJobItem(std::move(jobItem));
     }
 }
 
@@ -485,7 +483,7 @@ EntityJobItemBaseSPtr MessageHandler::CreateJobItemForFTMessage(
     GenerationHeader const & generationHeader,
     Federation::NodeInstance const & from)
 {
-    wstring const & action = msgPtr->Action;
+    std::wstring const & action = msgPtr->Action;
     EntityJobItemBaseSPtr jobItem;
     StringLiteral const * dropReason = nullptr;
 

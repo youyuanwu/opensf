@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <iostream>
 #include "Common/Config.h"
 #include "Common/FormatHandler.h"
 #include "Common/ConfigEntry.h"
@@ -13,6 +12,7 @@
 #include "Health.ReplicaHealthEvent.h"
 #include "ReconfigurationProgressStages.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
@@ -27,7 +27,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;

@@ -13,7 +13,6 @@ import opensf.clustermanager.operations;
 #include "ClearApplicationUpgradeContextAsyncOperation.h"
 
 using namespace Common;
-using namespace std;
 using namespace Store;
 using namespace Management::ClusterManager;
 
@@ -49,7 +48,7 @@ void ClearApplicationUpgradeContextAsyncOperation::OnStart(AsyncOperationSPtr co
     if (error.IsSuccess())
     {
         auto operation = StoreTransaction::BeginCommit(
-            move(storeTx),
+            std::move(storeTx),
             context_,
             [this](AsyncOperationSPtr const & operation) { this->OnCommitComplete(operation, false); },
             thisSPtr);
@@ -65,7 +64,7 @@ ErrorCode ClearApplicationUpgradeContextAsyncOperation::ClearUpgradingStatus(Sto
 {
     auto const & applicationName = context.UpgradeDescription.ApplicationName;
 
-    auto appContext = make_unique<ApplicationContext>(applicationName);
+    auto appContext = std::make_unique<ApplicationContext>(applicationName);
     ErrorCode error = storeTx.ReadExact(*appContext);
     if (error.IsSuccess())
     {

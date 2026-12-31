@@ -12,13 +12,12 @@ import opensf.servicemodel.query;
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Query;
 using namespace ServiceModel;
 using namespace ClientServerTransport;
 
-GlobalWString QueryTcpMessage::QueryAction = make_global<wstring>(L"QueryRequest");
+GlobalWString QueryTcpMessage::QueryAction = make_global<std::wstring>(L"QueryRequest");
 
 const Actor::Enum QueryTcpMessage::actor_ = Actor::NamingGateway;

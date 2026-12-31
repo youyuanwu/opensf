@@ -10,7 +10,6 @@ import opensf.common.tracing;
 
 using namespace Common;
 using namespace Federation;
-using namespace std;
 using namespace Store;
 using namespace ServiceModel;
 using namespace Management::HealthManager;
@@ -100,7 +99,7 @@ Common::ErrorCode HealthEntityCache<TEntityId>::Close()
         allDataLoadedInMemory_ = false;
 
         // Close all entities and remove them from cache
-        entities = move(entities_);
+        entities = std::move(entities_);
 
         sequenceStreamMap_.clear();
         nonInitializedEntities_.clear();
@@ -122,7 +121,7 @@ Common::ErrorCode HealthEntityCache<TEntityId>::Close()
 template <class TEntityId>
 void HealthEntityCache<TEntityId>::LoadStoreDataTimerCallback()
 {
-    vector<HealthEntitySPtr> nonInitializedEntities;
+    std::vector<HealthEntitySPtr> nonInitializedEntities;
 
     { // lock
         AcquireWriteLock lock(lock_);
@@ -142,7 +141,7 @@ void HealthEntityCache<TEntityId>::LoadStoreDataTimerCallback()
     }
     else
     {
-        LoadStoreEntitiesEvents(activityId, move(nonInitializedEntities));
+        LoadStoreEntitiesEvents(activityId, std::move(nonInitializedEntities));
     }
 }
 
@@ -151,7 +150,7 @@ void HealthEntityCache<TEntityId>::AddEntityCallerHoldsLock(
     TEntityId const & entityId,
     HealthEntitySPtr const & entity)
 {
-    entities_.insert(pair<TEntityId, HealthEntitySPtr>(entityId, entity));
+    entities_.insert(std::pair<TEntityId, HealthEntitySPtr>(entityId, entity));
 }
 
 template <class TEntityId>
@@ -160,14 +159,14 @@ void HealthEntityCache<TEntityId>::LoadEntitiesAttributes(
 {
     // Read all attributes for this entity type and build the entities for them.
     // Note that this operation is read only, so it performs no cleanup for expired entries
-    vector<AttributesStoreDataSPtr> storeEntities;
-    vector<SequenceStreamStoreDataUPtr> sequenceStreams;
+    std::vector<AttributesStoreDataSPtr> storeEntities;
+    std::vector<SequenceStreamStoreDataUPtr> sequenceStreams;
     auto error = this->LoadEntities(
         activityId,
         storeEntities,
         sequenceStreams);
 
-    vector<HealthEntitySPtr> nonInitializedEntities;
+    std::vector<HealthEntitySPtr> nonInitializedEntities;
 
     { // lock
         AcquireWriteLock lock(lock_);
@@ -180,10 +179,10 @@ void HealthEntityCache<TEntityId>::LoadEntitiesAttributes(
         if (error.IsSuccess())
         {
             // Create the entities
-            map<wstring, HealthEntitySPtr> existingEntities;
+            std::map<std::wstring, HealthEntitySPtr> existingEntities;
             for (auto const & entityPair : entities_)
             {
-                existingEntities.insert(pair<wstring, HealthEntitySPtr>(entityPair.second->EntityIdString, entityPair.second));
+                existingEntities.insert(std::pair<std::wstring, HealthEntitySPtr>(entityPair.second->EntityIdString, entityPair.second));
             }
 
             for (auto && storeEntity : storeEntities)
@@ -193,23 +192,23 @@ void HealthEntityCache<TEntityId>::LoadEntitiesAttributes(
                 if (itFind == existingEntities.end())
                 {
                     // For each entity, create an object to represent it, passing in the read attributes
-                    entity = this->AddNewEntityCallerHoldsLock(move(storeEntity), HealthEntityState::PendingLoadFromStore);
+                    entity = this->AddNewEntityCallerHoldsLock(std::move(storeEntity), HealthEntityState::PendingLoadFromStore);
                 }
                 else
                 {
                     // The entity has been created as non-persisted by a child; pass it the new attributes
                     // then load it from store.
                     entity = itFind->second;
-                    entity->PrepareLoadFromStore(move(storeEntity));
+                    entity->PrepareLoadFromStore(std::move(storeEntity));
                 }
 
-                nonInitializedEntities.push_back(move(entity));
+                nonInitializedEntities.push_back(std::move(entity));
             }
 
             for (auto it = sequenceStreams.begin(); it != sequenceStreams.end(); ++it)
             {
                 healthManagerReplica_.WriteInfo("SS", "{0}: Loaded {1}", this->PartitionedReplicaId.TraceId, *it);
-                sequenceStreamMap_.insert(make_pair((*it)->SourceId, move(*it)));
+                sequenceStreamMap_.insert(std::make_pair((*it)->SourceId, std::move(*it)));
             }
         }
         else
@@ -228,17 +227,17 @@ void HealthEntityCache<TEntityId>::LoadEntitiesAttributes(
     } // endlock
 
     activityId.IncrementIndex();
-    LoadStoreEntitiesEvents(activityId, move(nonInitializedEntities));
+    LoadStoreEntitiesEvents(activityId, std::move(nonInitializedEntities));
 }
 
 template <class TEntityId>
 std::vector<HealthEventStoreDataUPtr> HealthEntityCache<TEntityId>::GetEntityEvents(
     std::vector<EntityHealthEventStoreData<TEntityId>> && events)
 {
-    vector<HealthEventStoreDataUPtr> result;
+    std::vector<HealthEventStoreDataUPtr> result;
     for (auto && entry : events)
     {
-        result.push_back(make_unique<EntityHealthEventStoreData<TEntityId>>(move(entry)));
+        result.push_back(std::make_unique<EntityHealthEventStoreData<TEntityId>>(std::move(entry)));
     }
 
     return result;
@@ -247,7 +246,7 @@ std::vector<HealthEventStoreDataUPtr> HealthEntityCache<TEntityId>::GetEntityEve
 template <class TEntityId>
 void HealthEntityCache<TEntityId>::LoadStoreEntitiesEvents(
     Common::ActivityId const & activityId,
-    vector<HealthEntitySPtr> && entities)
+    std::vector<HealthEntitySPtr> && entities)
 {
     auto tx = healthManagerReplica_.StoreWrapper.CreateTransaction(activityId);
     std::vector<EntityHealthEventStoreData<TEntityId>> storeEvents;
@@ -292,19 +291,19 @@ void HealthEntityCache<TEntityId>::LoadStoreEntitiesEvents(
     std::uint64_t eventCount = static_cast<std::uint64_t>(storeEvents.size());
 
     using EntityEvents = std::vector<EntityHealthEventStoreData<TEntityId>>;
-    map<TEntityId, EntityEvents> eventsPerTEntityId;
+    std::map<TEntityId, EntityEvents> eventsPerTEntityId;
     for (auto && entry : storeEvents)
     {
         // If the key doesn't exist, a new entry is inserted; otherwise, get the iterator to the existing entry.
-        auto it = eventsPerTEntityId.insert(make_pair(entry.EntityId, EntityEvents())).first;
-        it->second.push_back(move(entry));
+        auto it = eventsPerTEntityId.insert(std::make_pair(entry.EntityId, EntityEvents())).first;
+        it->second.push_back(std::move(entry));
     }
 
     // The health entity doesn't have the strongly typed entity id, so build a map with entity id string as key.
-    map<wstring, EntityEvents> eventsPerEntityId;
+    std::map<std::wstring, EntityEvents> eventsPerEntityId;
     for (auto it = eventsPerTEntityId.begin(); it != eventsPerTEntityId.end(); ++it)
     {
-        eventsPerEntityId.insert(make_pair(wformatString(it->first), move(it->second)));
+        eventsPerEntityId.insert(std::make_pair(wformatString(it->first), std::move(it->second)));
     }
     
     // For each entity, find the events and load them.
@@ -317,11 +316,11 @@ void HealthEntityCache<TEntityId>::LoadStoreEntitiesEvents(
         // Transition the state to ready to show that load from store is done.
         if (itEvents != eventsPerEntityId.end())
         {
-            entityEvents = move(itEvents->second);
+            entityEvents = std::move(itEvents->second);
             eventsPerEntityId.erase(itEvents);
         }
 
-        error = entity->LoadStoreData(activityId, GetEntityEvents(move(entityEvents)));
+        error = entity->LoadStoreData(activityId, GetEntityEvents(std::move(entityEvents)));
         if (!error.IsSuccess())
         {
             // Load events should not fail at this point; it can only happen if the replica is closed or in invalid state.
@@ -355,7 +354,7 @@ void HealthEntityCache<TEntityId>::LoadStoreEntitiesEvents(
                     HealthEntityState::PendingFirstReport);
             } //endlock
 
-            error = leakedEntity->AddStoreLeakedEvents(activityId, GetEntityEvents(move(entry.second)));
+            error = leakedEntity->AddStoreLeakedEvents(activityId, GetEntityEvents(std::move(entry.second)));
             if (!error.IsSuccess())
             {
                 // Load events should not fail at this point; it can only happen if the replica is closed or in invalid state.
@@ -418,7 +417,7 @@ void HealthEntityCache<TEntityId>::LoadStoreEntitiesEvents(
 template <class TEntityId>
 void HealthEntityCache<TEntityId>::CleanupEntitiesTimerCallback()
 {
-    vector<IHealthJobItemSPtr> jobItems;
+    std::vector<IHealthJobItemSPtr> jobItems;
 
     { // lock
         AcquireWriteLock lock(lock_);
@@ -439,9 +438,9 @@ void HealthEntityCache<TEntityId>::CleanupEntitiesTimerCallback()
         }
 
         ActivityId activityId;
-        size_t startEntityCount = entities_.size();
+        std::size_t startEntityCount = entities_.size();
         FABRIC_SEQUENCE_NUMBER invalidateLsn = FABRIC_INVALID_SEQUENCE_NUMBER;
-        wstring invalidateSource;
+        std::wstring invalidateSource;
         bool hasInvalidation = false;
 
         DateTime now = DateTime::Now();
@@ -509,7 +508,7 @@ void HealthEntityCache<TEntityId>::CleanupEntitiesTimerCallback()
                     {
                         // Schedule tasks to delete the entity from store.
                         // Note that entities will remain in memory until next cleanup timer fires.
-                        cleanupJobItem = make_shared<CleanupEntityJobItem>(
+                        cleanupJobItem = std::make_shared<CleanupEntityJobItem>(
                             it->second,
                             invalidateSource,
                             invalidateLsn,
@@ -523,7 +522,7 @@ void HealthEntityCache<TEntityId>::CleanupEntitiesTimerCallback()
                     error = this->TryReserveCleanupJobIfNotThrottled(activityId, it->second, skippedJobItems);
                     if (error.IsSuccess())
                     {
-                        cleanupJobItem = make_shared<DeleteEntityJobItem>(
+                        cleanupJobItem = std::make_shared<DeleteEntityJobItem>(
                             it->second,
                             activityId);
                     }
@@ -539,7 +538,7 @@ void HealthEntityCache<TEntityId>::CleanupEntitiesTimerCallback()
                     error = this->TryReserveCleanupJobIfNotThrottled(activityId, it->second, skippedJobItems);
                     if (error.IsSuccess())
                     {
-                        cleanupJobItem = make_shared<CleanupEntityExpiredTransientEventsJobItem>(
+                        cleanupJobItem = std::make_shared<CleanupEntityExpiredTransientEventsJobItem>(
                             it->second,
                             activityId);
                     }
@@ -549,7 +548,7 @@ void HealthEntityCache<TEntityId>::CleanupEntitiesTimerCallback()
                     error = this->TryReserveCleanupJobIfNotThrottled(activityId, it->second, skippedJobItems);
                     if (error.IsSuccess())
                     {
-                        cleanupJobItem = make_shared<AutoCleanupEventsJobItem>(
+                        cleanupJobItem = std::make_shared<AutoCleanupEventsJobItem>(
                             it->second,
                             activityId);
                     }
@@ -559,7 +558,7 @@ void HealthEntityCache<TEntityId>::CleanupEntitiesTimerCallback()
                     error = this->TryReserveCleanupJobIfNotThrottled(activityId, it->second, skippedJobItems);
                     if (error.IsSuccess())
                     {
-                        cleanupJobItem = make_shared<CheckInMemoryEntityDataJobItem>(
+                        cleanupJobItem = std::make_shared<CheckInMemoryEntityDataJobItem>(
                             it->second,
                             activityId);
                     }
@@ -570,7 +569,7 @@ void HealthEntityCache<TEntityId>::CleanupEntitiesTimerCallback()
                     if (cleanupJobItem)
                     {
                         ++scheduledJobItems;
-                        jobItems.push_back(move(cleanupJobItem));
+                        jobItems.push_back(std::move(cleanupJobItem));
                         activityId.IncrementIndex();
                     }
                 }
@@ -584,7 +583,7 @@ void HealthEntityCache<TEntityId>::CleanupEntitiesTimerCallback()
                 }
             }
 
-            remainingEntities.insert(move(*it));
+            remainingEntities.insert(std::move(*it));
         }
 
         entities_.swap(remainingEntities);
@@ -612,7 +611,7 @@ void HealthEntityCache<TEntityId>::CleanupEntitiesTimerCallback()
     // Enqueue the cleanup job items outside the cache lock
     for (auto && jobItem : jobItems)
     {
-        this->JobQueueManager.AddWork(move(jobItem));
+        this->JobQueueManager.AddWork(std::move(jobItem));
     }
 }
 
@@ -791,13 +790,13 @@ void HealthEntityCache<TEntityId>::AddReport(
     if (!error.IsSuccess())
     {
         // Notify the context outside the lock
-        healthManagerReplica_.QueueReportForCompletion(move(context), move(error));
+        healthManagerReplica_.QueueReportForCompletion(std::move(context), std::move(error));
         return;
     }
 
     // Add the report job item outside the cache lock
     ASSERT_IFNOT(entity, "{0}: AddReport to cache: entity should exist", context);
-    this->JobQueueManager.AddWork(make_shared<ProcessReportEntityJobItem>(entity, move(context)));
+    this->JobQueueManager.AddWork(std::make_shared<ProcessReportEntityJobItem>(entity, std::move(context)));
 }
 
 template <class TEntityId>
@@ -864,12 +863,12 @@ void HealthEntityCache<TEntityId>::AddSequenceStream(
     if (!error.IsSuccess())
     {
         // Notify the context outside the lock
-        healthManagerReplica_.QueueSequenceStreamForCompletion(move(context), move(error));
+        healthManagerReplica_.QueueSequenceStreamForCompletion(std::move(context), std::move(error));
         return;
     }
 
     // Create the ss job item outside the cache lock
-    this->JobQueueManager.AddWork(make_shared<ProcessSequenceStreamJobItem<TEntityId>>(*this, move(context)));
+    this->JobQueueManager.AddWork(std::make_shared<ProcessSequenceStreamJobItem<TEntityId>>(*this, std::move(context)));
 }
 
 template <class TEntityId>
@@ -920,7 +919,7 @@ void HealthEntityCache<TEntityId>::StartProcessSequenceStream(
                         savedInstance,
                         context.SequenceStream.Instance);
 
-                    pendingSequenceStream_ = make_unique<EntitySequenceStreamStoreData<TEntityId>>(
+                    pendingSequenceStream_ = std::make_unique<EntitySequenceStreamStoreData<TEntityId>>(
                         context.SequenceStream.SourceId,
                         context.SequenceStream.Instance,
                         updateExisting ? it->second->HighestLsn : 0,
@@ -984,13 +983,13 @@ void HealthEntityCache<TEntityId>::StartProcessSequenceStream(
                         invalidateTime);
                 }
 
-                pendingSequenceStream_ = make_unique<EntitySequenceStreamStoreData<TEntityId>>(
+                pendingSequenceStream_ = std::make_unique<EntitySequenceStreamStoreData<TEntityId>>(
                     context.SequenceStream.SourceId,
                     context.SequenceStream.Instance,
                     context.SequenceStream.UpToLsn,
                     invalidateLsn,
                     invalidateTime,
-                    max(updateExisting ? it->second->HighestLsn : 0, context.SequenceStream.UpToLsn),
+                    std::max(updateExisting ? it->second->HighestLsn : 0, context.SequenceStream.UpToLsn),
                     context.ReplicaActivityId);
             }
         }
@@ -1239,7 +1238,7 @@ void HealthEntityCache<TEntityId>::OnPersistSequenceStreamCompleted(
                 pendingSequenceStream_->HighestLsn = it->second->HighestLsn;
             }
 
-            sequenceStreamMap_[pendingSequenceStream_->SourceId] = move(pendingSequenceStream_);
+            sequenceStreamMap_[pendingSequenceStream_->SourceId] = std::move(pendingSequenceStream_);
         }
 
         pendingSequenceStream_.reset();
@@ -1295,7 +1294,7 @@ Common::ErrorCode HealthEntityCache<TEntityId>::GetEntitiesByName(
 
     if (!error.IsSuccess())
     {
-        wstring byNameMessage = L"list";
+        std::wstring byNameMessage = L"list";
 
         if (name != nullptr)
         {
@@ -1308,7 +1307,7 @@ Common::ErrorCode HealthEntityCache<TEntityId>::GetEntitiesByName(
             this->PartitionedReplicaId.TraceId,
             activityId,
             this->EntitiesType,
-            move(byNameMessage),
+            std::move(byNameMessage),
             error);
     }
 
@@ -1379,7 +1378,7 @@ Common::ErrorCode HealthEntityCache<TEntityId>::GetEntities(
 }
 
 template <class TEntityId>
-FABRIC_SEQUENCE_NUMBER HealthEntityCache<TEntityId>::Test_GetInvalidatedLsn(wstring const & sourceId) const
+FABRIC_SEQUENCE_NUMBER HealthEntityCache<TEntityId>::Test_GetInvalidatedLsn(std::wstring const & sourceId) const
 {
     AcquireReadLock lock(lock_);
     auto it = sequenceStreamMap_.find(sourceId);

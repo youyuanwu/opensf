@@ -11,7 +11,6 @@ import std;
 import opensf.common.tracing;
 import opensf.hosting.events;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -75,9 +74,9 @@ EventDispatcher::~EventDispatcher()
 
 ErrorCode EventDispatcher::OnOpen()
 {
-    closedRegisteredQueue_ = make_unique<HostingJobQueue>(L"HostingClosedRebisteredEventQueue", hosting_, false, 1, nullptr, UINT64_MAX, DequePolicy::FifoLifo);
-    enableDisableQueue_ = make_unique<HostingJobQueue>(L"HostingEnableDisableEventQueue", hosting_, false, 1, nullptr, UINT64_MAX, DequePolicy::FifoLifo);
-    availableContainerImagesQueue_ = make_unique<HostingJobQueue>(L"AvailableContainerImagesEventQueue", hosting_, false, 1, nullptr, UINT64_MAX, DequePolicy::FifoLifo);
+    closedRegisteredQueue_ = std::make_unique<HostingJobQueue>(L"HostingClosedRebisteredEventQueue", hosting_, false, 1, nullptr, UINT64_MAX, DequePolicy::FifoLifo);
+    enableDisableQueue_ = std::make_unique<HostingJobQueue>(L"HostingEnableDisableEventQueue", hosting_, false, 1, nullptr, UINT64_MAX, DequePolicy::FifoLifo);
+    availableContainerImagesQueue_ = std::make_unique<HostingJobQueue>(L"AvailableContainerImagesEventQueue", hosting_, false, 1, nullptr, UINT64_MAX, DequePolicy::FifoLifo);
 
     return ErrorCode(ErrorCodeValue::Success);
 }
@@ -108,7 +107,7 @@ void EventDispatcher::OnAbort()
 
 void EventDispatcher::EnqueueServiceTypeRegisteredEvent(ServiceTypeRegistrationEventArgs && eventArgs)
 {
-    ServiceTypeRegistrationEventArgs args(move(eventArgs));
+    ServiceTypeRegistrationEventArgs args(std::move(eventArgs));
 
     WriteNoise(
         TraceType,
@@ -117,7 +116,7 @@ void EventDispatcher::EnqueueServiceTypeRegisteredEvent(ServiceTypeRegistrationE
         args);
 
     this->closedRegisteredQueue_->Enqueue(
-        make_unique<EventContainerT<ServiceTypeRegistrationEventArgs>>(
+        std::make_unique<EventContainerT<ServiceTypeRegistrationEventArgs>>(
             this->serviceTypeRegisteredEvent_,
             args,
             [this,args]()
@@ -135,7 +134,7 @@ void EventDispatcher::EnqueueServiceTypeRegisteredEvent(ServiceTypeRegistrationE
 
 void EventDispatcher::EnqueueServiceTypeDisabledEvent(ServiceTypeStatusEventArgs && eventArgs)
 {
-    ServiceTypeStatusEventArgs args(move(eventArgs));
+    ServiceTypeStatusEventArgs args(std::move(eventArgs));
 
     WriteNoise(
         TraceType,
@@ -144,7 +143,7 @@ void EventDispatcher::EnqueueServiceTypeDisabledEvent(ServiceTypeStatusEventArgs
         args);
 
     this->enableDisableQueue_->Enqueue(
-        make_unique<EventContainerT<ServiceTypeStatusEventArgs>>(
+        std::make_unique<EventContainerT<ServiceTypeStatusEventArgs>>(
             this->serviceTypeDisabledEvent_,
             args,
             [this, args]()
@@ -160,7 +159,7 @@ void EventDispatcher::EnqueueServiceTypeDisabledEvent(ServiceTypeStatusEventArgs
 
 void EventDispatcher::EnqueueServiceTypeEnabledEvent(ServiceTypeStatusEventArgs && eventArgs)
 {
-    ServiceTypeStatusEventArgs args(move(eventArgs));
+    ServiceTypeStatusEventArgs args(std::move(eventArgs));
 
     WriteNoise(
         TraceType,
@@ -169,7 +168,7 @@ void EventDispatcher::EnqueueServiceTypeEnabledEvent(ServiceTypeStatusEventArgs 
         args);
 
     this->enableDisableQueue_->Enqueue(
-        make_unique<EventContainerT<ServiceTypeStatusEventArgs>>(
+        std::make_unique<EventContainerT<ServiceTypeStatusEventArgs>>(
             this->serviceTypeEnabledEvent_,
             args,
             [this, args]()
@@ -185,7 +184,7 @@ void EventDispatcher::EnqueueServiceTypeEnabledEvent(ServiceTypeStatusEventArgs 
 
 void EventDispatcher::EnqueueRuntimeClosedEvent(RuntimeClosedEventArgs && eventArgs)
 {
-    RuntimeClosedEventArgs args(move(eventArgs));
+    RuntimeClosedEventArgs args(std::move(eventArgs));
 
     WriteNoise(
         TraceType,
@@ -194,7 +193,7 @@ void EventDispatcher::EnqueueRuntimeClosedEvent(RuntimeClosedEventArgs && eventA
         args);
 
     this->closedRegisteredQueue_->Enqueue(
-        make_unique<EventContainerT<RuntimeClosedEventArgs>>(
+        std::make_unique<EventContainerT<RuntimeClosedEventArgs>>(
         this->runtimeClosedEvent_,
         args,
         [this, args]()
@@ -211,7 +210,7 @@ void EventDispatcher::EnqueueRuntimeClosedEvent(RuntimeClosedEventArgs && eventA
 
 void EventDispatcher::EnqueueApplicationHostClosedEvent(ApplicationHostClosedEventArgs && eventArgs)
 {
-    ApplicationHostClosedEventArgs args(move(eventArgs));
+    ApplicationHostClosedEventArgs args(std::move(eventArgs));
 
     WriteNoise(
         TraceType,
@@ -220,7 +219,7 @@ void EventDispatcher::EnqueueApplicationHostClosedEvent(ApplicationHostClosedEve
         args);
 
      this->closedRegisteredQueue_->Enqueue(
-        make_unique<EventContainerT<ApplicationHostClosedEventArgs>>(
+        std::make_unique<EventContainerT<ApplicationHostClosedEventArgs>>(
         this->applicationHostClosedEvent_,
         args,
         [this, args]()
@@ -236,7 +235,7 @@ void EventDispatcher::EnqueueApplicationHostClosedEvent(ApplicationHostClosedEve
 
 void EventDispatcher::EnqueueAvaialableImagesEvent(SendAvailableContainerImagesEventArgs && eventArgs)
 {
-    SendAvailableContainerImagesEventArgs args(move(eventArgs));
+    SendAvailableContainerImagesEventArgs args(std::move(eventArgs));
 
     WriteNoise(
         TraceType,
@@ -245,7 +244,7 @@ void EventDispatcher::EnqueueAvaialableImagesEvent(SendAvailableContainerImagesE
         args);
 
     this->availableContainerImagesQueue_->Enqueue(
-        make_unique<EventContainerT<SendAvailableContainerImagesEventArgs>>(
+        std::make_unique<EventContainerT<SendAvailableContainerImagesEventArgs>>(
         this->sendAvailableContainerImagesEvent_,
         args,
         [this, args]()

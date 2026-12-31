@@ -12,14 +12,13 @@
 #include "Common/TimerQueue.h"
 #include "Common/WaitHandle.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
 using boost::ut::expect;
 using boost::ut::fatal;
 
-
-using namespace std;
 
 namespace Common
 {
@@ -89,8 +88,8 @@ namespace Common
     void TestRecurringNoConcurrency()
     {
         const std::int32_t total = 10;
-        shared_ptr<atomic_long> callCounter = make_shared<atomic_long>(0);
-        shared_ptr<ManualResetEvent> taskCompleted = make_shared<ManualResetEvent>(false);
+        std::shared_ptr<atomic_long> callCounter = std::make_shared<atomic_long>(0);
+        std::shared_ptr<ManualResetEvent> taskCompleted = std::make_shared<ManualResetEvent>(false);
         TimerSPtr timer = Timer::Create(
             TimerTagDefault,
             [=](TimerSPtr const &)
@@ -117,8 +116,8 @@ namespace Common
     void TestRecurringNoConcurrencyCancelInCallback()
     {
         const std::int32_t total = 10;
-        shared_ptr<atomic_long> callCounter = make_shared<atomic_long>(0);
-        shared_ptr<ManualResetEvent> taskCompleted = make_shared<ManualResetEvent>(false);
+        std::shared_ptr<atomic_long> callCounter = std::make_shared<atomic_long>(0);
+        std::shared_ptr<ManualResetEvent> taskCompleted = std::make_shared<ManualResetEvent>(false);
         TimerSPtr timer = Timer::Create(
             TimerTagDefault,
             [=](TimerSPtr const & timerSPtr)
@@ -148,10 +147,10 @@ namespace Common
     void TestRecurringWithConcurrency()
     {
         const std::int32_t teamSize = 10;
-        shared_ptr<RwLock> lock = make_shared<RwLock>();
-        shared_ptr<atomic_long> callCounter = make_shared<atomic_long>(0);
-        shared_ptr<ManualResetEvent> taskCompleted = make_shared<ManualResetEvent>(false);
-        shared_ptr<ManualResetEvent> allCallbackReadySignal = make_shared<ManualResetEvent>(false);
+        std::shared_ptr<RwLock> lock = std::make_shared<RwLock>();
+        std::shared_ptr<atomic_long> callCounter = std::make_shared<atomic_long>(0);
+        std::shared_ptr<ManualResetEvent> taskCompleted = std::make_shared<ManualResetEvent>(false);
+        std::shared_ptr<ManualResetEvent> allCallbackReadySignal = std::make_shared<ManualResetEvent>(false);
         TimerSPtr timer = Timer::Create(
             TimerTagDefault,
             [=](TimerSPtr const &)
@@ -217,11 +216,11 @@ namespace Common
     void TestRecurringWithConcurrencyCancelInCallback()
     {
         const std::int32_t teamSize = 10;
-        shared_ptr<RwLock> lock = make_shared<RwLock>();
-        shared_ptr<atomic_long> callCounter = make_shared<atomic_long>(0);
-        shared_ptr<ManualResetEvent> taskCompleted = make_shared<ManualResetEvent>(false);
-        shared_ptr<ManualResetEvent> allCallbackReadySignal = make_shared<ManualResetEvent>(false);
-        shared_ptr<atomic_bool> timerCanceled = make_shared<atomic_bool>(false);
+        std::shared_ptr<RwLock> lock = std::make_shared<RwLock>();
+        std::shared_ptr<atomic_long> callCounter = std::make_shared<atomic_long>(0);
+        std::shared_ptr<ManualResetEvent> taskCompleted = std::make_shared<ManualResetEvent>(false);
+        std::shared_ptr<ManualResetEvent> allCallbackReadySignal = std::make_shared<ManualResetEvent>(false);
+        std::shared_ptr<atomic_bool> timerCanceled = std::make_shared<atomic_bool>(false);
         TimerSPtr timer = Timer::Create(
             TimerTagDefault,
             [=](TimerSPtr const & timerSPtr)
@@ -293,7 +292,7 @@ namespace Common
         Trace.WriteInfo(TraceType, "timerCount before = {0}", timerCountBefore);
 
 
-        vector<TimerSPtr> timers;
+        std::vector<TimerSPtr> timers;
         Common::AutoResetEvent allCompleted(false);
         atomic_long callCount(0);
         const unsigned int timerCount = 10000;
@@ -311,7 +310,7 @@ namespace Common
                 });
 
             if (limitToOneShot) timer->LimitToOneShot();
-            timers.emplace_back(move(timer));
+            timers.emplace_back(std::move(timer));
         }
 
         for(auto const & timer : timers)
@@ -518,8 +517,8 @@ namespace Common
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         Common::atomic_long callCounter(0);
-        shared_ptr<ManualResetEvent> callbackReadyToComplete = make_shared<ManualResetEvent>(false);
-        shared_ptr<ManualResetEvent> callbackAllowedToComplete = make_shared<ManualResetEvent>(false);
+        std::shared_ptr<ManualResetEvent> callbackReadyToComplete = std::make_shared<ManualResetEvent>(false);
+        std::shared_ptr<ManualResetEvent> callbackAllowedToComplete = std::make_shared<ManualResetEvent>(false);
         TimerSPtr timer = Timer::Create(
             TimerTagDefault,
             [&callCounter, callbackReadyToComplete, callbackAllowedToComplete](TimerSPtr const &)
@@ -548,8 +547,8 @@ namespace Common
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         const std::int32_t totalExpected = 10;
-        shared_ptr<atomic_long> callCounter = make_shared<atomic_long>(0);
-        shared_ptr<ManualResetEvent> taskCompleted = make_shared<ManualResetEvent>(false);
+        std::shared_ptr<atomic_long> callCounter = std::make_shared<atomic_long>(0);
+        std::shared_ptr<ManualResetEvent> taskCompleted = std::make_shared<ManualResetEvent>(false);
         TimerSPtr timer = Timer::Create(
             TimerTagDefault,
             [=](TimerSPtr const & timerSPtr)
@@ -582,8 +581,8 @@ namespace Common
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         const std::int32_t totalExpected = 10;
-        shared_ptr<atomic_long> callCounter = make_shared<atomic_long>(0);
-        shared_ptr<ManualResetEvent> taskCompleted = make_shared<ManualResetEvent>(false);
+        std::shared_ptr<atomic_long> callCounter = std::make_shared<atomic_long>(0);
+        std::shared_ptr<ManualResetEvent> taskCompleted = std::make_shared<ManualResetEvent>(false);
         TimerSPtr timer = Timer::Create(
             TimerTagDefault,
             [=](TimerSPtr const & timerSPtr)

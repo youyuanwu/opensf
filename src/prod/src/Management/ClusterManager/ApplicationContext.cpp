@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "ServiceModel/ApplicationStatus.h"
-#include <map>
 #include "Common/ErrorCodeValue.h"
 #include "RolloutContextType.h"
 #include "RolloutStatus.h"
@@ -15,7 +14,6 @@ import opensf.common.tracing;
 import opensf.clustermanager.rollout;
 
 using namespace Common;
-using namespace std;
 using namespace ServiceModel;
 using namespace Management::ClusterManager;
 
@@ -94,22 +92,22 @@ ApplicationContext::ApplicationContext(
 
 ApplicationContext::ApplicationContext(
     ApplicationContext && other)
-    : DeletableRolloutContext(move(other))
-    , applicationName_(move(other.applicationName_))
-    , applicationId_(move(other.applicationId_))
-    , globalInstanceCount_(move(other.globalInstanceCount_))
-    , applicationVersion_(move(other.applicationVersion_))
-    , packageInstance_(move(other.packageInstance_))
-    , appTypeName_(move(other.appTypeName_))
-    , appTypeVersion_(move(other.appTypeVersion_))
-    , appManifestId_(move(other.appManifestId_))
-    , appParameters_(move(other.appParameters_))
-    , capacityDescription_(move(other.capacityDescription_))
-    , isUpgrading_(move(other.isUpgrading_))
-    , isCommitPending_(move(other.isCommitPending_))
+    : DeletableRolloutContext(std::move(other))
+    , applicationName_(std::move(other.applicationName_))
+    , applicationId_(std::move(other.applicationId_))
+    , globalInstanceCount_(std::move(other.globalInstanceCount_))
+    , applicationVersion_(std::move(other.applicationVersion_))
+    , packageInstance_(std::move(other.packageInstance_))
+    , appTypeName_(std::move(other.appTypeName_))
+    , appTypeVersion_(std::move(other.appTypeVersion_))
+    , appManifestId_(std::move(other.appManifestId_))
+    , appParameters_(std::move(other.appParameters_))
+    , capacityDescription_(std::move(other.capacityDescription_))
+    , isUpgrading_(std::move(other.isUpgrading_))
+    , isCommitPending_(std::move(other.isCommitPending_))
     , pendingDefaultServicesLock_()
-    , pendingDefaultServices_(move(other.pendingDefaultServices_))
-    , hasReportedHealthEntity_(move(other.hasReportedHealthEntity_))
+    , pendingDefaultServices_(std::move(other.pendingDefaultServices_))
+    , hasReportedHealthEntity_(std::move(other.hasReportedHealthEntity_))
     , updateID_(other.updateID_)
     , applicationDefinitionKind_(other.ApplicationDefinitionKind)
 {
@@ -120,23 +118,23 @@ ApplicationContext & ApplicationContext::operator=(
 {
     if (this != &other)
     {
-        __super::operator = (move(other));
-        applicationName_ = move(other.applicationName_);
-        applicationId_ = move(other.applicationId_);
-        globalInstanceCount_ = move(other.globalInstanceCount_);
-        applicationVersion_ = move(other.applicationVersion_);
-        packageInstance_ = move(other.packageInstance_);
-        appTypeName_ = move(other.appTypeName_);
-        appTypeVersion_ = move(other.appTypeVersion_);
-        appManifestId_ = move(other.appManifestId_);
-        appParameters_ = move(other.appParameters_);
-        capacityDescription_ = move(other.capacityDescription_);
-        isUpgrading_ = move(other.isUpgrading_);
-        isCommitPending_ = move(other.isCommitPending_);
+        __super::operator = (std::move(other));
+        applicationName_ = std::move(other.applicationName_);
+        applicationId_ = std::move(other.applicationId_);
+        globalInstanceCount_ = std::move(other.globalInstanceCount_);
+        applicationVersion_ = std::move(other.applicationVersion_);
+        packageInstance_ = std::move(other.packageInstance_);
+        appTypeName_ = std::move(other.appTypeName_);
+        appTypeVersion_ = std::move(other.appTypeVersion_);
+        appManifestId_ = std::move(other.appManifestId_);
+        appParameters_ = std::move(other.appParameters_);
+        capacityDescription_ = std::move(other.capacityDescription_);
+        isUpgrading_ = std::move(other.isUpgrading_);
+        isCommitPending_ = std::move(other.isCommitPending_);
         applicationDefinitionKind_ = other.applicationDefinitionKind_;
         // don't move: pendingDefaultServicesLock_()
-        pendingDefaultServices_ = move(other.pendingDefaultServices_);
-        hasReportedHealthEntity_ = move(other.hasReportedHealthEntity_);
+        pendingDefaultServices_ = std::move(other.pendingDefaultServices_);
+        hasReportedHealthEntity_ = std::move(other.hasReportedHealthEntity_);
         updateID_ = other.updateID_;
     }
     return *this;
@@ -264,10 +262,10 @@ ApplicationQueryResult ApplicationContext::ToQueryResult(bool excludeApplication
         this->TypeName.Value,
         this->TypeVersion.Value,
         applicationStatus,
-        excludeApplicationParameters ? map<wstring, wstring>() : this->Parameters,
+        excludeApplicationParameters ? std::map<std::wstring, std::wstring>() : this->Parameters,
         ApplicationDefinitionKind::ToPublicApi(applicationDefinitionKind_),
         L"", // deprecated field as of v2.2
-        map<wstring, wstring>()); // deprecated field as of v2.2
+        std::map<std::wstring, std::wstring>()); // deprecated field as of v2.2
 }
 
 std::wstring const & ApplicationContext::get_Type() const
@@ -277,7 +275,7 @@ std::wstring const & ApplicationContext::get_Type() const
 
 std::wstring ApplicationContext::ConstructKey() const
 {
-    wstring temp;
+    std::wstring temp;
     StringWriter writer(temp);
     writer.Write("{0}", applicationName_);
     return temp;
@@ -354,10 +352,10 @@ void ApplicationContext::SetApplicationParameters(std::map<std::wstring, std::ws
 
 Common::ErrorCode ApplicationContext::SetApplicationCapacity(Reliability::ApplicationCapacityDescription const & applicationCapacity)
 {
-    wstring errorMessage;
+    std::wstring errorMessage;
     if (!applicationCapacity.TryValidate(errorMessage))
     {
-        return ErrorCode(ErrorCodeValue::InvalidArgument, move(errorMessage));
+        return ErrorCode(ErrorCodeValue::InvalidArgument, std::move(errorMessage));
     }
 
     capacityDescription_ = applicationCapacity;
@@ -370,9 +368,9 @@ void ApplicationContext::SetHasReportedHealthEntity()
     hasReportedHealthEntity_ = true;
 }
 
-wstring ApplicationContext::GetKeyPrefix(ServiceModelApplicationId const & appId)
+std::wstring ApplicationContext::GetKeyPrefix(ServiceModelApplicationId const & appId)
 {
-    wstring temp;
+    std::wstring temp;
     StringWriter writer(temp);
     writer.Write("{0}{1}",
         appId,
@@ -405,10 +403,10 @@ void ApplicationContext::AddPendingDefaultService(ServiceModelServiceNameEx && n
 {
     AcquireExclusiveLock lock(pendingDefaultServicesLock_);
 
-    auto findIter = find(pendingDefaultServices_.begin(), pendingDefaultServices_.end(), names);
+    auto findIter = std::find(pendingDefaultServices_.begin(), pendingDefaultServices_.end(), names);
     if (findIter == pendingDefaultServices_.end())
     {
-        pendingDefaultServices_.push_back(move(names));
+        pendingDefaultServices_.push_back(std::move(names));
     }
 }
 

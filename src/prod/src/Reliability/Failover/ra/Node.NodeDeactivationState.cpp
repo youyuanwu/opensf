@@ -11,7 +11,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -100,11 +99,11 @@ void NodeDeactivationState::FinishChange(
 {
     if (activationInfo.IsActivated)
     {
-        CancelReplicaCloseOperation(activationInfo, move(ftsToMonitor));
+        CancelReplicaCloseOperation(activationInfo, std::move(ftsToMonitor));
     }
     else
     {
-        StartReplicaCloseOperation(activityId, activationInfo, move(ftsToMonitor));
+        StartReplicaCloseOperation(activityId, activationInfo, std::move(ftsToMonitor));
     }
 }
 
@@ -114,7 +113,7 @@ void NodeDeactivationState::Close()
 
     {
         AcquireWriteLock grab(lock_);
-        swap(replicaCloseMonitorAsyncOperation_, op);
+        std::swap(replicaCloseMonitorAsyncOperation_, op);
     }
 
     AsyncOperation::CancelIfNotNull(op);
@@ -135,7 +134,7 @@ void NodeDeactivationState::StartReplicaCloseOperation(
         RAEventSource::Events->LifeCycleNodeDeactivationProgress(ra.NodeInstanceIdStr, innerActivityId, fts);
     };
     parameters.CloseMode = ReplicaCloseMode::DeactivateNode;
-    parameters.FTsToClose = move(ftsToMonitor);
+    parameters.FTsToClose = std::move(ftsToMonitor);
     parameters.MaxWaitBeforeTerminationEntry = &ra_.Config.NodeDeactivationMaxReplicaCloseDurationEntry;
     parameters.MonitoringIntervalEntry = &ra_.Config.NodeDeactivationReplicaCloseCompletionCheckIntervalEntry;
     parameters.RA = &ra_;
@@ -152,7 +151,7 @@ void NodeDeactivationState::StartReplicaCloseOperation(
         }
 
         snap = AsyncOperation::CreateAndStart<MultipleReplicaCloseCompletionCheckAsyncOperation>(
-            move(parameters),
+            std::move(parameters),
             [this, activityId, activationInfo](AsyncOperationSPtr const & inner)
             {
                 MultipleReplicaCloseCompletionCheckAsyncOperation::End(inner);
@@ -162,7 +161,7 @@ void NodeDeactivationState::StartReplicaCloseOperation(
             },
             ra_.Root.CreateAsyncOperationRoot());
 
-        swap(replicaCloseMonitorAsyncOperation_, snap);
+        std::swap(replicaCloseMonitorAsyncOperation_, snap);
     }
 
     AsyncOperation::CancelIfNotNull(snap);
@@ -192,7 +191,7 @@ void NodeDeactivationState::CancelReplicaCloseOperation(
             return;
         }
 
-        swap(replicaCloseMonitorAsyncOperation_, snap);
+        std::swap(replicaCloseMonitorAsyncOperation_, snap);
     }
 
     AsyncOperation::CancelIfNotNull(snap);

@@ -12,7 +12,6 @@ import opensf.healthmanager.entities;
 
 using namespace Common;
 using namespace Federation;
-using namespace std;
 using namespace Store;
 using namespace Management::HealthManager;
 
@@ -73,12 +72,12 @@ SequenceStreamStoreData & SequenceStreamStoreData::operator = (SequenceStreamSto
 }
 
 SequenceStreamStoreData::SequenceStreamStoreData(SequenceStreamStoreData && other)
-    : StoreData(move(other))
-    , sourceId_(move(other.sourceId_))
+    : StoreData(std::move(other))
+    , sourceId_(std::move(other.sourceId_))
     , instance_(other.instance_)
-    , upToLsn_(move(other.upToLsn_))
-    , invalidateLsn_(move(other.invalidateLsn_))
-    , invalidateTime_(move(other.invalidateTime_))
+    , upToLsn_(std::move(other.upToLsn_))
+    , invalidateLsn_(std::move(other.invalidateLsn_))
+    , invalidateTime_(std::move(other.invalidateTime_))
     , highestLsn_(other.highestLsn_)
 {
 }
@@ -87,15 +86,15 @@ SequenceStreamStoreData & SequenceStreamStoreData::operator = (SequenceStreamSto
 {
     if (this != &other)
     {
-        sourceId_ = move(other.sourceId_);
+        sourceId_ = std::move(other.sourceId_);
         instance_ = other.instance_;
-        upToLsn_ = move(other.upToLsn_);
+        upToLsn_ = std::move(other.upToLsn_);
         invalidateLsn_ = other.invalidateLsn_;
         invalidateTime_ = other.invalidateTime_;
         highestLsn_ = other.highestLsn_;
     }
 
-    StoreData::operator=(move(other));
+    StoreData::operator=(std::move(other));
     return *this;
 }
 

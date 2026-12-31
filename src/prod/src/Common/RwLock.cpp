@@ -17,7 +17,6 @@ import opensf.common.tracing;
 
 namespace Common
 {
-    using namespace std;
 
     StringLiteral const TraceAcquireExclusive("RwLock.AcquireExclusive");
     StringLiteral const TraceReleaseExclusive("RwLock.ReleaseExclusive");
@@ -28,8 +27,8 @@ namespace Common
     {
         static auto const prefixes = []
         {
-            auto result = make_global<vector<string>>();
-            StringUtility::Split<string>(CommonConfig::GetConfig().LockTraceNamePrefix, *result, ",");
+            auto result = make_global<std::vector<std::string>>();
+            StringUtility::Split<std::string>(CommonConfig::GetConfig().LockTraceNamePrefix, *result, ",");
             return result;
         }();
 
@@ -39,7 +38,7 @@ namespace Common
             return;
         }
 
-        for (string const & prefix : *prefixes)
+        for (std::string const & prefix : *prefixes)
         {
             char const* p1 = lockName;
             char const* p2 = prefix.c_str();

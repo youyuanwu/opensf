@@ -11,14 +11,13 @@ import opensf.servicemodel.query;
 
 #include "api/wrappers/ComGetApplicationNetworkListResult.h"
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
 namespace Api
 {
     ComGetApplicationNetworkListResult::ComGetApplicationNetworkListResult(
-        vector<ApplicationNetworkQueryResult> && applicationNetworkList,
+        std::vector<ApplicationNetworkQueryResult> && applicationNetworkList,
         PagingStatusUPtr && pagingStatus)
         : applicationNetworkList_()
         , pagingStatus_()
@@ -30,7 +29,7 @@ namespace Api
             FABRIC_APPLICATION_NETWORK_QUERY_RESULT_ITEM,
             FABRIC_APPLICATION_NETWORK_QUERY_RESULT_LIST>(
                 heap_, 
-                move(applicationNetworkList),
+                std::move(applicationNetworkList),
                 *applicationNetworkList_);
 
         if (pagingStatus)

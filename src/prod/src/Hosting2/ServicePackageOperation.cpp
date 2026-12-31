@@ -9,7 +9,6 @@ import std;
 import opensf.hosting.subsystem;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -24,7 +23,7 @@ ServicePackageOperation::ServicePackageOperation()
 }
 
 ServicePackageOperation::ServicePackageOperation(
-    wstring const & packageName, 
+    std::wstring const & packageName,
     RolloutVersion const & packageRolloutVersion,
     std::int64_t const versionInstanceId,
     ServicePackageDescription const & packageDescription,
@@ -47,10 +46,10 @@ ServicePackageOperation::ServicePackageOperation(ServicePackageOperation const &
 }
 
 ServicePackageOperation::ServicePackageOperation(ServicePackageOperation && other)
-    : packageName_(move(other.packageName_)),
-    packageRolloutVersion_(move(other.packageRolloutVersion_)),
+    : packageName_(std::move(other.packageName_)),
+    packageRolloutVersion_(std::move(other.packageRolloutVersion_)),
     versionInstanceId_(other.versionInstanceId_),
-    packageDescription_(move(other.packageDescription_)),
+    packageDescription_(std::move(other.packageDescription_)),
     upgradeType_(other.upgradeType_)
 {
 }
@@ -73,10 +72,10 @@ ServicePackageOperation const & ServicePackageOperation::operator = (ServicePack
 {
     if (this != &other)
     {
-        this->packageName_ = move(other.packageName_);
-        this->packageRolloutVersion_ = move(other.packageRolloutVersion_);
+        this->packageName_ = std::move(other.packageName_);
+        this->packageRolloutVersion_ = std::move(other.packageRolloutVersion_);
         this->versionInstanceId_ = other.versionInstanceId_;
-        this->packageDescription_ = move(other.packageDescription_);
+        this->packageDescription_ = std::move(other.packageDescription_);
         this->upgradeType_ = other.upgradeType_;
     }
 

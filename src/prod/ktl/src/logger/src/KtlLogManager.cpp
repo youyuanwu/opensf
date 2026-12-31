@@ -14,6 +14,8 @@
 
 #include "InternalKtlLogger.h"
 
+import std;
+
 //** RvdLogManager implementation
 RvdLogManager::RvdLogManager()
 {

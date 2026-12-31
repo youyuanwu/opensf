@@ -10,8 +10,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.storage;
 
-using namespace std;
-
 namespace ServiceModel
 {
     namespace ProgressUnitType

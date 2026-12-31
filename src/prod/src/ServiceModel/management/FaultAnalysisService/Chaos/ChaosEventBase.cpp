@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <memory>
 #include "Common/ScopedHeap.h"
 
 import std;
@@ -12,7 +11,6 @@ import opensf.common.serialization;
 import opensf.fabrictypes;
 import opensf.servicemodel.chaos;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Management::FaultAnalysisService;
@@ -39,8 +37,8 @@ ChaosEventBase::ChaosEventBase(
 }
 
 ChaosEventBase::ChaosEventBase(ChaosEventBase && other)
-: kind_(move(other.kind_))
-, timeStampUtc_(move(other.timeStampUtc_))
+: kind_(std::move(other.kind_))
+, timeStampUtc_(std::move(other.timeStampUtc_))
 {
 }
 
@@ -48,8 +46,8 @@ ChaosEventBase & ChaosEventBase::operator = (ChaosEventBase && other)
 {
     if (this != &other)
     {
-        kind_ = move(other.kind_);
-        timeStampUtc_ = move(other.timeStampUtc_);
+        kind_ = std::move(other.kind_);
+        timeStampUtc_ = std::move(other.timeStampUtc_);
     }
 
     return *this;
@@ -130,7 +128,7 @@ ChaosEventBaseSPtr ChaosEventBase::CreateSPtr(FABRIC_CHAOS_EVENT_KIND kind)
         return ChaosEventSerializationTypeActivator<FABRIC_CHAOS_EVENT_KIND_STOPPED>::CreateSPtr();
 
     default:
-        return make_shared<ChaosEventBase>(FABRIC_CHAOS_EVENT_KIND_INVALID);
+        return std::make_shared<ChaosEventBase>(FABRIC_CHAOS_EVENT_KIND_INVALID);
     }
 }
 

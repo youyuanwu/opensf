@@ -7,7 +7,6 @@ import std;
 import opensf.common.formatting;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -22,7 +21,7 @@ CodePackageContainersImagesDescription::CodePackageContainersImagesDescription(C
 }
 
 CodePackageContainersImagesDescription::CodePackageContainersImagesDescription(CodePackageContainersImagesDescription && other)
-    : containersImages_(move(other.ContainersImages))
+    : containersImages_(std::move(other.ContainersImages))
 {
 }
 
@@ -39,7 +38,7 @@ CodePackageContainersImagesDescription const & CodePackageContainersImagesDescri
 {
     if (this != &other)
     {
-        containersImages_ = move(other.containersImages_);
+        containersImages_ = std::move(other.containersImages_);
     }
     return *this;
 }

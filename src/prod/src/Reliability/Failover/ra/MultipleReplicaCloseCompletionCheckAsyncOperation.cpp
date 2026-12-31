@@ -9,7 +9,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -20,14 +19,14 @@ MultipleReplicaCloseCompletionCheckAsyncOperation::MultipleReplicaCloseCompletio
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent) :
     AsyncOperation(callback, parent, true),
-activityId_(move(parameters.ActivityId)),
+activityId_(std::move(parameters.ActivityId)),
 reason_(parameters.TerminateReason),
 closeMode_(parameters.CloseMode),
 callback_(parameters.Callback),
 monitoringInterval_(*parameters.MonitoringIntervalEntry),
 maxWaitBeforeTermination_(parameters.MaxWaitBeforeTerminationEntry),
 ra_(*parameters.RA),
-ftsToClose_(move(parameters.FTsToClose)),
+ftsToClose_(std::move(parameters.FTsToClose)),
 isCompleted_(false),
 hasTerminateBeenCalled_(false),
 clock_(parameters.Clock),
@@ -71,7 +70,7 @@ void MultipleReplicaCloseCompletionCheckAsyncOperation::StartCloseCompletionChec
 
     auto ftsToClose = GetFailoverUnitsForWhichToCreateJobItems();
 
-    auto work = make_shared<MultipleEntityWork>(
+    auto work = std::make_shared<MultipleEntityWork>(
         activityId_,
         [thisSPtr, this, now](MultipleEntityWork & inner, ReconfigurationAgent&)
     {
@@ -97,7 +96,7 @@ void MultipleReplicaCloseCompletionCheckAsyncOperation::StartCloseCompletionChec
             *JobItemDescription::CheckReplicaCloseProgressJobItem,
             CheckReplicaCloseProgressJobItemContext());
 
-        return make_shared<CheckReplicaCloseProgressJobItem>(move(parameters));
+        return std::make_shared<CheckReplicaCloseProgressJobItem>(std::move(parameters));
     });
 }
 
@@ -146,7 +145,7 @@ void MultipleReplicaCloseCompletionCheckAsyncOperation::OnCloseCompletionCheckCo
         // callback so that the owner of this op can trace etc
         callback_(activityId_, pending, ra_);
 
-        UpdateStateAndPerformAction(thisSPtr, move(pending), toBeTerminatedHosts);
+        UpdateStateAndPerformAction(thisSPtr, std::move(pending), toBeTerminatedHosts);
     }
 }
 
@@ -162,7 +161,7 @@ void MultipleReplicaCloseCompletionCheckAsyncOperation::Complete(
             return;
         }
 
-        swap(timerToCancel, timer_);
+        std::swap(timerToCancel, timer_);
         isCompleted_ = true;
     }
 
@@ -175,10 +174,10 @@ void MultipleReplicaCloseCompletionCheckAsyncOperation::ProcessFailoverUnitWorkC
     Infrastructure::MultipleEntityWork const & work,
     Common::StopwatchTime now,
     /* [out] */ EntityEntryBaseList & pendingFTs,
-    /* [out] */ vector<Hosting2::ServiceTypeRegistrationSPtr> & toBeTerminatedHosts) const
+    /* [out] */ std::vector<Hosting2::ServiceTypeRegistrationSPtr> & toBeTerminatedHosts) const
 {
     bool hasTerminationWindowExpired = IsTerminateEnabled && (now - startTime_) >= maxWaitBeforeTermination_->GetValue();
-    set<wstring> terminatedHostIds;
+    std::set<std::wstring> terminatedHostIds;
 
     for (auto const & it : work.JobItems)
     {        
@@ -221,8 +220,8 @@ void MultipleReplicaCloseCompletionCheckAsyncOperation::UpdateStateAndPerformAct
         AcquireWriteLock grab(lock_);
         if (!isCompleted_)
         {
-            swap(timer_, timer); 
-            ftsToClose_ = move(pending);
+            std::swap(timer_, timer);
+            ftsToClose_ = std::move(pending);
 
             if (!toBeTerminatedHosts.empty() && !hasTerminateBeenCalled_)
             {

@@ -41,6 +41,7 @@ module;
 #include "Hosting2/CodePackageTerminationNotificationRequest.h"
 
 export module opensf.hosting.proxies;
+import std;
 import opensf.win32.security;
 
 export namespace Common

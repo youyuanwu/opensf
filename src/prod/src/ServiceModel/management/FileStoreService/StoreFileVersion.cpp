@@ -13,7 +13,6 @@ import opensf.common.formatting;
 import opensf.common.serialization;
 import opensf.servicemodel.storage;
 
-using namespace std;
 using namespace Common;
 using namespace Management::FileStoreService;
 
@@ -88,7 +87,7 @@ void StoreFileVersion::WriteTo(TextWriter & w, FormatOptions const &) const
    w.Write(ToString());
 }
 
-wstring StoreFileVersion::ToString() const
+std::wstring StoreFileVersion::ToString() const
 {
     if(this->epochConfigurationNumber_ == -1)
     {
@@ -102,8 +101,8 @@ wstring StoreFileVersion::ToString() const
 
 bool StoreFileVersion::IsStoreFileVersion(std::wstring const & stringValue)
 {
-    vector<wstring> tokens;
-    StringUtility::Split<wstring>(stringValue, tokens, L"_", true);
+    std::vector<std::wstring> tokens;
+    StringUtility::Split<std::wstring>(stringValue, tokens, L"_", true);
 
     std::int64_t value;
     std::uint64_t unsignedValue;

@@ -12,7 +12,6 @@ import std;
 import opensf.fabrictypes;
 import opensf.api.store;
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 
@@ -201,7 +200,7 @@ HRESULT ComStateProvider::BeginUpdateEpoch(
     HRESULT hr = this->QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    auto root = make_shared<ComComponentRoot<IUnknown>>(move(rootCPtr));
+    auto root = std::make_shared<ComComponentRoot<IUnknown>>(std::move(rootCPtr));
 
     ComPointer<UpdateEpochOperationContext> operation 
         = make_com<UpdateEpochOperationContext>(*this);
@@ -212,7 +211,7 @@ HRESULT ComStateProvider::BeginUpdateEpoch(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComStateProvider::EndUpdateEpoch( 
@@ -238,7 +237,7 @@ HRESULT ComStateProvider::BeginOnDataLoss(
     HRESULT hr = this->QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    auto root = make_shared<ComComponentRoot<IUnknown>>(move(rootCPtr));
+    auto root = std::make_shared<ComComponentRoot<IUnknown>>(std::move(rootCPtr));
 
     ComPointer<OnDataLossOperationContext> operation 
         = make_com<OnDataLossOperationContext>(*this);
@@ -247,7 +246,7 @@ HRESULT ComStateProvider::BeginOnDataLoss(
         callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComStateProvider::EndOnDataLoss(

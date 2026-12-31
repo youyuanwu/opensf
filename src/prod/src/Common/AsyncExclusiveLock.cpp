@@ -6,8 +6,6 @@
 #include "Common/Threadpool.h"
 #include <cstdint>
 #include "Common/AsyncExclusiveLock.h"
-#include <list>
-#include <memory>
 #include "Common/AssertWF.h"
 #include "Common/AsyncOperation.h"
 #include "Common/AsyncOperationFwd.h"
@@ -18,7 +16,7 @@
 #include "Common/TimeSpan.h"
 #include "Common/AsyncExclusiveLockEventSource.h"
 
-using namespace std;
+import std;
 
 namespace Common
 {
@@ -28,7 +26,7 @@ namespace Common
     {
     public:
         LockAsyncOperation(
-            /* [in] */ list<shared_ptr<LockAsyncOperation> > & operationQueue,
+            /* [in] */ std::list<std::shared_ptr<LockAsyncOperation> > & operationQueue,
             /* [in] */ RwLock & operationQueueLock,
             TimeSpan timeout, 
             AsyncCallback const & callback,
@@ -68,7 +66,7 @@ namespace Common
     protected:
         void OnStart(AsyncOperationSPtr const & thisSPtr)
         {
-            shared_ptr<LockAsyncOperation> thisLockSPtr = static_pointer_cast<LockAsyncOperation, AsyncOperation>(thisSPtr);
+            std::shared_ptr<LockAsyncOperation> thisLockSPtr = std::static_pointer_cast<LockAsyncOperation, AsyncOperation>(thisSPtr);
             LockTrace.BeginLockAcquire(reinterpret_cast<std::uint64_t>(thisLockSPtr->Parent.get()));
 
             bool hasLock = false;
@@ -98,11 +96,11 @@ namespace Common
 
             LockTrace.EndLockAcquireTimeout(reinterpret_cast<std::uint64_t>(thisSPtr->Parent.get()));
 
-            operationQueue_.remove_if([&thisSPtr](shared_ptr<LockAsyncOperation> const & item) { return (item.get() == thisSPtr.get()); });
+            operationQueue_.remove_if([&thisSPtr](std::shared_ptr<LockAsyncOperation> const & item) { return (item.get() == thisSPtr.get()); });
         }
 
     private: 
-        list<shared_ptr<LockAsyncOperation>> & operationQueue_;
+        std::list<std::shared_ptr<LockAsyncOperation>> & operationQueue_;
         RwLock & operationQueueLock_;
     };
 
@@ -142,7 +140,7 @@ namespace Common
         LockTrace.LockRelease(reinterpret_cast<std::uint64_t>(operation.get()));
         bool lockAcquired = false;
         bool queueEmpty = false;
-        shared_ptr<LockAsyncOperation> lockOwner = nullptr;
+        std::shared_ptr<LockAsyncOperation> lockOwner = nullptr;
 
         while(!lockAcquired && !queueEmpty)
         {

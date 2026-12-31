@@ -13,7 +13,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ServiceModel;
@@ -30,7 +29,7 @@ EntreeService::CreateSystemServiceAsyncOperation::CreateSystemServiceAsyncOperat
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
-    : RequestAsyncOperationBase(properties, move(request), timeout, callback, parent)
+    : RequestAsyncOperationBase(properties, std::move(request), timeout, callback, parent)
     , svcDescription_()
     , cuid_(Guid::NewGuid())
 {
@@ -92,7 +91,7 @@ ErrorCode EntreeService::CreateSystemServiceAsyncOperation::InitializeServiceDes
 
 void EntreeService::CreateSystemServiceAsyncOperation::CreateSystemService(AsyncOperationSPtr const & thisSPtr)
 {
-    vector<ConsistencyUnitDescription> cuids;
+    std::vector<ConsistencyUnitDescription> cuids;
     cuids.push_back(cuid_);
 
     auto operation = this->Properties.AdminClient.BeginCreateService(

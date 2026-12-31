@@ -9,7 +9,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Management::FileStoreService;
 
 VersionNumber::VersionNumber()
@@ -25,7 +24,7 @@ VersionNumber::VersionNumber()
  {
  }
 
- wstring VersionNumber::ConstructKey() const
+ std::wstring VersionNumber::ConstructKey() const
 {
     return Constants::StoreType::LastDeletedVersionNumber;
 }

@@ -4,6 +4,7 @@ module;
 #include "Common/RootedObjectPointer.h"
 
 export module opensf.api.proxies;
+import std;
 
 import opensf.common.com;
 

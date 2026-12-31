@@ -9,7 +9,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::RepairManager;
 
@@ -29,7 +28,7 @@ RepairTargetDescriptionBase::RepairTargetDescriptionBase(RepairTargetDescription
 }
 
 RepairTargetDescriptionBase::RepairTargetDescriptionBase(RepairTargetDescriptionBase && other)
-    : kind_(move(other.kind_))
+    : kind_(std::move(other.kind_))
 {
 }
 
@@ -68,7 +67,7 @@ bool RepairTargetDescriptionBase::IsValid() const
 
 RepairTargetDescriptionBaseSPtr RepairTargetDescriptionBase::Clone() const
 {
-    return make_shared<RepairTargetDescriptionBase>(kind_);
+    return std::make_shared<RepairTargetDescriptionBase>(kind_);
 }
 
 Serialization::IFabricSerializable * RepairTargetDescriptionBase::FabricSerializerActivator(
@@ -110,6 +109,6 @@ RepairTargetDescriptionBaseSPtr RepairTargetDescriptionBase::CreateSPtr(FABRIC_R
     case FABRIC_REPAIR_TARGET_KIND_NODE:
         return RepairTargetSerializationTypeActivator<FABRIC_REPAIR_TARGET_KIND_NODE>::CreateSPtr();
     default:
-        return make_shared<RepairTargetDescriptionBase>(RepairTargetKind::Invalid);
+        return std::make_shared<RepairTargetDescriptionBase>(RepairTargetKind::Invalid);
     }
 }

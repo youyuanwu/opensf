@@ -8,6 +8,8 @@
 #include <Serialization.h>
 #include "ByteCompressor.h"
 
+import std;
+
 using namespace Serialization;
 
 template <class T>

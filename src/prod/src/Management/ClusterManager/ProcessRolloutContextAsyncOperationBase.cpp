@@ -11,7 +11,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Store;
 using namespace Management::ClusterManager;
 using namespace Management::HealthManager;
@@ -29,8 +28,8 @@ class ProcessRolloutContextAsyncOperationBase::CreateServiceDnsNameAsyncOperatio
 
 public:
     CreateServiceDnsNameAsyncOperation(
-        wstring const &serviceName,
-        wstring const &serviceDnsName,
+        std::wstring const &serviceName,
+        std::wstring const &serviceDnsName,
         ProcessRolloutContextAsyncOperationBase &owner,
         Common::ActivityId const &activityId,
         TimeSpan timeout,
@@ -72,10 +71,10 @@ public:
 
         Naming::NamePropertyOperationBatch batch(this->dnsUri_);
         batch.AddCheckExistenceOperation(this->serviceDnsName_, false /*isExpected*/);
-        batch.AddPutPropertyOperation(this->serviceDnsName_, move(serializedDnsPropertyValue), FABRIC_PROPERTY_TYPE_BINARY);
+        batch.AddPutPropertyOperation(this->serviceDnsName_, std::move(serializedDnsPropertyValue), FABRIC_PROPERTY_TYPE_BINARY);
 
         auto operation = this->owner_.Client.BeginSubmitPropertyBatch(
-            move(batch),
+            std::move(batch),
             activityId_,
             this->RemainingTime,
             [this](AsyncOperationSPtr const &operation)
@@ -158,15 +157,15 @@ public:
         TryComplete(operation->Parent, error);
     }
 
-    ErrorCode GetSerializedPropertyValue(wstring serviceName, /* [out] */ ByteBuffer &serializedDnsPropertyValue)
+    ErrorCode GetSerializedPropertyValue(std::wstring serviceName, /* [out] */ ByteBuffer &serializedDnsPropertyValue)
     {
         DNS::DnsPropertyValue value(serviceName);
         return Common::FabricSerializer::Serialize(&value, serializedDnsPropertyValue);
     }
 
 private:
-    wstring serviceDnsName_;
-    wstring serviceName_;
+    std::wstring serviceDnsName_;
+    std::wstring serviceName_;
     ProcessRolloutContextAsyncOperationBase &owner_;
     Common::ActivityId activityId_;
     NamingUri dnsUri_;
@@ -179,8 +178,8 @@ class ProcessRolloutContextAsyncOperationBase::DeleteServiceDnsNameAsyncOperatio
 
 public:
     DeleteServiceDnsNameAsyncOperation(
-        wstring const &serviceName,
-        wstring const &serviceDnsName,
+        std::wstring const &serviceName,
+        std::wstring const &serviceDnsName,
         ProcessRolloutContextAsyncOperationBase &owner,
         Common::ActivityId const &activityId,
         TimeSpan timeout,
@@ -250,7 +249,7 @@ public:
         auto innerOp = this->owner_.BeginSubmitDeleteDnsServicePropertyBatch(
             operation->Parent,
             this->serviceDnsName_,
-            move(bytes),
+            std::move(bytes),
             activityId_,
             [this](AsyncOperationSPtr const &op) { this->OnDeleteDnsNameComplete(op, false); });
 
@@ -276,8 +275,8 @@ public:
     }
 
 private:
-    wstring serviceDnsName_;
-    wstring serviceName_;
+    std::wstring serviceDnsName_;
+    std::wstring serviceName_;
     ProcessRolloutContextAsyncOperationBase &owner_;
     Common::ActivityId activityId_;
     NamingUri dnsUri_;
@@ -352,7 +351,7 @@ void ProcessRolloutContextAsyncOperationBase::ParallelRetryableAsyncOperation::R
 
     pendingOperations_.store(count);
     bool reachedQueueFull = false;
-    for (size_t i = 0; i < operationsCompleted_.size(); ++i)
+    for (std::size_t i = 0; i < operationsCompleted_.size(); ++i)
     {
         if (!operationsCompleted_[i].IsSuccess())
         {
@@ -385,7 +384,7 @@ void ProcessRolloutContextAsyncOperationBase::ParallelRetryableAsyncOperation::R
 
 void ProcessRolloutContextAsyncOperationBase::ParallelRetryableAsyncOperation::OnOperationComplete(
     Common::AsyncOperationSPtr const & thisSPtr,
-    size_t index,
+    std::size_t index,
     Common::ErrorCode const & error)
 {
     // Mark the operation status. There should never be multiple 
@@ -448,7 +447,7 @@ void ProcessRolloutContextAsyncOperationBase::ParallelRetryableAsyncOperation::O
                         ix,
                         status);
 
-                    this->TryComplete(thisSPtr, move(status));
+                    this->TryComplete(thisSPtr, std::move(status));
                     return;
                 }
             }
@@ -458,7 +457,7 @@ void ProcessRolloutContextAsyncOperationBase::ParallelRetryableAsyncOperation::O
         {
             ASSERT_IFNOT(firstError.IsSuccess(), "{0}: All operations completed successfully, but firstError is {1}", context_.ActivityId, firstError);
 #ifdef DBG
-            for (size_t i = 0; i < operationsCompleted_.size(); ++i)
+            for (std::size_t i = 0; i < operationsCompleted_.size(); ++i)
             {
                 ASSERT_IFNOT(operationsCompleted_[i].IsSuccess(), "{0}: operations completed, but operation at {1} has status {2}", context_.ActivityId, i, operationsCompleted_[i]);
             }
@@ -484,7 +483,7 @@ void ProcessRolloutContextAsyncOperationBase::ParallelRetryableAsyncOperation::O
             {
                 this->Run(thisSPtr, failedOperations);
             },
-            move(firstError));
+            std::move(firstError));
     }
 }
 
@@ -613,7 +612,7 @@ ErrorCode ProcessRolloutContextAsyncOperationBase::ReportApplicationPolicy(Strin
         return error;
     }
 
-    vector<ServiceModel::HealthReport> reports;
+    std::vector<ServiceModel::HealthReport> reports;
     this->Replica.CreateApplicationHealthReport(
         context,
         Common::SystemHealthReportCode::CM_ApplicationCreated,
@@ -622,7 +621,7 @@ ErrorCode ProcessRolloutContextAsyncOperationBase::ReportApplicationPolicy(Strin
 
     auto operation = healthAggregator->BeginUpdateApplicationsHealth(
         context.ActivityId,
-        move(reports),
+        std::move(reports),
         this->RemainingTimeout,
         [this, &context](AsyncOperationSPtr const & operation) { this->OnReportApplicationPolicyComplete(context, operation, false); },
         thisSPtr);
@@ -676,7 +675,7 @@ bool ProcessRolloutContextAsyncOperationBase::IsImageBuilderSuccessOnCleanup(Err
 /// </summary>
 AsyncOperationSPtr ProcessRolloutContextAsyncOperationBase::BeginSubmitDeleteDnsServicePropertyBatch(
     /* [in] */ AsyncOperationSPtr const & thisSPtr,
-    /* [in] */ wstring const & serviceDnsName,
+    /* [in] */ std::wstring const & serviceDnsName,
     /* [in] */ ByteBuffer && buffer,
     /* [in] */ Common::ActivityId const & activityId,
     /* [in] */ AsyncCallback const & jobQueueCallback)
@@ -709,8 +708,8 @@ AsyncOperationSPtr ProcessRolloutContextAsyncOperationBase::BeginSubmitDeleteDns
 ErrorCode ProcessRolloutContextAsyncOperationBase::EndSubmitDeleteDnsServicePropertyBatch(
     /* [in] */ AsyncOperationSPtr const & operation,
     /* [in] */ StringLiteral const & traceComponent,
-    /* [in] */ wstring const & serviceDnsName,
-    /* [in] */ wstring const & serviceName)
+    /* [in] */ std::wstring const & serviceDnsName,
+    /* [in] */ std::wstring const & serviceName)
 {
     Api::IPropertyBatchResultPtr result;
     ErrorCode error = this->Client.EndSubmitPropertyBatch(operation, result);
@@ -749,8 +748,8 @@ ErrorCode ProcessRolloutContextAsyncOperationBase::EndSubmitDeleteDnsServiceProp
 }
 
 AsyncOperationSPtr ProcessRolloutContextAsyncOperationBase::BeginCreateServiceDnsName(
-    wstring const & serviceName,
-    wstring const & serviceDnsName,
+    std::wstring const & serviceName,
+    std::wstring const & serviceDnsName,
     Common::ActivityId const & activityId,
     TimeSpan const &timeout,
     AsyncCallback const & callback,
@@ -772,8 +771,8 @@ ErrorCode ProcessRolloutContextAsyncOperationBase::EndCreateServiceDnsName(Async
 }
 
 AsyncOperationSPtr ProcessRolloutContextAsyncOperationBase::BeginDeleteServiceDnsName(
-    wstring const & serviceName,
-    wstring const & serviceDnsName,
+    std::wstring const & serviceName,
+    std::wstring const & serviceDnsName,
     Common::ActivityId const & activityId,
     TimeSpan const &timeout,
     AsyncCallback const & callback,

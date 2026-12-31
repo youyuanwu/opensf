@@ -3,9 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <iostream>
 #include "Common/ConfigEntry.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
@@ -15,7 +15,6 @@ extern template class boost::ut::reporter_junit<boost::ut::printer>;
 using boost::ut::expect;
 using boost::ut::fatal;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
@@ -61,21 +60,21 @@ struct Cases : TestCancelUpgradeContext
 void Cases::CancelFabricUpgradeInstanceIdIsCorrect()
 {
     auto body = Reader::ReadHelper<ServiceModel::FabricUpgradeSpecification>(L"2.0.0:cfg2:2 Rolling");
-    auto context = CancelFabricUpgradeContext::Create(move(body), scenarioTest_->RA);
+    auto context = CancelFabricUpgradeContext::Create(std::move(body), scenarioTest_->RA);
     Verify::AreEqual(2, context->InstanceId);
 }
 
 void Cases::CancelApplicationUpgradeInstanceIdIsCorrect()
 {
     auto body = Reader::ReadHelper<UpgradeDescription>(L"2 Rolling false | ");
-    auto context = CancelApplicationUpgradeContext::Create(move(body), scenarioTest_->RA);
+    auto context = CancelApplicationUpgradeContext::Create(std::move(body), scenarioTest_->RA);
     Verify::AreEqual(2, context->InstanceId);
 }
 
 void Cases::CancelFabricUpgradeSendsCorrectReply()
 {
     auto body = StateManagement::Reader::ReadHelper<ServiceModel::FabricUpgradeSpecification>(L"2.0.0:cfg2:2 Rolling");
-    auto context = CancelFabricUpgradeContext::Create(move(body), scenarioTest_->RA);
+    auto context = CancelFabricUpgradeContext::Create(std::move(body), scenarioTest_->RA);
     context->SendReply();
     scenarioTest_->ValidateFMMessage<MessageType::CancelFabricUpgradeReply>(L"2.0.0:cfg2:2");
 }
@@ -83,7 +82,7 @@ void Cases::CancelFabricUpgradeSendsCorrectReply()
 void Cases::CancelApplicationUpgradeSendsCorrectReply()
 {
     auto body = Reader::ReadHelper<UpgradeDescription>(L"2 Rolling false | ");
-    auto context = CancelApplicationUpgradeContext::Create(move(body), scenarioTest_->RA);
+    auto context = CancelApplicationUpgradeContext::Create(std::move(body), scenarioTest_->RA);
     context->SendReply();
     scenarioTest_->ValidateFMMessage<MessageType::CancelApplicationUpgradeReply>(L"2 |");
 }

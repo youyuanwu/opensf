@@ -11,8 +11,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
-
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
 using namespace Health;
@@ -27,20 +25,20 @@ ReconfigurationStuckDescriptorSPtr ReconfigurationStuckHealthReportDescriptorFac
     Common::StopwatchTime const & reconfigurationStartTime,
     Common::StopwatchTime const & reconfigurationPhaseStartTime)
 {    
-    vector<HealthReportReplica> replicas;
+    std::vector<HealthReportReplica> replicas;
 
     //Populates the replica vector if appropriate for this reason for being stuck
     PopulateHealthReportReplicaVector(replicas, replicaStore, phaseStage);
 
-    return make_shared<ReconfigurationStuckHealthReportDescriptor>(phaseStage, std::move(replicas), reconfigurationStartTime, reconfigurationPhaseStartTime);
+    return std::make_shared<ReconfigurationStuckHealthReportDescriptor>(phaseStage, std::move(replicas), reconfigurationStartTime, reconfigurationPhaseStartTime);
 }
 
 ReconfigurationStuckDescriptorSPtr ReconfigurationStuckHealthReportDescriptorFactory::CreateReconfigurationStuckHealthReportDescriptor()
 {
-    return make_shared<ReconfigurationStuckHealthReportDescriptor>();
+    return std::make_shared<ReconfigurationStuckHealthReportDescriptor>();
 }
 
-void ReconfigurationStuckHealthReportDescriptorFactory::PopulateHealthReportReplicaVector(vector<HealthReportReplica> & v, ReplicaStore const & replicaStore, ReconfigurationProgressStages::Enum phaseStage)
+void ReconfigurationStuckHealthReportDescriptorFactory::PopulateHealthReportReplicaVector(std::vector<HealthReportReplica> & v, ReplicaStore const & replicaStore, ReconfigurationProgressStages::Enum phaseStage)
 {
     std::function<bool(const Replica &replica)> replicaFilter;
     switch (phaseStage)

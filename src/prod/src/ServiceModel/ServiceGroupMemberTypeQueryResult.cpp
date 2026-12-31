@@ -10,7 +10,6 @@ import std;
 import opensf.fabrictypes;
 import opensf.servicemodel.queryresults;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -22,9 +21,9 @@ ServiceGroupMemberTypeQueryResult::ServiceGroupMemberTypeQueryResult()
 }
 
 ServiceGroupMemberTypeQueryResult::ServiceGroupMemberTypeQueryResult(
-    vector<ServiceGroupTypeMemberDescription> const & serviceGroupMemberTypeDescription,
-    wstring const & serviceManifestVersion,
-    wstring const & serviceManifestName)
+    std::vector<ServiceGroupTypeMemberDescription> const & serviceGroupMemberTypeDescription,
+    std::wstring const & serviceManifestVersion,
+    std::wstring const & serviceManifestName)
     : serviceGroupMembers_(serviceGroupMemberTypeDescription)
     , serviceManifestVersion_(serviceManifestVersion)
     , serviceManifestName_(serviceManifestName)

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <functional>
+#include <string>
 #include "Common/WaitHandle.h"
 
 namespace TestHooks

@@ -16,7 +16,6 @@ import opensf.servicemodel.chaos;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 using namespace Management::FaultAnalysisService;
 using enum FABRIC_CHAOS_EVENT_KIND;
@@ -31,15 +30,15 @@ ExecutingFaultsEvent::ExecutingFaultsEvent()
 
 ExecutingFaultsEvent::ExecutingFaultsEvent(
     DateTime timeStampUtc,
-    vector<wstring> const & faults)
+    std::vector<std::wstring> const & faults)
     : ChaosEventBase(FABRIC_CHAOS_EVENT_KIND_EXECUTING_FAULTS, timeStampUtc)
     , faults_(faults)
 {
 }
 
 ExecutingFaultsEvent::ExecutingFaultsEvent(ExecutingFaultsEvent && other)
-: ChaosEventBase(move(other))
-, faults_(move(other.faults_))
+: ChaosEventBase(std::move(other))
+, faults_(std::move(other.faults_))
 {
 }
 
@@ -47,10 +46,10 @@ ExecutingFaultsEvent & ExecutingFaultsEvent::operator = (ExecutingFaultsEvent &&
 {
     if (this != &other)
     {
-        faults_ = move(other.faults_);
+        faults_ = std::move(other.faults_);
     }
 
-    ChaosEventBase::operator=(move(other));
+    ChaosEventBase::operator=(std::move(other));
 
     return *this;
 }
@@ -66,7 +65,7 @@ ErrorCode ExecutingFaultsEvent::FromPublicApi(
 
     auto const * publicFaultList = publicExecutingFaultsEvent->Faults;
 
-    for (size_t i = 0; i != publicFaultList->Count; ++i)
+    for (std::size_t i = 0; i != publicFaultList->Count; ++i)
     {
         std::wstring fault;
         auto hr = StringUtility::LpcwstrToWstring(

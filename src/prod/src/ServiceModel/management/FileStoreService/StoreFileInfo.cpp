@@ -13,7 +13,6 @@ import opensf.common.strings;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.storage;
 
-using namespace std;
 using namespace Common;
 using namespace Management::FileStoreService;
 
@@ -56,7 +55,7 @@ StoreFileInfo const & StoreFileInfo::operator = (StoreFileInfo && other)
 {
     if (this != &other)
     {
-        this->storeRelativePath_ = move(other.storeRelativePath_);
+        this->storeRelativePath_ = std::move(other.storeRelativePath_);
         this->version_ = other.version_;
         this->size_ = other.size_;
         this->modifiedDate_ = other.modifiedDate_;
@@ -102,7 +101,7 @@ void StoreFileInfo::ToPublicApi(
     publicImageStoreFileInfo.ModifiedDate = heap.AddString(this->modifiedDate_.ToString(true));
 }
 
-wstring StoreFileInfo::ToString() const
+std::wstring StoreFileInfo::ToString() const
 {
     return wformatString("StoreFileInfo={{0}, {1}}", this->storeRelativePath_, this->version_);
 }

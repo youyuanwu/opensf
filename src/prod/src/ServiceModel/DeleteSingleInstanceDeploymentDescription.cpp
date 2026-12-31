@@ -8,11 +8,10 @@ import std;
 import opensf.common.tracing;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
-DeleteSingleInstanceDeploymentDescription::DeleteSingleInstanceDeploymentDescription(wstring const & deploymentName)
+DeleteSingleInstanceDeploymentDescription::DeleteSingleInstanceDeploymentDescription(std::wstring const & deploymentName)
     : deploymentName_(deploymentName)
 {
 }
@@ -28,18 +27,18 @@ DeleteSingleInstanceDeploymentDescription DeleteSingleInstanceDeploymentDescript
     return *this;
 }
 
-string DeleteSingleInstanceDeploymentDescription::AddField(Common::TraceEvent & traceEvent, string const & name)
+std::string DeleteSingleInstanceDeploymentDescription::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    string format = "(deploymentName={0}";
-    size_t index = 0;
+    std::string format = "(deploymentName={0}";
+    std::size_t index = 0;
 
-    traceEvent.AddEventField<wstring>(format, name + ".deploymentName", index);
+    traceEvent.AddEventField<std::wstring>(format, name + ".deploymentName", index);
     return format;
 }
 
 void DeleteSingleInstanceDeploymentDescription::FillEventData(TraceEventContext & context) const
 {
-    context.Write<wstring>(deploymentName_);
+    context.Write<std::wstring>(deploymentName_);
 }
 
 void DeleteSingleInstanceDeploymentDescription::WriteTo(/* [in] */ Common::TextWriter & writer, Common::FormatOptions const &) const

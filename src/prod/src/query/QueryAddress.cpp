@@ -13,22 +13,21 @@ import std;
 import opensf.common.tracing;
 import opensf.query.address;
 
-using namespace std;
 using namespace Query;
 using namespace Common;
 
 Common::GlobalWString QueryAddress::ReservedCharacters = Common::make_global<std::wstring>(L"/[]");
 static const StringLiteral TraceType("QueryAddress");
 
-QueryAddress::QueryAddress(wstring const & queryAddress)
+QueryAddress::QueryAddress(std::wstring const & queryAddress)
     : queryAddress_(queryAddress)
 {
 }
 
-ErrorCode QueryAddress::GetNextSegmentTo(wstring const & segment, /* [out] */ wstring & segmentAddress, /* [out] */ wstring & segmentAddressMetadata)
+ErrorCode QueryAddress::GetNextSegmentTo(std::wstring const & segment, /* [out] */ std::wstring & segmentAddress, /* [out] */ std::wstring & segmentAddressMetadata)
 {
-    vector<wstring> tokens;
-    StringUtility::Split<wstring>(queryAddress_, tokens, L"/");    
+    std::vector<std::wstring> tokens;
+    StringUtility::Split<std::wstring>(queryAddress_, tokens, L"/");
 
     if (tokens.size() == 0 && segment == L"/" && queryAddress_ == L"/")
     {
@@ -50,7 +49,7 @@ ErrorCode QueryAddress::GetNextSegmentTo(wstring const & segment, /* [out] */ ws
         return ErrorCodeValue::InvalidAddress;
     }
 
-    size_t tokenPosition = 0;
+    std::size_t tokenPosition = 0;
     for (auto token : tokens)
     {
         auto error = GetSegmentParts(token, segmentAddress, segmentAddressMetadata);
@@ -86,9 +85,9 @@ ErrorCode QueryAddress::GetSegmentParts(std::wstring const & fullSegment, /* [ou
 {
     // We are validating that there are no more than one "[" and one "]" in a segment.        
     auto metadataStart = fullSegment.find_first_of('[');
-    if (metadataStart == wstring::npos)
+    if (metadataStart == std::wstring::npos)
     {
-        if (fullSegment.find_first_of(']') != wstring::npos)
+        if (fullSegment.find_first_of(']') != std::wstring::npos)
         {
             WriteWarning(
                 TraceType,
@@ -103,7 +102,7 @@ ErrorCode QueryAddress::GetSegmentParts(std::wstring const & fullSegment, /* [ou
     else
     {
         // In the metadata part (i.e. section starting from first '[') make sure that there are no more '[' or ']'
-        if (fullSegment.find_first_of('[', metadataStart + 1) != wstring::npos
+        if (fullSegment.find_first_of('[', metadataStart + 1) != std::wstring::npos
             || fullSegment.find_first_of(L']') != fullSegment.size() - 1)
         {
             WriteWarning(

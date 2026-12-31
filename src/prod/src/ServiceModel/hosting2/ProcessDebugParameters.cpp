@@ -14,7 +14,6 @@ import opensf.common.formatting;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -39,10 +38,10 @@ ProcessDebugParameters::ProcessDebugParameters(
     std::wstring const & workingFolder,
     std::wstring const & debugParametersFile,
     EnvironmentMap const & envVars,
-    vector<wstring> const & containerEntryPoints,
-    vector<wstring> const & containerMountedVolumes,
-    vector<wstring> const & containerEnvironmentBlock,
-    vector<wstring> const & containerLabels)
+    std::vector<std::wstring> const & containerEntryPoints,
+    std::vector<std::wstring> const & containerMountedVolumes,
+    std::vector<std::wstring> const & containerEnvironmentBlock,
+    std::vector<std::wstring> const & containerLabels)
     : exePath_(exePath),
     arguments_(arguments),
     lockFile_(lockFile),
@@ -72,16 +71,16 @@ ProcessDebugParameters::ProcessDebugParameters(ProcessDebugParameters const & ot
 }
 
 ProcessDebugParameters::ProcessDebugParameters(ProcessDebugParameters && other)
-    : exePath_(move(other.exePath_)),
-    arguments_(move(other.arguments_)),
-    lockFile_(move(other.lockFile_)),
-    workingFolder_(move(other.workingFolder_)),
-    debugParametersFile_(move(other.debugParametersFile_)),
-    environmentBlock_(move(other.environmentBlock_)),
-    containerEntryPoints_(move(other.containerEntryPoints_)),
-    containerMountedVolumes_(move(other.containerMountedVolumes_)),
-    containerEnvironmentBlock_(move(other.containerEnvironmentBlock_)),
-    containerLabels_(move(other.containerLabels_))
+    : exePath_(std::move(other.exePath_)),
+    arguments_(std::move(other.arguments_)),
+    lockFile_(std::move(other.lockFile_)),
+    workingFolder_(std::move(other.workingFolder_)),
+    debugParametersFile_(std::move(other.debugParametersFile_)),
+    environmentBlock_(std::move(other.environmentBlock_)),
+    containerEntryPoints_(std::move(other.containerEntryPoints_)),
+    containerMountedVolumes_(std::move(other.containerMountedVolumes_)),
+    containerEnvironmentBlock_(std::move(other.containerEnvironmentBlock_)),
+    containerLabels_(std::move(other.containerLabels_))
 {
 }
 
@@ -107,16 +106,16 @@ ProcessDebugParameters const & ProcessDebugParameters::operator=(ProcessDebugPar
 {
     if(this != &other)
     {
-        this->exePath_ = move(other.exePath_);
-        this->arguments_ = move(other.arguments_);
-        this->lockFile_ = move(other.lockFile_);
-        this->workingFolder_ = move(other.workingFolder_);
-        this->debugParametersFile_ = move(other.debugParametersFile_);
-        this->environmentBlock_ = move(other.environmentBlock_);
-        this->containerEntryPoints_ = move(other.containerEntryPoints_);
-        this->containerEnvironmentBlock_ = move(other.containerEnvironmentBlock_);
-        this->containerMountedVolumes_ = move(other.containerMountedVolumes_);
-        this->containerLabels_ = move(other.containerLabels_);
+        this->exePath_ = std::move(other.exePath_);
+        this->arguments_ = std::move(other.arguments_);
+        this->lockFile_ = std::move(other.lockFile_);
+        this->workingFolder_ = std::move(other.workingFolder_);
+        this->debugParametersFile_ = std::move(other.debugParametersFile_);
+        this->environmentBlock_ = std::move(other.environmentBlock_);
+        this->containerEntryPoints_ = std::move(other.containerEntryPoints_);
+        this->containerEnvironmentBlock_ = std::move(other.containerEnvironmentBlock_);
+        this->containerMountedVolumes_ = std::move(other.containerMountedVolumes_);
+        this->containerLabels_ = std::move(other.containerLabels_);
     }
     return *this;
 }

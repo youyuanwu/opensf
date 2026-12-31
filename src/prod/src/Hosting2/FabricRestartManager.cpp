@@ -16,7 +16,6 @@ import std;
 import opensf.common.tracing;
 import opensf.hosting.config;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -203,7 +202,7 @@ void FabricRestartManager::UnregisterIpcRequestHandler()
 
 void FabricRestartManager::ProcessIpcMessage(/* [in] */ Message & message, /* [in] */ IpcReceiverContextUPtr & context)
 {
-    wstring const & action = message.Action;
+    std::wstring const & action = message.Action;
     WriteNoise(TraceType_FabricRestartManager,
         Root.TraceId,
         "Processing Ipc message with action {0}",
@@ -221,14 +220,14 @@ void FabricRestartManager::ProcessIpcMessage(/* [in] */ Message & message, /* [i
         action == Hosting2::Protocol::Actions::UnregisterFabricActivatorClient)
     {
         this->callbackAddress_ = action == Hosting2::Protocol::Actions::RegisterFabricActivatorClient ? context->From : L"";
-        unique_ptr<RegisterFabricActivatorClientReply> replyBody;
-        replyBody = make_unique<RegisterFabricActivatorClientReply>(ErrorCodeValue::Success);
-        MessageUPtr reply = make_unique<Message>(*replyBody);
+        std::unique_ptr<RegisterFabricActivatorClientReply> replyBody;
+        replyBody = std::make_unique<RegisterFabricActivatorClientReply>(ErrorCodeValue::Success);
+        MessageUPtr reply = std::make_unique<Message>(*replyBody);
         WriteNoise(TraceType_FabricRestartManager,
             Root.TraceId,
             "Sending RegisterFabricActivatorClient: Error ={0}",
             ErrorCodeValue::Success);
-        context->Reply(move(reply));
+        context->Reply(std::move(reply));
     }
     else
     {
@@ -261,8 +260,8 @@ void FabricRestartManager::ProcessNodeEnabledNotification(/* [in] */ Transport::
     this->nodeEnabled_.Set();
 
     //Just return message to ack reception
-    MessageUPtr response = make_unique<Message>(enableNotification);
-    context->Reply(move(response));
+    MessageUPtr response = std::make_unique<Message>(enableNotification);
+    context->Reply(std::move(response));
 }
 
 void FabricRestartManager::ProcessNodeDisabledNotification(/* [in] */ Transport::Message & message, /* [in] */ Transport::IpcReceiverContextUPtr & context)
@@ -286,8 +285,8 @@ void FabricRestartManager::ProcessNodeDisabledNotification(/* [in] */ Transport:
     this->nodeDisabled_.Set();
 
     //Just return message to ack reception
-    MessageUPtr response = make_unique<Message>(disableNotification);
-    context->Reply(move(response));
+    MessageUPtr response = std::make_unique<Message>(disableNotification);
+    context->Reply(std::move(response));
 }
 
 ErrorCode FabricRestartManager::OnEndOpen(AsyncOperationSPtr const & asyncOperation)
@@ -442,14 +441,14 @@ void FabricRestartManager::Run()
 void FabricRestartManager::SendNodeEnableRequest()
 {
     EnableNodeRequest enableNodeRequest(L"Restart");
-    MessageUPtr request = make_unique<Message>(enableNodeRequest);
+    MessageUPtr request = std::make_unique<Message>(enableNodeRequest);
     request->Headers.Add(Transport::ActorHeader(Actor::RestartManagerClient));
     request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::EnableNodeRequest));
 
     WriteNoise(TraceType_FabricRestartManager, Root.TraceId, "DisableNodeRequest: Message={0}, Body={1}", *request, enableNodeRequest);
 
     auto operation = this->fabricHost_.IpcServerObj.BeginRequest(
-        move(request),
+        std::move(request),
         this->callbackAddress_,
         HostingConfig::GetConfig().RequestTimeout,
         [this](AsyncOperationSPtr const & operation)
@@ -464,14 +463,14 @@ void FabricRestartManager::SendNodeEnableRequest()
 void FabricRestartManager::SendNodeDisableRequest()
 {
     DisableNodeRequest disableNodeRequest(L"Restart");
-    MessageUPtr request = make_unique<Message>(disableNodeRequest);
+    MessageUPtr request = std::make_unique<Message>(disableNodeRequest);
     request->Headers.Add(Transport::ActorHeader(Actor::RestartManagerClient));
     request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::DisableNodeRequest));
 
     WriteNoise(TraceType_FabricRestartManager, Root.TraceId, "DisableNodeRequest: Message={0}, Body={1}", *request, disableNodeRequest);
 
     auto operation = this->fabricHost_.IpcServerObj.BeginRequest(
-        move(request),
+        std::move(request),
         this->callbackAddress_,
         HostingConfig::GetConfig().RequestTimeout,
         [this](AsyncOperationSPtr const & operation)

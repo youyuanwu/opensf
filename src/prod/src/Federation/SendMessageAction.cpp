@@ -10,20 +10,19 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Federation;
 
 SendMessageAction::SendMessageAction(MessageUPtr && message, PartnerNodeSPtr const & target)
-    :   message_(move(message)),
+    :   message_(std::move(message)),
         target_(target),
         targetId_(target->Id)
 {
 }
 
 SendMessageAction::SendMessageAction(MessageUPtr && message, NodeId targetId)
-    :   message_(move(message)),
+    :   message_(std::move(message)),
         target_(),
         targetId_(targetId)
 {
@@ -33,11 +32,11 @@ void SendMessageAction::Execute(SiteNode & siteNode)
 {
     if (target_)
     {
-        siteNode.Send(move(message_), target_);
+        siteNode.Send(std::move(message_), target_);
     }
     else
     {
-        siteNode.Route(move(message_), targetId_, 0, false);
+        siteNode.Route(std::move(message_), targetId_, 0, false);
     }
 }
 

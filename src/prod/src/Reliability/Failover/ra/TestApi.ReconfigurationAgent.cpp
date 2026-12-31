@@ -16,7 +16,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;
@@ -73,14 +72,14 @@ Upgrade::UpgradeStateName::Enum ReconfigurationAgentTestHelper::GetUpgradeStateN
     return ra_.UpgradeMessageProcessorObj.Test_GetUpgradeState(identifier);
 }
 
-vector<FailoverUnitSnapshot> ReconfigurationAgentTestHelper::SnapshotLfum()
+std::vector<FailoverUnitSnapshot> ReconfigurationAgentTestHelper::SnapshotLfum()
 {
     if (!ra_.IsOpen)
     {
-        return vector<FailoverUnitSnapshot>();
+        return std::vector<FailoverUnitSnapshot>();
     }
 
-    vector<FailoverUnitSnapshot> rv;
+    std::vector<FailoverUnitSnapshot> rv;
 
     auto ftIds = ra_.LocalFailoverUnitMapObj.GetAllFailoverUnitEntries(false);
     ExecuteUnderReadLockOverMap<FailoverUnit>(
@@ -92,7 +91,7 @@ vector<FailoverUnitSnapshot> ReconfigurationAgentTestHelper::SnapshotLfum()
                 return;
             }
 
-            auto copy = make_shared<FailoverUnit>(*lockedFT);
+            auto copy = std::make_shared<FailoverUnit>(*lockedFT);
             rv.push_back(FailoverUnitSnapshot(copy));
         });
     return rv;
@@ -107,7 +106,7 @@ FailoverUnitSnapshotUPtr ReconfigurationAgentTestHelper::FindFTByPartitionId(Fai
 {
     auto lfum = SnapshotLfum();
 
-    auto ft = find_if(lfum.begin(), lfum.end(), [fuid](FailoverUnitSnapshot const & inner)
+    auto ft = std::find_if(lfum.begin(), lfum.end(), [fuid](FailoverUnitSnapshot const & inner)
     {
         return inner.FailoverUnitDescription.FailoverUnitId == fuid;
     });
@@ -117,7 +116,7 @@ FailoverUnitSnapshotUPtr ReconfigurationAgentTestHelper::FindFTByPartitionId(Fai
         return FailoverUnitSnapshotUPtr();
     }
 
-    return make_unique<FailoverUnitSnapshot>(*ft);
+    return std::make_unique<FailoverUnitSnapshot>(*ft);
 }
 
 void ReconfigurationAgentTestHelper::GetNodeActivationStatus(bool isFmm, bool & isActivatedOut, std::int64_t & currentSequenceNumberOut)
@@ -221,7 +220,7 @@ ReplicaSnapshotUPtr FailoverUnitSnapshot::GetLocalReplica() const
 {
     if (ft_->IsOpen)
     {
-        return make_unique<ReplicaSnapshot>(ft_->LocalReplica);
+        return std::make_unique<ReplicaSnapshot>(ft_->LocalReplica);
     }
 
     return ReplicaSnapshotUPtr();
@@ -230,20 +229,20 @@ ReplicaSnapshotUPtr FailoverUnitSnapshot::GetLocalReplica() const
 ReplicaSnapshotUPtr FailoverUnitSnapshot::GetReplicaOnNode(Federation::NodeId const & nodeId) const
 {
     auto replicas = GetReplicas();
-    auto iter = find_if(replicas.begin(), replicas.end(), [nodeId] (ReplicaSnapshot const & inner)
+    auto iter = std::find_if(replicas.begin(), replicas.end(), [nodeId] (ReplicaSnapshot const & inner)
     {
         return inner.FederationNodeId == nodeId;
     });
 
     if (iter != replicas.end())
     {
-        return make_unique<ReplicaSnapshot>(*iter);
+        return std::make_unique<ReplicaSnapshot>(*iter);
     }
 
     return ReplicaSnapshotUPtr();
 }
 
-vector<ReplicaSnapshot> FailoverUnitSnapshot::GetReplicas() const
+std::vector<ReplicaSnapshot> FailoverUnitSnapshot::GetReplicas() const
 {
     auto replicas = ft_->Replicas;
     return ConstructSnapshotObjectList<Replica, ReplicaSnapshot>(replicas);
@@ -255,7 +254,7 @@ void FailoverUnitSnapshot::WriteTo(TextWriter& writer, FormatOptions const & opt
 }
 
 ReplicaSnapshot::ReplicaSnapshot(Replica & replica)
-: replica_(make_shared<Replica>(replica))
+: replica_(std::make_shared<Replica>(replica))
 {
 }
 

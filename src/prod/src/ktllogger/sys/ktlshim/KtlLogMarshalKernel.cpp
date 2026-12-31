@@ -8,6 +8,8 @@
 
 #include "KtlLogShimKernel.h"
 
+import std;
+
 #ifdef KDRIVER
 #include "../driver/public.h"
 #endif

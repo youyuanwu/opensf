@@ -31,6 +31,8 @@ Revision History:
 #include <unistd.h>
 #include <sys/eventfd.h>
 
+import std;
+
 ktl::StatusCode KAWIpcEventWaiter::CreateEventWaiter(
     /* [in][optional] */ wchar_t* Name,
     /* [out] */ EVENTHANDLEFD& EventHandleFd

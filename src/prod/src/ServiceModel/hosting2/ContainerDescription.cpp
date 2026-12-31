@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 #include "ServiceModel/PublicApiHelper.h"
@@ -15,7 +14,6 @@ import opensf.fabrictypes.internal;
 import opensf.servicemodel.hosting;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -71,27 +69,27 @@ ContainerDescription::ContainerDescription(
     std::wstring const & nodeWorkFolder,
     std::map<std::wstring, std::wstring> const & portBindings,
     LogConfigDescription const & logConfig,
-    vector<ContainerVolumeDescription> const & volumes,
-    vector<ContainerLabelDescription> const & labels,
-    vector<wstring> const & dnsServers,
+    std::vector<ContainerVolumeDescription> const & volumes,
+    std::vector<ContainerLabelDescription> const & labels,
+    std::vector<std::wstring> const & dnsServers,
     RepositoryCredentialsDescription const & repositoryCredentials,
     ContainerHealthConfigDescription const & healthConfig,
     ContainerNetworkConfigDescription const & networkConfig,
-    vector<wstring> const & securityOptions,
+    std::vector<std::wstring> const & securityOptions,
 #if defined(PLATFORM_UNIX)
     ContainerPodDescription const & podDesc,
 #endif
     bool removeServiceFabricRuntimeAccess,
-    wstring const & groupContainerName,
+    std::wstring const & groupContainerName,
     bool useDefaultRepositoryCredentials,
     bool useTokenAuthenticationCredentials,
     bool autoRemove,
     bool runInteractive,
     bool isContainerRoot,
-    wstring const & codePackageName,
-    wstring const & servicePackageActivationId,
-    wstring const & partitionId,
-    map<wstring, wstring> const& bindMounts)
+    std::wstring const & codePackageName,
+    std::wstring const & servicePackageActivationId,
+    std::wstring const & partitionId,
+    std::map<std::wstring, std::wstring> const& bindMounts)
     : applicationName_(applicationName),
     serviceName_(serviceName),
     applicationId_(applicationId),

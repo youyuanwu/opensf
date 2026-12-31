@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
 #include <vector>
 
 namespace Reliability
@@ -25,7 +26,7 @@ namespace Reliability
 
         public:
             // initialize an empty or complete node set
-            DynamicBitSet(size_t Count = 0);
+            DynamicBitSet(std::size_t Count = 0);
 
             DynamicBitSet(DynamicBitSet const& other);
 
@@ -35,18 +36,18 @@ namespace Reliability
 
             DynamicBitSet & operator = (DynamicBitSet && other);
 
-            __declspec (property(get=get_Count)) size_t Count;
-            size_t get_Count() const { return elementCount_; }
+            __declspec (property(get=get_Count)) std::size_t Count;
+            std::size_t get_Count() const { return elementCount_; }
 
             __declspec (property(get=get_IsEmpty)) bool IsEmpty;
             bool get_IsEmpty() const { return Count == 0; }
 
             // Adds a new element to the set.
-            void Add(size_t element);
+            void Add(std::size_t element);
 
-            void Delete(size_t element);
+            void Delete(std::size_t element);
 
-            bool Check(size_t element) const
+            bool Check(std::size_t element) const
             {
                 if (static_cast<std::int64_t>(element) > maxElement_)
                 {
@@ -60,25 +61,25 @@ namespace Reliability
             // Clear all elements from the set
             void Clear();
 
-            void ForEach(std::function<void(size_t)> processor) const;
+            void ForEach(std::function<void(std::size_t)> processor) const;
 
             void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         private:
             typedef std::uint32_t BitmapElementType;
             const static int BitmapElementSize = sizeof(BitmapElementType) * 8;
 
-            void InternalAdd(size_t element)
+            void InternalAdd(std::size_t element)
             {
                 // Does not check if container has enough space!
                 ++elementCount_;
                 bitmapPtr_[element / BitmapElementSize] |= 1u << (element % BitmapElementSize);
             }
 
-            void Grow(size_t count);
+            void Grow(std::size_t count);
 
             void InnerClear();
 
-            void InternalDelete(size_t element)
+            void InternalDelete(std::size_t element)
             {
                 // Does not check if container has correct size!
                 --elementCount_;
@@ -87,7 +88,7 @@ namespace Reliability
 
             int GetOneCount(BitmapElementType x) const;
 
-            size_t elementCount_;
+            std::size_t elementCount_;
 
             std::int64_t maxElement_;
             int bitmapLength_;

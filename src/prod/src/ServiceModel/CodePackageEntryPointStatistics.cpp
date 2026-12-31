@@ -12,7 +12,6 @@ import opensf.common.formatting;
 import opensf.fabrictypes;
 import opensf.servicemodel.queryresults;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -54,7 +53,7 @@ void CodePackageEntryPointStatistics::WriteTo(Common::TextWriter& w, Common::For
     w.Write(ToString());
 }
 
-wstring CodePackageEntryPointStatistics::ToString() const
+std::wstring CodePackageEntryPointStatistics::ToString() const
 {
     return wformatString(
         "LastExitCode = {0}, LastActivationTime = {1}, LastExitTime = {2}, LastSuccessfulActivationTime = {3}, LastSuccessfulExitTime = {4}, ActivationCount = {5}, ActivationFailureCount = {6}, ContinuousActivationFailureCount = {7}, {8}",

@@ -15,17 +15,16 @@ import opensf.common.tracing;
 using namespace Api;
 using namespace Common;
 using namespace Communication::TcpServiceCommunication;
-using namespace std;
 
 static const StringLiteral TraceType("ServiceCommunicationListener");
 
 void ServiceCommunicationListener::CreateAndSetDispatcher(
     IServiceCommunicationMessageHandlerPtr const & messageHandler,
     IServiceConnectionHandlerPtr const & connectionHandler,
-    wstring const & servicePath)
+    std::wstring const & servicePath)
 {
     auto const & settings = transport_->GetSettings();
-    dispatcher_ = make_shared<ServiceMethodCallDispatcher>(
+    dispatcher_ = std::make_shared<ServiceMethodCallDispatcher>(
         *this, *this, servicePath, messageHandler, connectionHandler,
         settings.MaxConcurrentCalls, settings.MaxQueueSize, settings.OperationTimeout);
 }
@@ -47,7 +46,7 @@ public:
 
     virtual ~OpenAsyncOperation() {}
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ wstring & reply)
+    static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ std::wstring & reply)
     {
         auto casted = AsyncOperation::End<OpenAsyncOperation>(operation);
         if (casted->Error.IsSuccess())
@@ -169,7 +168,7 @@ AsyncOperationSPtr ServiceCommunicationListener::BeginOpen(
 
 ErrorCode ServiceCommunicationListener::EndOpen(
     AsyncOperationSPtr const & asyncOperation,
-    /* [out] */ wstring & serviceAddress)
+    /* [out] */ std::wstring & serviceAddress)
 {
     return OpenAsyncOperation::End(asyncOperation, serviceAddress);
 }

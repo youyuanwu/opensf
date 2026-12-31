@@ -18,7 +18,6 @@ import std;
 import opensf.common.tracing;
 import opensf.os.process;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -180,7 +179,7 @@ ApplicationHostProxySPtr Hosting2::CreateInProcessHostProxy(
     ApplicationHostIsolationContext const & isolationContext,
     CodePackageInstanceSPtr const & codePackageInstance)
 {
-    return make_shared<InProcessApplicationHostProxy>(
+    return std::make_shared<InProcessApplicationHostProxy>(
         hostingHolder,
         hostId,
         isolationContext,
@@ -236,14 +235,14 @@ protected:
 
     void OpenGuestServiceTypeHost(AsyncOperationSPtr const & thisSPtr)
     {
-        vector<EndpointDescription> endpointDescriptions;
+        std::vector<EndpointDescription> endpointDescriptions;
 
         for (auto const & endpointResource : owner_.codePackageInstance_->EnvContext->Endpoints)
         {
             endpointDescriptions.push_back(endpointResource->EndpointDescriptionObj);
         }
 
-        vector<wstring> depdendentCodePackages;
+        std::vector<std::wstring> depdendentCodePackages;
         if (owner_.Context.IsCodePackageActivatorHost)
         {
             for (auto const & dcpDesc : owner_.PackageDescription.DigestedCodePackages)
@@ -256,8 +255,8 @@ protected:
             owner_.Context,
             owner_.TypesToHost,
             owner_.codePackageInstance_->Context,
-            move(depdendentCodePackages),
-            move(endpointDescriptions),
+            std::move(depdendentCodePackages),
+            std::move(endpointDescriptions),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation) 
             { 
@@ -538,8 +537,8 @@ ErrorCode InProcessApplicationHostProxy::EndUpdateCodePackageContext(
 }
 
 AsyncOperationSPtr InProcessApplicationHostProxy::BeginGetContainerInfo(
-    wstring const &,
-    wstring const &,
+    std::wstring const &,
+    std::wstring const &,
     TimeSpan const,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -552,7 +551,7 @@ AsyncOperationSPtr InProcessApplicationHostProxy::BeginGetContainerInfo(
 
 ErrorCode InProcessApplicationHostProxy::EndGetContainerInfo(
     AsyncOperationSPtr const & operation,
-    /* [out] */ wstring & containerInfo)
+    /* [out] */ std::wstring & containerInfo)
 {
     containerInfo = L"Operation not Supported";
     return CompletedAsyncOperation::End(operation);
@@ -577,7 +576,7 @@ void InProcessApplicationHostProxy::OnCodePackageTerminated(
 
 InProcessApplicationHostProxy::InProcessApplicationHostProxy(
     HostingSubsystemHolder const & hostingHolder,
-    wstring const & hostId,
+    std::wstring const & hostId,
     ApplicationHostIsolationContext const & isolationContext,
     CodePackageInstanceSPtr const & codePackageInstance)
     : ApplicationHostProxy(
@@ -599,7 +598,7 @@ InProcessApplicationHostProxy::InProcessApplicationHostProxy(
     , shouldNotify_(true)
     , terminatedExternally_(false)
     , isCodePackageActive_(false)
-    , codePackageRuntimeInformation_(move(make_shared<CodePackageRuntimeInformation>(L"", opensf::os::process_id())))
+    , codePackageRuntimeInformation_(std::move(std::make_shared<CodePackageRuntimeInformation>(L"", opensf::os::process_id())))
 {
     ASSERT_IFNOT(
         codePackageInstance_->CodePackageObj.IsImplicitTypeHost == true,

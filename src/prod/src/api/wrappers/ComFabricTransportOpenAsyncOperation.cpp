@@ -58,7 +58,6 @@ namespace Api
     };
 }
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 
@@ -133,7 +132,7 @@ HRESULT Api::BeginTransportOpen(
     auto operation = make_com<ComFabricTransportOpenAsyncOperation>(client);
     auto hr = operation->Initialize(timeout, callback, root);
     if (FAILED(hr)) { return hr; }
-    return ComAsyncOperationContext::StartAndDetach(move(operation), context);
+    return ComAsyncOperationContext::StartAndDetach(std::move(operation), context);
 }
 
 HRESULT Api::EndTransportOpen(IFabricAsyncOperationContext * context)

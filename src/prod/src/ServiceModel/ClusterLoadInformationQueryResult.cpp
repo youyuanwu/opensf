@@ -14,7 +14,6 @@ import opensf.common.json;
 import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -28,7 +27,7 @@ ClusterLoadInformationQueryResult::ClusterLoadInformationQueryResult(
             std::vector<LoadMetricInformation> && loadMetricInformation):
     lastBalancingStartTimeUtc_(lastBalancingStartTimeUtc),
     lastBalancingEndTimeUtc_(lastBalancingEndTimeUtc),
-    loadMetricInformation_(move(loadMetricInformation))
+    loadMetricInformation_(std::move(loadMetricInformation))
 {
 }
     
@@ -40,9 +39,9 @@ ClusterLoadInformationQueryResult::ClusterLoadInformationQueryResult(ClusterLoad
 }
 
 ClusterLoadInformationQueryResult::ClusterLoadInformationQueryResult(ClusterLoadInformationQueryResult && other) :
-    lastBalancingStartTimeUtc_(move(other.lastBalancingStartTimeUtc_)),
-    lastBalancingEndTimeUtc_(move(other.lastBalancingEndTimeUtc_)),
-    loadMetricInformation_(move(other.loadMetricInformation_))
+    lastBalancingStartTimeUtc_(std::move(other.lastBalancingStartTimeUtc_)),
+    lastBalancingEndTimeUtc_(std::move(other.lastBalancingEndTimeUtc_)),
+    loadMetricInformation_(std::move(other.loadMetricInformation_))
 {
 }
 
@@ -62,9 +61,9 @@ ClusterLoadInformationQueryResult const & ClusterLoadInformationQueryResult::ope
 {
     if (this != &other)
     {
-        lastBalancingStartTimeUtc_ = move(other.lastBalancingStartTimeUtc_);
-        lastBalancingEndTimeUtc_ = move(other.lastBalancingEndTimeUtc_);
-        loadMetricInformation_ = move(other.loadMetricInformation_);
+        lastBalancingStartTimeUtc_ = std::move(other.lastBalancingStartTimeUtc_);
+        lastBalancingEndTimeUtc_ = std::move(other.lastBalancingEndTimeUtc_);
+        loadMetricInformation_ = std::move(other.loadMetricInformation_);
     }
 
     return *this;
@@ -108,11 +107,11 @@ void ClusterLoadInformationQueryResult::WriteTo(Common::TextWriter& w, Common::F
 
 std::wstring ClusterLoadInformationQueryResult::ToString() const
 {    
-    wstring objectString;
+    std::wstring objectString;
     auto error = opensf::serialize_json(const_cast<ClusterLoadInformationQueryResult&>(*this), objectString);
     if (!error.IsSuccess())
     {
-        return wstring();
+        return std::wstring();
     }
 
     return objectString;

@@ -15,7 +15,6 @@ import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::FaultAnalysisService;
 using enum FABRIC_NODE_TRANSITION_TYPE;
@@ -43,9 +42,9 @@ StartNodeTransitionDescription::StartNodeTransitionDescription(StartNodeTransiti
 StartNodeTransitionDescription::StartNodeTransitionDescription(StartNodeTransitionDescription && other)
 : nodeTransitionType_(other.nodeTransitionType_)
 , operationId_(other.operationId_) 
-, nodeName_(move(other.nodeName_))
-, instanceId_(move(other.instanceId_))
-, stopDurationInSeconds_(move(other.stopDurationInSeconds_))
+, nodeName_(std::move(other.nodeName_))
+, instanceId_(std::move(other.instanceId_))
+, stopDurationInSeconds_(std::move(other.stopDurationInSeconds_))
 {
 }
 
@@ -53,11 +52,11 @@ StartNodeTransitionDescription & StartNodeTransitionDescription::operator = (Sta
 {
     if (this != &other)
     {
-        this->operationId_ = move(other.operationId_);
-        this->nodeTransitionType_ = move(other.nodeTransitionType_);
-        this->nodeName_ = move(other.nodeName_);
-        this->instanceId_ = move(other.instanceId_);
-        this->stopDurationInSeconds_ = move(other.stopDurationInSeconds_);
+        this->operationId_ = std::move(other.operationId_);
+        this->nodeTransitionType_ = std::move(other.nodeTransitionType_);
+        this->nodeName_ = std::move(other.nodeName_);
+        this->instanceId_ = std::move(other.instanceId_);
+        this->stopDurationInSeconds_ = std::move(other.stopDurationInSeconds_);
     }
 
     return *this;

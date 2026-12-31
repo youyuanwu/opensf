@@ -11,11 +11,11 @@
 #include "Common/IoBuffers.h"
 #include "Common/X509Identity.h"
 
+import std;
 import opensf.common.strings;
 import opensf.common.formatting;
 
 using namespace Common;
-using namespace std;
 
 #ifdef PLATFORM_UNIX
 
@@ -71,7 +71,7 @@ X509PubKey::X509PubKey(PCCertContext certContext)
 {
     auto & keyInfo = certContext->pCertInfo->SubjectPublicKeyInfo;
 
-    algObjId_ = string(keyInfo.Algorithm.pszObjId);
+    algObjId_ = std::string(keyInfo.Algorithm.pszObjId);
 
     paramBlob_.resize(keyInfo.Algorithm.Parameters.cbData);
     KMemCpySafe(

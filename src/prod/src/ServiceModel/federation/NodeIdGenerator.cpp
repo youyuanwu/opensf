@@ -20,13 +20,12 @@ import opensf.common.error;
 import opensf.common.formatting;
 import opensf.servicemodel.federation;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 
-GlobalWString NodeIdGenerator::NodeIdNamePrefix = make_global<wstring>(L"nodeid:");
-GlobalWString NodeIdGenerator::PrefixPearson = make_global<wstring>(L"UTzJ");
-GlobalWString NodeIdGenerator::SuffixPearson = make_global<wstring>(L"X3if");
+GlobalWString NodeIdGenerator::NodeIdNamePrefix = make_global<std::wstring>(L"nodeid:");
+GlobalWString NodeIdGenerator::PrefixPearson = make_global<std::wstring>(L"UTzJ");
+GlobalWString NodeIdGenerator::SuffixPearson = make_global<std::wstring>(L"X3if");
 
 static const std::uint8_t T[256] =
 {
@@ -48,30 +47,30 @@ static const std::uint8_t T[256] =
      51,  65,  28, 144, 254, 221,  93, 189, 194, 139, 112,  43,  71, 109, 184, 209
 };
 
-wstring NodeIdGenerator::GenerateNodeName(NodeId nodeId)
+std::wstring NodeIdGenerator::GenerateNodeName(NodeId nodeId)
 {
     return *NodeIdNamePrefix + nodeId.ToString();
 }
 
-ErrorCode NodeIdGenerator::GenerateFromString(wstring const & input, NodeId & nodeId)
+ErrorCode NodeIdGenerator::GenerateFromString(std::wstring const & input, NodeId & nodeId)
 {
-    wstring rolesForWhichToUseV1Generator = ServiceModel::ServiceModelConfig::GetConfig().NodeNamePrefixesForV1Generator;
+    std::wstring rolesForWhichToUseV1Generator = ServiceModel::ServiceModelConfig::GetConfig().NodeNamePrefixesForV1Generator;
     bool useV2NodeIdGenerator = ServiceModel::ServiceModelConfig::GetConfig().UseV2NodeIdGenerator;
-    const wstring nodeIdGeneratorVersion = ServiceModel::ServiceModelConfig::GetConfig().NodeIdGeneratorVersion;
+    const std::wstring nodeIdGeneratorVersion = ServiceModel::ServiceModelConfig::GetConfig().NodeIdGeneratorVersion;
     return NodeIdGenerator::GenerateFromString(input, nodeId, rolesForWhichToUseV1Generator, useV2NodeIdGenerator, nodeIdGeneratorVersion);
 }
 
-ErrorCode NodeIdGenerator::GenerateFromString(wstring const & input, NodeId & nodeId, wstring const & rolesForWhichToUseV1generator, bool useV2NodeIdGenerator, wstring const & nodeIdGeneratorVersion)
+ErrorCode NodeIdGenerator::GenerateFromString(std::wstring const & input, NodeId & nodeId, std::wstring const & rolesForWhichToUseV1generator, bool useV2NodeIdGenerator, std::wstring const & nodeIdGeneratorVersion)
 {
-    if (StringUtility::StartsWith<wstring>(input, *NodeIdNamePrefix))
+    if (StringUtility::StartsWith<std::wstring>(input, *NodeIdNamePrefix))
     {
-        wstring nodeIdString = input.substr(NodeIdNamePrefix->size());
+        std::wstring nodeIdString = input.substr(NodeIdNamePrefix->size());
         bool parseResult = NodeId::TryParse(nodeIdString, nodeId);
         return (parseResult ? ErrorCode::Success() : ErrorCodeValue::InvalidArgument);
     }
 
     if (!nodeIdGeneratorVersion.empty()
-        && find(ServiceModel::Constants::ValidNodeIdGeneratorVersionList->begin(), ServiceModel::Constants::ValidNodeIdGeneratorVersionList->end(), nodeIdGeneratorVersion) == ServiceModel::Constants::ValidNodeIdGeneratorVersionList->end())
+        && std::find(ServiceModel::Constants::ValidNodeIdGeneratorVersionList->begin(), ServiceModel::Constants::ValidNodeIdGeneratorVersionList->end(), nodeIdGeneratorVersion) == ServiceModel::Constants::ValidNodeIdGeneratorVersionList->end())
     {
         return ErrorCodeValue::InvalidArgument;
     }
@@ -84,7 +83,7 @@ ErrorCode NodeIdGenerator::GenerateFromString(wstring const & input, NodeId & no
 
     bool useV4NodeIdGenerator = !nodeIdGeneratorVersion.empty() && StringUtility::AreEqualCaseInsensitive(nodeIdGeneratorVersion, L"V4");
 
-    size_t index = string::npos;
+    std::size_t index = std::string::npos;
     if (useV4NodeIdGenerator)
     {
         wchar_t delims[] = { L'.', L'_' };
@@ -95,7 +94,7 @@ ErrorCode NodeIdGenerator::GenerateFromString(wstring const & input, NodeId & no
         index = input.find_last_of(L".");
     }
 
-    if (index != string::npos)
+    if (index != std::string::npos)
     {
         if (useV4NodeIdGenerator)
         {
@@ -113,7 +112,7 @@ ErrorCode NodeIdGenerator::GenerateFromString(wstring const & input, NodeId & no
         auto instance = StringUtility::Utf16ToUtf8(input.substr(index + 1));
         auto first = instance.find_first_not_of(" \t\n\r\f\v");
         int instanceIndex = 0;
-        if (first != string::npos)
+        if (first != std::string::npos)
         {
             if (instance[first] == '+' && instance[first + 1] != '-') ++first;
             std::from_chars(instance.data() + first, instance.data() + instance.size(), instanceIndex);
@@ -139,7 +138,7 @@ ErrorCode NodeIdGenerator::GenerateFromString(wstring const & input, NodeId & no
             }
 
             // Map mask to 64 bit.
-            std::uint64_t empty32bitMask = numeric_limits<std::uint64_t>::max() >> 16;
+            std::uint64_t empty32bitMask = std::numeric_limits<std::uint64_t>::max() >> 16;
             std::uint64_t mask = static_cast<std::uint64_t>(mask8Bit);
             mask = mask << 48;
             std::uint64_t maskPrefix = static_cast<std::uint64_t>(prefixHash[0]);
@@ -151,7 +150,7 @@ ErrorCode NodeIdGenerator::GenerateFromString(wstring const & input, NodeId & no
         else
         {
             // Map mask to 64 bit.
-            std::uint64_t empty32bitMask = numeric_limits<std::uint64_t>::max() >> 8;
+            std::uint64_t empty32bitMask = std::numeric_limits<std::uint64_t>::max() >> 8;
             std::uint64_t mask = static_cast<std::uint64_t>(mask8Bit);
             mask = mask << 56;
 
@@ -165,7 +164,7 @@ ErrorCode NodeIdGenerator::GenerateFromString(wstring const & input, NodeId & no
     return ErrorCodeValue::Success;
 }
 
-bool NodeIdGenerator::UseV1NodeIdGenerator(wstring const & roleName, wstring const & rolesForWhichToUseV1Generator)
+bool NodeIdGenerator::UseV1NodeIdGenerator(std::wstring const & roleName, std::wstring const & rolesForWhichToUseV1Generator)
 {
     if (rolesForWhichToUseV1Generator.empty())
     {
@@ -173,8 +172,8 @@ bool NodeIdGenerator::UseV1NodeIdGenerator(wstring const & roleName, wstring con
     }
 
     StringCollection NodeNamePrefixesForV1Generator;
-    StringUtility::Split<wstring>(rolesForWhichToUseV1Generator, NodeNamePrefixesForV1Generator, L",");
-    for (wstring role : NodeNamePrefixesForV1Generator)
+    StringUtility::Split<std::wstring>(rolesForWhichToUseV1Generator, NodeNamePrefixesForV1Generator, L",");
+    for (std::wstring role : NodeNamePrefixesForV1Generator)
     {
         if (role == roleName)
         {
@@ -184,13 +183,13 @@ bool NodeIdGenerator::UseV1NodeIdGenerator(wstring const & roleName, wstring con
     return false;
 }
 
-ErrorCode NodeIdGenerator::GenerateHash(wstring const & input, std::uint8_t * hash, std::uint32_t dwHashLen, wstring const & nodeIdGeneratorVersion)
+ErrorCode NodeIdGenerator::GenerateHash(std::wstring const & input, std::uint8_t * hash, std::uint32_t dwHashLen, std::wstring const & nodeIdGeneratorVersion)
 {
     if (nodeIdGeneratorVersion.empty())
     {
         return GenerateMD5Hash(input, hash, dwHashLen);
     }
-    else if (find(ServiceModel::Constants::ValidNodeIdGeneratorVersionList->begin(), ServiceModel::Constants::ValidNodeIdGeneratorVersionList->end(), nodeIdGeneratorVersion) != ServiceModel::Constants::ValidNodeIdGeneratorVersionList->end())
+    else if (std::find(ServiceModel::Constants::ValidNodeIdGeneratorVersionList->begin(), ServiceModel::Constants::ValidNodeIdGeneratorVersionList->end(), nodeIdGeneratorVersion) != ServiceModel::Constants::ValidNodeIdGeneratorVersionList->end())
     {
         return GeneratePearsonHash(input, hash, dwHashLen);
     }
@@ -200,7 +199,7 @@ ErrorCode NodeIdGenerator::GenerateHash(wstring const & input, std::uint8_t * ha
 
 // TODO: Another hash generator has been added based on Pearson algorithm; this one, at some point,
 // needs to be deprecated; because, it uses MD5
-ErrorCode NodeIdGenerator::GenerateMD5Hash(wstring const & input, std::uint8_t * hash, Common::Win32ULong dwHashLen)
+ErrorCode NodeIdGenerator::GenerateMD5Hash(std::wstring const & input, std::uint8_t * hash, Common::Win32ULong dwHashLen)
 {
 #if !defined(PLATFORM_UNIX)
     HCRYPTPROV hCryptProv = NULL;
@@ -245,7 +244,7 @@ ErrorCode NodeIdGenerator::GenerateMD5Hash(wstring const & input, std::uint8_t *
 #endif 
 }
 
-ErrorCode NodeIdGenerator::GeneratePearsonHash(wstring const & input, std::uint8_t * hash, std::uint32_t dWHashLen)
+ErrorCode NodeIdGenerator::GeneratePearsonHash(std::wstring const & input, std::uint8_t * hash, std::uint32_t dWHashLen)
 {
     // Currently only 128-bit hash is supported
     if (dWHashLen != 16)
@@ -253,8 +252,8 @@ ErrorCode NodeIdGenerator::GeneratePearsonHash(wstring const & input, std::uint8
         return ErrorCodeValue::InvalidArgument;
     }
 
-    const wstring paddedInput = *PrefixPearson + input + *SuffixPearson;
-    const size_t nBytes = paddedInput.size() * sizeof(wchar_t);
+    const std::wstring paddedInput = *PrefixPearson + input + *SuffixPearson;
+    const std::size_t nBytes = paddedInput.size() * sizeof(wchar_t);
     const auto HEAD = reinterpret_cast<std::uint8_t const *>(paddedInput.c_str());
 
     int i, j;
@@ -279,12 +278,12 @@ ErrorCode NodeIdGenerator::GeneratePearsonHash(wstring const & input, std::uint8
 
 // P = 73, M = 2^24, P_inv mod M = 14938617
 // nodeId already contains hash of the entire node name
-ErrorCode NodeIdGenerator::GenerateV4NodeId(wstring const & input, NodeId & nodeId, size_t index)
+ErrorCode NodeIdGenerator::GenerateV4NodeId(std::wstring const & input, NodeId & nodeId, std::size_t index)
 {
     ErrorCode errorCode = ErrorCodeValue::Success;
 
-    wstring roleName = input.substr(0, index);
-    wstring instance_s = input.substr(index + 1);
+    std::wstring roleName = input.substr(0, index);
+    std::wstring instance_s = input.substr(index + 1);
 
     std::int64_t instance_i;
     if (!TryParseInt64(instance_s, instance_i) || instance_i < 0)
@@ -306,7 +305,7 @@ ErrorCode NodeIdGenerator::GenerateV4NodeId(wstring const & input, NodeId & node
     return errorCode;
 }
 
-ErrorCode NodeIdGenerator::GenerateHashedNodeId(wstring const & input, NodeId & nodeId, wstring const & nodeIdGeneratorVersion)
+ErrorCode NodeIdGenerator::GenerateHashedNodeId(std::wstring const & input, NodeId & nodeId, std::wstring const & nodeIdGeneratorVersion)
 {
     return GenerateHash(input, reinterpret_cast<std::uint8_t *>(&nodeId), sizeof(NodeId), nodeIdGeneratorVersion);
 }

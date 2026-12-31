@@ -17,6 +17,7 @@
 
 #include <ktl.h>
 
+import std;
 
 #define RETURN_ON_ERROR(Res) \
     if (!ktl::status::succeeded(Res))\

@@ -14,7 +14,6 @@ import std;
 import opensf.common.formatting;
 import opensf.loadbalancing.descriptions;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -73,7 +72,7 @@ void TraceLoads<Identifier, Item, ItemStatus, ItemMap, ItemStatusMap>::WriteTo(C
     writer.WriteLine(")");
 
     //setup counters...
-    size_t noOfItemsTraced(0);
+    std::size_t noOfItemsTraced(0);
     auto itemId = *itemPtr_;
     auto itItem = itemMap_.find(*itemPtr_);
 
@@ -83,7 +82,7 @@ void TraceLoads<Identifier, Item, ItemStatus, ItemMap, ItemStatusMap>::WriteTo(C
         auto const& item = itItem->second;
         if (TraceLoadsFilter<Item>::Enabled(item))
         {
-            string itemStatusLine;
+            std::string itemStatusLine;
             StringWriterA w(itemStatusLine);
             bool isToBeTraced = false;
 
@@ -149,14 +148,14 @@ void TraceLoadsVector<Identifier, Item, ItemStatus, ItemMap, ItemStatusMap>::Wri
     writer.WriteLine(")");
 
     //setup counters...
-    size_t noOfItemsTraced(0);
+    std::size_t noOfItemsTraced(0);
 
     //Tracing out Status Info...
     while (*itemPtr_ < itemMap_.size())
     {
         if (TraceLoadsFilter<Item>::Enabled(itemMap_[*itemPtr_]))
         {
-            string itemStatusLine;
+            std::string itemStatusLine;
             StringWriterA w(itemStatusLine);
             bool isToBeTraced = false;
 
@@ -306,7 +305,7 @@ void TraceDescriptions<Identifier, Item, Description, ItemMap, ItemVector>::Writ
     writer.WriteLine("{0}", *(Description::FormatHeader));
 
     //setup counters...
-    size_t noOfItemsTraced(0);
+    std::size_t noOfItemsTraced(0);
     auto itemId = *itemPtr_;
     auto itItem = itemMap_.find(*itemPtr_);
 
@@ -366,7 +365,7 @@ void TraceVectorDescriptions<Item, Description>::WriteTo(Common::TextWriter& wri
     writer.WriteLine("{0}", *(Description::FormatHeader));
 
     //setup counters...
-    size_t noOfItemsTraced(0);
+    std::size_t noOfItemsTraced(0);
 
     //Tracing out Status Info...
     while (*itemPtr_ != itemVector_.size())
@@ -485,7 +484,7 @@ void TraceDefragMetricInfo::WriteToEtw(std::uint16_t contextSequenceId) const
 // it's just to avoid link error.
 
 template class Reliability::LoadBalancingComponent::TraceLoads <std::uint64_t, Application, ApplicationLoad, Uint64UnorderedMap<Application>, Uint64UnorderedMap<ApplicationLoad>> ;
-template class Reliability::LoadBalancingComponent::TraceLoadsVector < std::uint64_t, Node, ServiceDomainMetric, vector<Node>, map<wstring, ServiceDomainMetric> > ;
+template class Reliability::LoadBalancingComponent::TraceLoadsVector < std::uint64_t, Node, ServiceDomainMetric, std::vector<Node>, std::map<std::wstring, ServiceDomainMetric> > ;
 //Same for this...
 
 template class Reliability::LoadBalancingComponent::TraceVectorDescriptions<Node, NodeDescription>;

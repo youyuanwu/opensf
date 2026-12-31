@@ -9,7 +9,6 @@ import opensf.common.formatting;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -25,7 +24,7 @@ ServiceDiagnosticsDescription::ServiceDiagnosticsDescription(
 }
 
 ServiceDiagnosticsDescription::ServiceDiagnosticsDescription(ServiceDiagnosticsDescription && other) 
-    : EtwDescription(move(other.EtwDescription))
+    : EtwDescription(std::move(other.EtwDescription))
 {
 }
 
@@ -42,7 +41,7 @@ ServiceDiagnosticsDescription const & ServiceDiagnosticsDescription::operator = 
 {
     if (this != &other)
     {
-        this->EtwDescription = move(other.EtwDescription);
+        this->EtwDescription = std::move(other.EtwDescription);
     }
     return *this;
 }

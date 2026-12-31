@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/ScopedHeap.h"
 #include "ServiceModel/PublicApiList.h"
 
@@ -15,7 +14,6 @@ import opensf.common.xml;
 import opensf.fabrictypes;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -32,8 +30,8 @@ ServiceGroupTypeMemberDescription::ServiceGroupTypeMemberDescription(ServiceGrou
 }
 
 ServiceGroupTypeMemberDescription::ServiceGroupTypeMemberDescription(ServiceGroupTypeMemberDescription && other) :
-    ServiceTypeName(move(other.ServiceTypeName)),
-    LoadMetrics(move(other.LoadMetrics))
+    ServiceTypeName(std::move(other.ServiceTypeName)),
+    LoadMetrics(std::move(other.LoadMetrics))
 {
 }
 
@@ -52,8 +50,8 @@ ServiceGroupTypeMemberDescription const & ServiceGroupTypeMemberDescription::ope
 {
     if (this != & other)
     {
-        this->ServiceTypeName = move(other.ServiceTypeName);
-        this->LoadMetrics = move(other.LoadMetrics);
+        this->ServiceTypeName = std::move(other.ServiceTypeName);
+        this->LoadMetrics = std::move(other.LoadMetrics);
     }
 
     return *this;
@@ -66,10 +64,10 @@ bool ServiceGroupTypeMemberDescription::operator == (ServiceGroupTypeMemberDescr
     equals = this->ServiceTypeName == other.ServiceTypeName;
     if (!equals) { return equals; }
 
-    for (auto it = begin(this->LoadMetrics); it != end(this->LoadMetrics); ++it)
+    for (auto it = std::begin(this->LoadMetrics); it != std::end(this->LoadMetrics); ++it)
     {
-        auto metric = find(begin(other.LoadMetrics), end(other.LoadMetrics), *it);
-        equals = metric != end(other.LoadMetrics);
+        auto metric = std::find(std::begin(other.LoadMetrics), std::end(other.LoadMetrics), *it);
+        equals = metric != std::end(other.LoadMetrics);
         if (!equals) { return equals; }
     }
 
@@ -87,7 +85,7 @@ void ServiceGroupTypeMemberDescription::WriteTo(TextWriter & w, FormatOptions co
     w.Write("ServiceTypeName = {0}", ServiceTypeName);
     w.Write("LoadMetrics {");
 
-    for (auto it = begin(LoadMetrics); it != end(LoadMetrics); ++it)
+    for (auto it = std::begin(LoadMetrics); it != std::end(LoadMetrics); ++it)
     {
         w.Write("{0}", *it);
     }
@@ -195,7 +193,7 @@ ErrorCode ServiceGroupTypeMemberDescription::WriteLoadBalancingMetrics(XmlWriter
 	{
 		return er;
 	}
-	for (vector<ServiceLoadMetricDescription>::iterator it = this->LoadMetrics.begin(); it != this->LoadMetrics.end(); ++it){
+	for (std::vector<ServiceLoadMetricDescription>::iterator it = this->LoadMetrics.begin(); it != this->LoadMetrics.end(); ++it){
 		er = (*it).WriteToXml(xmlWriter);
 		if (!er.IsSuccess())
 		{
@@ -226,8 +224,8 @@ ServiceGroupTypeDescription::ServiceGroupTypeDescription(ServiceGroupTypeDescrip
 }
 
 ServiceGroupTypeDescription::ServiceGroupTypeDescription(ServiceGroupTypeDescription && other) :
-    Description(move(other.Description)),
-    Members(move(other.Members)),
+    Description(std::move(other.Description)),
+    Members(std::move(other.Members)),
     UseImplicitFactory(other.UseImplicitFactory)
 {
 }
@@ -248,8 +246,8 @@ ServiceGroupTypeDescription const & ServiceGroupTypeDescription::operator = (Ser
 {
     if (this != & other)
     {
-        this->Description = move(other.Description);
-        this->Members = move(other.Members);
+        this->Description = std::move(other.Description);
+        this->Members = std::move(other.Members);
         this->UseImplicitFactory = other.UseImplicitFactory;
     }
 
@@ -269,10 +267,10 @@ bool ServiceGroupTypeDescription::operator == (ServiceGroupTypeDescription const
     equals = this->Members.size() == other.Members.size();
     if (!equals) { return equals; }
 
-    for (auto it = begin(this->Members); it != end(this->Members); ++it)
+    for (auto it = std::begin(this->Members); it != std::end(this->Members); ++it)
     {
-        auto member = find(begin(other.Members), end(other.Members), *it);
-        equals = member != end(other.Members);
+        auto member = std::find(std::begin(other.Members), std::end(other.Members), *it);
+        equals = member != std::end(other.Members);
         if (!equals) { return equals; }
     }
 
@@ -289,7 +287,7 @@ void ServiceGroupTypeDescription::WriteTo(TextWriter & w, FormatOptions const &)
     w.Write("ServiceGroupTypeDescription { ");
     w.Write("Description = {0}", Description);
     w.Write("Members = {");
-    for(auto it = begin(Members); it != end(Members); ++it)
+    for(auto it = std::begin(Members); it != std::end(Members); ++it)
     {
         w.Write("{0},",*it);
     }
@@ -309,7 +307,7 @@ void ServiceGroupTypeDescription::ReadFromXml(Common::XmlReaderUPtr const & xmlR
             *SchemaNames::Namespace);
         if (xmlReader->HasAttribute(*SchemaNames::Attribute_HasPersistedState))
         {
-            wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_HasPersistedState);
+            std::wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_HasPersistedState);
             if (!StringUtility::TryFromWString<bool>(
                 attrValue, 
                 this->Description.HasPersistedState))
@@ -331,7 +329,7 @@ void ServiceGroupTypeDescription::ReadFromXml(Common::XmlReaderUPtr const & xmlR
 
     if (xmlReader->HasAttribute(*SchemaNames::Attribute_UseImplicitFactory))
     {
-        wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_UseImplicitFactory);
+        std::wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_UseImplicitFactory);
         if (!StringUtility::TryFromWString<bool>(
             attrValue, 
             this->UseImplicitFactory))
@@ -478,7 +476,7 @@ void ServiceGroupTypeDescription::ParseServiceGroupMembers(Common::XmlReaderUPtr
         {
             ServiceGroupTypeMemberDescription member;
             member.ReadFromXml(xmlReader);
-            this->Members.push_back(move(member));
+            this->Members.push_back(std::move(member));
         }
         else
         {
@@ -559,7 +557,7 @@ Common::ErrorCode ServiceGroupTypeDescription::WriteLoadBalancingMetrics(Common:
 	{
 		return er;
 	}
-	for (vector<ServiceLoadMetricDescription>::iterator it = this->Description.LoadMetrics.begin(); it != this->Description.LoadMetrics.end(); ++it){
+	for (std::vector<ServiceLoadMetricDescription>::iterator it = this->Description.LoadMetrics.begin(); it != this->Description.LoadMetrics.end(); ++it){
 		er = (*it).WriteToXml(xmlWriter);
 		if (!er.IsSuccess())
 		{
@@ -591,7 +589,7 @@ Common::ErrorCode ServiceGroupTypeDescription::WriteExtensions(Common::XmlWriter
 	{
 		return er;
 	}
-	for (vector<DescriptionExtension>::iterator it = this->Description.Extensions.begin(); it != this->Description.Extensions.end(); ++it){
+	for (std::vector<DescriptionExtension>::iterator it = this->Description.Extensions.begin(); it != this->Description.Extensions.end(); ++it){
 		er = (*it).WriteToXml(xmlWriter);
 		if (!er.IsSuccess())
 		{
@@ -615,7 +613,7 @@ Common::ErrorCode ServiceGroupTypeDescription::WriteServiceGroupMembers(Common::
 	{
 		return er;
 	}
-	for (vector<ServiceGroupTypeMemberDescription>::iterator it = this->Members.begin(); it != Members.end(); ++it)
+	for (std::vector<ServiceGroupTypeMemberDescription>::iterator it = this->Members.begin(); it != Members.end(); ++it)
 	{
 		er = (*it).WriteToXml(xmlWriter);
 		if (!er.IsSuccess())
@@ -655,16 +653,16 @@ void ServiceGroupTypeDescription::CombineLoadBalancingMetrics(Common::XmlReaderU
 {
     if (this->Description.LoadMetrics.empty())
     {
-        map<wstring, pair<unsigned int, unsigned int> > metrics;
+        std::map<std::wstring, std::pair<unsigned int, unsigned int> > metrics;
 
-        for (auto member = begin(Members); member != end(Members); ++member)
+        for (auto member = std::begin(Members); member != std::end(Members); ++member)
         {
-            for (auto metric = begin(member->LoadMetrics); metric != end(member->LoadMetrics); ++metric)
+            for (auto metric = std::begin(member->LoadMetrics); metric != std::end(member->LoadMetrics); ++metric)
             {
                 auto current = metrics.find(metric->Name);
-                if (current == end(metrics))
+                if (current == std::end(metrics))
                 {
-                    metrics.insert(make_pair(metric->Name, make_pair(metric->PrimaryDefaultLoad, metric->SecondaryDefaultLoad)));
+                    metrics.insert(std::make_pair(metric->Name, std::make_pair(metric->PrimaryDefaultLoad, metric->SecondaryDefaultLoad)));
                 }
                 else
                 {
@@ -674,14 +672,14 @@ void ServiceGroupTypeDescription::CombineLoadBalancingMetrics(Common::XmlReaderU
             }
         }
 
-        for (auto it = begin(metrics); it != end(metrics); ++it)
+        for (auto it = std::begin(metrics); it != std::end(metrics); ++it)
         {
             ServiceLoadMetricDescription description;
             description.Name = it->first;
             description.PrimaryDefaultLoad = it->second.first;
             description.SecondaryDefaultLoad = it->second.second;
 
-            this->Description.LoadMetrics.push_back(move(description));
+            this->Description.LoadMetrics.push_back(std::move(description));
         }
     }
 

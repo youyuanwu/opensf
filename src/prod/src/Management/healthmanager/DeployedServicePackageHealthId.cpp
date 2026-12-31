@@ -15,7 +15,6 @@ import opensf.common.formatting;
 import opensf.healthmanager.ids;
 
 using namespace Common;
-using namespace std;
 using namespace Management::HealthManager;
 
 DeployedServicePackageHealthId::DeployedServicePackageHealthId()
@@ -42,9 +41,9 @@ DeployedServicePackageHealthId::DeployedServicePackageHealthId(
     std::wstring && serviceManifestName,
     std::wstring && servicePackageActivationId,
     NodeHealthId const & nodeId)
-    : applicationName_(move(applicationName))
-    , serviceManifestName_(move(serviceManifestName))
-    , servicePackageActivationId_(move(servicePackageActivationId))
+    : applicationName_(std::move(applicationName))
+    , serviceManifestName_(std::move(serviceManifestName))
+    , servicePackageActivationId_(std::move(servicePackageActivationId))
     , nodeId_(nodeId)
 {
 }
@@ -71,10 +70,10 @@ DeployedServicePackageHealthId & DeployedServicePackageHealthId::operator = (Dep
 }
 
 DeployedServicePackageHealthId::DeployedServicePackageHealthId(DeployedServicePackageHealthId && other)
-    : applicationName_(move(other.applicationName_)) 
-    , serviceManifestName_(move(other.serviceManifestName_))
-    , servicePackageActivationId_(move(other.servicePackageActivationId_))
-    , nodeId_(move(other.nodeId_))
+    : applicationName_(std::move(other.applicationName_))
+    , serviceManifestName_(std::move(other.serviceManifestName_))
+    , servicePackageActivationId_(std::move(other.servicePackageActivationId_))
+    , nodeId_(std::move(other.nodeId_))
 {
 }
 
@@ -82,10 +81,10 @@ DeployedServicePackageHealthId & DeployedServicePackageHealthId::operator = (Dep
 {
     if (this != &other)
     {
-        applicationName_ = move(other.applicationName_);
-        serviceManifestName_ = move(other.serviceManifestName_);
-        servicePackageActivationId_ = move(other.servicePackageActivationId_);
-        nodeId_ = move(other.nodeId_);
+        applicationName_ = std::move(other.applicationName_);
+        serviceManifestName_ = std::move(other.serviceManifestName_);
+        servicePackageActivationId_ = std::move(other.servicePackageActivationId_);
+        nodeId_ = std::move(other.nodeId_);
      }
 
     return *this;
@@ -162,13 +161,13 @@ std::wstring DeployedServicePackageHealthId::ToString() const
 // Test hooks
 bool DeployedServicePackageHealthId::TryParse(
     std::wstring const & entityIdStr,
-    /* [in][out] */ wstring & applicationName,
-    /* [in][out] */ wstring & serviceManifestName,
-    /* [in][out] */ wstring & servicePackageActivationId,
+    /* [in][out] */ std::wstring & applicationName,
+    /* [in][out] */ std::wstring & serviceManifestName,
+    /* [in][out] */ std::wstring & servicePackageActivationId,
     /* [in][out] */ NodeHealthId & nodeId)
 {
-    std::vector<wstring> tokens;
-    StringUtility::Split<wstring>(entityIdStr, tokens, Constants::TokenDelimeter, false); // servicePackageActivationId can be empty.
+    std::vector<std::wstring> tokens;
+    StringUtility::Split<std::wstring>(entityIdStr, tokens, Constants::TokenDelimeter, false); // servicePackageActivationId can be empty.
     if (tokens.size() != 4)
     {
         return false;

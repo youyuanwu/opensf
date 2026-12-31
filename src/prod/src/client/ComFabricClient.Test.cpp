@@ -30,6 +30,7 @@ import opensf.fabrictokenvalidationservice.internal;
 #include "TestClientFactory.h"
 #include "Naming/ComCallbackWaiter.h"
 
+import std;
 import boost.ut;
 import opensf.api.proxies;
 import opensf.common.tracing;
@@ -41,7 +42,6 @@ namespace ClientTest
 {
     using namespace Common;
     using namespace Client;
-    using namespace std;
     using namespace ServiceModel;
     using namespace Api;
     using namespace Naming;
@@ -77,7 +77,7 @@ namespace ClientTest
     void Cases::NodeListSupportsBothInterfaceVersions()
     {
         auto wrapper = make_com<ComGetNodeListResult>(
-            vector<NodeQueryResult>{}, make_unique<PagingStatus>(L"next"));
+            std::vector<NodeQueryResult>{}, std::make_unique<PagingStatus>(L"next"));
         ComPointer<IFabricGetNodeListResult> nodes;
         expect(wrapper->QueryInterface(IID_IFabricGetNodeListResult, nodes.VoidInitializationAddress()) == S_OK) << fatal;
         wrapper.Release();
@@ -87,20 +87,20 @@ namespace ClientTest
         expect(nodes->get_NodeList() == paged->get_NodeList());
         nodes.Release();
         expect(paged->get_PagingStatus() != nullptr) << fatal;
-        expect(wstring(paged->get_PagingStatus()->ContinuationToken) == L"next");
+        expect(std::wstring(paged->get_PagingStatus()->ContinuationToken) == L"next");
     }
 
     void Cases::PagedApplicationTypesOwnPublicItems()
     {
         ComPointer<IFabricGetApplicationTypePagedListResult> result;
         {
-            vector<ApplicationTypeQueryResult> types;
-            types.emplace_back(L"Worker", L"2.1", map<wstring, wstring>{{L"Port", L"8080"}},
+            std::vector<ApplicationTypeQueryResult> types;
+            types.emplace_back(L"Worker", L"2.1", std::map<std::wstring, std::wstring>{{L"Port", L"8080"}},
                 ApplicationTypeStatus::Available, L"");
-            types.emplace_back(L"Gateway", L"3.0", map<wstring, wstring>{},
+            types.emplace_back(L"Gateway", L"3.0", std::map<std::wstring, std::wstring>{},
                 ApplicationTypeStatus::Available, L"");
-            auto paging = make_unique<PagingStatus>(L"page+2");
-            auto wrapper = make_com<ComGetApplicationTypePagedListResult>(move(types), move(paging));
+            auto paging = std::make_unique<PagingStatus>(L"page+2");
+            auto wrapper = make_com<ComGetApplicationTypePagedListResult>(std::move(types), std::move(paging));
             expect(wrapper->QueryInterface(
                 IID_IFabricGetApplicationTypePagedListResult, result.VoidInitializationAddress()) == S_OK) << fatal;
         }
@@ -109,17 +109,17 @@ namespace ClientTest
         expect(list != nullptr) << fatal;
         expect(list->Count == 2u) << fatal;
         expect(list->Items != nullptr) << fatal;
-        expect(wstring(list->Items[0].ApplicationTypeName) == L"Worker");
-        expect(wstring(list->Items[1].ApplicationTypeVersion) == L"3.0");
+        expect(std::wstring(list->Items[0].ApplicationTypeName) == L"Worker");
+        expect(std::wstring(list->Items[1].ApplicationTypeVersion) == L"3.0");
         auto parameters = list->Items[0].DefaultParameters;
         expect(parameters != nullptr) << fatal;
         expect(parameters->Count == 1u) << fatal;
-        expect(wstring(parameters->Items[0].Value) == L"8080");
+        expect(std::wstring(parameters->Items[0].Value) == L"8080");
         expect(result->get_PagingStatus() != nullptr) << fatal;
-        expect(wstring(result->get_PagingStatus()->ContinuationToken) == L"page+2");
+        expect(std::wstring(result->get_PagingStatus()->ContinuationToken) == L"page+2");
 
         auto empty = make_com<ComGetApplicationTypePagedListResult>(
-            vector<ApplicationTypeQueryResult>{}, PagingStatusUPtr{});
+            std::vector<ApplicationTypeQueryResult>{}, PagingStatusUPtr{});
         expect(empty->get_ApplicationTypePagedList() != nullptr) << fatal;
         expect(empty->get_ApplicationTypePagedList()->Count == 0u);
         expect(empty->get_ApplicationTypePagedList()->Items == nullptr);
@@ -177,15 +177,15 @@ namespace ClientTest
         class EmptyStore final : public ComponentRoot, public IStoreEnumerator, public IStoreNotificationEnumerator
         {
         public:
-            ErrorCode Enumerate(wstring const &, wstring const &, bool, IStoreItemEnumeratorPtr &) override
+            ErrorCode Enumerate(std::wstring const &, std::wstring const &, bool, IStoreItemEnumeratorPtr &) override
             {
                 return ErrorCodeValue::NotImplemented;
             }
-            ErrorCode EnumerateMetadata(wstring const &, wstring const &, bool, IStoreItemMetadataEnumeratorPtr &) override
+            ErrorCode EnumerateMetadata(std::wstring const &, std::wstring const &, bool, IStoreItemMetadataEnumeratorPtr &) override
             {
                 return ErrorCodeValue::NotImplemented;
             }
-            ErrorCode EnumerateKeyValueStore(wstring const & prefix, bool strict, IStoreItemEnumeratorPtr & items) override
+            ErrorCode EnumerateKeyValueStore(std::wstring const & prefix, bool strict, IStoreItemEnumeratorPtr & items) override
             {
                 expect(prefix == L"orders");
                 expect(!strict);
@@ -193,7 +193,7 @@ namespace ClientTest
                 return ErrorCodeValue::Success;
             }
             ErrorCode EnumerateKeyValueStoreMetadata(
-                wstring const & prefix, bool strict, IStoreItemMetadataEnumeratorPtr & items) override
+                std::wstring const & prefix, bool strict, IStoreItemMetadataEnumeratorPtr & items) override
             {
                 expect(prefix == L"stock");
                 expect(strict);
@@ -231,9 +231,9 @@ namespace ClientTest
         };
 
         auto handler = make_com<Secondary>();
-        weak_ptr<EmptyStore> borrowed;
+        std::weak_ptr<EmptyStore> borrowed;
         {
-            auto store = make_shared<EmptyStore>();
+            auto store = std::make_shared<EmptyStore>();
             borrowed = store;
             auto proxy = CreateRootedProxy<ISecondaryEventHandler, ComProxySecondaryEventHandler>(
                 static_cast<IFabricSecondaryEventHandler *>(handler.GetRawPointer()));
@@ -312,7 +312,7 @@ namespace ClientTest
                 return ErrorCodeValue::Success;
             }
             void RegisterTokenValidationService(
-                FABRIC_PARTITION_ID, FABRIC_REPLICA_ID id, ITokenValidationServicePtr const & handler, wstring & address) override
+                FABRIC_PARTITION_ID, FABRIC_REPLICA_ID id, ITokenValidationServicePtr const & handler, std::wstring & address) override
             {
                 expect(id == 0x100000007LL);
                 service = handler;
@@ -329,7 +329,7 @@ namespace ClientTest
         };
 
         bool destroyed = false;
-        auto native = make_shared<Agent>();
+        auto native = std::make_shared<Agent>();
         ComTokenValidationServiceAgentFactory factory(ITokenValidationServiceAgentFactoryPtr(native.get(), native));
         ComPointer<IFabricTokenValidationServiceAgent> agent;
         expect(factory.CreateFabricTokenValidationServiceAgent(
@@ -347,7 +347,7 @@ namespace ClientTest
         expect(destroyed);
         agent.Release();
         expect(native->releases == 1);
-        expect(wstring(address->get_String()) == L"service-address");
+        expect(std::wstring(address->get_String()) == L"service-address");
     }
 
     void Cases::InvalidNetworkCompletesWithoutDispatch()
@@ -367,7 +367,7 @@ namespace ClientTest
 
     void Cases::RefCountTest()
     {
-        FabricNodeConfigSPtr config = make_shared<FabricNodeConfig>();
+        FabricNodeConfigSPtr config = std::make_shared<FabricNodeConfig>();
         IClientFactoryPtr factoryPtr;
         DWORD timeout = 2000;
         auto error = TestClientFactory::CreateLocalClientFactory(config, factoryPtr);

@@ -13,7 +13,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Naming;
 using namespace Store;
 using namespace ServiceModel;
@@ -95,7 +94,7 @@ void DeleteApplicationContextAsyncOperation::DeleteAllServices(AsyncOperationSPt
             else
             {
                 ServiceModelServiceNameEx names(iter->AbsoluteServiceName, iter->ServiceDescriptor.Service.ServiceDnsName);
-                serviceNames_.push_back(move(names));
+                serviceNames_.push_back(std::move(names));
             }
         }
     }
@@ -106,10 +105,10 @@ void DeleteApplicationContextAsyncOperation::DeleteAllServices(AsyncOperationSPt
         for (auto iter = context_.PendingDefaultServices.begin(); iter != context_.PendingDefaultServices.end(); ++iter)
         {
             ServiceModelServiceNameEx name(*iter);
-            auto findIter = find(serviceNames_.begin(), serviceNames_.end(), name);
+            auto findIter = std::find(serviceNames_.begin(), serviceNames_.end(), name);
             if (findIter == serviceNames_.end())
             {
-                serviceNames_.push_back(move(name));
+                serviceNames_.push_back(std::move(name));
             }
         }
 
@@ -132,7 +131,7 @@ void DeleteApplicationContextAsyncOperation::DeleteAllServices(AsyncOperationSPt
 
     if (!error.IsSuccess())
     {
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 }
 
@@ -142,7 +141,7 @@ void DeleteApplicationContextAsyncOperation::ParallelDeleteServices(AsyncOperati
         *this,
         context_,
         static_cast<long>(serviceNames_.size()),
-        [this](AsyncOperationSPtr const & parallelAsyncOperation, size_t operationIndex, ParallelOperationsCompletedCallback const & callback)->ErrorCode
+        [this](AsyncOperationSPtr const & parallelAsyncOperation, std::size_t operationIndex, ParallelOperationsCompletedCallback const & callback)->ErrorCode
         {
             return this->ScheduleDeleteService(parallelAsyncOperation, operationIndex, callback);
         },
@@ -153,7 +152,7 @@ void DeleteApplicationContextAsyncOperation::ParallelDeleteServices(AsyncOperati
 
 ErrorCode DeleteApplicationContextAsyncOperation::ScheduleDeleteService(
     AsyncOperationSPtr const & parallelAsyncOperation,
-    size_t operationIndex,
+    std::size_t operationIndex,
     ParallelOperationsCompletedCallback const & callback)
 {
     return this->Replica.ScheduleNamingAsyncWork(
@@ -166,7 +165,7 @@ ErrorCode DeleteApplicationContextAsyncOperation::ScheduleDeleteService(
 
 AsyncOperationSPtr DeleteApplicationContextAsyncOperation::BeginDeleteService(
     AsyncOperationSPtr const & parallelAsyncOperation,
-    size_t operationIndex,
+    std::size_t operationIndex,
     AsyncCallback const & jobQueueCallback)
 {
     Common::NamingUri namingUri;
@@ -186,7 +185,7 @@ AsyncOperationSPtr DeleteApplicationContextAsyncOperation::BeginDeleteService(
 
 void DeleteApplicationContextAsyncOperation::EndDeleteService(
     Common::AsyncOperationSPtr const & operation,
-    size_t operationIndex,
+    std::size_t operationIndex,
     ParallelOperationsCompletedCallback const & callback)
 {
     auto error = this->Client.EndDeleteService(operation);
@@ -273,7 +272,7 @@ void DeleteApplicationContextAsyncOperation::DeleteApplicationFromFM(Common::Asy
 		request->Headers.Add(Transport::FabricActivityHeader(context_.ActivityId));
 
         auto operation = this->Router.BeginRequestToFM(
-            move(request),
+            std::move(request),
             TimeSpan::MaxValue,
             this->RemainingTimeout,
             [this](AsyncOperationSPtr const & operation) { this->OnDeleteApplicationFromFMComplete(operation, false); },
@@ -351,7 +350,7 @@ void DeleteApplicationContextAsyncOperation::OnDeleteApplicationFromFMComplete(
 
     if (!error.IsSuccess())
     {
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 }
 
@@ -401,7 +400,7 @@ void DeleteApplicationContextAsyncOperation::EndDeleteApplicationProperty(
     
     if (!error.IsSuccess())
     {
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 }
 
@@ -427,7 +426,7 @@ void DeleteApplicationContextAsyncOperation::EndDeleteApplicationName(
     }
     else
     {
-        this->TryComplete(operation->Parent, move(error));
+        this->TryComplete(operation->Parent, std::move(error));
     }
 }
 
@@ -467,7 +466,7 @@ void DeleteApplicationContextAsyncOperation::OnCleanupImageStoreComplete(
     }
     else
     {
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 }
 
@@ -482,11 +481,11 @@ void DeleteApplicationContextAsyncOperation::DeleteApplicationHealth(AsyncOperat
             "{0}: failed to get the health aggregator: {1}",
             this->TraceId,
             error);
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
         return;
     }
     
-    vector<HealthReport> reports;
+    std::vector<HealthReport> reports;
     this->Replica.CreateDeleteApplicationHealthReport(
         context_.ApplicationName.ToString(),
         context_.GlobalInstanceCount,
@@ -495,7 +494,7 @@ void DeleteApplicationContextAsyncOperation::DeleteApplicationHealth(AsyncOperat
 
     auto operation = healthAggregator->BeginUpdateApplicationsHealth(
         context_.ActivityId,
-        move(reports),
+        std::move(reports),
         this->RemainingTimeout,
         [this](AsyncOperationSPtr const & operation) { this->OnDeleteApplicationHealthComplete(operation, false); },
         thisSPtr);
@@ -519,7 +518,7 @@ void DeleteApplicationContextAsyncOperation::OnDeleteApplicationHealthComplete(
             "{0}: failed to get the health aggregator: {1}",
             this->TraceId,
             error);
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
         return;
     }
 
@@ -536,7 +535,7 @@ void DeleteApplicationContextAsyncOperation::OnDeleteApplicationHealthComplete(
     }
     else
     {
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 }
 
@@ -560,7 +559,7 @@ void DeleteApplicationContextAsyncOperation::PrepareCommitDeleteApplication(Asyn
     //
     if (error.IsSuccess())
     {
-        vector<StoreDataServiceTemplate> serviceTemplates;
+        std::vector<StoreDataServiceTemplate> serviceTemplates;
         error = StoreDataServiceTemplate::ReadServiceTemplates(storeTx, context_.ApplicationId, serviceTemplates);
 
         if (error.IsSuccess())
@@ -581,7 +580,7 @@ void DeleteApplicationContextAsyncOperation::PrepareCommitDeleteApplication(Asyn
     //
     if (error.IsSuccess())
     {
-        vector<StoreDataServicePackage> servicePackages;
+        std::vector<StoreDataServicePackage> servicePackages;
         error = StoreDataServicePackage::ReadServicePackages(storeTx, context_.ApplicationId, servicePackages);
 
         if (error.IsSuccess())
@@ -605,21 +604,21 @@ void DeleteApplicationContextAsyncOperation::PrepareCommitDeleteApplication(Asyn
 
     if (error.IsSuccess())
     {
-        auto appIdMap = make_unique<StoreDataApplicationIdMap>(context_.ApplicationId);
+        auto appIdMap = std::make_unique<StoreDataApplicationIdMap>(context_.ApplicationId);
 
         error = storeTx.DeleteIfFound(*appIdMap);
     }
 
     if (error.IsSuccess())
     {
-        auto upgradeContext = make_unique<ApplicationUpgradeContext>(context_.ApplicationName);
+        auto upgradeContext = std::make_unique<ApplicationUpgradeContext>(context_.ApplicationName);
 
         error = storeTx.DeleteIfFound(*upgradeContext);
     }
 
     if (error.IsSuccess())
     {
-        auto verifiedDomains = make_unique<StoreDataVerifiedUpgradeDomains>(context_.ApplicationId);
+        auto verifiedDomains = std::make_unique<StoreDataVerifiedUpgradeDomains>(context_.ApplicationId);
 
         error = storeTx.DeleteIfFound(*verifiedDomains);
     }
@@ -630,7 +629,7 @@ void DeleteApplicationContextAsyncOperation::PrepareCommitDeleteApplication(Asyn
     }
     else
     {
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 }
 
@@ -639,7 +638,7 @@ void DeleteApplicationContextAsyncOperation::CommitDeleteApplication(
     StoreTransaction &storeTx)
 {
     auto operation = StoreTransaction::BeginCommit(
-        move(storeTx),
+        std::move(storeTx),
         context_,
         [this](AsyncOperationSPtr const & operation) { this->OnCommitDeleteApplicationComplete(operation, false); },
         thisSPtr);
@@ -675,7 +674,7 @@ void DeleteApplicationContextAsyncOperation::OnCommitDeleteApplicationComplete(
             context_.TypeVersion.Value);
     }
 
-    this->TryComplete(operation->Parent, move(error));
+    this->TryComplete(operation->Parent, std::move(error));
 }
 
 ErrorCode DeleteApplicationContextAsyncOperation::End(AsyncOperationSPtr const & operation)

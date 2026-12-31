@@ -31,7 +31,6 @@ import opensf.store.config;
 #include "DataSerializer.h"
 
 using namespace Common;
-using namespace std;
 
 namespace Store
 {
@@ -135,7 +134,7 @@ namespace Store
             /* [out] */ ErrorCode &);
 
         ErrorCode GetCurrentEpochUpdate(
-            size_t progressVectorIndex,
+            std::size_t progressVectorIndex,
             /* [out] */ ReplicationOperation &);
 
         bool TryGetEpochHistoryUpdate(
@@ -168,7 +167,7 @@ namespace Store
         , replicatedStore_(replicatedStore)
         , localStoreUPtr_(replicatedStore.LocalStore)
         , txSPtr_()
-        , progressVector_(move(progressVector))
+        , progressVector_(std::move(progressVector))
         , uptoOperationLSN_(uptoOperationLSN)
         , copyContextCPtr_(copyContext)
         , root_(root.CreateComponentRoot())
@@ -204,8 +203,8 @@ namespace Store
         : ReplicaActivityTraceComponent(replicatedStore.PartitionedReplicaId, Common::ActivityId())
         , replicatedStore_(replicatedStore)
         , localStoreUPtr_(localStore)
-        , txSPtr_(move(txSPtr))
-        , progressVector_(move(progressVector))
+        , txSPtr_(std::move(txSPtr))
+        , progressVector_(std::move(progressVector))
         , uptoOperationLSN_(uptoOperationLSN)
         , copyContextCPtr_()
         , root_(root.CreateComponentRoot())
@@ -270,7 +269,7 @@ namespace Store
     {
         resultCPtr.SetNoAddRef(new ComCopyOperationEnumerator(
             replicatedStore,
-            move(progressVector),
+            std::move(progressVector),
             uptoOperationLSN,
             copyContext,
             root));
@@ -297,10 +296,10 @@ namespace Store
 
         if (!error.IsSuccess()) { return error; }
 
-        vector<ProgressVectorEntry> progressVector;
+        std::vector<ProgressVectorEntry> progressVector;
         error = replicatedStore.GetProgressVector(
             localStore,
-            make_unique<Store::DataSerializer>(replicatedStore.PartitionedReplicaId, *localStore),
+            std::make_unique<Store::DataSerializer>(replicatedStore.PartitionedReplicaId, *localStore),
             operationLSN,
             progressVector);
 
@@ -309,9 +308,9 @@ namespace Store
         resultCPtr.SetNoAddRef(new ComCopyOperationEnumerator(
             replicatedStore,
             localStore,
-            move(txSPtr),
+            std::move(txSPtr),
             copyStartSequenceNumber,
-            move(progressVector),
+            std::move(progressVector),
             operationLSN,
             root));
 
@@ -552,7 +551,7 @@ namespace Store
 
         if (bufferCount > 0)
         {
-            vector<Serialization::FabricIOBuffer> buffers;
+            std::vector<Serialization::FabricIOBuffer> buffers;
             std::uint32_t totalSize;
             error = CollectOperationBuffers(replicaBuffers, bufferCount, buffers, totalSize);
             if (error.IsSuccess())
@@ -741,7 +740,7 @@ namespace Store
             secondaryCurrentEpoch.DataLossNumber,
             secondaryCurrentEpoch.ConfigurationNumber);
 
-        wstring pvTrace;
+        std::wstring pvTrace;
         StringWriter pvTraceString(pvTrace);
 
         for (auto ix = 0; ix < owner_->progressVector_.size(); ++ix)
@@ -755,7 +754,7 @@ namespace Store
         }
 
         bool matchedProgressVector = false;
-        for (auto ix = owner_->progressVector_.size() - 1; ix < numeric_limits<size_t>::max(); --ix)
+        for (auto ix = owner_->progressVector_.size() - 1; ix < std::numeric_limits<std::size_t>::max(); --ix)
         {
             ProgressVectorEntry const & entry = owner_->progressVector_[ix];
 
@@ -906,7 +905,7 @@ namespace Store
 
         if (error.IsSuccess())
         {
-            result = move(copyOperation_);
+            result = std::move(copyOperation_);
         }
 
         return error;
@@ -995,7 +994,7 @@ namespace Store
             return ErrorCodeValue::Success;
         }
 
-        unique_ptr<FileStreamCopyOperationData> fileStreamDataUPtr;
+        std::unique_ptr<FileStreamCopyOperationData> fileStreamDataUPtr;
         auto error = owner_->fileStreamFullCopyContextSPtr_->ReadNextFileStreamChunk(
             isFirstChunk,
             owner_->replicatedStore_.TargetCopyOperationSize,
@@ -1029,13 +1028,13 @@ namespace Store
                 }
             }
 
-            copyOperation_ = CopyOperation(move(fileStreamDataUPtr), isRebuildMode);
+            copyOperation_ = CopyOperation(std::move(fileStreamDataUPtr), isRebuildMode);
         }
         else
         {
             error = owner_->replicatedStore_.FileStreamFullCopy->ReleaseFileStreamCopyContext(
                 owner_->ActivityId,
-                move(owner_->fileStreamFullCopyContextSPtr_));
+                std::move(owner_->fileStreamFullCopyContextSPtr_));
         }
 
         return error;
@@ -1092,8 +1091,8 @@ namespace Store
         // *******************************************************************************************************************************
 
         bool isCopyStreamFinished = false;
-        size_t approximateSize = 0;
-        vector<ReplicationOperation> replicationOperations;
+        std::size_t approximateSize = 0;
+        std::vector<ReplicationOperation> replicationOperations;
 
         ILocalStore::EnumerationSPtr enumSPtr;
         ErrorCode error = owner_->LocalStore->CreateEnumerationByOperationLSN(txSPtr, enumerationStartOperationLSN, enumSPtr);
@@ -1108,7 +1107,7 @@ namespace Store
 
         while ((error = enumSPtr->MoveNext()).IsSuccess())
         {
-            wstring type;
+            std::wstring type;
             if (!(error = enumSPtr->CurrentType(type)).IsSuccess()) { return error; }
 
             if (type == Constants::ProgressDataType || type == Constants::LocalStoreIncrementalBackupDataType)
@@ -1133,8 +1132,8 @@ namespace Store
                 seriesOperationLSN = currentOperationLSN;
             }
 
-            wstring key;
-            vector<byte> bytes;
+            std::wstring key;
+            std::vector<byte> bytes;
 			FILETIME lastModifiedOnPrimaryUtc;
 
             if (!(error = enumSPtr->CurrentKey(key)).IsSuccess()) { return error; }
@@ -1330,7 +1329,7 @@ namespace Store
 
         if (error.IsSuccess())
         {
-            copyOperation_ = CopyOperation(copyType, move(replicationOperations));
+            copyOperation_ = CopyOperation(copyType, std::move(replicationOperations));
 
             owner_->lastEnumeratedOperationLSN_ = currentOperationLSN;
         }
@@ -1396,7 +1395,7 @@ namespace Store
 
     int ComCopyOperationEnumerator::ComCopyOperationContext::GetCopyEpochIndex(::FABRIC_SEQUENCE_NUMBER lastEnumeratedOperationLSN)
     {
-        size_t ix = 0;
+        std::size_t ix = 0;
         if (owner_->currentCopyProgressVectorIndex_ > 0)
         {
             ix = owner_->currentCopyProgressVectorIndex_;
@@ -1459,7 +1458,7 @@ namespace Store
     }
 
     ErrorCode ComCopyOperationEnumerator::ComCopyOperationContext::GetCurrentEpochUpdate(
-        size_t progressVectorIndex,
+        std::size_t progressVectorIndex,
         /* [out] */ ReplicationOperation & result)
     {
         CurrentEpochData currentEpoch(owner_->progressVector_[progressVectorIndex].Epoch);
@@ -1497,7 +1496,7 @@ namespace Store
         {
             owner_->epochHistorySent_ = true;
 
-            auto serializer = make_unique<Store::DataSerializer>(
+            auto serializer = std::make_unique<Store::DataSerializer>(
                 owner_->replicatedStore_.PartitionedReplicaId, 
                 *owner_->localStoreUPtr_);
 

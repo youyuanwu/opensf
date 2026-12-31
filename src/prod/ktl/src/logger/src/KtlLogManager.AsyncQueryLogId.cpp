@@ -14,6 +14,8 @@
 
 #include "InternalKtlLogger.h"
 
+import std;
+
 //** QueryLogId
 class RvdLogManagerImp::AsyncQueryLogIdImp : public RvdLogManager::AsyncQueryLogId
 {

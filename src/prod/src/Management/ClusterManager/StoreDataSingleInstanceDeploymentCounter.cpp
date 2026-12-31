@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 import std;
 import opensf.common.error;
 import opensf.common.strings;
@@ -12,7 +11,6 @@ import opensf.clustermanager.rollout;
 
 using namespace Common;
 using namespace Store;
-using namespace std;
 using namespace Management::ClusterManager;
 
 StoreDataSingleInstanceDeploymentCounter::StoreDataSingleInstanceDeploymentCounter()
@@ -21,12 +19,12 @@ StoreDataSingleInstanceDeploymentCounter::StoreDataSingleInstanceDeploymentCount
 {
 }
 
-wstring const & StoreDataSingleInstanceDeploymentCounter::get_Type() const
+std::wstring const & StoreDataSingleInstanceDeploymentCounter::get_Type() const
 {
     return Constants::StoreType_ComposeDeploymentInstanceCounter;
 }
 
-wstring StoreDataSingleInstanceDeploymentCounter::ConstructKey() const
+std::wstring StoreDataSingleInstanceDeploymentCounter::ConstructKey() const
 {
     return Constants::StoreKey_ComposeDeploymentInstanceCounter;
 }
@@ -92,7 +90,7 @@ ErrorCode StoreDataSingleInstanceDeploymentCounter::GetSingleInstanceDeploymentT
 ErrorCode StoreDataSingleInstanceDeploymentCounter::GetVersionNumber(ServiceModelVersion const &version, std::uint64_t *versionNumber)
 {
     auto versionString = version.Value;
-    StringUtility::TrimLeading<wstring>(versionString, L"v");
+    StringUtility::TrimLeading<std::wstring>(versionString, L"v");
 
     if (!StringUtility::TryFromWString(versionString, *versionNumber))
     {

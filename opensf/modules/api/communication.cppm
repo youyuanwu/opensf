@@ -10,6 +10,7 @@ namespace Common { template<class T, class R> class BatchJobQueue; }
 #include "api/wrappers/ComFabricTransportListenerFactory.h"
 
 export module opensf.api.communication;
+import std;
 
 export namespace Api
 {

@@ -5,7 +5,6 @@
 
 #include "Common/JobQueueDequePolicyHelper.h"
 
-using namespace std;
 using namespace Common;
 
 JobQueueDequePolicyHelper::JobQueueDequePolicyHelper(DequePolicy dequePolicy)

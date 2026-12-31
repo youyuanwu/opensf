@@ -30,12 +30,9 @@
 
 --*/
 
-#include <format>
-#include <memory>
-#include <string>
-#include <string_view>
-#include <unordered_map>
 #include <ktl.h>
+
+import std;
 
 //** Forward type definitions
 class DomNode;

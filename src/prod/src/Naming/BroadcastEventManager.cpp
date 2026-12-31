@@ -14,7 +14,6 @@ import opensf.common.tracing;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace Reliability;
 
@@ -24,7 +23,7 @@ namespace Naming
         /* [in] */ ServiceResolver & resolver,
         /* [in] */ GatewayPsdCache & psdCache,
         GatewayEventSource const & trace,
-        wstring const & gatewayTraceId)
+        std::wstring const & gatewayTraceId)
       : FabricComponent()
       , pendingLocationNotificationRequests_(trace, gatewayTraceId)
       , resolver_(resolver)
@@ -66,14 +65,14 @@ namespace Naming
         OnBroadcastReceivedCallback const & callback,
         BroadcastRequestVector && requests)
     {
-        return pendingLocationNotificationRequests_.Add(owner, callback, move(requests));
+        return pendingLocationNotificationRequests_.Add(owner, callback, std::move(requests));
     }
 
     void BroadcastEventManager::RemoveRequests(
         AsyncOperationSPtr const & owner,
-        set<NamingUri> && names)
+        std::set<NamingUri> && names)
     {
-        pendingLocationNotificationRequests_.Remove(owner, move(names));
+        pendingLocationNotificationRequests_.Remove(owner, std::move(names));
     }
 
     void BroadcastEventManager::OnBroadcastProcessed(EventArgs const & args)
@@ -131,7 +130,7 @@ namespace Naming
 
                 // Notifications only apply to user services
                 //
-                notifications.insert(pair<NamingUri, vector<ConsistencyUnitId>>(move(uri), move(cuids)));
+                notifications.insert(std::pair<NamingUri, std::vector<ConsistencyUnitId>>(std::move(uri), std::move(cuids)));
             }
         }
 
@@ -155,7 +154,7 @@ namespace Naming
                 auto it = notifications.find(uri);
                 if (it == notifications.end())
                 {
-                    notifications.insert(pair<NamingUri, vector<ConsistencyUnitId>>(move(uri), move(cuids)));
+                    notifications.insert(std::pair<NamingUri, std::vector<ConsistencyUnitId>>(std::move(uri), std::move(cuids)));
                 }
                 else
                 {

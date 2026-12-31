@@ -16,7 +16,6 @@ import opensf.failover.fm.operations;
 
 #include "ServiceCache.CreateServiceAsyncOperation.h"
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Reliability;
@@ -25,15 +24,15 @@ using namespace Reliability::FailoverManagerComponent;
 ServiceCache::CreateServiceAsyncOperation::CreateServiceAsyncOperation(
     ServiceCache & serviceCache,
     ServiceDescription && serviceDescription,
-    vector<ConsistencyUnitDescription> && consistencyUnitDescriptions,
+    std::vector<ConsistencyUnitDescription> && consistencyUnitDescriptions,
     bool isCreateFromRebuild,
     bool isServiceUpdateNeeded,
     AsyncCallback const& callback,
     AsyncOperationSPtr const& parent)
     : AsyncOperation(callback, parent)
     , serviceCache_(serviceCache)
-    , serviceDescription_(move(serviceDescription))
-    , consistencyUnitDescriptions_(move(consistencyUnitDescriptions))
+    , serviceDescription_(std::move(serviceDescription))
+    , consistencyUnitDescriptions_(std::move(consistencyUnitDescriptions))
     , isCreateFromRebuild_(isCreateFromRebuild)
     , isServiceUpdateNeeded_(isServiceUpdateNeeded)
     , service_()
@@ -174,7 +173,7 @@ void ServiceCache::CreateServiceAsyncOperation::OnStart(AsyncOperationSPtr const
             else
             {
                 ServiceDescription serviceDescription = serviceDescription_;
-                service_ = make_shared<ServiceInfo>(*lockedService_, move(serviceDescription));
+                service_ = std::make_shared<ServiceInfo>(*lockedService_, std::move(serviceDescription));
                 service_->ServiceType = lockedServiceType_.Get();
                 service_->HealthSequence = healthSequence_;
                 service_->IsServiceUpdateNeeded = false;
@@ -244,13 +243,13 @@ void ServiceCache::CreateServiceAsyncOperation::OnStart(AsyncOperationSPtr const
         (isNewServiceType_ ? lockedServiceType_.Get() : nullptr),
         *service_,
         failoverUnits_,
-        OperationContextCallback<std::int64_t>(callback, move(totalPlbDuration)),
+        OperationContextCallback<std::int64_t>(callback, std::move(totalPlbDuration)),
         thisSPtr);
 }
 
 void ServiceCache::CreateServiceAsyncOperation::OnStoreUpdateCompleted(AsyncOperationSPtr const& updateOperation)
 {
-    unique_ptr<OperationContext<std::int64_t>> context = updateOperation->PopOperationContext<std::int64_t>();
+    std::unique_ptr<OperationContext<std::int64_t>> context = updateOperation->PopOperationContext<std::int64_t>();
 
     if (context)
     {
@@ -263,8 +262,8 @@ void ServiceCache::CreateServiceAsyncOperation::OnStoreUpdateCompleted(AsyncOper
             failoverUnits_,
             commitDuration);
 
-        CreateServiceCommitJobItemUPtr commitJobItem = make_unique<CreateServiceCommitJobItem>(updateOperation->Parent, error, commitDuration, context->Context);
-        serviceCache_.fm_.CommitQueue.Enqueue(move(commitJobItem));
+        CreateServiceCommitJobItemUPtr commitJobItem = std::make_unique<CreateServiceCommitJobItem>(updateOperation->Parent, error, commitDuration, context->Context);
+        serviceCache_.fm_.CommitQueue.Enqueue(std::move(commitJobItem));
     }
 }
 
@@ -302,12 +301,12 @@ void ServiceCache::CreateServiceAsyncOperation::FinishCreateService(AsyncOperati
         }
         else
         {
-            serviceCache_.InternalUpdateServiceInfoCache(lockedService_, move(service_), commitDuration, plbDuration);
+            serviceCache_.InternalUpdateServiceInfoCache(lockedService_, std::move(service_), commitDuration, plbDuration);
         }
 
-        for (size_t i = 0; i < failoverUnits_.size(); i++)
+        for (std::size_t i = 0; i < failoverUnits_.size(); i++)
         {
-            serviceCache_.fm_.FailoverUnitCacheObj.InsertFailoverUnitInCache(move(failoverUnits_[i]));
+            serviceCache_.fm_.FailoverUnitCacheObj.InsertFailoverUnitInCache(std::move(failoverUnits_[i]));
         }
 
         for (auto const& consistencyUnitDescription : consistencyUnitDescriptions_)
@@ -341,11 +340,11 @@ void ServiceCache::CreateServiceAsyncOperation::FinishCreateService(AsyncOperati
     TryComplete(thisSPtr, error);
 }
 
-vector<FailoverUnitUPtr> ServiceCache::CreateServiceAsyncOperation::CreateFailoverUnitsFromService(ServiceInfoSPtr & service)
+std::vector<FailoverUnitUPtr> ServiceCache::CreateServiceAsyncOperation::CreateFailoverUnitsFromService(ServiceInfoSPtr & service)
 {
-    vector<FailoverUnitUPtr> failoverUnits;
+    std::vector<FailoverUnitUPtr> failoverUnits;
 
-    for (size_t i = 0; i < consistencyUnitDescriptions_.size(); i++)
+    for (std::size_t i = 0; i < consistencyUnitDescriptions_.size(); i++)
     {
         FailoverUnitId failoverUnitId = FailoverUnitId(consistencyUnitDescriptions_[i].ConsistencyUnitId.Guid);
 
@@ -364,7 +363,7 @@ vector<FailoverUnitUPtr> ServiceCache::CreateServiceAsyncOperation::CreateFailov
             failoverUnit->HealthSequence = serviceCache_.fm_.FailoverUnitCacheObj.GetHealthSequence();
             serviceCache_.fm_.FailoverUnitCacheObj.ServiceLookupTable.UpdateLookupVersion(*failoverUnit);
 
-            failoverUnits.push_back(move(FailoverUnitUPtr(failoverUnit)));
+            failoverUnits.push_back(std::move(FailoverUnitUPtr(failoverUnit)));
         }
     }
 

@@ -15,7 +15,6 @@ import std;
 import opensf.federation.events;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Store;
@@ -28,9 +27,9 @@ wchar_t* VoteOwnerType = L"VoteOwnerData";
 
 StringLiteral const TraceFailure("Failure");
 
-SharableProxy::SharableProxy(std::shared_ptr<Store::ILocalStore> && store, wstring const & ringName, NodeId voteId, NodeId proxyId)
+SharableProxy::SharableProxy(std::shared_ptr<Store::ILocalStore> && store, std::wstring const & ringName, NodeId voteId, NodeId proxyId)
     :   VoteProxy(voteId, proxyId, true),
-        store_(move(store)),
+        store_(std::move(store)),
         ringName_(ringName)
 {
 }
@@ -75,7 +74,7 @@ ErrorCode SharableProxy::OnAcquire(/* [in][out] */ NodeConfig & ownerConfig,
     }
 
     VoteOwnerData ownerData;
-    wstring key;
+    std::wstring key;
     std::int64_t sequenceNumber;
     error = GetVoteOwnerData(trans, ownerData, sequenceNumber);
     bool dataFound = !error.IsError(ErrorCodeValue::EnumerationCompleted);
@@ -124,7 +123,7 @@ ErrorCode SharableProxy::GetVoteOwnerData(ILocalStore::TransactionSPtr const & t
         return error;
     }
 
-    vector<::byte> value;
+    std::vector<::byte> value;
     if (!(error = owners->CurrentValue(value)).IsSuccess())
     {
         return error;
@@ -186,7 +185,7 @@ ErrorCode SharableProxy::SetTicket(bool isGlobalTicket, DateTime expiryTime)
     DateTime expiryTimeAtProxy = timeAtProxy + interval;
     VoteOwnerData data(
         owner.Config,
-        max<DateTime>(expiryTimeAtProxy, owner.ExpiryTime),
+        std::max<DateTime>(expiryTimeAtProxy, owner.ExpiryTime),
         isGlobalTicket ? expiryTimeAtProxy : owner.GlobalTicketExpiryTime,
         isGlobalTicket ? owner.SuperTicketExpiryTime : expiryTimeAtProxy);
 
@@ -208,7 +207,7 @@ ErrorCode SharableProxy::SetVoteOwnerData(VoteOwnerData const & ownerData, ILoca
         ownerData.SuperTicketExpiryTime,
         sequenceNumber);
 
-    vector<::byte> buffer;
+    std::vector<::byte> buffer;
     ErrorCode error = FabricSerializer::Serialize(&ownerData, buffer);
     if (!error.IsSuccess())
     {
@@ -320,7 +319,7 @@ void SharableProxy::RecordVector::Add(LeaseWrapper::LeaseAgentInstance const & m
 
 bool SharableProxy::RecordVector::Contains(LeaseAgentInstance const & monitor)
 {
-    auto it = find_if(records_.begin(), records_.end(),
+    auto it = std::find_if(records_.begin(), records_.end(),
         [&monitor](ArbitrationRecord const & x) { return (x.Monitor == monitor); });
 
     return (it != records_.end());
@@ -328,7 +327,7 @@ bool SharableProxy::RecordVector::Contains(LeaseAgentInstance const & monitor)
 
 void SharableProxy::RecordVector::RevertSubject(LeaseAgentInstance const & monitor)
 {
-    auto end = remove_if(records_.begin(), records_.end(),
+    auto end = std::remove_if(records_.begin(), records_.end(),
         [&monitor](ArbitrationRecord const & x) { return (x.Monitor == monitor); });
 
     if (end != records_.end())
@@ -370,7 +369,7 @@ ErrorCode SharableProxy::AribtrateAsyncOperation::GetRecords(
 
     if (error.IsSuccess())
     {
-        vector<::byte> bytes;
+        std::vector<::byte> bytes;
         bytes.reserve(4096);
         if (!(error = enumPtr->CurrentValue(bytes)).IsSuccess())
         {
@@ -640,8 +639,8 @@ void SharableProxy::AribtrateAsyncOperation::StartProcessing(AsyncOperationSPtr 
 
 ErrorCode SharableProxy::AribtrateAsyncOperation::PreventDeadlock(ILocalStore::TransactionSPtr const & transPtr)
 {
-    wstring type(ArbitrationRecordType);
-    wstring key(LockKey);
+    std::wstring type(ArbitrationRecordType);
+    std::wstring key(LockKey);
 
     return store_->Update(transPtr, type, key, ILocalStore::SequenceNumberIgnore, key, nullptr, 0, ILocalStore::OperationNumberUnspecified);
 }

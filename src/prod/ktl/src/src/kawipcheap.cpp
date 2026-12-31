@@ -27,7 +27,7 @@ Revision History:
 #include <ktrace.h>
 #include <kawipc.h>
 
-
+import std;
 
 std::uint32_t KAWIpcKIoBufferElement::GetSharedMemoryOffset()
 {

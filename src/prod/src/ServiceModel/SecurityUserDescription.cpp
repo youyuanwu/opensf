@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/AssertWF.h"
 #include "Common/ScopedHeap.h"
 
@@ -15,7 +14,6 @@ import opensf.common.xml;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -49,16 +47,16 @@ SecurityUserDescription::SecurityUserDescription(
 }
 
 SecurityUserDescription::SecurityUserDescription(SecurityUserDescription && other) 
-    : Name(move(other.Name)),
-    AccountName(move(other.AccountName)),
-    Password(move(other.Password)),
-    IsPasswordEncrypted(move(other.IsPasswordEncrypted)),
+    : Name(std::move(other.Name)),
+    AccountName(std::move(other.AccountName)),
+    Password(std::move(other.Password)),
+    IsPasswordEncrypted(std::move(other.IsPasswordEncrypted)),
     LoadProfile(other.LoadProfile),
     PerformInteractiveLogon(other.PerformInteractiveLogon),
     AccountType(other.AccountType),
-    ParentSystemGroups(move(other.ParentSystemGroups)),
-    ParentApplicationGroups(move(other.ParentApplicationGroups)),
-    NTLMAuthenticationPolicy(move(other.NTLMAuthenticationPolicy))
+    ParentSystemGroups(std::move(other.ParentSystemGroups)),
+    ParentApplicationGroups(std::move(other.ParentApplicationGroups)),
+    NTLMAuthenticationPolicy(std::move(other.NTLMAuthenticationPolicy))
 {
 }
 
@@ -85,16 +83,16 @@ SecurityUserDescription const & SecurityUserDescription::operator = (SecurityUse
 {
     if (this != &other)
     {
-        this->Name = move(other.Name);
-        this->AccountName = move(other.AccountName);
-        this->Password = move(other.Password);
+        this->Name = std::move(other.Name);
+        this->AccountName = std::move(other.AccountName);
+        this->Password = std::move(other.Password);
         this->IsPasswordEncrypted = other.IsPasswordEncrypted;
         this->LoadProfile = other.LoadProfile;
         this->PerformInteractiveLogon = other.PerformInteractiveLogon;
         this->AccountType = other.AccountType;
-        this->ParentSystemGroups = move(other.ParentSystemGroups);
-        this->ParentApplicationGroups = move(other.ParentApplicationGroups);
-        this->NTLMAuthenticationPolicy = move(other.NTLMAuthenticationPolicy);
+        this->ParentSystemGroups = std::move(other.ParentSystemGroups);
+        this->ParentApplicationGroups = std::move(other.ParentApplicationGroups);
+        this->NTLMAuthenticationPolicy = std::move(other.NTLMAuthenticationPolicy);
     }
 
     return *this;
@@ -252,7 +250,7 @@ void SecurityUserDescription::ParseMemberOf(
             xmlReader->StartElement(
                 *SchemaNames::Element_SystemGroup,
                 *SchemaNames::Namespace);
-            wstring systemGroupName = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_Name);
+            std::wstring systemGroupName = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_Name);
             ParentSystemGroups.push_back(systemGroupName);
             done = false;
             xmlReader->ReadElement();
@@ -266,7 +264,7 @@ void SecurityUserDescription::ParseMemberOf(
             xmlReader->StartElement(
                 *SchemaNames::Element_Group,
                 *SchemaNames::Namespace);
-            wstring groupName = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_NameRef);
+            std::wstring groupName = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_NameRef);
             ParentApplicationGroups.push_back(groupName);
             done = false;
             xmlReader->ReadElement();
@@ -404,7 +402,7 @@ void SecurityUserDescription::clear()
 
 void SecurityUserDescription::ToPublicApi(
     /* [in] */ Common::ScopedHeap & heap,
-    /* [in] */ map<wstring, wstring> const& sids,
+    /* [in] */ std::map<std::wstring, std::wstring> const& sids,
     /* [out] */ FABRIC_SECURITY_USER_DESCRIPTION & publicDescription) const
 {
     auto iter = sids.find(this->Name);

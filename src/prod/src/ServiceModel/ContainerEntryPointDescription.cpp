@@ -13,7 +13,6 @@ import opensf.common.xml;
 import opensf.fabrictypes;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -34,10 +33,10 @@ ContainerEntryPointDescription::ContainerEntryPointDescription(ContainerEntryPoi
 }
 
 ContainerEntryPointDescription::ContainerEntryPointDescription(ContainerEntryPointDescription && other) :
-    ImageName(move(other.ImageName)),
-    Commands(move(other.Commands)),
-    FromSource(move(other.FromSource)),
-    EntryPoint(move(other.EntryPoint))
+    ImageName(std::move(other.ImageName)),
+    Commands(std::move(other.Commands)),
+    FromSource(std::move(other.FromSource)),
+    EntryPoint(std::move(other.EntryPoint))
 {
 }
 
@@ -58,10 +57,10 @@ ContainerEntryPointDescription const & ContainerEntryPointDescription::operator 
 {
     if (this != & other)
     {
-        this->ImageName = move(other.ImageName);
-        this->Commands = move(other.Commands);
-        this->FromSource = move(other.FromSource);
-        this->EntryPoint = move(other.EntryPoint);
+        this->ImageName = std::move(other.ImageName);
+        this->Commands = std::move(other.Commands);
+        this->FromSource = std::move(other.FromSource);
+        this->EntryPoint = std::move(other.EntryPoint);
     }
 
     return *this;

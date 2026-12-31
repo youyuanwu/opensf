@@ -15,7 +15,6 @@ import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::FaultAnalysisService;
 
@@ -46,9 +45,9 @@ InvokeDataLossDescription::InvokeDataLossDescription(InvokeDataLossDescription c
 }
 
 InvokeDataLossDescription::InvokeDataLossDescription(InvokeDataLossDescription && other)
-    : operationId_(move(other.operationId_))
-    , partitionSelector_(move(other.partitionSelector_))
-    , dataLossMode_(move(other.dataLossMode_))
+    : operationId_(std::move(other.operationId_))
+    , partitionSelector_(std::move(other.partitionSelector_))
+    , dataLossMode_(std::move(other.dataLossMode_))
 {
 }
 
@@ -56,9 +55,9 @@ InvokeDataLossDescription & InvokeDataLossDescription::operator = (InvokeDataLos
 {
     if (this != &other)
     {
-        this->operationId_ = move(other.operationId_);
-        this->partitionSelector_ = move(other.partitionSelector_);
-        this->dataLossMode_ = move(other.dataLossMode_);
+        this->operationId_ = std::move(other.operationId_);
+        this->partitionSelector_ = std::move(other.partitionSelector_);
+        this->dataLossMode_ = std::move(other.dataLossMode_);
     }
 
     return *this;
@@ -101,7 +100,7 @@ Common::ErrorCode InvokeDataLossDescription::FromPublicApi(
         return error;
     }
 
-    partitionSelector_ = make_shared<PartitionSelector>(partitionSelector);
+    partitionSelector_ = std::make_shared<PartitionSelector>(partitionSelector);
     error = DataLossMode::FromPublicApi(publicDescription.DataLossMode, dataLossMode_);
     
     if (!error.IsSuccess())

@@ -18,7 +18,6 @@ import opensf.fabrictypes.internal;
 import opensf.servicemodel.query;
 
 using namespace ServiceModel;
-using namespace std;
 using namespace Common;
 using namespace Query;
 
@@ -45,7 +44,7 @@ ErrorCode DeployedNetworkQueryDescription::FromPublicApi(FABRIC_DEPLOYED_NETWORK
             return error;
         }
 
-        queryPagingDescription_ = make_unique<QueryPagingDescription>(move(pagingDescription));
+        queryPagingDescription_ = std::make_unique<QueryPagingDescription>(std::move(pagingDescription));
     }
 
     return ErrorCode::Success();

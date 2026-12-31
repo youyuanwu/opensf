@@ -9,7 +9,6 @@ import opensf.common.formatting;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -84,7 +83,7 @@ void ConfigPackagePoliciesDescription::ReadFromXml(
         {
             ConfigPackageSettingDescription configPackage;
             configPackage.ReadFromXml(xmlReader);
-            this->ConfigPackages.push_back(move(configPackage));
+            this->ConfigPackages.push_back(std::move(configPackage));
         }
         else
         {

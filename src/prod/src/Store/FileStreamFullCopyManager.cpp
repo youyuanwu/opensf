@@ -21,7 +21,6 @@ import opensf.common.tracing;
 import opensf.store.config;
 
 using namespace Common;
-using namespace std;
 using namespace Store;
 
 StringLiteral const TraceComponent("FileStreamFullCopyManager");
@@ -39,7 +38,7 @@ public:
 
     ArchiveFileContext(
         Store::PartitionedReplicaId const & traceId,
-        wstring const & fileName,
+        std::wstring const & fileName,
         ::FABRIC_SEQUENCE_NUMBER lsn)
         : PartitionedReplicaTraceComponent(traceId)
         , fileName_(fileName)
@@ -96,9 +95,9 @@ public:
             return error;
         }
 
-        result = make_shared<FileStreamFullCopyContext>(
+        result = std::make_shared<FileStreamFullCopyContext>(
             traceId,
-            move(archiveFile),
+            std::move(archiveFile),
             lsn_,
             fileSize);
 
@@ -116,7 +115,7 @@ public:
 
     ErrorCode TryReleaseCopyContext_CallerHoldsLock(
         ActivityId const & activityId,
-        /* [out] */ size_t & usageCount)
+        /* [out] */ std::size_t & usageCount)
     {
         ReplicaActivityId traceId(this->PartitionedReplicaId, activityId);
 
@@ -209,9 +208,9 @@ private:
         return ErrorCodeValue::Success;
     }
 
-    wstring fileName_;
+    std::wstring fileName_;
     ::FABRIC_SEQUENCE_NUMBER lsn_;
-    size_t usageCount_;
+    std::size_t usageCount_;
 };
 
 //
@@ -324,9 +323,9 @@ private:
 
                     if (maxWaiters < 0 || currentWaiters < maxWaiters)
                     {
-                        auto casted = dynamic_pointer_cast<GetFileStreamCopyContextAsyncOperation>(thisSPtr);
+                        auto casted = std::dynamic_pointer_cast<GetFileStreamCopyContextAsyncOperation>(thisSPtr);
 
-                        owner_.backupWaiters_.push_back(move(casted));
+                        owner_.backupWaiters_.push_back(std::move(casted));
                     }
                     else
                     {
@@ -395,7 +394,7 @@ private:
         }
 
         {
-            shared_ptr<ScopedActiveBackupState> activeBackupFlag;
+            std::shared_ptr<ScopedActiveBackupState> activeBackupFlag;
             if (!this->Store.TryAcquireActiveBackupState(StoreBackupRequester::System, activeBackupFlag))
             {
                 WriteInfo(
@@ -500,7 +499,7 @@ private:
             }
         }
 
-        auto archiveFileContext = make_shared<ArchiveFileContext>(
+        auto archiveFileContext = std::make_shared<ArchiveFileContext>(
             Store::PartitionedReplicaId(this->PartitionId, this->ReplicaId),
             archiveFileName,
             upToLsn_);
@@ -545,7 +544,7 @@ private:
 
     void ReleaseBackupWaiters(AsyncOperationSPtr const &)
     {
-        vector<shared_ptr<GetFileStreamCopyContextAsyncOperation>> backupWaiters;
+        std::vector<std::shared_ptr<GetFileStreamCopyContextAsyncOperation>> backupWaiters;
         {
             AcquireWriteLock lock(owner_.lock_);
 
@@ -612,14 +611,14 @@ AsyncOperationSPtr FileStreamFullCopyManager::BeginGetFileStreamCopyContext(
 
 ErrorCode FileStreamFullCopyManager::EndGetFileStreamCopyContext(
     AsyncOperationSPtr const & operation,
-    /* [out] */ shared_ptr<FileStreamFullCopyContext> & result)
+    /* [out] */ std::shared_ptr<FileStreamFullCopyContext> & result)
 {
     return GetFileStreamCopyContextAsyncOperation::End(operation, result);
 }
 
 ErrorCode FileStreamFullCopyManager::ReleaseFileStreamCopyContext(
     ActivityId const & activityId,
-    shared_ptr<FileStreamFullCopyContext> && copyContext)
+    std::shared_ptr<FileStreamFullCopyContext> && copyContext)
 {
     AcquireWriteLock lock(lock_);
 
@@ -627,7 +626,7 @@ ErrorCode FileStreamFullCopyManager::ReleaseFileStreamCopyContext(
 
     if (iter != archiveFilesByLsn_.end())
     {
-        size_t usageCount = 0;
+        std::size_t usageCount = 0;
         auto error = iter->second->TryReleaseCopyContext_CallerHoldsLock(
             activityId,
             usageCount);

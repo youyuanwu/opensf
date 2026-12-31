@@ -11,12 +11,11 @@ import opensf.win32types;
 
 import std;
 
-using namespace std;
 using namespace Common;
 using namespace Store;
 
 KeyValueStoreItemMetadataResult::KeyValueStoreItemMetadataResult(
-    wstring const & key,
+    std::wstring const & key,
     Win32Long valueSizeInBytes,
     FABRIC_SEQUENCE_NUMBER sequenceNumber,
     FILETIME lastModifiedUtc,

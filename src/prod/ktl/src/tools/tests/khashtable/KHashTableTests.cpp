@@ -26,6 +26,9 @@ Abstract:
 #include <ktrace.h>
 #include "KHashTableTests.h"
 #include <CommandLineParser.h>
+
+import std;
+
 KAllocator* gp_Allocator = 0;
 
 

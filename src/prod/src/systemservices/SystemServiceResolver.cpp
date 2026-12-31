@@ -10,7 +10,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Transport;
@@ -87,7 +86,7 @@ private:
     bool isStale_;
 };
 
-typedef shared_ptr<LocationVersionEntry> LocationVersionEntrySPtr;
+typedef std::shared_ptr<LocationVersionEntry> LocationVersionEntrySPtr;
 
 class SystemServiceResolver::Impl 
     : public RootedObject
@@ -107,7 +106,7 @@ public:
     }
 
     AsyncOperationSPtr BeginResolve(
-        wstring const & serviceName,
+        std::wstring const & serviceName,
         ActivityId const & activityId,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -123,22 +122,22 @@ public:
     ErrorCode EndResolve(
         AsyncOperationSPtr const & operation, 
         /* [out] */ SystemServiceLocation & primaryLocation,
-        /* [out] */ vector<wstring> & secondaryLocations);
+        /* [out] */ std::vector<std::wstring> & secondaryLocations);
 
     ErrorCode EndResolve(
         AsyncOperationSPtr const &,
-        /* [out] */ vector<ServiceTableEntry> & serviceEntries,
+        /* [out] */ std::vector<ServiceTableEntry> & serviceEntries,
         /* [out] */ PartitionInfo & partitionInfo,
         /* [out] */ GenerationNumber & generation);
 
-    void UpdateCachedCuid(wstring const & serviceName, pair<ConsistencyUnitId, PartitionInfo> && cuid)
+    void UpdateCachedCuid(std::wstring const & serviceName, std::pair<ConsistencyUnitId, PartitionInfo> && cuid)
     {
         AcquireWriteLock lock(cuidsLock_);
 
-        cuidsByName_[serviceName] = move(cuid);
+        cuidsByName_[serviceName] = std::move(cuid);
     }
 
-    void ClearCachedCuid(wstring const & serviceName)
+    void ClearCachedCuid(std::wstring const & serviceName)
     {
         AcquireWriteLock lock(cuidsLock_);
 
@@ -152,7 +151,7 @@ public:
         }
     }
 
-    bool TryGetCachedCuid(wstring const & serviceName, /* [out] */ ConsistencyUnitId & cuid)
+    bool TryGetCachedCuid(std::wstring const & serviceName, /* [out] */ ConsistencyUnitId & cuid)
     {
         AcquireReadLock lock(cuidsLock_);
 
@@ -175,7 +174,7 @@ public:
 
         if (it == versionsByCuid_.end() || it->second->GetVersion().CompareTo(version) < 0)
         {
-            versionsByCuid_[cuid] = make_shared<LocationVersionEntry>(version);
+            versionsByCuid_[cuid] = std::make_shared<LocationVersionEntry>(version);
 
             return true;
         }
@@ -239,8 +238,8 @@ private:
     QueryGateway & query_;
     ServiceResolver & resolver_;
 
-    unordered_map<wstring, pair<ConsistencyUnitId, PartitionInfo>> cuidsByName_;
-    unordered_map<ConsistencyUnitId, LocationVersionEntrySPtr, ConsistencyUnitId::Hasher> versionsByCuid_;
+    std::unordered_map<std::wstring, std::pair<ConsistencyUnitId, PartitionInfo>> cuidsByName_;
+    std::unordered_map<ConsistencyUnitId, LocationVersionEntrySPtr, ConsistencyUnitId::Hasher> versionsByCuid_;
     RwLock cuidsLock_;
 };
 
@@ -253,7 +252,7 @@ class SystemServiceResolver::Impl::ResolveAsyncOperation
 public:
     ResolveAsyncOperation(
         /* [in] */ SystemServiceResolver::Impl & owner,
-        wstring const & serviceName,
+        std::wstring const & serviceName,
         ConsistencyUnitId const & cuid,
         ActivityId const & activityId,
         TimeSpan const timeout,
@@ -275,7 +274,7 @@ public:
     static ErrorCode End(
         AsyncOperationSPtr const & operation, 
         /* [out] */ SystemServiceLocation & primaryLocation,
-        /* [out] */ vector<wstring> & secondaryLocations)
+        /* [out] */ std::vector<std::wstring> & secondaryLocations)
     {
         auto casted = AsyncOperation::End<ResolveAsyncOperation>(operation);
 
@@ -290,7 +289,7 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation,
-        /* [out] */ vector<ServiceTableEntry> & serviceEntries,
+        /* [out] */ std::vector<ServiceTableEntry> & serviceEntries,
         /* [out] */ PartitionInfo & partitionInfo,
         /* [out] */ GenerationNumber & generation)
     {
@@ -334,8 +333,8 @@ public:
 
 private:
 
-    __declspec (property(get=get_TraceId)) wstring const & TraceId;
-    wstring const & get_TraceId() const { return traceId_; }
+    __declspec (property(get=get_TraceId)) std::wstring const & TraceId;
+    std::wstring const & get_TraceId() const { return traceId_; }
 
     void QueryForCuid(AsyncOperationSPtr const & thisSPtr)
     {
@@ -377,7 +376,7 @@ private:
             QueryResult result;
             if (reply->GetBody(result))
             {
-                vector<ServicePartitionQueryResult> partitions;
+                std::vector<ServicePartitionQueryResult> partitions;
                 error = result.MoveList<ServicePartitionQueryResult>(partitions);
 
                 if (!error.IsSuccess())
@@ -393,8 +392,8 @@ private:
                 {
                     cuid_ = ConsistencyUnitId(partitions[0].PartitionId);
                     partitionInfo_ = Utility::GetPartitionInfo(partitions[0].PartitionInformation);
-                    pair<ConsistencyUnitId, PartitionInfo> servicePartitionInfo(cuid_, partitionInfo_);
-                    owner_.UpdateCachedCuid(serviceName_, move(servicePartitionInfo));
+                    std::pair<ConsistencyUnitId, PartitionInfo> servicePartitionInfo(cuid_, partitionInfo_);
+                    owner_.UpdateCachedCuid(serviceName_, std::move(servicePartitionInfo));
 
                     WriteInfo(TraceComponent, "{0}: cached cuid mapping: service={1} cuid={2}", this->TraceId, serviceName_, cuid_);
 
@@ -439,7 +438,7 @@ private:
             version,
             isStale);
 
-        vector<VersionedCuid> cuids;
+        std::vector<VersionedCuid> cuids;
         cuids.push_back(VersionedCuid(cuid_, version.FMVersion, version.Generation));
 
         auto operation = owner_.resolver_.BeginResolveServicePartition(
@@ -547,16 +546,16 @@ private:
     }
 
     SystemServiceResolver::Impl & owner_;
-    wstring serviceName_;
+    std::wstring serviceName_;
     ConsistencyUnitId cuid_;
     ActivityId activityId_;
 
-    wstring traceId_;
+    std::wstring traceId_;
     TimeoutHelper timeoutHelper_;
 
     SystemServiceLocation primaryLocation_;
-    vector<wstring> secondaryLocations_;
-    vector<ServiceTableEntry> serviceEntries_;
+    std::vector<std::wstring> secondaryLocations_;
+    std::vector<ServiceTableEntry> serviceEntries_;
     GenerationNumber generation_;
     PartitionInfo partitionInfo_;
 };
@@ -564,7 +563,7 @@ private:
 // *** Impl
 
 AsyncOperationSPtr SystemServiceResolver::Impl::BeginResolve(
-    wstring const & serviceName,
+    std::wstring const & serviceName,
     ActivityId const & activityId,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -600,14 +599,14 @@ AsyncOperationSPtr SystemServiceResolver::Impl::BeginResolve(
 ErrorCode SystemServiceResolver::Impl::EndResolve(
     AsyncOperationSPtr const & operation, 
     /* [out] */ SystemServiceLocation & primaryLocation,
-    /* [out] */ vector<wstring> & secondaryLocations)
+    /* [out] */ std::vector<std::wstring> & secondaryLocations)
 {
     return ResolveAsyncOperation::End(operation, primaryLocation, secondaryLocations);
 }
 
 ErrorCode SystemServiceResolver::Impl::EndResolve(
     AsyncOperationSPtr const & operation,
-    /* [out] */ vector<ServiceTableEntry> & serviceEntries,
+    /* [out] */ std::vector<ServiceTableEntry> & serviceEntries,
     /* [out] */ PartitionInfo & partitionInfo,
     /* [out] */ GenerationNumber & generation)
 {
@@ -621,14 +620,14 @@ SystemServiceResolverSPtr SystemServiceResolver::Create(
     /* [in] */ Reliability::ServiceResolver & resolver,
     Common::ComponentRoot const & root)
 {
-    return shared_ptr<SystemServiceResolver>(new SystemServiceResolver(query, resolver, root));
+    return std::shared_ptr<SystemServiceResolver>(new SystemServiceResolver(query, resolver, root));
 }
 
 SystemServiceResolver::SystemServiceResolver(
     /* [in] */ Query::QueryGateway & query,
     /* [in] */ Reliability::ServiceResolver & resolver,
     Common::ComponentRoot const & root)
-    : implUPtr_(make_unique<Impl>(query, resolver, root))
+    : implUPtr_(std::make_unique<Impl>(query, resolver, root))
 {
 }
 
@@ -655,21 +654,21 @@ Common::AsyncOperationSPtr SystemServiceResolver::BeginResolve(
 Common::ErrorCode SystemServiceResolver::EndResolve(
     Common::AsyncOperationSPtr const & operation, 
     /* [out] */ SystemServiceLocation & primaryLocation,
-    /* [out] */ vector<wstring> & secondaryLocations)
+    /* [out] */ std::vector<std::wstring> & secondaryLocations)
 {
     return implUPtr_->EndResolve(operation, primaryLocation, secondaryLocations);
 }
 
 Common::ErrorCode SystemServiceResolver::EndResolve(
     Common::AsyncOperationSPtr const & operation,
-    /* [out] */ vector<ServiceTableEntry> & serviceEntries,
+    /* [out] */ std::vector<ServiceTableEntry> & serviceEntries,
     /* [out] */ PartitionInfo & partitionInfo,
     /* [out] */ GenerationNumber & generation)
 {
     return implUPtr_->EndResolve(operation, serviceEntries, partitionInfo, generation);
 }
 
-void SystemServiceResolver::MarkLocationStale(wstring const & serviceName)
+void SystemServiceResolver::MarkLocationStale(std::wstring const & serviceName)
 {
     implUPtr_->MarkLocationStale(serviceName);
 }

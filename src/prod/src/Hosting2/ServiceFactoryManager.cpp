@@ -15,7 +15,6 @@ import std;
 import opensf.common.tracing;
 import opensf.hosting.hosts;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Transport;
@@ -102,7 +101,7 @@ private:
             timeout,
             *request);
         auto registerServiceTypeRequest = owner_.runtime_.Host.Client.BeginRequest(
-            move(request),
+            std::move(request),
             timeout,
             [this](AsyncOperationSPtr const & operation){ OnRegisterServiceTypeReplyReceived(operation); },
             thisSPtr);
@@ -219,7 +218,7 @@ private:
 
         RegisterServiceTypeRequest requestBody(runtimeContext, svcTypeInstanceId);
         
-        MessageUPtr request = make_unique<Message>(requestBody);
+        MessageUPtr request = std::make_unique<Message>(requestBody);
         request->Headers.Add(Transport::ActorHeader(Actor::FabricRuntimeManager));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::RegisterServiceTypeRequest));
 
@@ -230,7 +229,7 @@ private:
             *request, 
             requestBody);
 
-        return move(request);
+        return std::move(request);
     }
 
 private:
@@ -249,20 +248,20 @@ ServiceFactoryManager::ServiceFactoryManager(
     runtime_(runtime),
     table_()
 {
-    table_ = make_unique<ServiceFactoryRegistrationTable>();
+    table_ = std::make_unique<ServiceFactoryRegistrationTable>();
 }
 
 AsyncOperationSPtr ServiceFactoryManager::BeginRegisterStatelessServiceFactory(
-    wstring const & originalServiceTypeName, 
+    std::wstring const & originalServiceTypeName,
     ComPointer<IFabricStatelessServiceFactory> const & statelessFactory,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    ServiceFactoryRegistrationSPtr registration = make_shared<ServiceFactoryRegistration>(
+    ServiceFactoryRegistrationSPtr registration = std::make_shared<ServiceFactoryRegistration>(
         originalServiceTypeName,
         GetMappedServiceType(originalServiceTypeName),
-        make_shared<ComProxyStatelessServiceFactory>(statelessFactory));
+        std::make_shared<ComProxyStatelessServiceFactory>(statelessFactory));
 
     return AsyncOperation::CreateAndStart<RegisterServiceFactoryAsyncOperation>(
             *this,
@@ -279,16 +278,16 @@ ErrorCode ServiceFactoryManager::EndRegisterStatelessServiceFactory(
 }
 
 AsyncOperationSPtr ServiceFactoryManager::BeginRegisterStatefulServiceFactory(
-    wstring const & originalServiceTypeName, 
+    std::wstring const & originalServiceTypeName,
     ComPointer<IFabricStatefulServiceFactory> const & statefulFactory,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-   ServiceFactoryRegistrationSPtr registration = make_shared<ServiceFactoryRegistration>(
+   ServiceFactoryRegistrationSPtr registration = std::make_shared<ServiceFactoryRegistration>(
         originalServiceTypeName,
         GetMappedServiceType(originalServiceTypeName),
-        make_shared<ComProxyStatefulServiceFactory>(statefulFactory));
+        std::make_shared<ComProxyStatefulServiceFactory>(statefulFactory));
 
     return AsyncOperation::CreateAndStart<RegisterServiceFactoryAsyncOperation>(
             *this,
@@ -314,7 +313,7 @@ AsyncOperationSPtr ServiceFactoryManager::BeginGetStatelessServiceFactory(
 
 ErrorCode ServiceFactoryManager::EndGetStatelessServiceFactory(
     AsyncOperationSPtr const & operation,
-    /* [out] */ wstring & originalServiceTypeName,
+    /* [out] */ std::wstring & originalServiceTypeName,
     /* [out] */ ComProxyStatelessServiceFactorySPtr & factory)
 {
     ServiceFactoryRegistrationSPtr registration;
@@ -357,7 +356,7 @@ AsyncOperationSPtr ServiceFactoryManager::BeginGetStatefulServiceFactory(
 
 ErrorCode ServiceFactoryManager::EndGetStatefulServiceFactory(
     AsyncOperationSPtr const & operation,
-    /* [out] */ wstring & originalServiceTypeName,
+    /* [out] */ std::wstring & originalServiceTypeName,
     /* [out] */ ComProxyStatefulServiceFactorySPtr & factory)
 {
     ServiceFactoryRegistrationSPtr registration;
@@ -391,7 +390,7 @@ ErrorCode ServiceFactoryManager::EndGetStatefulServiceFactory(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ServiceTypeIdentifier ServiceFactoryManager::GetMappedServiceType(wstring const & originalServiceTypeName)
+ServiceTypeIdentifier ServiceFactoryManager::GetMappedServiceType(std::wstring const & originalServiceTypeName)
 {
     return ServiceTypeIdentifier(
         runtime_.GetRuntimeContext().CodeContext.CodePackageInstanceId.ServicePackageInstanceId.ServicePackageId, 

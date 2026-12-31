@@ -11,7 +11,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -26,9 +25,9 @@ public:
     int maxConstraintPriority_;
     double temperature_;
     bool running_;
-    size_t noBestRound_;
+    std::size_t noBestRound_;
     double initialEnergy_;
-    size_t noChangeRound_;
+    std::size_t noChangeRound_;
     bool useRestrictedDefrag_;
 
     SimulatedAnnealingSolution(CandidateSolution && solution, bool swapOnly, bool useNodeLoadAsHeuristic, int maxConstraintPriority, double temperature, bool useRestrictedDefrag)
@@ -79,17 +78,17 @@ public:
     }
 };
 
-size_t Searcher::GetMoveNumber(double maxPercentageToMove)
+std::size_t Searcher::GetMoveNumber(double maxPercentageToMove)
 {
     double maxMove = maxPercentageToMove * placement_->ExistingReplicaCount;
 
-    size_t result = static_cast<size_t>(ceil(maxMove));
-    result = min(result, placement_->ExistingReplicaCount);
+    std::size_t result = static_cast<std::size_t>(ceil(maxMove));
+    result = std::min(result, placement_->ExistingReplicaCount);
 
     // Account for throttling (max number of slots based on per node in-builds)
-    result = min(result, checker_->MaxMovementSlots);
+    result = std::min(result, checker_->MaxMovementSlots);
 
-    return min(result, movementsAllowedGlobally_);
+    return std::min(result, movementsAllowedGlobally_);
 }
 
 Searcher::Searcher(
@@ -97,7 +96,7 @@ Searcher::Searcher(
     Common::atomic_bool const& toStop,
     Common::atomic_bool const& balancingEnabled,
     PLBDiagnosticsSPtr const& plbDiagnosticsSPtr,
-    size_t sleepTimePer10ms,
+    std::size_t sleepTimePer10ms,
     int randomSeed
     ) :
     trace_(trace),
@@ -118,7 +117,7 @@ CandidateSolution Searcher::SearchForSolution(
     Checker & checker,
     DomainId const & domainId,
     bool containsDefragMetric,
-    size_t allowedMovements)
+    std::size_t allowedMovements)
 {
     movementsAllowedGlobally_ = allowedMovements;
     placement_ = &placement;
@@ -212,9 +211,9 @@ void Searcher::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &
     writer.Write("{0}", *placement_);
 }
 
-wstring Searcher::ToString() const
+std::wstring Searcher::ToString() const
 {
-    wstring result;
+    std::wstring result;
     StringWriter writer(result);
     writer.Write("{0}", *this);
     return result;
@@ -231,12 +230,12 @@ public:
     int maxConstraintPriority_;
 
     PlacementSolution(TempSolution && solution, int maxConstraintPriority)
-        : solution_(move(solution)), maxConstraintPriority_(maxConstraintPriority)
+        : solution_(std::move(solution)), maxConstraintPriority_(maxConstraintPriority)
     {
     }
 
     PlacementSolution(PlacementSolution && other)
-        : solution_(move(other.solution_)), maxConstraintPriority_(other.maxConstraintPriority_)
+        : solution_(std::move(other.solution_)), maxConstraintPriority_(other.maxConstraintPriority_)
     {
     }
 
@@ -244,7 +243,7 @@ public:
     {
         if (this != &other)
         {
-            solution_ = move(other.solution_);
+            solution_ = std::move(other.solution_);
             maxConstraintPriority_ = other.maxConstraintPriority_;
         }
 
@@ -261,7 +260,7 @@ void Searcher::SearchForUpgrade(CandidateSolution& solution)
     BoundedSet<Common::Guid> notInUpgradePartitions(countLimit);
     BoundedSet<Common::Guid> noUpgradeFlagsFoundPartitions(countLimit);
 
-    for (size_t i = 0; i < placement_->PartitionCount; ++i)
+    for (std::size_t i = 0; i < placement_->PartitionCount; ++i)
     {
         PartitionEntry const& partition = placement_->SelectPartition(i);
         if (!partition.IsInUpgrade ||
@@ -339,7 +338,7 @@ void Searcher::SearchForUpgrade(CandidateSolution& solution)
 
     if (!upgradePartitionsSwapPrimary.empty())
     {
-        size_t swapPartitionCount = upgradePartitionsSwapPrimary.size();
+        std::size_t swapPartitionCount = upgradePartitionsSwapPrimary.size();
         trace_.Searcher(L"Start searching for upgrade SwapPrimary");
 
         // First run the check with node capacity
@@ -416,12 +415,12 @@ void Searcher::SearchForUpgrade(CandidateSolution& solution)
     }
 }
 
-void Searcher::TraceUpgradeSwapPrimary(vector<PartitionEntry const*> const& unplacedPartitions, bool relaxCapacity) const
+void Searcher::TraceUpgradeSwapPrimary(std::vector<PartitionEntry const*> const& unplacedPartitions, bool relaxCapacity) const
 {
     // Trace out the partitions that a swapPrimary solution couldn't be found
     BoundedSet<PlacementReplica const*> invalidPartitions(PLBConfig::GetConfig().MaxInvalidReplicasToTrace);
 
-    for (size_t i = 0; i < unplacedPartitions.size() && invalidPartitions.CanAdd(); ++i)
+    for (std::size_t i = 0; i < unplacedPartitions.size() && invalidPartitions.CanAdd(); ++i)
     {
         PlacementReplica const* p = unplacedPartitions[i]->PrimaryReplica;
         if (p)
@@ -476,12 +475,12 @@ CandidateSolution Searcher::SearchForPlacement(
     double maxPercentageToMove,
     TimeSpan timeout,
     std::uint64_t maxRound,
-    size_t placementSearchIterationsPerRound,
-    size_t simuAnnealingTransitionsPerRound,
+    std::size_t placementSearchIterationsPerRound,
+    std::size_t simuAnnealingTransitionsPerRound,
     double temperatureDecayRatio,
     bool creationWithMove,
     PLBSchedulerActionType::Enum currentSchedulerAction,
-    size_t noChangeRoundToExit,
+    std::size_t noChangeRoundToExit,
     double diffEachRound)
 {
     // search for the to be created replicas, to be dropped replicas or to be swapped replicas
@@ -494,7 +493,7 @@ CandidateSolution Searcher::SearchForPlacement(
     // 1/5 of time for random placement
     TimeSpan RandomWalkTimeout = timeout / 5;
 
-    size_t numberOfMigrations = placement_->PartitionsInUpgradeCount + placement_->ExtraReplicasCount;
+    std::size_t numberOfMigrations = placement_->PartitionsInUpgradeCount + placement_->ExtraReplicasCount;
     if (placement_->PartitionsInUpgradePlacementCount > 0)
     {
         numberOfMigrations += placement_->PartitionCount;
@@ -502,8 +501,8 @@ CandidateSolution Searcher::SearchForPlacement(
 
     CandidateSolution solution(
         &(*placement_),
-        vector<Movement>(placement_->NewReplicaCount),
-        vector<Movement>(numberOfMigrations),
+        std::vector<Movement>(placement_->NewReplicaCount),
+        std::vector<Movement>(numberOfMigrations),
         currentSchedulerAction);
 
     if (placement_->NewReplicaCount == 0 && placement_->PartitionsInUpgradeCount == 0 && placement_->ExtraReplicasCount == 0)
@@ -573,7 +572,7 @@ CandidateSolution Searcher::SearchForPlacement(
     {
         // use 1/5 of the time to try the placement by moving the existing replica (partial closure first)
         // if nothing placed, use 1/5 of the time to try the placement by moving the existing replica (full closure)
-        size_t maxNumberOfMigrations = GetMoveNumber(maxPercentageToMove);
+        std::size_t maxNumberOfMigrations = GetMoveNumber(maxPercentageToMove);
         if (maxNumberOfMigrations == 0)
         {
             //if we can't make any movements we skip this phase..
@@ -585,8 +584,8 @@ CandidateSolution Searcher::SearchForPlacement(
 
             CandidateSolution solutionWithRandomMove(
                 &(*placement_),
-                vector<Movement>(placement_->NewReplicaCount),
-                vector<Movement>(maxNumberOfMigrations),
+                std::vector<Movement>(placement_->NewReplicaCount),
+                std::vector<Movement>(maxNumberOfMigrations),
                 currentSchedulerAction);
 
             // try NewReplicaPlacementWithMove with partial closure
@@ -632,7 +631,7 @@ CandidateSolution Searcher::SearchForPlacement(
 
             if (solutionWithRandomMove.IsAnyReplicaPlaced())
             {
-                solution = move(solutionWithRandomMove);
+                solution = std::move(solutionWithRandomMove);
             }
         }
     }
@@ -649,12 +648,12 @@ CandidateSolution Searcher::SearchForPlacement(
         // use 4/5 of the time to balance the initial placement
             trace_.Searcher(L"Start balancing the creation actions");
 
-            vector<SimulatedAnnealingSolution> solutions;
+            std::vector<SimulatedAnnealingSolution> solutions;
 
             AddSimulatedAnnealingSolution(solution, solutions, false, true, maxConstraintPriority, false);
 
             solution = SimulatedAnnealing(
-                move(solutions),
+                std::move(solutions),
                 placementEnd,
                 maxRound,
                 simuAnnealingTransitionsPerRound,
@@ -740,13 +739,13 @@ void Searcher::RandomWalkPlacementWithReplicaMove(
     int & maxConstraintPriority,
     StopwatchTime endTime,
     std::uint64_t maxRound,
-    size_t transitionPerRound,
+    std::size_t transitionPerRound,
     bool totalRandom,
     bool usePartialClosure)
 {
     maxConstraintPriority = 0;
-    size_t currentBestPlacementCount = 0;
-    size_t placementCount = 0;
+    std::size_t currentBestPlacementCount = 0;
+    std::size_t placementCount = 0;
     std::uint64_t totalIterations = 0;
     std::uint64_t totalTransitions = 0;
 
@@ -768,7 +767,7 @@ void Searcher::RandomWalkPlacementWithReplicaMove(
             lastStartTime = now;
         }
 
-        for (size_t transition = 0; transition < transitionPerRound; ++transition)
+        for (std::size_t transition = 0; transition < transitionPerRound; ++transition)
         {
             bool ret = checker_->MoveSolutionRandomly(tempSolution, false, false, maxConstraintPriority, false, random_, true, usePartialClosure);
             if (!ret)
@@ -798,7 +797,7 @@ void Searcher::RandomWalkPlacementWithReplicaMove(
     if (currentBestPlacementCount > 0)
     {
         bool allPlaced = false;
-        for (size_t placeRound = 0; placeRound < transitionPerRound; ++placeRound)
+        for (std::size_t placeRound = 0; placeRound < transitionPerRound; ++placeRound)
         {
             tempSolution.Clear();
             placementCount = CountPlaceNewReplica(tempSolution, maxConstraintPriority);
@@ -829,9 +828,9 @@ void Searcher::RandomWalkPlacementWithReplicaMove(
 
 }
 
-size_t Searcher::CountPlaceNewReplica(TempSolution & solution, int maxConstraintPriority)
+std::size_t Searcher::CountPlaceNewReplica(TempSolution & solution, int maxConstraintPriority)
 {
-    size_t moveCountBeforePlace = solution.ValidMoveCount;
+    std::size_t moveCountBeforePlace = solution.ValidMoveCount;
     checker_->PlaceNewReplicas(solution, random_, maxConstraintPriority);
 
     return (solution.ValidMoveCount - moveCountBeforePlace);
@@ -839,7 +838,7 @@ size_t Searcher::CountPlaceNewReplica(TempSolution & solution, int maxConstraint
 
 void Searcher::InitialWalk(
     CandidateSolution & solution,
-    vector<PlacementSolution> & solutions,
+    std::vector<PlacementSolution> & solutions,
     int & maxPriority,
     bool relaxAffinity  /*= false */,
     bool enableVerboseTracing /* = false */,
@@ -860,7 +859,7 @@ void Searcher::InitialWalk(
 
         anyPlaced = (bestTempSolution.ValidAddCount > 0);
 
-        solutions.push_back(PlacementSolution(move(bestTempSolution), i));
+        solutions.push_back(PlacementSolution(std::move(bestTempSolution), i));
     }
 
 }
@@ -870,7 +869,7 @@ void Searcher::RandomWalking(
     std::vector<PlacementSolution> & solutions,
     Common::StopwatchTime endTime,
     std::uint64_t maxRound,
-    size_t transitionPerRound,
+    std::size_t transitionPerRound,
     bool relaxAffinity /* = false */)
 {
     StopwatchTime lastStartTime = Stopwatch::Now();
@@ -894,16 +893,16 @@ void Searcher::RandomWalking(
             lastStartTime = now;
         }
 
-        for (size_t solutionIndex = 0; solutionIndex < solutions.size(); ++solutionIndex)
+        for (std::size_t solutionIndex = 0; solutionIndex < solutions.size(); ++solutionIndex)
         {
             PlacementSolution & currentPlacementSolution = solutions[solutionIndex];
 
-            for (size_t transition = 0; transition < transitionPerRound; ++transition)
+            for (std::size_t transition = 0; transition < transitionPerRound; ++transition)
             {
                 checker_->PlaceNewReplicas(tempSolution, random_, currentPlacementSolution.maxConstraintPriority_, false, relaxAffinity, true);
                 if (tempSolution.ValidAddCount > currentPlacementSolution.solution_.ValidAddCount)
                 {
-                    currentPlacementSolution.solution_ = move(tempSolution);
+                    currentPlacementSolution.solution_ = std::move(tempSolution);
                     ++totalTransitions;
                 }
 
@@ -959,7 +958,7 @@ void Searcher::TraceWalkPlacement(
     CandidateSolution & solution)
 {
     int maxPriority, traceConstraintPriority;
-    vector<PlacementSolution> solutions;
+    std::vector<PlacementSolution> solutions;
 
     InitialWalk(solution, solutions, maxPriority, false, true, false);
     ChooseWalk(solution, solutions, traceConstraintPriority, maxPriority, false);
@@ -970,7 +969,7 @@ void Searcher::DummyWalkPlacement(
     int & maxConstraintPriority)
 {
     int maxPriority;
-    vector<PlacementSolution> solutions;
+    std::vector<PlacementSolution> solutions;
 
     InitialWalk(solution, solutions, maxPriority, false, true);
 
@@ -984,11 +983,11 @@ void Searcher::RandomWalkPlacement(
     int & maxConstraintPriority,
     StopwatchTime endTime,
     std::uint64_t maxRound,
-    size_t transitionPerRound,
+    std::size_t transitionPerRound,
     bool relaxAffinity /* = false */)
 {
     int maxPriority;
-    vector<PlacementSolution> solutions;
+    std::vector<PlacementSolution> solutions;
 
     InitialWalk(solution, solutions, maxPriority, relaxAffinity);
 
@@ -1001,7 +1000,7 @@ void Searcher::RandomWalkPlacement(
     ChooseWalk(solution, solutions, maxConstraintPriority, maxPriority);
 }
 
-bool Searcher::IsRunning(vector<PlacementSolution> const & solutions)
+bool Searcher::IsRunning(std::vector<PlacementSolution> const & solutions)
 {
     ASSERT_IF(solutions.empty(), "Empty solution");
 
@@ -1022,12 +1021,12 @@ public:
     bool preferSwap_;
 
     ConstraintCheckSolution(TempSolution && solution, ViolationList violations, int maxConstraintPriority, double bestEnergy, bool preferSwap)
-        : solution_(move(solution)), violations_(move(violations)), maxConstraintPriority_(maxConstraintPriority), bestEnergy_(bestEnergy), preferSwap_(preferSwap)
+        : solution_(std::move(solution)), violations_(std::move(violations)), maxConstraintPriority_(maxConstraintPriority), bestEnergy_(bestEnergy), preferSwap_(preferSwap)
     {
     }
 
     ConstraintCheckSolution(ConstraintCheckSolution && other)
-        : solution_(move(other.solution_)), violations_(move(other.violations_)), maxConstraintPriority_(other.maxConstraintPriority_), bestEnergy_(other.bestEnergy_), preferSwap_(other.preferSwap_)
+        : solution_(std::move(other.solution_)), violations_(std::move(other.violations_)), maxConstraintPriority_(other.maxConstraintPriority_), bestEnergy_(other.bestEnergy_), preferSwap_(other.preferSwap_)
     {
     }
 
@@ -1035,8 +1034,8 @@ public:
     {
         if (this != &other)
         {
-            solution_ = move(other.solution_);
-            violations_ = move(other.violations_);
+            solution_ = std::move(other.solution_);
+            violations_ = std::move(other.violations_);
             maxConstraintPriority_ = other.maxConstraintPriority_;
             bestEnergy_ = other.bestEnergy_;
             preferSwap_ = other.preferSwap_;
@@ -1049,11 +1048,11 @@ public:
 CandidateSolution Searcher::SearchForConstraintCheck(
     TimeSpan timeout,
     std::uint64_t maxRound,
-    size_t constraintCheckIterationsPerRound,
-    size_t simuAnnealingTransitionsPerRound,
+    std::size_t constraintCheckIterationsPerRound,
+    std::size_t simuAnnealingTransitionsPerRound,
     double temperatureDecayRatio,
     PLBSchedulerAction const & searchType,
-    size_t noChangeRoundToExit,
+    std::size_t noChangeRoundToExit,
     double diffEachRound)
 {
     // search for constraint violations and try to correct them
@@ -1063,8 +1062,8 @@ CandidateSolution Searcher::SearchForConstraintCheck(
 
     CandidateSolution solution(
         &(*placement_),
-        vector<Movement>(),
-        vector<Movement>(placement_->ExistingReplicaCount),
+        std::vector<Movement>(),
+        std::vector<Movement>(placement_->ExistingReplicaCount),
         searchType.Action);
 
     // use 1/5 of the time to do constraint check
@@ -1090,7 +1089,7 @@ CandidateSolution Searcher::SearchForConstraintCheck(
 
             //Calling this method with this parameter picks out the particular partitions that need fixing
             std::vector<std::shared_ptr<IConstraintDiagnosticsData>> constraintsDiagnosticsData;
-            set<Guid> invalidPartitions = checker_->CheckSolutionForInvalidPartitions(tempSolution, Checker::DiagnosticsOption::ConstraintFixUnsuccessful, constraintsDiagnosticsData, random_);
+            std::set<Guid> invalidPartitions = checker_->CheckSolutionForInvalidPartitions(tempSolution, Checker::DiagnosticsOption::ConstraintFixUnsuccessful, constraintsDiagnosticsData, random_);
 
             if (!invalidPartitions.empty())
             {
@@ -1123,10 +1122,10 @@ CandidateSolution Searcher::SearchForConstraintCheck(
     {
         // use 4/5 of the time to balance the constraint check
         trace_.Searcher(L"Start balancing the constraint check actions");
-        vector<SimulatedAnnealingSolution> solutions;
+        std::vector<SimulatedAnnealingSolution> solutions;
         AddSimulatedAnnealingSolution(solution, solutions, false, true, maxConstraintPriority, false);
         CandidateSolution balancedSolution = SimulatedAnnealing(
-            move(solutions),
+            std::move(solutions),
             now + timeout,
             maxRound,
             simuAnnealingTransitionsPerRound,
@@ -1136,14 +1135,14 @@ CandidateSolution Searcher::SearchForConstraintCheck(
 
         if (balancedSolution.ValidMoveCount <= solution.ValidMoveCount && balancedSolution.AvgStdDev <= solution.AvgStdDev)
         {
-            solution = move(balancedSolution);
+            solution = std::move(balancedSolution);
         }
     }
 
     return solution;
 }
 
-void Searcher::RandomWalkConstraintCheck(CandidateSolution & solution, int & maxConstraintPriority, StopwatchTime endTime, std::uint64_t maxRound, size_t transitionPerRound, bool constraintFixLight)
+void Searcher::RandomWalkConstraintCheck(CandidateSolution & solution, int & maxConstraintPriority, StopwatchTime endTime, std::uint64_t maxRound, std::size_t transitionPerRound, bool constraintFixLight)
 {
 
     int maxPriority = checker_->GetMaxPriority();
@@ -1164,7 +1163,7 @@ void Searcher::RandomWalkConstraintCheck(CandidateSolution & solution, int & max
 
     trace_.SearcherConstraintViolationFound(remainingViolations);
 
-    vector<ConstraintCheckSolution> solutions;
+    std::vector<ConstraintCheckSolution> solutions;
     bool anyCorrected = false;
     bool useScoreInConstraintCheck = placement_->Settings.UseScoreInConstraintCheck;
     int swappingLimit = placement_->Settings.EnablePreferredSwapSolutionInConstraintCheck ? 1 : 0;
@@ -1206,8 +1205,8 @@ void Searcher::RandomWalkConstraintCheck(CandidateSolution & solution, int & max
 
                     if (improvedResult)
                     {
-                        bestTempSolution = move(tempSolution);
-                        bestRemainingViolations = move(currentRemainingViolations);
+                        bestTempSolution = std::move(tempSolution);
+                        bestRemainingViolations = std::move(currentRemainingViolations);
                         bestEnergy = score.Energy;
 
                         if (bestRemainingViolations.CompareViolation(remainingViolations) < 0)
@@ -1220,7 +1219,7 @@ void Searcher::RandomWalkConstraintCheck(CandidateSolution & solution, int & max
                 }
             }
 
-            solutions.push_back(ConstraintCheckSolution(move(bestTempSolution), move(bestRemainingViolations), i, bestEnergy, shouldSwap));
+            solutions.push_back(ConstraintCheckSolution(std::move(bestTempSolution), std::move(bestRemainingViolations), i, bestEnergy, shouldSwap));
         }
     }
 
@@ -1244,7 +1243,7 @@ void Searcher::RandomWalkConstraintCheck(CandidateSolution & solution, int & max
             lastStartTime = now;
         }
 
-        for (size_t solutionIndex = 0; solutionIndex < solutions.size(); ++solutionIndex)
+        for (std::size_t solutionIndex = 0; solutionIndex < solutions.size(); ++solutionIndex)
         {
             ConstraintCheckSolution & currentConstraintCheckSolution = solutions[solutionIndex];
             CandidateSolution const& baseSolution = tempSolution.BaseSolution;
@@ -1255,7 +1254,7 @@ void Searcher::RandomWalkConstraintCheck(CandidateSolution & solution, int & max
                 break;
             }
 
-            for (size_t transition = 0; transition < transitionPerRound; ++transition)
+            for (std::size_t transition = 0; transition < transitionPerRound; ++transition)
             {
                 tempSolution.Clear();
                 tempSolution.IsSwapPreferred = currentConstraintCheckSolution.preferSwap_;
@@ -1285,8 +1284,8 @@ void Searcher::RandomWalkConstraintCheck(CandidateSolution & solution, int & max
 
                         if (improvedResult)
                         {
-                            currentConstraintCheckSolution.solution_ = move(tempSolution);
-                            currentConstraintCheckSolution.violations_ = move(currentRemainingViolations);
+                            currentConstraintCheckSolution.solution_ = std::move(tempSolution);
+                            currentConstraintCheckSolution.violations_ = std::move(currentRemainingViolations);
                             currentConstraintCheckSolution.bestEnergy_ = score.Energy;
                             ++totalTransitions;
                         }
@@ -1369,7 +1368,7 @@ void Searcher::RandomWalkConstraintCheck(CandidateSolution & solution, int & max
     }
 }
 
-bool Searcher::IsRunning(vector<ConstraintCheckSolution> const & solutions)
+bool Searcher::IsRunning(std::vector<ConstraintCheckSolution> const & solutions)
 {
     ASSERT_IF(solutions.empty(), "Empty solution");
 
@@ -1383,11 +1382,11 @@ CandidateSolution Searcher::SearchForBalancing(
     double maxPercentageToMove,
     TimeSpan timeout,
     std::uint64_t maxRound,
-    size_t transitionPerRound,
+    std::size_t transitionPerRound,
     double temperatureDecayRatio,
     bool containsDefragMetric,
     PLBSchedulerActionType::Enum currentSchedulerAction,
-    size_t noChangeRoundToExit,
+    std::size_t noChangeRoundToExit,
     double diffEachRound)
 {
     // search for load balancing actions, there can be to be created replicas
@@ -1395,17 +1394,17 @@ CandidateSolution Searcher::SearchForBalancing(
 
     StopwatchTime endTime = Stopwatch::Now() + timeout;
 
-    size_t maxNumberOfMigrations = GetMoveNumber(maxPercentageToMove);
+    std::size_t maxNumberOfMigrations = GetMoveNumber(maxPercentageToMove);
 
     if (maxNumberOfMigrations == 0)
     {
         //if we can't make any movements we skip this round of simulated annealing
         trace_.Searcher(L"PLB run was skipped due to movement threshold being met..");
-        return CandidateSolution(&(*placement_), vector<Movement>(), vector<Movement>(), currentSchedulerAction);
+        return CandidateSolution(&(*placement_), std::vector<Movement>(), std::vector<Movement>(), currentSchedulerAction);
     }
-    CandidateSolution solution(&(*placement_), vector<Movement>(), vector<Movement>(maxNumberOfMigrations), currentSchedulerAction);
+    CandidateSolution solution(&(*placement_), std::vector<Movement>(), std::vector<Movement>(maxNumberOfMigrations), currentSchedulerAction);
 
-    vector<SimulatedAnnealingSolution> solutions;
+    std::vector<SimulatedAnnealingSolution> solutions;
     int maxConstraintPriority = checker_->GetMaxPriority();
 
     // Add solutions with different search strategies, first solution is swap only, second solution is to enable soft constraints,
@@ -1429,7 +1428,7 @@ CandidateSolution Searcher::SearchForBalancing(
     //------------------------
 
     CandidateSolution newSolution = SimulatedAnnealing(
-        move(solutions),
+        std::move(solutions),
         endTime,
         maxRound,
         transitionPerRound,
@@ -1458,33 +1457,33 @@ CandidateSolution Searcher::SearchForBalancing(
 }
 
 CandidateSolution Searcher::SimulatedAnnealing(
-    vector<SimulatedAnnealingSolution> && solutions,
+    std::vector<SimulatedAnnealingSolution> && solutions,
     StopwatchTime endTime,
     std::uint64_t maxRound,
-    size_t transitionPerRound,
+    std::size_t transitionPerRound,
     double temperatureDecayRatio,
-    size_t noChangeRoundToExit,
+    std::size_t noChangeRoundToExit,
     double diffEachRound)
 {
     ASSERT_IF(solutions.empty(), "Empty solution list");
 
-    size_t bestSolutionIndex = SIZE_MAX;
-    vector<size_t> successfulTriesPerSolution(solutions.size(), 0);
+    std::size_t bestSolutionIndex = SIZE_MAX;
+    std::vector<std::size_t> successfulTriesPerSolution(solutions.size(), 0);
 
     PLBConfig const& config = PLBConfig::GetConfig();
     bool traceSAStat = config.TraceSimulatedAnnealingStatistics;
     int statInterval = config.SimulatedAnnealingStatisticsInterval;
 
-    vector<Guid> saIds = TraceSimulatedAnnealingStarted(solutions);
+    std::vector<Guid> saIds = TraceSimulatedAnnealingStarted(solutions);
 
     CandidateSolution const& solution = solutions[0].solution_;
 
     double currentBestEnergy = solution.Energy;
-    size_t currentBestValidMoveCount = solution.ValidMoveCount;
-    vector<Movement> currentBestCreations(solution.Creations);
-    vector<Movement> currentBestMovements(solution.Migrations);
+    std::size_t currentBestValidMoveCount = solution.ValidMoveCount;
+    std::vector<Movement> currentBestCreations(solution.Creations);
+    std::vector<Movement> currentBestMovements(solution.Migrations);
 
-    for (size_t solutionIndex = 1; solutionIndex < solutions.size(); ++solutionIndex)
+    for (std::size_t solutionIndex = 1; solutionIndex < solutions.size(); ++solutionIndex)
     {
         CandidateSolution & currentSolution = solutions[solutionIndex].solution_;
         if (currentSolution.Energy < currentBestEnergy || (currentBestEnergy == currentSolution.Energy && currentSolution.ValidMoveCount < currentBestValidMoveCount))
@@ -1498,7 +1497,7 @@ CandidateSolution Searcher::SimulatedAnnealing(
 
     StopwatchTime lastStartTime = Stopwatch::Now();
 
-    vector<bool> previousBest;
+    std::vector<bool> previousBest;
     previousBest.resize(solutions.size(), false);
 
     std::uint64_t totalIterations = 0;
@@ -1521,7 +1520,7 @@ CandidateSolution Searcher::SimulatedAnnealing(
             lastStartTime = now;
         }
 
-        for (size_t solutionIndex = 0; solutionIndex < solutions.size(); ++solutionIndex)
+        for (std::size_t solutionIndex = 0; solutionIndex < solutions.size(); ++solutionIndex)
         {
             SimulatedAnnealingSolution & currentSASolution = solutions[solutionIndex];
 
@@ -1542,13 +1541,13 @@ CandidateSolution Searcher::SimulatedAnnealing(
             bool useRestrictedDefrag = currentSASolution.useRestrictedDefrag_;
             int maxConstraintPriority = currentSASolution.maxConstraintPriority_;
 
-            size_t countOfPositiveTrans = 0;
+            std::size_t countOfPositiveTrans = 0;
             bool generateBest = false;
-            for (size_t transition = 0; transition < transitionPerRound; ++transition)
+            for (std::size_t transition = 0; transition < transitionPerRound; ++transition)
             {
                 if (traceSAStat)
                 {
-                    size_t currentTransition = transition + transitionPerRound * static_cast<size_t>(round);
+                    std::size_t currentTransition = transition + transitionPerRound * static_cast<std::size_t>(round);
                     if (currentTransition % statInterval == 0 || previousBest[solutionIndex])
                     {
                         trace_.SimulatedAnnealingStatistics(saIds[solutionIndex], currentTransition, currentTemperature, currentSolution.AvgStdDev, currentSolution.Energy, currentBestEnergy);
@@ -1564,7 +1563,7 @@ CandidateSolution Searcher::SimulatedAnnealing(
 
                     if (score.Energy < currentSolution.Energy || (score.Energy == currentSolution.Energy && tempSolution.ValidMoveCount < currentSolution.ValidMoveCount))
                     {
-                        currentSolution.ApplyChange(tempSolution, move(score));
+                        currentSolution.ApplyChange(tempSolution, std::move(score));
                         ++totalTransitions;
                         if (currentSolution.Energy < currentBestEnergy || (currentBestEnergy == currentSolution.Energy && currentSolution.ValidMoveCount < currentBestValidMoveCount))
                         {
@@ -1586,7 +1585,7 @@ CandidateSolution Searcher::SimulatedAnnealing(
                         double pThreshold = random_.NextDouble();
                         if (power > log(pThreshold))
                         {
-                            currentSolution.ApplyChange(tempSolution, move(score));
+                            currentSolution.ApplyChange(tempSolution, std::move(score));
                             ++totalTransitions;
                         }
                         else
@@ -1666,21 +1665,21 @@ CandidateSolution Searcher::SimulatedAnnealing(
         trace_.Searcher(wformatString("Search of balancing completed with {0} total iterations and {1} total transitions and {2} positive transitions, solution picked: {3}", totalIterations, totalTransitions, totalPositiveTransitions, bestSolutionIndex));
     }
 
-    stringstream successfulTries;
-    copy(successfulTriesPerSolution.begin(), successfulTriesPerSolution.end(), std::ostream_iterator<size_t>(successfulTries, "/"));
+    std::stringstream successfulTries;
+    std::copy(successfulTriesPerSolution.begin(), successfulTriesPerSolution.end(), std::ostream_iterator<std::size_t>(successfulTries, "/"));
     trace_.DetailedSimulatedAnnealingStatistic(solutions.size(), wformatString(successfulTries.str()));
 
     return CandidateSolution(
         solutions[0].solution_.OriginalPlacement,
-        move(currentBestCreations),
-        move(currentBestMovements),
+        std::move(currentBestCreations),
+        std::move(currentBestMovements),
         solutions[0].solution_.CurrentSchedulerAction,
-        move(solutions[0].solution_.SolutionSearchInsight));
+        std::move(solutions[0].solution_.SolutionSearchInsight));
 }
 
 void Searcher::AddSimulatedAnnealingSolution(
     CandidateSolution const& solution,
-    vector<SimulatedAnnealingSolution> & solutions,
+    std::vector<SimulatedAnnealingSolution> & solutions,
     bool swapOnly,
     bool useNodeLoadAsHeuristic,
     int maxConstraintPriority,
@@ -1715,7 +1714,7 @@ double Searcher::GetInitialTemperature(
             if (!tempSolution.IsEmpty)
             {
                 Score score = solution.TryChange(tempSolution);
-                maxChange = max(maxChange, fabs(score.Energy - solution.Energy));
+                maxChange = std::max(maxChange, fabs(score.Energy - solution.Energy));
                 solution.UndoChange(tempSolution);
                 ++validProbes;
             }
@@ -1753,10 +1752,10 @@ double Searcher::GetInitialTemperature(
     }
 }
 
-bool Searcher::IsRunning(vector<SimulatedAnnealingSolution> const & solutions)
+bool Searcher::IsRunning(std::vector<SimulatedAnnealingSolution> const & solutions)
 {
     bool running = false;
-    for (size_t i = 0; i < solutions.size(); i++)
+    for (std::size_t i = 0; i < solutions.size(); i++)
     {
         if (solutions[i].running_)
         {
@@ -1768,19 +1767,19 @@ bool Searcher::IsRunning(vector<SimulatedAnnealingSolution> const & solutions)
     return running;
 }
 
-vector<Guid> Searcher::TraceSimulatedAnnealingStarted(vector<SimulatedAnnealingSolution> const& solutions) const
+std::vector<Guid> Searcher::TraceSimulatedAnnealingStarted(std::vector<SimulatedAnnealingSolution> const& solutions) const
 {
-    vector<Guid> saIds;
+    std::vector<Guid> saIds;
 
     if (PLBConfig::GetConfig().TraceSimulatedAnnealingStatistics)
     {
         saIds.reserve(solutions.size());
-        for (size_t i = 0; i < solutions.size(); i++)
+        for (std::size_t i = 0; i < solutions.size(); i++)
         {
             saIds.push_back(Guid::NewGuid());
         }
-        wstring saIdText = L"";
-        for_each(saIds.begin(), saIds.end(), [&saIdText](Guid id)
+        std::wstring saIdText = L"";
+        std::for_each(saIds.begin(), saIds.end(), [&saIdText](Guid id)
         {
             saIdText.append(L" ");
             saIdText.append(id.ToString());

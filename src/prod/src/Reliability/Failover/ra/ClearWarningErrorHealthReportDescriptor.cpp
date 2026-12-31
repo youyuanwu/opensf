@@ -7,8 +7,6 @@ import std;
 import opensf.common.formatting;
 import opensf.failover.ra.health;
 
-using namespace std;
-
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;

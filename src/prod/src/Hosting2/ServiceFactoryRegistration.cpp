@@ -8,13 +8,12 @@ import opensf.common.formatting;
 import opensf.hosting.registration;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
 
 ServiceFactoryRegistration::ServiceFactoryRegistration(
-    wstring const & originalServiceTypeName,
+    std::wstring const & originalServiceTypeName,
     ServiceTypeIdentifier const & serviceTypeId,
     ComProxyStatelessServiceFactorySPtr const & statelessServiceFactory)
     : originalServiceTypeName_(originalServiceTypeName),
@@ -24,7 +23,7 @@ ServiceFactoryRegistration::ServiceFactoryRegistration(
 }
 
 ServiceFactoryRegistration::ServiceFactoryRegistration(
-    wstring const & originalServiceTypeName,
+    std::wstring const & originalServiceTypeName,
     ServiceTypeIdentifier const & serviceTypeId,
     ComProxyStatefulServiceFactorySPtr const & statefulServiceFactory)
     : originalServiceTypeName_(originalServiceTypeName),

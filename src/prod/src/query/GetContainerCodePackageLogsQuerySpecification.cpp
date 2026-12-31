@@ -10,7 +10,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace ServiceModel;
@@ -32,7 +31,7 @@ GetContainerCodePackageLogsQuerySpecification::GetContainerCodePackageLogsQueryS
 
 ErrorCode GetContainerCodePackageLogsQuerySpecification::GetNext(
     QuerySpecificationSPtr const & previousQuerySpecification,
-    unordered_map<QueryNames::Enum, QueryResult> & queryResults,
+    std::unordered_map<QueryNames::Enum, QueryResult> & queryResults,
     QueryArgumentMap & queryArgs,
     QuerySpecificationSPtr & nextQuery,
     Transport::MessageUPtr & replyMessage)
@@ -46,7 +45,7 @@ ErrorCode GetContainerCodePackageLogsQuerySpecification::GetNext(
         }
         case QueryNames::GetServicePartitionList:
         {
-            vector<ServicePartitionQueryResult> previousQueryList;
+            std::vector<ServicePartitionQueryResult> previousQueryList;
             auto error = queryResults[previousQuerySpecification->QueryName].MoveList<ServicePartitionQueryResult>(previousQueryList);
             if (!error.IsSuccess())
             {
@@ -58,10 +57,10 @@ ErrorCode GetContainerCodePackageLogsQuerySpecification::GetNext(
                 return ErrorCodeValue::PartitionNotFound;
             }
 
-            wstring replicaName;
+            std::wstring replicaName;
             queryArgs.TryGetValue(QueryResourceProperties::Replica::ReplicaId, replicaName);
 
-            wstring partitionId;
+            std::wstring partitionId;
             for (auto const &partitionResult : previousQueryList)
             {
                 if (partitionResult.PartitionInformation.PartitionName.empty() ||
@@ -88,7 +87,7 @@ ErrorCode GetContainerCodePackageLogsQuerySpecification::GetNext(
                 QueryResourceProperties::Partition::PartitionId,
                 partitionId);
 
-            queryArgs = move(argsMap);
+            queryArgs = std::move(argsMap);
             nextQuery = QuerySpecificationStore::Get().GetSpecification(QueryNames::GetServicePartitionReplicaList, queryArgs);
             break;
         }
@@ -98,7 +97,7 @@ ErrorCode GetContainerCodePackageLogsQuerySpecification::GetNext(
                 QueryResourceProperties::ContainerInfo::InfoTypeFilter,
                 StringUtility::ToWString(ContainerInfoType::Enum::Logs));
 
-            vector<ServiceReplicaQueryResult> previousQueryList;
+            std::vector<ServiceReplicaQueryResult> previousQueryList;
             auto error = queryResults[previousQuerySpecification->QueryName].MoveList<ServiceReplicaQueryResult>(previousQueryList);
             if (!error.IsSuccess())
             {
@@ -110,10 +109,10 @@ ErrorCode GetContainerCodePackageLogsQuerySpecification::GetNext(
                 return ErrorCodeValue::ReplicaDoesNotExist;
             }
 
-            wstring applicationNameUri;
+            std::wstring applicationNameUri;
             queryArgs.TryGetValue(QueryResourceProperties::Application::ApplicationName, applicationNameUri);
 
-            wstring serviceNameUri;
+            std::wstring serviceNameUri;
             queryArgs.TryGetValue(QueryResourceProperties::Service::ServiceName, serviceNameUri);
 
             auto serviceManifestName = ContainerGroupDeploymentUtility::GetServiceManifestName(GetRelativeServiceName(applicationNameUri, serviceNameUri));
@@ -159,12 +158,12 @@ ErrorCode GetContainerCodePackageLogsQuerySpecification::GetNext(
 }
 
 
-wstring GetContainerCodePackageLogsQuerySpecification::GetRelativeServiceName(wstring const & appName, wstring const & absoluteServiceName)
+std::wstring GetContainerCodePackageLogsQuerySpecification::GetRelativeServiceName(std::wstring const & appName, std::wstring const & absoluteServiceName)
 {
-    wstring serviceName(absoluteServiceName);
+    std::wstring serviceName(absoluteServiceName);
 
-    StringUtility::Replace<wstring>(serviceName, appName, L"");
-    StringUtility::Trim<wstring>(serviceName, L"/");
+    StringUtility::Replace<std::wstring>(serviceName, appName, L"");
+    StringUtility::Trim<std::wstring>(serviceName, L"/");
 
     return serviceName;
 }

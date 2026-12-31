@@ -9,7 +9,6 @@ import std;
 import opensf.common.formatting;
 import opensf.failover.ra.infrastructure;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
@@ -20,7 +19,7 @@ StateMachineAction::StateMachineAction()
 }
 
 void StateMachineAction::PerformAction(
-    wstring const & activityId, 
+    std::wstring const & activityId,
     EntityEntryBaseSPtr const & entity, 
     ReconfigurationAgent & reconfigurationAgent)
 {

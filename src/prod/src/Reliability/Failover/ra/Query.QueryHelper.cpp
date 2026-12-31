@@ -10,7 +10,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace ::Query;
@@ -20,20 +19,20 @@ using namespace ReconfigurationAgentComponent::Query;
 using namespace ServiceModel;
 using namespace Infrastructure;
 
-const wstring InvalidQueryMessageParseResultTypeMessage = L"QueryMessageParseResult {0} type is invalid, only QueryMessageParseResult::Single is supported.";
-const wstring InvalidQueryNameMessage = L"Provided query name {0} is not valid.";
+const std::wstring InvalidQueryMessageParseResultTypeMessage = L"QueryMessageParseResult {0} type is invalid, only QueryMessageParseResult::Single is supported.";
+const std::wstring InvalidQueryNameMessage = L"Provided query name {0} is not valid.";
 
 QueryHelper::QueryHelper(
     ReconfigurationAgent & ra)
     : ra_(ra)
     , queryUtility_()
     , deployedServiceReplicaUtility_()
-    , replicaListQueryHandler_(make_shared<ReplicaListQueryHandler>(
+    , replicaListQueryHandler_(std::make_shared<ReplicaListQueryHandler>(
         ReplicaListQueryHandler(
             ra,
             queryUtility_,
             deployedServiceReplicaUtility_)))
-    , replicaDetailQueryHandler_(make_shared<ReplicaDetailQueryHandler>(
+    , replicaDetailQueryHandler_(std::make_shared<ReplicaDetailQueryHandler>(
         ReplicaDetailQueryHandler(
             ra,
             queryUtility_,
@@ -46,7 +45,7 @@ void QueryHelper::ProcessMessage(
     Federation::RequestReceiverContextUPtr && context) const
 {
     QueryRequestMessageBodyInternal messageBody;
-    wstring activityId;
+    std::wstring activityId;
     auto parseResult = ParseQueryMessage(requestMessage, messageBody, activityId);
 
     if (parseResult != QueryMessageUtility::QueryMessageParseResult::Single)
@@ -69,16 +68,16 @@ void QueryHelper::ProcessMessage(
         return;
     }
 
-    queryHandler->ProcessQuery(move(context), messageBody.QueryArgs, activityId);
+    queryHandler->ProcessQuery(std::move(context), messageBody.QueryArgs, activityId);
 }
 
 QueryMessageUtility::QueryMessageParseResult::Enum QueryHelper::ParseQueryMessage(
     Transport::Message & requestMessage,
     /* [out] */ QueryRequestMessageBodyInternal & messageBodyOut,
-    /* [out] */ wstring & activityIdOut)
+    /* [out] */ std::wstring & activityIdOut)
 {
     // Parse the message
-    wstring addressSegment, addressSegmentMetadata; //unused
+    std::wstring addressSegment, addressSegmentMetadata; //unused
     Common::ActivityId activityIdObj;
     auto parseResult = QueryMessageUtility::ParseQueryMessage(
         requestMessage,

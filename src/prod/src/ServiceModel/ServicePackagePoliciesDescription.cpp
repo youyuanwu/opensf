@@ -8,7 +8,6 @@ import opensf.common.formatting;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -32,12 +31,12 @@ ServicePackagePoliciesDescription::ServicePackagePoliciesDescription(ServicePack
 }
 
 ServicePackagePoliciesDescription::ServicePackagePoliciesDescription(ServicePackagePoliciesDescription && other)
-    : RunAsPolicies(move(other.RunAsPolicies)),
-    SecurityAccessPolicies(move(other.SecurityAccessPolicies)),
-    PackageSharingPolicies(move(other.PackageSharingPolicies)),
-    EndPointBindingPolicies(move(other.EndPointBindingPolicies)),
-    ResourceGovernancePolicies(move(other.ResourceGovernancePolicies)),
-    ResourceGovernanceDescription(move(other.ResourceGovernanceDescription))
+    : RunAsPolicies(std::move(other.RunAsPolicies)),
+    SecurityAccessPolicies(std::move(other.SecurityAccessPolicies)),
+    PackageSharingPolicies(std::move(other.PackageSharingPolicies)),
+    EndPointBindingPolicies(std::move(other.EndPointBindingPolicies)),
+    ResourceGovernancePolicies(std::move(other.ResourceGovernancePolicies)),
+    ResourceGovernanceDescription(std::move(other.ResourceGovernanceDescription))
 {
 }
 
@@ -60,12 +59,12 @@ ServicePackagePoliciesDescription const & ServicePackagePoliciesDescription::ope
 {
     if (this != &other)
     {
-        this->RunAsPolicies = move(other.RunAsPolicies);
-        this->SecurityAccessPolicies = move(other.SecurityAccessPolicies);
-        this->PackageSharingPolicies = move(other.PackageSharingPolicies);
-        this->EndPointBindingPolicies = move(other.EndPointBindingPolicies);
-        this->ResourceGovernancePolicies = move(other.ResourceGovernancePolicies);
-        this->ResourceGovernanceDescription = move(other.ResourceGovernanceDescription);
+        this->RunAsPolicies = std::move(other.RunAsPolicies);
+        this->SecurityAccessPolicies = std::move(other.SecurityAccessPolicies);
+        this->PackageSharingPolicies = std::move(other.PackageSharingPolicies);
+        this->EndPointBindingPolicies = std::move(other.EndPointBindingPolicies);
+        this->ResourceGovernancePolicies = std::move(other.ResourceGovernancePolicies);
+        this->ResourceGovernanceDescription = std::move(other.ResourceGovernanceDescription);
     }
 
     return *this;

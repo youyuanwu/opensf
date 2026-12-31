@@ -3,11 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <deque>
-#include <functional>
-#include <map>
-#include <sstream>
-#include <unordered_set>
 #include "Common/FormatHandler.h"
 #include "Common/RwLock.h"
 #include "Common/StringUtility.h"
@@ -17,7 +12,6 @@
 import std;
 import opensf.hosting.addresses;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -56,9 +50,9 @@ void OverlayNetworkReservationManager::AddNetworkResources(
             auto item = this->knownNetworkResources_.find(nr);
             if (item == this->knownNetworkResources_.end())
             {
-                auto newKnownNetworkResource = make_shared<OverlayNetworkResource>(nr->IPV4Address, nr->MacAddress);
+                auto newKnownNetworkResource = std::make_shared<OverlayNetworkResource>(nr->IPV4Address, nr->MacAddress);
                 this->knownNetworkResources_.insert(newKnownNetworkResource);
-                auto newFreeNetworkResource = make_shared<OverlayNetworkResource>(nr->IPV4Address, nr->MacAddress);
+                auto newFreeNetworkResource = std::make_shared<OverlayNetworkResource>(nr->IPV4Address, nr->MacAddress);
                 this->freeNetworkResources_.push_back(newFreeNetworkResource);
                 added++;
             }
@@ -102,7 +96,7 @@ void OverlayNetworkReservationManager::AddNetworkResources(
     }
 }
 
-bool OverlayNetworkReservationManager::Release(const wstring & reservationId)
+bool OverlayNetworkReservationManager::Release(const std::wstring & reservationId)
 {
     { //lock
         AcquireExclusiveLock lock(this->lock_);
@@ -117,7 +111,7 @@ bool OverlayNetworkReservationManager::Release(const wstring & reservationId)
 
                 (*knownNetworkResource)->ReservationId = L"";
 
-                auto newFreeNetworkResource = make_shared<OverlayNetworkResource>(
+                auto newFreeNetworkResource = std::make_shared<OverlayNetworkResource>(
                     (*knownNetworkResource)->IPV4Address,
                     (*knownNetworkResource)->MacAddress);
 
@@ -131,7 +125,7 @@ bool OverlayNetworkReservationManager::Release(const wstring & reservationId)
     return false;
 }
 
-bool OverlayNetworkReservationManager::Reserve(const wstring & reservationId, OverlayNetworkResourceSPtr & networkResource)
+bool OverlayNetworkReservationManager::Reserve(const std::wstring & reservationId, OverlayNetworkResourceSPtr & networkResource)
 {
     { //lock
         AcquireExclusiveLock lock(this->lock_);
@@ -159,7 +153,7 @@ bool OverlayNetworkReservationManager::Reserve(const wstring & reservationId, Ov
             {
                 (*knownNetworkResource)->ReservationId = reservationId;
 
-                auto newReservedNetworkResource = make_shared<OverlayNetworkResource>(
+                auto newReservedNetworkResource = std::make_shared<OverlayNetworkResource>(
                     (*knownNetworkResource)->IPV4Address,
                     (*knownNetworkResource)->MacAddress,
                     (*knownNetworkResource)->ReservationId);
@@ -177,9 +171,9 @@ bool OverlayNetworkReservationManager::Reserve(const wstring & reservationId, Ov
     return false;
 }
 
-wstring OverlayNetworkReservationManager::DumpCurrentState()
+std::wstring OverlayNetworkReservationManager::DumpCurrentState()
 {
-    wstringstream w;
+    std::wstringstream w;
 
     { // lock
         AcquireExclusiveLock lock(this->lock_);
@@ -190,7 +184,7 @@ wstring OverlayNetworkReservationManager::DumpCurrentState()
 
         for (auto const & entry : this->knownNetworkResources_)
         {
-            w << endl << L"    IP: " << entry->get_IPV4Address()
+            w << std::endl << L"    IP: " << entry->get_IPV4Address()
                 << L", MAC: " << MACHelper::Format(entry->get_MacAddress())
                 << L", ResId: '" << entry->ReservationId << L"'";
         }
@@ -220,7 +214,7 @@ int OverlayNetworkReservationManager::get_TotalCount()
     return (int)this->knownNetworkResources_.size();
 }
 
-void OverlayNetworkReservationManager::FilterFreeIPs(function<bool(OverlayNetworkResourceSPtr)> retain)
+void OverlayNetworkReservationManager::FilterFreeIPs(std::function<bool(OverlayNetworkResourceSPtr)> retain)
 {
     if (this->freeNetworkResources_.size() != 0)
     {

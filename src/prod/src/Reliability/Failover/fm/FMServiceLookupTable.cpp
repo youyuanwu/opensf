@@ -13,7 +13,6 @@ import opensf.common.tracing;
 import opensf.failover.config;
 import opensf.failover.fm.events;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Reliability;
@@ -23,7 +22,7 @@ StringLiteral const TraceLookupTable("LookupTable");
 
 FMServiceLookupTable::FMServiceLookupTable(
     FailoverManager& fm,
-    vector<FailoverUnitUPtr>& failoverUnits,
+    std::vector<FailoverUnitUPtr>& failoverUnits,
     std::int64_t savedLookupVersion,
     Common::ComponentRoot const & root)
     : ServiceLookupTable(root),
@@ -46,7 +45,7 @@ FMServiceLookupTable::FMServiceLookupTable(
 
     versionRangeCollection_ = VersionRangeCollection(1, endVersion_);
 
-    broadcastVersionRangeCollections_ = vector<VersionRangeCollection>(FailoverConfig::GetConfig().ServiceLookupTableBroadcastAttemptCount, versionRangeCollection_);
+    broadcastVersionRangeCollections_ = std::vector<VersionRangeCollection>(FailoverConfig::GetConfig().ServiceLookupTableBroadcastAttemptCount, versionRangeCollection_);
 
     fm_.WriteInfo(TraceLookupTable, "{0} restored lookup version {1}", fm_.Id, endVersion_ - 1);
 
@@ -89,13 +88,13 @@ void FMServiceLookupTable::Update(FailoverUnit const& failoverUnit)
 
 void FMServiceLookupTable::UpdateEntryCallerHoldingLock(FailoverUnit const& failoverUnit)
 {
-    ServiceTableEntrySPtr serviceTableEntry = make_shared<ServiceTableEntry>(
+    ServiceTableEntrySPtr serviceTableEntry = std::make_shared<ServiceTableEntry>(
         ConsistencyUnitId(failoverUnit.Id.Guid),
         failoverUnit.ServiceName,
         failoverUnit.CreateServiceReplicaSet(),
         !failoverUnit.IsOrphaned);
 
-    ServiceLookupTable::TryUpdateEntryCallerHoldingLock(move(serviceTableEntry));
+    ServiceLookupTable::TryUpdateEntryCallerHoldingLock(std::move(serviceTableEntry));
 }
 
 void FMServiceLookupTable::UpdateVersionRangesCallerHoldingLock(FailoverUnit const& failoverUnit)
@@ -112,9 +111,9 @@ void FMServiceLookupTable::RemoveEntry(FailoverUnit const& failoverUnit)
 }
 
 void FMServiceLookupTable::GetUpdatesCallerHoldingLock(
-    size_t pageSizeLimit,
+    std::size_t pageSizeLimit,
     VersionRangeCollection const& knownVersionRangeCollection,
-    /* [out] */ vector<ServiceTableEntry> & entriesToUpdate,
+    /* [out] */ std::vector<ServiceTableEntry> & entriesToUpdate,
     /* [out] */ VersionRangeCollection & versionRangesToUpdate) const
 {
     versionRangesToUpdate = versionRangeCollection_;
@@ -133,11 +132,11 @@ void FMServiceLookupTable::GetUpdatesCallerHoldingLock(
 }
 
 bool FMServiceLookupTable::GetUpdates(
-    size_t pageSizeLimit,
+    std::size_t pageSizeLimit,
     GenerationNumber const& generation,
-    vector<ConsistencyUnitId> const& consistencyUnitIds,
+    std::vector<ConsistencyUnitId> const& consistencyUnitIds,
     VersionRangeCollection && knownVersionRangeCollection,
-    /* [out] */ vector<ServiceTableEntry> & entriesToUpdate,
+    /* [out] */ std::vector<ServiceTableEntry> & entriesToUpdate,
     /* [out] */ VersionRangeCollection & versionRangesToUpdate,
     /* [out] */ std::int64_t & endVersion) const
 {
@@ -159,7 +158,7 @@ bool FMServiceLookupTable::GetUpdates(
             knownRange.AddRange(entry.Version, entry.Version + 1);
         }
 
-        entriesToUpdate.push_back(move(entry));
+        entriesToUpdate.push_back(std::move(entry));
         pageSizeLimit -= entry.EstimateSize();
     }
 
@@ -187,10 +186,10 @@ bool FMServiceLookupTable::TryGetServiceTableUpdateMessageBody(/* [out] */ Servi
 
     fm_.ServiceEvents.LookupTableBroadcastRanges(versionRangeCollection_, broadcastVersionRangeCollections_[0]);
 
-    auto pageSizeLimit = static_cast<size_t>(
+    auto pageSizeLimit = static_cast<std::size_t>(
         Federation::FederationConfig::GetConfig().SendQueueSizeLimit * FailoverConfig::GetConfig().MessageContentBufferRatio);
 
-    vector<ServiceTableEntry> entries;
+    std::vector<ServiceTableEntry> entries;
     VersionRangeCollection versionRanges;
     GetUpdatesCallerHoldingLock(pageSizeLimit, broadcastVersionRangeCollections_[0], entries, versionRanges);
 
@@ -199,7 +198,7 @@ bool FMServiceLookupTable::TryGetServiceTableUpdateMessageBody(/* [out] */ Servi
 
     if (!versionRangesToBroadcast.IsEmpty)
     {
-        for (size_t i = 0; i < broadcastVersionRangeCollections_.size() - 1; i++)
+        for (std::size_t i = 0; i < broadcastVersionRangeCollections_.size() - 1; i++)
         {
             broadcastVersionRangeCollections_[i] = broadcastVersionRangeCollections_[i + 1];
         }
@@ -214,7 +213,7 @@ bool FMServiceLookupTable::TryGetServiceTableUpdateMessageBody(/* [out] */ Servi
 
     std::int64_t endVersion = (versionRangesToBroadcast.IsEmpty ? versionRangeCollection_.EndVersion : versionRangesToBroadcast.EndVersion);
 
-    body = ServiceTableUpdateMessageBody(move(entries), fm_.Generation, move(versionRangesToBroadcast), endVersion, fm_.IsMaster);
+    body = ServiceTableUpdateMessageBody(std::move(entries), fm_.Generation, std::move(versionRangesToBroadcast), endVersion, fm_.IsMaster);
     return true;
 }
 
@@ -232,7 +231,7 @@ void FMServiceLookupTable::BroadcastTimerCallback()
                 MessageUPtr serviceTableUpdateMessage = RSMessage::GetServiceTableUpdate().CreateMessage(body);
 
                 lastBroadcast_ = DateTime::Now();
-                fm_.Broadcast(move(serviceTableUpdateMessage));
+                fm_.Broadcast(std::move(serviceTableUpdateMessage));
             }
         }
 

@@ -13,7 +13,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Api;
 using namespace Common;
 using namespace Federation;
@@ -48,8 +47,8 @@ public:
         : TimedAsyncOperation(timeout, callback, parent)
         , NodeActivityTraceComponent(nodeInstance, FabricActivityHeader::FromMessage(*message).ActivityId)
         , service_(service)
-        , request_(move(message))
-        , receiverContext_(move(receiverContext))
+        , request_(std::move(message))
+        , receiverContext_(std::move(receiverContext))
     {
     }
 
@@ -67,11 +66,11 @@ public:
 
         if (casted->Error.IsSuccess())
         {
-            reply = move(casted->reply_);
+            reply = std::move(casted->reply_);
         }
 
         // Always return receiver context for caller to send IPC failure
-        receiverContext = move(casted->receiverContext_);
+        receiverContext = std::move(casted->receiverContext_);
 
         return casted->Error;
     }
@@ -102,7 +101,7 @@ protected:
 
     virtual ErrorCode EndDispatch(AsyncOperationSPtr const & operation, /* [out] */ MessageUPtr & reply)
     {
-        wstring result;
+        std::wstring result;
 
         ErrorCode error = this->Service.EndCallSystemService(operation, result);
 
@@ -112,7 +111,7 @@ protected:
             return error;
         }
 
-        SystemServiceReplyMessageBody replyBody(move(result));
+        SystemServiceReplyMessageBody replyBody(std::move(result));
         reply = UpgradeOrchestrationServiceMessage::GetClientOperationSuccess(replyBody);
         return error;
     }
@@ -146,7 +145,7 @@ public:
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
-        : DispatchMessageAsyncOperationBase(nodeInstance, service, move(message), move(receiverContext), timeout, callback, parent)
+        : DispatchMessageAsyncOperationBase(nodeInstance, service, std::move(message), std::move(receiverContext), timeout, callback, parent)
     {
     }
 
@@ -202,7 +201,7 @@ public:
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
-        : DispatchMessageAsyncOperationBase(nodeInstance, service, move(message), move(receiverContext), timeout, callback, parent)
+        : DispatchMessageAsyncOperationBase(nodeInstance, service, std::move(message), std::move(receiverContext), timeout, callback, parent)
     {
     }
 
@@ -240,8 +239,8 @@ protected:
         }
         else
         {
-            OrchestrationUpgradeProgress getClusterConfigurationUpgradeStatusProgress(move(progress));
-            GetUpgradeStatusReplyMessageBody replyBody(move(getClusterConfigurationUpgradeStatusProgress));
+            OrchestrationUpgradeProgress getClusterConfigurationUpgradeStatusProgress(std::move(progress));
+            GetUpgradeStatusReplyMessageBody replyBody(std::move(getClusterConfigurationUpgradeStatusProgress));
             reply = UpgradeOrchestrationServiceMessage::GetClientOperationSuccess(replyBody);
         }
 
@@ -262,7 +261,7 @@ public:
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
-        : DispatchMessageAsyncOperationBase(nodeInstance, service, move(message), move(receiverContext), timeout, callback, parent)
+        : DispatchMessageAsyncOperationBase(nodeInstance, service, std::move(message), std::move(receiverContext), timeout, callback, parent)
     {
     }
 
@@ -272,10 +271,10 @@ protected:
     void OnStart(AsyncOperationSPtr const & thisSPtr)
     {
         GetClusterConfigurationMessageBody body;
-        wstring apiVersion;
+        std::wstring apiVersion;
         if (this->Request.GetBody(body))
         {
-            apiVersion = move(body.ApiVersion);
+            apiVersion = std::move(body.ApiVersion);
         }
         else
         {
@@ -301,7 +300,7 @@ protected:
             return error;
         }
 
-        GetClusterConfigurationReplyMessageBody replyBody(move(wstring(clusterConfiguration_->get_String())));
+        GetClusterConfigurationReplyMessageBody replyBody(std::move(std::wstring(clusterConfiguration_->get_String())));
         reply = UpgradeOrchestrationServiceMessage::GetClientOperationSuccess(replyBody);
         return error;
     }
@@ -321,7 +320,7 @@ public:
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
-        : DispatchMessageAsyncOperationBase(nodeInstance, service, move(message), move(receiverContext), timeout, callback, parent)
+        : DispatchMessageAsyncOperationBase(nodeInstance, service, std::move(message), std::move(receiverContext), timeout, callback, parent)
     {
     }
 
@@ -363,7 +362,7 @@ public:
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
-        : DispatchMessageAsyncOperationBase(nodeInstance, service, move(message), move(receiverContext), timeout, callback, parent)
+        : DispatchMessageAsyncOperationBase(nodeInstance, service, std::move(message), std::move(receiverContext), timeout, callback, parent)
     {
     }
 
@@ -422,7 +421,7 @@ UpgradeOrchestrationServiceAgent::~UpgradeOrchestrationServiceAgent()
     WriteInfo(TraceComponent, "{0} ~dtor", this->TraceId);
 }
 
-ErrorCode UpgradeOrchestrationServiceAgent::Create(/* [out] */ shared_ptr<UpgradeOrchestrationServiceAgent> & result)
+ErrorCode UpgradeOrchestrationServiceAgent::Create(/* [out] */ std::shared_ptr<UpgradeOrchestrationServiceAgent> & result)
 {
     ComPointer<IFabricRuntime> runtimeCPtr;
 
@@ -461,7 +460,7 @@ ErrorCode UpgradeOrchestrationServiceAgent::Create(/* [out] */ shared_ptr<Upgrad
 
     IpcClient & ipcClient = castedRuntimePtr->Runtime->Host.Client;
 
-    shared_ptr<UpgradeOrchestrationServiceAgent> agentSPtr(new UpgradeOrchestrationServiceAgent(nodeInstance, ipcClient, runtimeCPtr));
+    std::shared_ptr<UpgradeOrchestrationServiceAgent> agentSPtr(new UpgradeOrchestrationServiceAgent(nodeInstance, ipcClient, runtimeCPtr));
 
     error = agentSPtr->Initialize();
 
@@ -488,7 +487,7 @@ void UpgradeOrchestrationServiceAgent::RegisterUpgradeOrchestrationService(
     ::FABRIC_PARTITION_ID partitionId,
     ::FABRIC_REPLICA_ID replicaId,
     IUpgradeOrchestrationServicePtr const & rootedService,
-    /* [out] */ wstring & serviceAddress)
+    /* [out] */ std::wstring & serviceAddress)
 {
     SystemServiceLocation serviceLocation(
         routingAgentProxyUPtr_->NodeInstance,
@@ -525,7 +524,7 @@ void UpgradeOrchestrationServiceAgent::UnregisterUpgradeOrchestrationService(
     {
         AcquireExclusiveLock lock(lock_);
 
-        auto findIt = find_if(registeredServiceLocations_.begin(), registeredServiceLocations_.end(),
+        auto findIt = std::find_if(registeredServiceLocations_.begin(), registeredServiceLocations_.end(),
             [&serviceLocation](SystemServiceLocation const & it) { return serviceLocation.EqualsIgnoreInstances(it); });
 
         if (findIt != registeredServiceLocations_.end())
@@ -553,7 +552,7 @@ void UpgradeOrchestrationServiceAgent::ReplaceServiceLocation(SystemServiceLocat
     {
         AcquireExclusiveLock lock(lock_);
 
-        auto findIt = find_if(registeredServiceLocations_.begin(), registeredServiceLocations_.end(),
+        auto findIt = std::find_if(registeredServiceLocations_.begin(), registeredServiceLocations_.end(),
             [&serviceLocation](SystemServiceLocation const & it) { return serviceLocation.EqualsIgnoreInstances(it); });
 
         if (findIt != registeredServiceLocations_.end())
@@ -596,7 +595,7 @@ void UpgradeOrchestrationServiceAgent::DispatchMessage(
             return;
         }
 
-        vector<ComponentRootSPtr> roots;
+        std::vector<ComponentRootSPtr> roots;
         roots.push_back(servicePtr.get_Root());
         roots.push_back(this->CreateComponentRoot());
 
@@ -605,11 +604,11 @@ void UpgradeOrchestrationServiceAgent::DispatchMessage(
             auto operation = AsyncOperation::CreateAndStart<StartClusterConfigurationUpgradeOperation>(
                 routingAgentProxyUPtr_->NodeInstance,
                 *servicePtr.get(),
-                move(message),
-                move(receiverContext),
+                std::move(message),
+                std::move(receiverContext),
                 timeoutHeader.Timeout,
                 [this](AsyncOperationSPtr const & operation) { return this->OnDispatchMessageComplete(operation, false); },
-                ComponentRoot::CreateAsyncOperationMultiRoot(move(roots)));
+                ComponentRoot::CreateAsyncOperationMultiRoot(std::move(roots)));
             this->OnDispatchMessageComplete(operation, true);
         }
         else if (message->Action == UpgradeOrchestrationServiceTcpMessage::GetUpgradesPendingApprovalAction)
@@ -617,11 +616,11 @@ void UpgradeOrchestrationServiceAgent::DispatchMessage(
             auto operation = AsyncOperation::CreateAndStart<GetUpgradesPendingApprovalOperation>(
                 routingAgentProxyUPtr_->NodeInstance,
                 *servicePtr.get(),
-                move(message),
-                move(receiverContext),
+                std::move(message),
+                std::move(receiverContext),
                 timeoutHeader.Timeout,
                 [this](AsyncOperationSPtr const & operation) { return this->OnDispatchMessageComplete(operation, false); },
-                ComponentRoot::CreateAsyncOperationMultiRoot(move(roots)));
+                ComponentRoot::CreateAsyncOperationMultiRoot(std::move(roots)));
             this->OnDispatchMessageComplete(operation, true);
         }
         else if (message->Action == UpgradeOrchestrationServiceTcpMessage::GetClusterConfigurationAction)
@@ -629,11 +628,11 @@ void UpgradeOrchestrationServiceAgent::DispatchMessage(
             auto operation = AsyncOperation::CreateAndStart<GetClusterConfigurationOperation>(
                 routingAgentProxyUPtr_->NodeInstance,
                 *servicePtr.get(),
-                move(message),
-                move(receiverContext),
+                std::move(message),
+                std::move(receiverContext),
                 timeoutHeader.Timeout,
                 [this](AsyncOperationSPtr const & operation) { return this->OnDispatchMessageComplete(operation, false); },
-                ComponentRoot::CreateAsyncOperationMultiRoot(move(roots)));
+                ComponentRoot::CreateAsyncOperationMultiRoot(std::move(roots)));
             this->OnDispatchMessageComplete(operation, true);
         }
         else if (message->Action == UpgradeOrchestrationServiceTcpMessage::GetClusterConfigurationUpgradeStatusAction)
@@ -641,11 +640,11 @@ void UpgradeOrchestrationServiceAgent::DispatchMessage(
             auto operation = AsyncOperation::CreateAndStart<GetClusterConfigurationUpgradeStatusOperation>(
                 routingAgentProxyUPtr_->NodeInstance,
                 *servicePtr.get(),
-                move(message),
-                move(receiverContext),
+                std::move(message),
+                std::move(receiverContext),
                 timeoutHeader.Timeout,
                 [this](AsyncOperationSPtr const & operation) { return this->OnDispatchMessageComplete(operation, false); },
-                ComponentRoot::CreateAsyncOperationMultiRoot(move(roots)));
+                ComponentRoot::CreateAsyncOperationMultiRoot(std::move(roots)));
             this->OnDispatchMessageComplete(operation, true);
         }
         else if (message->Action == UpgradeOrchestrationServiceTcpMessage::StartApprovedUpgradesAction)
@@ -653,11 +652,11 @@ void UpgradeOrchestrationServiceAgent::DispatchMessage(
             auto operation = AsyncOperation::CreateAndStart<StartApprovedUpgradesOperation>(
                 routingAgentProxyUPtr_->NodeInstance,
                 *servicePtr.get(),
-                move(message),
-                move(receiverContext),
+                std::move(message),
+                std::move(receiverContext),
                 timeoutHeader.Timeout,
                 [this](AsyncOperationSPtr const & operation) { return this->OnDispatchMessageComplete(operation, false); },
-                ComponentRoot::CreateAsyncOperationMultiRoot(move(roots)));
+                ComponentRoot::CreateAsyncOperationMultiRoot(std::move(roots)));
             this->OnDispatchMessageComplete(operation, true);
         }
         else
@@ -665,11 +664,11 @@ void UpgradeOrchestrationServiceAgent::DispatchMessage(
             auto operation = AsyncOperation::CreateAndStart<DispatchMessageAsyncOperationBase>(
                 routingAgentProxyUPtr_->NodeInstance,
                 *servicePtr.get(),
-                move(message),
-                move(receiverContext),
+                std::move(message),
+                std::move(receiverContext),
                 timeoutHeader.Timeout,
                 [this](AsyncOperationSPtr const & operation) { return this->OnDispatchMessageComplete(operation, false); },
-                ComponentRoot::CreateAsyncOperationMultiRoot(move(roots)));
+                ComponentRoot::CreateAsyncOperationMultiRoot(std::move(roots)));
             this->OnDispatchMessageComplete(operation, true);
         }
     }
@@ -693,7 +692,7 @@ void UpgradeOrchestrationServiceAgent::OnDispatchMessageComplete(
 
     if (error.IsSuccess())
     {
-        routingAgentProxyUPtr_->SendIpcReply(move(reply), *receiverContext);
+        routingAgentProxyUPtr_->SendIpcReply(std::move(reply), *receiverContext);
     }
     else
     {

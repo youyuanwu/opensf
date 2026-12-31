@@ -15,7 +15,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -33,7 +32,7 @@ ServiceHealthEvaluation::ServiceHealthEvaluation(
     std::wstring const & serviceName,
     FABRIC_HEALTH_STATE aggregatedHealthState,
     std::vector<HealthEvaluation> && unhealthyEvaluations)
-    : HealthEvaluationWithChildrenBase(FABRIC_HEALTH_EVALUATION_KIND_SERVICE, aggregatedHealthState, move(unhealthyEvaluations))
+    : HealthEvaluationWithChildrenBase(FABRIC_HEALTH_EVALUATION_KIND_SERVICE, aggregatedHealthState, std::move(unhealthyEvaluations))
     , serviceName_(serviceName)
 {
 }

@@ -9,8 +9,6 @@ import std;
 import opensf.common.formatting;
 import opensf.failover.ra.infrastructure;
 
-using namespace std;
-
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -22,7 +20,7 @@ EntityJobItemBase::EntityJobItemBase(
     JobItemCheck::Enum checks, 
     JobItemDescription const & traceParameters, 
     MultipleEntityWorkSPtr const & work)
-    : entry_(move(entry)),
+    : entry_(std::move(entry)),
     activityId_(activityId),
     isStarted_(false),
     isCommitted_(false),

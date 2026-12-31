@@ -9,7 +9,6 @@ import opensf.common.formatting;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -26,8 +25,8 @@ ServiceManifestReference::ServiceManifestReference(ServiceManifestReference cons
 }
 
 ServiceManifestReference::ServiceManifestReference(ServiceManifestReference && other)
-    : Name(move(other.Name)),
-    Version(move(other.Version))
+    : Name(std::move(other.Name)),
+    Version(std::move(other.Version))
 {
 }
 
@@ -46,8 +45,8 @@ ServiceManifestReference const & ServiceManifestReference::operator = (ServiceMa
 {
     if (this != &other)
     {
-        this->Name = move(other.Name);
-        this->Version = move(other.Version);
+        this->Name = std::move(other.Name);
+        this->Version = std::move(other.Version);
     }
 
     return *this;

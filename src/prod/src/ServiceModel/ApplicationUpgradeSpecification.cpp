@@ -3,12 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 import std;
 import opensf.common.tracing;
 import opensf.servicemodel.upgrades;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -30,28 +28,28 @@ ApplicationUpgradeSpecification::ApplicationUpgradeSpecification()
 ApplicationUpgradeSpecification::ApplicationUpgradeSpecification(
     ApplicationIdentifier const & applicationId, 
     ApplicationVersion const & applicationVersion, 
-    wstring const & applicationName,
+    std::wstring const & applicationName,
     std::uint64_t instanceId,
     UpgradeType::Enum upgradeType,
     bool isMonitored,
     bool isManual,
-    vector<ServicePackageUpgradeSpecification> && packageUpgrades,
-    vector<ServiceTypeRemovalSpecification> && removedTypes,
+    std::vector<ServicePackageUpgradeSpecification> && packageUpgrades,
+    std::vector<ServiceTypeRemovalSpecification> && removedTypes,
     ServicePackageResourceGovernanceMap && spRGSettings,
     CodePackageContainersImagesMap && cpContainersImages,
-    vector<wstring> && networks)
+    std::vector<std::wstring> && networks)
     : applicationId_(applicationId),
     applicationVersion_(applicationVersion),
     instanceId_(instanceId),
     upgradeType_(upgradeType),
     isMonitored_(isMonitored),
     isManual_(isManual),
-    packageUpgrades_(move(packageUpgrades)),
-    removedTypes_(move(removedTypes)),
-    applicationName_(move(applicationName)),
-    spRGSettings_(move(spRGSettings)),
-    cpContainersImages_(move(cpContainersImages)),
-    networks_(move(networks))
+    packageUpgrades_(std::move(packageUpgrades)),
+    removedTypes_(std::move(removedTypes)),
+    applicationName_(std::move(applicationName)),
+    spRGSettings_(std::move(spRGSettings)),
+    cpContainersImages_(std::move(cpContainersImages)),
+    networks_(std::move(networks))
 {
 }
 
@@ -72,18 +70,18 @@ ApplicationUpgradeSpecification::ApplicationUpgradeSpecification(ApplicationUpgr
 }
 
 ApplicationUpgradeSpecification::ApplicationUpgradeSpecification(ApplicationUpgradeSpecification && other)
-    : applicationId_(move(other.applicationId_)),
-    applicationVersion_(move(other.applicationVersion_)),
+    : applicationId_(std::move(other.applicationId_)),
+    applicationVersion_(std::move(other.applicationVersion_)),
     instanceId_(other.instanceId_),
     upgradeType_(other.upgradeType_),
     isMonitored_(other.isMonitored_),
     isManual_(other.isManual_),
-    packageUpgrades_(move(other.packageUpgrades_)),
-    removedTypes_(move(other.removedTypes_)),
-    applicationName_(move(other.applicationName_)),
-    spRGSettings_(move(other.spRGSettings_)),
-    cpContainersImages_(move(other.cpContainersImages_)),
-    networks_(move(other.networks_))
+    packageUpgrades_(std::move(other.packageUpgrades_)),
+    removedTypes_(std::move(other.removedTypes_)),
+    applicationName_(std::move(other.applicationName_)),
+    spRGSettings_(std::move(other.spRGSettings_)),
+    cpContainersImages_(std::move(other.cpContainersImages_)),
+    networks_(std::move(other.networks_))
 {
 }
 
@@ -113,24 +111,24 @@ ApplicationUpgradeSpecification const & ApplicationUpgradeSpecification::operato
 {
     if (this != &other)
     {
-        this->applicationId_ = move(other.applicationId_);
-        this->applicationVersion_ = move(other.applicationVersion_);
+        this->applicationId_ = std::move(other.applicationId_);
+        this->applicationVersion_ = std::move(other.applicationVersion_);
         this->instanceId_ = other.instanceId_;
         this->upgradeType_ = other.upgradeType_;
         this->isMonitored_ = other.isMonitored_;
         this->isManual_ = other.isManual_;
-        this->packageUpgrades_ = move(other.packageUpgrades_);
-        this->removedTypes_ = move(other.removedTypes_);
-        this->applicationName_ = move(other.applicationName_);
-        this->spRGSettings_ = move(other.spRGSettings_);
-        this->cpContainersImages_ = move(other.cpContainersImages_);
-        this->networks_ = move(other.networks_);
+        this->packageUpgrades_ = std::move(other.packageUpgrades_);
+        this->removedTypes_ = std::move(other.removedTypes_);
+        this->applicationName_ = std::move(other.applicationName_);
+        this->spRGSettings_ = std::move(other.spRGSettings_);
+        this->cpContainersImages_ = std::move(other.cpContainersImages_);
+        this->networks_ = std::move(other.networks_);
     }
 
     return *this;
 }
 
-bool ApplicationUpgradeSpecification::GetUpgradeVersionForPackage(wstring const & packageName, RolloutVersion & result) const
+bool ApplicationUpgradeSpecification::GetUpgradeVersionForPackage(std::wstring const & packageName, RolloutVersion & result) const
 {
     for(auto it = packageUpgrades_.cbegin(); it != packageUpgrades_.cend(); ++it)
     {
@@ -145,7 +143,7 @@ bool ApplicationUpgradeSpecification::GetUpgradeVersionForPackage(wstring const 
     return false;
 }
 
-bool ApplicationUpgradeSpecification::GetUpgradeVersionForPackage(wstring const & packageName, ServicePackageVersionInstance & result) const
+bool ApplicationUpgradeSpecification::GetUpgradeVersionForPackage(std::wstring const & packageName, ServicePackageVersionInstance & result) const
 {
     RolloutVersion version;
     if (GetUpgradeVersionForPackage(packageName, version))
@@ -215,7 +213,7 @@ bool ApplicationUpgradeSpecification::IsServiceTypeBeingDeleted(ServiceTypeIdent
     return false;
 }
 
-bool ApplicationUpgradeSpecification::IsCodePackageBeingUpgraded(ServiceTypeIdentifier const& typeId, wstring const& codePackageName) const
+bool ApplicationUpgradeSpecification::IsCodePackageBeingUpgraded(ServiceTypeIdentifier const& typeId, std::wstring const& codePackageName) const
 {
     if (typeId.ApplicationId != ApplicationId)
     {
@@ -228,7 +226,7 @@ bool ApplicationUpgradeSpecification::IsCodePackageBeingUpgraded(ServiceTypeIden
         {
             if (packageUpgrade.IsCodePackageInfoIncluded)
             {
-                auto it = find(packageUpgrade.CodePackageNames.begin(), packageUpgrade.CodePackageNames.end(), codePackageName);
+                auto it = std::find(packageUpgrade.CodePackageNames.begin(), packageUpgrade.CodePackageNames.end(), codePackageName);
                 return (it != packageUpgrade.CodePackageNames.end());
             }
 
@@ -304,7 +302,7 @@ void ApplicationUpgradeSpecification::FillEventData(Common::TraceEventContext & 
 {
     context.Write<ServiceModel::ApplicationIdentifier>(applicationId_);
     context.Write<ServiceModel::ApplicationVersion>(applicationVersion_);
-    context.Write<wstring>(applicationName_);
+    context.Write<std::wstring>(applicationName_);
     context.Write<std::uint64_t>(instanceId_);
     context.WriteCopy<std::wstring>(Common::wformatString(upgradeType_));
     context.Write<bool>(isMonitored_);

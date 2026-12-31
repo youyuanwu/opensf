@@ -11,7 +11,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;
@@ -32,7 +31,7 @@ void GenerationStateManager::AddGenerationHeader(Message & message, bool isForFM
     message.Headers.Add(GenerationHeader(GetGenerationState(isForFMReplica).SendGeneration, isForFMReplica));
 }
 
-bool GenerationStateManager::CheckGenerationHeader(GenerationHeader const & generationHeader, wstring const & action, Federation::NodeInstance const& from)
+bool GenerationStateManager::CheckGenerationHeader(GenerationHeader const & generationHeader, std::wstring const & action, Federation::NodeInstance const& from)
 {
     AcquireReadLock grab(lock_);
     GenerationState const & generations = GetGenerationState(generationHeader.IsForFMReplica);
@@ -125,11 +124,11 @@ void GenerationStateManager::ProcessGenerationUpdateFromFM(
                 handler,
                 static_cast<JobItemCheck::Enum>(JobItemCheck::FTIsNotNull | JobItemCheck::RAIsOpenOrClosing),
                 *JobItemDescription::GenerationUpdate,
-                move(context));
+                std::move(context));
 
-            auto jobItem = make_shared<GenerationUpdateJobItem>(move(parameters));
+            auto jobItem = std::make_shared<GenerationUpdateJobItem>(std::move(parameters));
 
-            ra_.JobQueueManager.ScheduleJobItem(move(jobItem));
+            ra_.JobQueueManager.ScheduleJobItem(std::move(jobItem));
 
             break;
         }
@@ -257,7 +256,7 @@ bool GenerationStateManager::TryUpdateReceiveGenerationFromGenerationUpdateMessa
 }
 
 void GenerationStateManager::UpdateReceiveGenerationFromGenerationUpdateMessageCallerHoldsLock(
-    wstring const & activityId,
+    std::wstring const & activityId,
     GenerationState & generations,
     GenerationHeader const & generationHeader)
 {
@@ -267,7 +266,7 @@ void GenerationStateManager::UpdateReceiveGenerationFromGenerationUpdateMessageC
 }
 
 bool GenerationStateManager::TryValidateGenerationUpdateMessageCallerHoldsLock(
-    wstring const & activityId,
+    std::wstring const & activityId,
     GenerationState & generations,
     GenerationHeader const & generationHeader)
 {
@@ -279,11 +278,11 @@ bool GenerationStateManager::TryValidateGenerationUpdateMessageCallerHoldsLock(
         MessageUPtr reply = RSMessage::GetGenerationUpdateReject().CreateMessage(body);
         if (generationHeader.IsForFMReplica)
         {
-            ra_.Federation.SendToFMM(move(reply));
+            ra_.Federation.SendToFMM(std::move(reply));
         }
         else
         {
-            ra_.Federation.SendToFM(move(reply));
+            ra_.Federation.SendToFM(std::move(reply));
         }
 
         return false;
@@ -375,13 +374,13 @@ void GenerationStateManager::StartUploadLfum(std::wstring const & activityId, Ge
     // Create the work input
     GetLfumInput input(header, anyReplicaFound);
 
-    auto work = make_shared<MultipleFailoverUnitWorkWithInput<GetLfumInput>>(
+    auto work = std::make_shared<MultipleFailoverUnitWorkWithInput<GetLfumInput>>(
         activityId,
         [] (MultipleEntityWork & inner, ReconfigurationAgent & ra)
         {
             ra.GenerationStateManagerObj.FinishGetLfumProcessing(inner);
         },
-        move(input));
+        std::move(input));
 
     ra_.JobQueueManager.CreateJobItemsAndStartMultipleFailoverUnitWork(
         work,
@@ -402,9 +401,9 @@ void GenerationStateManager::StartUploadLfum(std::wstring const & activityId, Ge
                 handler,
                 static_cast<JobItemCheck::Enum>(JobItemCheck::FTIsNotNull | JobItemCheck::RAIsOpenOrClosing),
                 *JobItemDescription::GetLfum,
-                move(GetLfumJobItemContext()));
+                std::move(GetLfumJobItemContext()));
 
-            return make_shared<GetLfumJobItem>(move(jobItemParameters));
+            return std::make_shared<GetLfumJobItem>(std::move(jobItemParameters));
         });
 }
 
@@ -418,7 +417,7 @@ bool GenerationStateManager::GetLfumProcessor(HandlerParameters & handlerParamet
     
     if (hasConfiguration)
     {
-        context.SetConfiguration(move(configuration));
+        context.SetConfiguration(std::move(configuration));
     }
 
     return true;
@@ -428,7 +427,7 @@ void GenerationStateManager::FinishGetLfumProcessing(MultipleEntityWork const & 
 {
     GetLfumInput const & input = work.GetInput<GetLfumInput>();
 
-    vector<FailoverUnitInfo> failoverUnitInfo;
+    std::vector<FailoverUnitInfo> failoverUnitInfo;
     for(auto it = work.JobItems.begin(); it != work.JobItems.end(); ++it)
     {
         auto & context = (*it)->GetContext<GetLfumJobItem>();
@@ -445,14 +444,14 @@ void GenerationStateManager::FinishGetLfumProcessing(MultipleEntityWork const & 
     {
         ra_.Reliability.UploadLFUMForFMReplicaSet(
             input.GenerationHeader.Generation,
-            move(failoverUnitInfo),
+            std::move(failoverUnitInfo),
             input.AnyReplicaFound);
     }
     else
     {
         ra_.Reliability.UploadLFUM(
             input.GenerationHeader.Generation,
-            move(failoverUnitInfo),
+            std::move(failoverUnitInfo),
             input.AnyReplicaFound);
     }
 }

@@ -10,7 +10,6 @@ import std;
 import opensf.common.tracing;
 import opensf.failover.fm.events;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace ServiceModel;
@@ -19,7 +18,7 @@ using namespace Reliability::FailoverManagerComponent;
 
 ApplicationUpgradeContext::ApplicationUpgradeContext(
     ApplicationInfoSPtr const & application,
-    wstring const & currentDomain)
+    std::wstring const & currentDomain)
     : UpgradeContext(wformatString("UpgradeContext.{0}.{1}", application->ApplicationId, application->Upgrade->Description.InstanceId), currentDomain),
       application_(application),
       servicesToDelete_(),
@@ -29,7 +28,7 @@ ApplicationUpgradeContext::ApplicationUpgradeContext(
 
 BackgroundThreadContextUPtr ApplicationUpgradeContext::CreateNewContext() const
 {
-    return make_unique<ApplicationUpgradeContext>(application_, currentDomain_);
+    return std::make_unique<ApplicationUpgradeContext>(application_, currentDomain_);
 }
 
 void ApplicationUpgradeContext::Process(FailoverManager const& fm, FailoverUnit const& failoverUnit)
@@ -188,9 +187,9 @@ void ApplicationUpgradeContext::Complete(FailoverManager & fm, bool isContextCom
     {
         fm.ServiceCacheObj.UpdateUpgradeProgressAsync(
             *application_,
-            move(pendingNodes_),
-            move(readyNodes_),
-            move(waitingNodes_),
+            std::move(pendingNodes_),
+            std::move(readyNodes_),
+            std::move(waitingNodes_),
             isUpgradeNeededOnCurrentUD_,
             isContextCompleted);
     }
@@ -212,7 +211,7 @@ void ApplicationUpgradeContext::Complete(FailoverManager & fm, bool isContextCom
             GenerationHeader header(fm.Generation, false);
             message->Headers.Add(header);
 
-            fm.SendToNodeAsync(move(message), nodeInfo->NodeInstance);
+            fm.SendToNodeAsync(std::move(message), nodeInfo->NodeInstance);
         }
     }
 }
@@ -242,7 +241,7 @@ bool ApplicationUpgradeContext::IsReplicaMoveNeeded(Replica const& replica) cons
 {
     bool isCodePackageBeingUpgraded = true;
 
-    wstring codePackageName;
+    std::wstring codePackageName;
     if (replica.FailoverUnitObj.ServiceInfoObj->ServiceType->TryGetCodePackageName(codePackageName))
     {
         isCodePackageBeingUpgraded = application_->Upgrade->Description.Specification.IsCodePackageBeingUpgraded(

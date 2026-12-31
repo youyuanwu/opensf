@@ -5,6 +5,7 @@ module;
 #include "Reliability/Failover/common/PlbMovementIgnoredReasons.h"
 
 export module opensf.failover.replicas;
+import std;
 
 // Parse the delayed writer overloads with the argument conversions visible.
 template void Common::TextWriter::WriteLine<Reliability::FailoverUnitId const &>(

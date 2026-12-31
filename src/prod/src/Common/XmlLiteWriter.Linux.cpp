@@ -9,22 +9,19 @@
 #include <cassert>
 #include <cstring>
 #include <locale>
-#include <new>
-#include <string>
-#include <utility>
 #include <libxml/tree.h>
 #include <libxml/xmlstring.h>
 #include <libxml/xmlwriter.h>
 #include <stddef.h>
 #include <codecvt>
-#include <algorithm>
 
-using namespace std;
+import std;
+
 using namespace Common;
 
-static string utf16to8(const wchar_t *wstr)
+static std::string utf16to8(const wchar_t *wstr)
 {
-    wstring_convert<codecvt_utf8_utf16<char16_t>, char16_t> conv;
+    std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t> conv;
     return conv.to_bytes((const char16_t *) wstr);
 }
 
@@ -41,7 +38,7 @@ static HRESULT xmlBytesResultConv(int xmlResult)
 extern "C" HRESULT STDMETHODCALLTYPE CreateXmlWriter(
     /* [in] */ REFIID riid, /* [in] */ LPCWSTR ppwszFileName, /* [out] */ void **ppvObject, /* [in][optional] */ IMalloc *pMalloc)
 {
-    string filename = utf16to8(ppwszFileName);
+    std::string filename = utf16to8(ppwszFileName);
     xmlTextWriterPtr xmlWriter = xmlNewTextWriterFilename(filename.c_str(), 0);
     if (xmlWriter != NULL)
     {
@@ -306,10 +303,10 @@ HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteAttributeString(
     /* [in][optional] */ LPCWSTR pwszNamespaceUri,
     /* [in][optional] */ LPCWSTR pwszValue)
 {
-    string pszPrefix = utf16to8(pwszPrefix);
-    string pszLocalName = utf16to8(pwszLocalName);
-    string pszNamespaceUri = utf16to8(pwszNamespaceUri);
-    string pszValue = utf16to8(pwszValue);
+    std::string pszPrefix = utf16to8(pwszPrefix);
+    std::string pszLocalName = utf16to8(pwszLocalName);
+    std::string pszNamespaceUri = utf16to8(pwszNamespaceUri);
+    std::string pszValue = utf16to8(pwszValue);
 
     int result;
     result = xmlTextWriterWriteAttributeNS(
@@ -325,7 +322,7 @@ HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteAttributeString(
 HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteCData( 
     /* [in][optional] */ LPCWSTR pwszText)
 {
-    string pszText = utf16to8(pwszText);
+    std::string pszText = utf16to8(pwszText);
     int result = xmlTextWriterWriteCDATA(writer_, (const xmlChar *) pszText.c_str());
     return xmlBytesResultConv(result);
 }
@@ -347,7 +344,7 @@ HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteChars(
 HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteComment( 
     /* [in][optional] */ LPCWSTR pwszComment)
 {
-    string pszComment = utf16to8(pwszComment);
+    std::string pszComment = utf16to8(pwszComment);
     int result = xmlTextWriterWriteComment(writer_, (const xmlChar *) pszComment.c_str()); 
     return xmlBytesResultConv(result);
 }
@@ -358,10 +355,10 @@ HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteDocType(
     /* [in][optional] */ LPCWSTR pwszSystemId,
     /* [in][optional] */ LPCWSTR pwszSubset)
 {
-    string pszName = utf16to8(pwszName);
-    string pszPublicId = utf16to8(pwszPublicId);
-    string pszSystemId = utf16to8(pwszSystemId);
-    string pszSubset = utf16to8(pwszSubset);
+    std::string pszName = utf16to8(pwszName);
+    std::string pszPublicId = utf16to8(pwszPublicId);
+    std::string pszSystemId = utf16to8(pwszSystemId);
+    std::string pszSubset = utf16to8(pwszSubset);
 
     int result = xmlTextWriterWriteDTD(
             writer_, 
@@ -379,10 +376,10 @@ HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteElementString(
     /* [in][optional] */ LPCWSTR pwszNamespaceUri,
     /* [in][optional] */ LPCWSTR pwszValue)
 {
-    string pszPrefix = utf16to8(pwszPrefix);
-    string pszLocalName = utf16to8(pwszLocalName);
-    string pszNamespaceUri = utf16to8(pwszNamespaceUri);
-    string pszValue  = utf16to8(pwszValue);
+    std::string pszPrefix = utf16to8(pwszPrefix);
+    std::string pszLocalName = utf16to8(pwszLocalName);
+    std::string pszNamespaceUri = utf16to8(pwszNamespaceUri);
+    std::string pszValue  = utf16to8(pwszValue);
 
     int result = xmlTextWriterWriteElementNS(
             writer_, 
@@ -483,9 +480,9 @@ HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteStartElement(
     /* [in] */ LPCWSTR pwszLocalName,
     /* [in][optional] */ LPCWSTR pwszNamespaceUri)
 {
-    string pszPrefix = utf16to8(pwszPrefix);
-    string pszLocalName = utf16to8(pwszLocalName);
-    string pszNamespaceUri = utf16to8(pwszNamespaceUri);
+    std::string pszPrefix = utf16to8(pwszPrefix);
+    std::string pszLocalName = utf16to8(pwszLocalName);
+    std::string pszNamespaceUri = utf16to8(pwszNamespaceUri);
     int result = xmlTextWriterStartElementNS(writer_, 
             (const xmlChar *) (pszPrefix.c_str()[0] ? pszPrefix.c_str() : NULL),
             (const xmlChar *) pszLocalName.c_str(),
@@ -496,7 +493,7 @@ HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteStartElement(
 HRESULT STDMETHODCALLTYPE XmlLiteWriter::WriteString( 
     /* [in][optional] */ LPCWSTR pwszText)
 {
-    string pszText = utf16to8(pwszText);
+    std::string pszText = utf16to8(pwszText);
     int result = xmlTextWriterWriteString(writer_, (const xmlChar *) pszText.c_str());
     return xmlBytesResultConv(result);
 }

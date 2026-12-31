@@ -79,7 +79,6 @@ static_assert(false, "OPENSSL_THREADS is not supported");
 #define PRV_SUFFIX ".prv"
 
 using namespace Common;
-using namespace std;
 
 namespace
 {
@@ -96,7 +95,7 @@ namespace
 
     using BN_UPtr = std::unique_ptr<BIGNUM, decltype(&::BN_free)>;
 
-    Global<vector<RwLock>> openSslLocks;
+    Global<std::vector<RwLock>> openSslLocks;
 
     Global<RwLock> x509FolderLock;
 
@@ -134,14 +133,14 @@ namespace
         OpenSSL_add_all_algorithms();
 
         auto lockCount = CRYPTO_num_locks();
-        openSslLocks = make_global<vector<RwLock>>(lockCount);
+        openSslLocks = make_global<std::vector<RwLock>>(lockCount);
         CRYPTO_set_locking_callback(OpenSslLockingFunc);
         CRYPTO_set_id_callback(OpenSslThreadIdFunc);
 
         x509FolderLock = make_global<RwLock>();
     }
 
-    void EnsureFolder(string const & folder)
+    void EnsureFolder(std::string const & folder)
     {
         AcquireWriteLock grab(*x509FolderLock);
 
@@ -151,7 +150,7 @@ namespace
         Invariant2(err.IsSuccess(), "EnsureFolder: failed to create folder '{0}': {1}", folder, err);
     }
 
-    string GetX509Folder(string const & x509Folder, bool useSFUserCertPath=false)
+    std::string GetX509Folder(std::string const & x509Folder, bool useSFUserCertPath=false)
     {
         if (x509Folder.empty())
         {
@@ -169,10 +168,10 @@ namespace
         return x509Folder;
     }
 
-    bool TryGetUserHomeFolder(string const & userName, string & homeFolder)
+    bool TryGetUserHomeFolder(std::string const & userName, std::string & homeFolder)
     {
         long buflen = GETGR_PW_R_SIZE_MAX;
-        unique_ptr<char[]> buf(new char[buflen]);
+        std::unique_ptr<char[]> buf(new char[buflen]);
         struct passwd pwbuf, *pwbufp;
         auto error = getpwnam_r(userName.c_str(), &pwbuf, buf.get(), buflen, &pwbufp);
         if (error == 0 && pwbufp)
@@ -185,9 +184,9 @@ namespace
         return false;
     }
 
-    bool TryGetX509CoreFxFolder(string const & userName, string & x509CoreFxFolder)
+    bool TryGetX509CoreFxFolder(std::string const & userName, std::string & x509CoreFxFolder)
     {
-        string userHomeDirectory;
+        std::string userHomeDirectory;
         if (!TryGetUserHomeFolder(userName, userHomeDirectory))
         {
             return false;
@@ -199,7 +198,7 @@ namespace
         return true;
     }
 
-    string GetThumbprintFileName_NoExt(X509Context const & x509)
+    std::string GetThumbprintFileName_NoExt(X509Context const & x509)
     {
         Thumbprint thumbprint;
         auto error = thumbprint.Initialize(x509.get());
@@ -210,7 +209,7 @@ namespace
         return StringUtility::Utf16ToUtf8(thumbprintStr);
     }
 
-    string GetPrivKeyLoadPathWithThumbprintFileNameInCertFileFolder(X509Context const & x509)
+    std::string GetPrivKeyLoadPathWithThumbprintFileNameInCertFileFolder(X509Context const & x509)
     {
         Invariant(!x509.FilePath().empty());
         auto folder = Path::GetDirectoryName(x509.FilePath());
@@ -221,39 +220,39 @@ namespace
         return path;
     }
 
-    string GetX509Path_NoExt(X509Context const & x509, string const & x509Folder = "", bool useSFUserCertPath = false)
+    std::string GetX509Path_NoExt(X509Context const & x509, std::string const & x509Folder = "", bool useSFUserCertPath = false)
     {
         auto thumbprintStr = GetThumbprintFileName_NoExt(x509);
         auto folder = GetX509Folder(x509Folder, useSFUserCertPath); 
         return Path::Combine(folder, thumbprintStr);
     }
 
-    string GetX509InstallPath(X509Context const & x509, string const & x509Folder)
+    std::string GetX509InstallPath(X509Context const & x509, std::string const & x509Folder)
     {
         auto path = GetX509Path_NoExt(x509, x509Folder);
         Path::ChangeExtension(path, SecurityConfig::GetConfig().X509InstallExtension);
         return path;
     }
     
-    string GetX509SFUserInstallPath(X509Context const & x509, string const & x509Folder)
+    std::string GetX509SFUserInstallPath(X509Context const & x509, std::string const & x509Folder)
     {
         auto path = GetX509Path_NoExt(x509, x509Folder, true);
         Path::ChangeExtension(path, SecurityConfig::GetConfig().X509InstallExtension);
         return path;
     }
 
-    string GetDefaultPrivKeyLoadPath(X509Context const & x509)
+    std::string GetDefaultPrivKeyLoadPath(X509Context const & x509)
     {
         auto path = GetX509Path_NoExt(x509);
         Path::ChangeExtension(path, SecurityConfig::GetConfig().PrivateKeyFileExtension);
         return path;
     }
 
-    bool TryGetDefaultCoreFxPrivKeyLoadPath(X509Context const & x509, string const & userName, string & coreFxPrivKeyLoadPath)
+    bool TryGetDefaultCoreFxPrivKeyLoadPath(X509Context const & x509, std::string const & userName, std::string & coreFxPrivKeyLoadPath)
     {
         auto filename = GetThumbprintFileName_NoExt(x509);
         Path::ChangeExtension(filename, SecurityConfig::GetConfig().CoreFxX509CertFileExtension);
-        string folder;
+        std::string folder;
         if (!TryGetX509CoreFxFolder(userName, folder))
         {
             return false;
@@ -263,7 +262,7 @@ namespace
         return true;
     }
 
-    string GetDefaultPrivKeyInstallPath(X509Context const & x509)
+    std::string GetDefaultPrivKeyInstallPath(X509Context const & x509)
     {
         auto path = GetX509Path_NoExt(x509);
         Path::ChangeExtension(path, SecurityConfig::GetConfig().PrivateKeyInstallExtension);
@@ -271,7 +270,7 @@ namespace
         return path;
     }
     
-    string GetDefaultSFUserPrivKeyInstallPath(X509Context const & x509)
+    std::string GetDefaultSFUserPrivKeyInstallPath(X509Context const & x509)
     {
         auto path = GetX509Path_NoExt(x509, "", true);
         Path::ChangeExtension(path, SecurityConfig::GetConfig().PrivateKeyInstallExtension);
@@ -279,7 +278,7 @@ namespace
         return path;
     }
 
-    string CertPathToPrivKeyPath(string const& certFilePath)
+    std::string CertPathToPrivKeyPath(std::string const& certFilePath)
     {
         auto path = certFilePath;
         Path::ChangeExtension(path, SecurityConfig::GetConfig().PrivateKeyFileExtension);
@@ -319,7 +318,7 @@ ErrorCode LinuxCryptUtil::GetSHA1Thumbprint(PCCertContext x, ByteBuffer & md_val
     if (md_len < Thumbprint::DefaultHashSize)
     {
         /// length should be 20 for sha1 hash
-        LogInfo(__FUNCTION__, " : Returning thumbprint of length: " + to_string(md_len));
+        LogInfo(__FUNCTION__, " : Returning thumbprint of length: " + std::to_string(md_len));
     }
 
     return ErrorCode::Success();
@@ -402,12 +401,12 @@ ErrorCode LinuxCryptUtil::GetKeyValPairsFromSubjectName(std::wstring const& wsn,
     return GetKeyValPairsFromSubjectName(StringUtility::Utf16ToUtf8(wsn), snKV);
 }
 
-string LinuxCryptUtil::X509NameToString(X509_NAME* xn)
+std::string LinuxCryptUtil::X509NameToString(X509_NAME* xn)
 {
     if (xn == NULL)
     {
         WriteError(TraceType, "X509_NAME is null");
-        return string();
+        return std::string();
     }
 
     BioUPtr memBioUPtr(BIO_new(BIO_s_mem()));
@@ -417,24 +416,24 @@ string LinuxCryptUtil::X509NameToString(X509_NAME* xn)
     BUF_MEM* bufMem = nullptr;
     BIO_get_mem_ptr(outbio, &bufMem);
 
-    return string(bufMem->data, bufMem->length);
+    return std::string(bufMem->data, bufMem->length);
 }
 
-string LinuxCryptUtil::GetSubjectName(PCCertContext x) const
+std::string LinuxCryptUtil::GetSubjectName(PCCertContext x) const
 {
     X509_NAME * xn = X509_get_subject_name((CertContext *)x);
     return X509NameToString(xn);
 }
 
-string LinuxCryptUtil::GetIssuerName(PCCertContext x) const
+std::string LinuxCryptUtil::GetIssuerName(PCCertContext x) const
 {
     X509_NAME * xn = X509_get_issuer_name((CertContext *)x);
     return X509NameToString(xn);
 }
 
-vector<string> LinuxCryptUtil::GetSubjectAltName(PCCertContext x) const
+std::vector<std::string> LinuxCryptUtil::GetSubjectAltName(PCCertContext x) const
 {
-    vector<string> names;
+    std::vector<std::string> names;
     STACK_OF(GENERAL_NAME) *altNames = NULL;
     altNames = (STACK_OF(GENERAL_NAME)*) X509_get_ext_d2i((CertContext *)x, NID_subject_alt_name, NULL, NULL);
     if (altNames == nullptr) {
@@ -522,7 +521,7 @@ ErrorCode LinuxCryptUtil::InstallCertificate(X509Context & x509, std::wstring co
     return WriteX509ToFile(x509);
 }
 
-ErrorCode LinuxCryptUtil::InstallCoreFxCertificate(string const & userName, X509Context const & x509) const
+ErrorCode LinuxCryptUtil::InstallCoreFxCertificate(std::string const & userName, X509Context const & x509) const
 {
     WriteInfo(TraceType, "Start@InstallCoreFxCertificate");
 
@@ -530,7 +529,7 @@ ErrorCode LinuxCryptUtil::InstallCoreFxCertificate(string const & userName, X509
     PrivKeyContext privKey;
 
     // Check if certificate already exists
-    string x509InstallPath;
+    std::string x509InstallPath;
     
     if (!TryGetDefaultCoreFxPrivKeyLoadPath(x509, userName, x509InstallPath))
     {
@@ -632,7 +631,7 @@ ErrorCode LinuxCryptUtil::UninstallCertificate(X509Context const & x509, bool re
         return err;
     }
 
-    if (StringUtility::EndsWithCaseInsensitive<string>(path, PEM_SUFFIX))
+    if (StringUtility::EndsWithCaseInsensitive<std::string>(path, PEM_SUFFIX))
     {
         auto keyPath = path;
         Path::ChangeExtension(keyPath, SecurityConfig::GetConfig().PrivateKeyFileExtension);
@@ -688,7 +687,7 @@ ErrorCode LinuxCryptUtil::WriteX509ToFile(X509Context const & x509) const
 
 std::vector<std::string> LinuxCryptUtil::GetCertFiles(std::wstring const& x509PathW) const
 {
-    vector<string> files;
+    std::vector<std::string> files;
 
     auto x509Path = StringUtility::Utf16ToUtf8(x509PathW);
     if (!x509Path.empty())
@@ -713,7 +712,7 @@ std::vector<std::string> LinuxCryptUtil::GetCertFiles(std::wstring const& x509Pa
         files.reserve(files.size() + files2.size());
         for(auto & file : files2)
         {
-            files.emplace_back(move(file));
+            files.emplace_back(std::move(file));
         }
     }
 
@@ -734,7 +733,7 @@ static time_t ASN1_GetTimeT(ASN1_TIME* time)
 {
     struct tm t;
     const char* str = (const char*) time->data;
-    size_t i = 0;
+    std::size_t i = 0;
 
     memset(&t, 0, sizeof(t));
 
@@ -918,7 +917,7 @@ ErrorCode LinuxCryptUtil::SetAltSubjectName(X509 * x, const std::vector<std::wst
     }
 
     for (int i = 0; i < subjectAltNames->size(); ++i) {
-        const wstring& wname = (*subjectAltNames)[i];
+        const std::wstring& wname = (*subjectAltNames)[i];
 
         gname = GENERAL_NAME_new();
         if (gname == NULL) {
@@ -932,7 +931,7 @@ ErrorCode LinuxCryptUtil::SetAltSubjectName(X509 * x, const std::vector<std::wst
             goto cleanup;
         }
 
-        string name = StringUtility::Utf16ToUtf8(wname);
+        std::string name = StringUtility::Utf16ToUtf8(wname);
         if (!ASN1_STRING_set(asn, name.c_str(), -1)) {
             ret = LogError(__FUNCTION__, "calling ASN1_STRING_set failed", ErrorCode::FromErrno());
             goto cleanup;
@@ -1071,7 +1070,7 @@ ErrorCode LinuxCryptUtil::CreateSelfSignedCertificate(
 
         lastActivity = " calling WritePrivateKey() ";
         LogInfo(__FUNCTION__, lastActivity);
-        string privKeyPath, certPath;
+        std::string privKeyPath, certPath;
 
         // sfuser does not have write access to cert store path /var/lib/sfcerts.
         // This prevents us to write Private key of selfsigned certificate to be written to cert store
@@ -1097,7 +1096,7 @@ ErrorCode LinuxCryptUtil::CreateSelfSignedCertificate(
         
 
         // Success -- set output variable
-        certContext = move(newCertUPtr);
+        certContext = std::move(newCertUPtr);
         success = true;
     } while (false);
 
@@ -1109,7 +1108,7 @@ ErrorCode LinuxCryptUtil::CreateSelfSignedCertificate(
     return error;
 }
 
-ErrorCode LinuxCryptUtil::WritePrivateKey(string const& privKeyFilePath, EVP_PKEY* pkey)
+ErrorCode LinuxCryptUtil::WritePrivateKey(std::string const& privKeyFilePath, EVP_PKEY* pkey)
 {
     if (pkey == NULL)
     {
@@ -1160,7 +1159,7 @@ ErrorCode LinuxCryptUtil::WritePrivateKey(string const& privKeyFilePath, EVP_PKE
     return ErrorCode::Success();
 }
 
-ErrorCode LinuxCryptUtil::SerializePkcs(PKCS7* p7, wstring & out)
+ErrorCode LinuxCryptUtil::SerializePkcs(PKCS7* p7, std::wstring & out)
 {
     BioUPtr memBioUPtr(BIO_new(BIO_s_mem()));
     //LINUXTODO consider using BIO_f_base64
@@ -1177,7 +1176,7 @@ ErrorCode LinuxCryptUtil::SerializePkcs(PKCS7* p7, wstring & out)
     return ErrorCodeValue::Success;
 }
 
-ErrorCode LinuxCryptUtil::Pkcs7Encrypt(ByteBuffer const & in, STACK_OF(X509) *recips, wstring & out) const
+ErrorCode LinuxCryptUtil::Pkcs7Encrypt(ByteBuffer const & in, STACK_OF(X509) *recips, std::wstring & out) const
 {
     BioUPtr memBioUPtr = ByteBufferToBioMem(in);
 
@@ -1279,7 +1278,7 @@ ErrorCode LinuxCryptUtil::GetOpensslErr(std::uint64_t err) const
     return ErrorCode(ErrorCodeValue::OperationFailed, wformatString("openssl:{0}", errStr));
 }
 
-ErrorCode LinuxCryptUtil::Pkcs7Sign(X509Context const & cert, unsigned char const* input, size_t inputLen, ByteBuffer & output) const
+ErrorCode LinuxCryptUtil::Pkcs7Sign(X509Context const & cert, unsigned char const* input, std::size_t inputLen, ByteBuffer & output) const
 {
     PrivKeyContext privKey;
     auto error = ReadPrivateKey(cert, privKey);
@@ -1307,7 +1306,7 @@ ErrorCode LinuxCryptUtil::Pkcs7Sign(X509Context const & cert, unsigned char cons
     return error;
 }
 
-ErrorCode LinuxCryptUtil::Pkcs7Encrypt(std::vector<PCCertContext> const& recipientCertificates, ByteBuffer const& plainTextBuffer, wstring & cipherTextBase64) const
+ErrorCode LinuxCryptUtil::Pkcs7Encrypt(std::vector<PCCertContext> const& recipientCertificates, ByteBuffer const& plainTextBuffer, std::wstring & cipherTextBase64) const
 {
     STACK_OF(X509) *recips = sk_X509_new_null();
     for (auto & nextCert : recipientCertificates)
@@ -1319,7 +1318,7 @@ ErrorCode LinuxCryptUtil::Pkcs7Encrypt(std::vector<PCCertContext> const& recipie
     return ErrorCodeValue::Success;
 }
 
-void LinuxCryptUtil::ReadPrivateKeyPaths(X509Context const & x509, std::vector<string> & paths) const
+void LinuxCryptUtil::ReadPrivateKeyPaths(X509Context const & x509, std::vector<std::string> & paths) const
 {
     PrivKeyContext privKey;
     auto& x509FilePath = x509.FilePath();
@@ -1328,7 +1327,7 @@ void LinuxCryptUtil::ReadPrivateKeyPaths(X509Context const & x509, std::vector<s
     ErrorCode err;
     if (!x509FilePath.empty())
     {
-        if (StringUtility::EndsWithCaseInsensitive<string>(x509FilePath, PEM_SUFFIX))
+        if (StringUtility::EndsWithCaseInsensitive<std::string>(x509FilePath, PEM_SUFFIX))
         {
             err = ReadPrivateKey(x509FilePath, privKey);
             if (err.IsSuccess()) paths.push_back(privKey.FilePath());
@@ -1350,13 +1349,13 @@ void LinuxCryptUtil::ReadPrivateKeyPaths(X509Context const & x509, std::vector<s
     }
 }
 
-ErrorCode LinuxCryptUtil::ReadCoreFxPrivateKeyPath(X509Context const & x509, string const & userName, string & path) const
+ErrorCode LinuxCryptUtil::ReadCoreFxPrivateKeyPath(X509Context const & x509, std::string const & userName, std::string & path) const
 {
     PrivKeyContext privKey;
     auto& x509FilePath = x509.FilePath();
     WriteInfo(TraceType, "ReadPrivateKeyPaths: x509.FilePath = '{0}'", x509FilePath);
 
-    string coreFxPrivKeyPath;
+    std::string coreFxPrivKeyPath;
     if (!TryGetDefaultCoreFxPrivKeyLoadPath(x509, userName, coreFxPrivKeyPath))
     {
         WriteError(TraceType, "Can't get default CoreFx private key load path");
@@ -1381,7 +1380,7 @@ ErrorCode LinuxCryptUtil::ReadPrivateKey(X509Context const & x509, PrivKeyContex
     ErrorCode err;
     if (!x509FilePath.empty())
     {
-        if (StringUtility::EndsWithCaseInsensitive<string>(x509FilePath, PEM_SUFFIX))
+        if (StringUtility::EndsWithCaseInsensitive<std::string>(x509FilePath, PEM_SUFFIX))
         {
             err = ReadPrivateKey(x509FilePath, privKey);
             if (err.IsSuccess())return err;
@@ -1411,7 +1410,7 @@ ErrorCode LinuxCryptUtil::ReadPrivateKey(X509Context const & x509, PrivKeyContex
     return err;
 }
 
-ErrorCode LinuxCryptUtil::ReadPrivateKey(string const & privateKeyFilePath, PrivKeyContext & privKey) const
+ErrorCode LinuxCryptUtil::ReadPrivateKey(std::string const & privateKeyFilePath, PrivKeyContext & privKey) const
 {
     auto fd = fopen(privateKeyFilePath.c_str(), "r");
     KFinally([=] { if (fd) fclose(fd); });
@@ -1438,8 +1437,8 @@ ErrorCode LinuxCryptUtil::ReadPrivateKey(string const & privateKeyFilePath, Priv
         return err; 
     }
 
-    if (StringUtility::EndsWithCaseInsensitive<string>(privateKeyFilePath, PEM_SUFFIX)
-        || StringUtility::EndsWithCaseInsensitive<string>(privateKeyFilePath, PRV_SUFFIX))
+    if (StringUtility::EndsWithCaseInsensitive<std::string>(privateKeyFilePath, PEM_SUFFIX)
+        || StringUtility::EndsWithCaseInsensitive<std::string>(privateKeyFilePath, PRV_SUFFIX))
     {
         auto key = PEM_read_PrivateKey(fd, nullptr, nullptr, nullptr);
         if (!key)
@@ -1453,7 +1452,7 @@ ErrorCode LinuxCryptUtil::ReadPrivateKey(string const & privateKeyFilePath, Priv
         WriteInfo(TraceType, "ReadPrivateKey('{0}'): success", privateKeyFilePath);
         return ErrorCodeValue::Success;
     }
-    else if (StringUtility::EndsWithCaseInsensitive<string>(privateKeyFilePath, PFX_SUFFIX))
+    else if (StringUtility::EndsWithCaseInsensitive<std::string>(privateKeyFilePath, PFX_SUFFIX))
     {
         EVP_PKEY *key;
         X509 *cert = NULL;
@@ -1500,7 +1499,7 @@ ErrorCode LinuxCryptUtil::ReadPrivateKey(string const & privateKeyFilePath, Priv
     return ErrorCodeValue::InvalidArgument;
 }
 
-PKCS7_UPtr LinuxCryptUtil::DeserializePkcs7(wstring const & cipherTextBase64)
+PKCS7_UPtr LinuxCryptUtil::DeserializePkcs7(std::wstring const & cipherTextBase64)
 {
     //LINUXTODO consider using BIO_f_base64
     ByteBuffer encryptedBuf;
@@ -1529,7 +1528,7 @@ ErrorCode LinuxCryptUtil::Pkcs7Decrypt(EVP_PKEY* key, PKCS7* p7, ByteBuffer &dec
     return ErrorCodeValue::Success;
 }
 
-vector<pair<X509_NAME const*, std::uint64_t>> LinuxCryptUtil::GetPkcs7Recipients(PKCS7* pkcs7)
+std::vector<std::pair<X509_NAME const*, std::uint64_t>> LinuxCryptUtil::GetPkcs7Recipients(PKCS7* pkcs7)
 {
     decltype(GetPkcs7Recipients(nullptr)) results;
     auto recipientInfo = pkcs7->d.enveloped->recipientinfo;
@@ -1561,13 +1560,13 @@ ErrorCode LinuxCryptUtil::LoadIssuerChain(PCCertContext certContext, std::vector
     if (IsSelfSigned(subjectCert))
         return ErrorCodeValue::Success; 
 
-    vector<X509Context> allCerts;
+    std::vector<X509Context> allCerts;
     for (auto const& file : GetCertFiles()) 
     {
         auto cert = LoadCertificate(file);
         if (!cert.get()) continue;
 
-        allCerts.emplace_back(move(cert));
+        allCerts.emplace_back(std::move(cert));
     }
 
     auto name = LinuxCryptUtil::GetSubjectName(subjectCert);
@@ -1585,7 +1584,7 @@ ErrorCode LinuxCryptUtil::LoadIssuerChain(PCCertContext certContext, std::vector
                 name = LinuxCryptUtil::GetSubjectName(issuerCandicate.get());
                 WriteInfo(TraceType, "add to issuer chain: {0}", name);
                 subjectCert = issuerCandicate.get(); 
-                issuerChain.emplace_back(move(issuerCandicate));
+                issuerChain.emplace_back(std::move(issuerCandicate));
 
                 if (IsSelfSigned(subjectCert))
                    return ErrorCodeValue::Success; 
@@ -1601,7 +1600,7 @@ ErrorCode LinuxCryptUtil::LoadIssuerChain(PCCertContext certContext, std::vector
     return ErrorCodeValue::OperationFailed;
 }
 
-ErrorCode LinuxCryptUtil::LoadDecryptionCertificate(PKCS7* p7, wstring const & certPath, X509Context & cert) const
+ErrorCode LinuxCryptUtil::LoadDecryptionCertificate(PKCS7* p7, std::wstring const & certPath, X509Context & cert) const
 {
     Invariant(p7);
     cert.reset();
@@ -1637,7 +1636,7 @@ ErrorCode LinuxCryptUtil::LoadDecryptionCertificate(PKCS7* p7, wstring const & c
     return ErrorCodeValue::NotFound;
 }
 
-ErrorCode LinuxCryptUtil::Pkcs7Decrypt(wstring const & cipherTextBase64, wstring const & certPath, ByteBuffer& decryptedBuffer) const
+ErrorCode LinuxCryptUtil::Pkcs7Decrypt(std::wstring const & cipherTextBase64, std::wstring const & certPath, ByteBuffer& decryptedBuffer) const
 {
     PKCS7_UPtr p7UPtr = DeserializePkcs7(cipherTextBase64);
 
@@ -1678,7 +1677,7 @@ void LinuxCryptUtil::LogInfo(std::string const& functionName, std::string const&
         message);
 }
 
-int LinuxCryptUtil::CertCheckEnhancedKeyUsage(wstring const & id, X509 *cert, char const * usageIdentifier) const
+int LinuxCryptUtil::CertCheckEnhancedKeyUsage(std::wstring const & id, X509 *cert, char const * usageIdentifier) const
 {
     int authType = 0;
     char const* clientIdentifier[] = {opensf::win32::ClientAuthOid, "clientAuth", "TLS Web Client Authentication"};
@@ -1693,7 +1692,7 @@ int LinuxCryptUtil::CertCheckEnhancedKeyUsage(wstring const & id, X509 *cert, ch
     {
         BIO_flush(bio);
         BIO_get_mem_ptr(bio, &bptr);
-        vector<char> buf((bptr->length + 1) * sizeof(char));
+        std::vector<char> buf((bptr->length + 1) * sizeof(char));
         memcpy(buf.data(), bptr->data, bptr->length);
         buf[bptr->length] = '\0';
         for (int i = 0; i < sizeof(clientIdentifier) / sizeof(char*); i++)
@@ -1719,7 +1718,7 @@ int LinuxCryptUtil::CertCheckEnhancedKeyUsage(wstring const & id, X509 *cert, ch
 }
 
 ErrorCode LinuxCryptUtil::VerifyCertificate(
-    wstring const & id,
+    std::wstring const & id,
     X509_STORE_CTX *storeContext,
     unsigned int x509CertChainFlags,
     bool shouldIgnoreCrlOffline,
@@ -1727,7 +1726,7 @@ ErrorCode LinuxCryptUtil::VerifyCertificate(
     ThumbprintSet const & certThumbprintsToMatch,
     SecurityConfig::X509NameMap const & x509NamesToMatch,
     bool traceCert,
-    wstring * nameMatched,
+    std::wstring * nameMatched,
     CertChainErrors const * certChainErrors) const
 {
     return LinuxCryptUtil::VerifyCertificate(
@@ -1744,7 +1743,7 @@ ErrorCode LinuxCryptUtil::VerifyCertificate(
 }
 
 ErrorCode LinuxCryptUtil::VerifyCertificate(
-    wstring const & id, 
+    std::wstring const & id,
     STACK_OF(X509)* chain,
     unsigned int inputCertChainFlags,
     bool shouldIgnoreCrlOffline,
@@ -1752,7 +1751,7 @@ ErrorCode LinuxCryptUtil::VerifyCertificate(
     ThumbprintSet const & certThumbprintsToMatch,
     SecurityConfig::X509NameMap const & x509NamesToMatch,
     bool traceCert,
-    wstring * nameMatched,
+    std::wstring * nameMatched,
     CertChainErrors const * certChainErrors) const
 {
     X509 *cert = sk_X509_value(chain, 0);
@@ -1950,7 +1949,7 @@ ErrorCode LinuxCryptUtil::VerifyCertificate(
     int authType = CertCheckEnhancedKeyUsage(id, cert, opensf::win32::ClientAuthOid);
     if (authType == AUTHTYPE_CLIENT)
     {
-        string certCnA;
+        std::string certCnA;
         error = LinuxCryptUtil::GetCommonName(cert, certCnA);
         if (!error.IsSuccess())
         {

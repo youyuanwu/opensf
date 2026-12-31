@@ -10,7 +10,6 @@ import opensf.healthmanager.entities;
 
 using namespace Common;
 using namespace Federation;
-using namespace std;
 using namespace Store;
 using namespace Management::HealthManager;
 
@@ -18,7 +17,7 @@ StringLiteral const TraceComponent("CleanupEntityJI");
 
 CleanupEntityJobItem::CleanupEntityJobItem(
     std::shared_ptr<HealthEntity> const & entity,
-    wstring const & invalidateSource,
+    std::wstring const & invalidateSource,
     FABRIC_SEQUENCE_NUMBER invalidateLsn,
     Common::ActivityId const & activityId)
     : CleanupEntityJobItemBase(entity, activityId)

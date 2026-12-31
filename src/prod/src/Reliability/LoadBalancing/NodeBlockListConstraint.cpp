@@ -9,7 +9,6 @@ import std;
 import opensf.common.formatting;
 import opensf.loadbalancing.constraints;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 

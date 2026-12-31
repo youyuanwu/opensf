@@ -10,7 +10,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Federation;
@@ -19,24 +18,24 @@ StringLiteral TraceComplete("Complete");
 
 BroadcastForwardContext::ForwardRequest::ForwardRequest(
     NodeIdRange const & requestRange,
-    vector<NodeIdRange> && subRanges,
-    vector<wstring> const & externalRings,
+    std::vector<NodeIdRange> && subRanges,
+    std::vector<std::wstring> const & externalRings,
     AsyncOperationSPtr const & operation, 
     RequestReceiverContextUPtr && requestContext)
     :   requestRange_(requestRange),
-        pending_(move(subRanges)),
+        pending_(std::move(subRanges)),
         pendingRings_(externalRings),
         operation_(operation),
-        requestContext_(move(requestContext))
+        requestContext_(std::move(requestContext))
 {
 }
 
 BroadcastForwardContext::ForwardRequest::ForwardRequest(BroadcastForwardContext::ForwardRequest && other)
     :   requestRange_(other.requestRange_),
-        pending_(move(other.pending_)),
-        pendingRings_(move(other.pendingRings_)),
-        operation_(move(other.operation_)),
-        requestContext_(move(other.requestContext_))
+        pending_(std::move(other.pending_)),
+        pendingRings_(std::move(other.pendingRings_)),
+        operation_(std::move(other.operation_)),
+        requestContext_(std::move(other.requestContext_))
 {
 }
 
@@ -45,10 +44,10 @@ BroadcastForwardContext::ForwardRequest & BroadcastForwardContext::ForwardReques
     if (this != & other)
     {
         requestRange_ = other.requestRange_;
-        pending_ = move(other.pending_);
-        pendingRings_ = move(other.pendingRings_);
+        pending_ = std::move(other.pending_);
+        pendingRings_ = std::move(other.pendingRings_);
         operation_ = other.operation_;
-        requestContext_= move(other.requestContext_);
+        requestContext_= std::move(other.requestContext_);
     }
 
     return *this;
@@ -63,7 +62,7 @@ bool BroadcastForwardContext::ForwardRequest::CompleteIfNeeded(Common::ErrorCode
 
     if (operation_)
     {
-        AsyncOperationSPtr operation = move(operation_);
+        AsyncOperationSPtr operation = std::move(operation_);
         Threadpool::Post([operation, error] { operation->TryComplete(operation, error); });
     }
 
@@ -71,7 +70,7 @@ bool BroadcastForwardContext::ForwardRequest::CompleteIfNeeded(Common::ErrorCode
     {
         if (error.IsSuccess())
         {
-            MoveUPtr<RequestReceiverContext> mover(move(requestContext_));
+            MoveUPtr<RequestReceiverContext> mover(std::move(requestContext_));
             Threadpool::Post([mover] () mutable { mover.TakeUPtr()->Reply(FederationMessage::GetBroadcastAck().CreateMessage()); });
         }
         else
@@ -85,7 +84,7 @@ bool BroadcastForwardContext::ForwardRequest::CompleteIfNeeded(Common::ErrorCode
 
 void BroadcastForwardContext::ForwardRequest::CompleteRange(NodeIdRange const & range)
 {
-    auto it = find(pending_.begin(), pending_.end(), range);
+    auto it = std::find(pending_.begin(), pending_.end(), range);
     if (it != pending_.end())
     {
         pending_.erase(it);
@@ -105,7 +104,7 @@ void BroadcastForwardContext::ForwardRequest::CompleteLocalRange(NodeId nodeId, 
     }
 }
 
-void BroadcastForwardContext::ForwardRequest::CompleteRing(wstring const & ringName)
+void BroadcastForwardContext::ForwardRequest::CompleteRing(std::wstring const & ringName)
 {
     for (auto it = pendingRings_.begin(); it != pendingRings_.end(); ++it)
     {
@@ -137,21 +136,21 @@ BroadcastForwardContext::BroadcastForwardContext(
     std::vector<NodeIdRange> && subRanges,
     AsyncOperationSPtr const & operation,
     RequestReceiverContextUPtr && requestContext,
-    vector<wstring> const & externalRings)
+    std::vector<std::wstring> const & externalRings)
     :   nodeId_(nodeId),
         broadcastId_(broadcastId),
         error_(ErrorCode::Success())
 {
-    requests_.push_back(ForwardRequest(requestRange, move(subRanges), externalRings, operation, move(requestContext)));
+    requests_.push_back(ForwardRequest(requestRange, std::move(subRanges), externalRings, operation, std::move(requestContext)));
 }
 
 BroadcastForwardContext::BroadcastForwardContext(BroadcastForwardContext && other)
     :   nodeId_(other.nodeId_),
         broadcastId_(other.broadcastId_),
         error_(other.error_),
-        acked_(move(other.acked_)),
-        requests_(move(other.requests_)),
-        ackedRings_(move(other.ackedRings_))
+        acked_(std::move(other.acked_)),
+        requests_(std::move(other.requests_)),
+        ackedRings_(std::move(other.ackedRings_))
 {
 }
 
@@ -206,7 +205,7 @@ void BroadcastForwardContext::CompleteLocalRange()
     CompletIfNeeded();
 }
 
-void BroadcastForwardContext::CompleteRing(wstring const & ringName)
+void BroadcastForwardContext::CompleteRing(std::wstring const & ringName)
 {
     for (auto it = requests_.begin(); it != requests_.end(); ++it)
     {
@@ -221,7 +220,7 @@ void BroadcastForwardContext::CompleteRing(wstring const & ringName)
 bool BroadcastForwardContext::AddRange(
     NodeIdRange const & range, 
     NodeIdRange const & neighborRange, 
-    vector<NodeIdRange> & result,
+    std::vector<NodeIdRange> & result,
     RequestReceiverContextUPtr & requestContext)
 {
     bool localAcked = false;
@@ -234,12 +233,12 @@ bool BroadcastForwardContext::AddRange(
         }
     }
 
-    vector<NodeIdRange> excludeRanges = acked_;
+    std::vector<NodeIdRange> excludeRanges = acked_;
     excludeRanges.push_back(neighborRange);
 
     range.Subtract(excludeRanges, result);
 
-    vector<NodeIdRange> pending = result;
+    std::vector<NodeIdRange> pending = result;
     if (!localAcked)
     {
         pending.push_back(neighborRange);
@@ -250,7 +249,7 @@ bool BroadcastForwardContext::AddRange(
         return false;
     }
 
-    requests_.push_back(ForwardRequest(range, move(pending), vector<wstring>(), nullptr, move(requestContext)));
+    requests_.push_back(ForwardRequest(range, std::move(pending), std::vector<std::wstring>(), nullptr, std::move(requestContext)));
 
     return true;
 }

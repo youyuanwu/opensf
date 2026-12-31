@@ -14,7 +14,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Transport;
 using namespace Common;
 using namespace Federation;
@@ -39,7 +38,7 @@ NodeId FederationSubsystem::get_NodeId() const
     return siteNode_->Instance.Id;
 }
 
-wstring const & FederationSubsystem::getIdString() const
+std::wstring const & FederationSubsystem::getIdString() const
 { 
     return siteNode_->IdString; 
 }
@@ -74,7 +73,7 @@ RoutingTable & FederationSubsystem::get_RoutingTable() const
     return siteNode_->Table; 
 }
 
-shared_ptr<IDatagramTransport> const & FederationSubsystem::get_Channel() 
+std::shared_ptr<IDatagramTransport> const & FederationSubsystem::get_Channel()
 {
     return siteNode_->Channel; 
 }
@@ -84,7 +83,7 @@ LeaseWrapper::LeaseAgent const & FederationSubsystem::get_LeaseAgent() const
     return siteNode_->GetLeaseAgent();
 }
 
-wstring const & FederationSubsystem::getRingName() const 
+std::wstring const & FederationSubsystem::getRingName() const
 { 
     return siteNode_->RingName; 
 }
@@ -139,7 +138,7 @@ AsyncOperationSPtr FederationSubsystem::OnBeginRoute(
     Transport::MessageUPtr && message,
     NodeId nodeId,
     std::uint64_t instance,
-    wstring const & toRing,
+    std::wstring const & toRing,
     bool useExactRouting,
     TimeSpan retryTimeout,
     TimeSpan timeout,
@@ -167,7 +166,7 @@ AsyncOperationSPtr FederationSubsystem::OnBeginRouteRequest(
     Transport::MessageUPtr && request,
     NodeId nodeId,
     std::uint64_t instance,
-    wstring const & toRing,
+    std::wstring const & toRing,
     bool useExactRouting,
     TimeSpan retryTimeout,
     TimeSpan timeout,
@@ -203,18 +202,18 @@ IMultipleReplyContextSPtr FederationSubsystem::BroadcastRequest(Transport::Messa
 
 AsyncOperationSPtr FederationSubsystem::BeginMulticast(
     MessageUPtr && message,
-    vector<NodeInstance> const & targets,
+    std::vector<NodeInstance> const & targets,
     TimeSpan retryTimeout,
     TimeSpan timeout,
     AsyncCallback const & callback, 
     AsyncOperationSPtr const & parent)
 {
-    return siteNode_->BeginMulticast(move(message), targets, retryTimeout, timeout, callback, parent);
+    return siteNode_->BeginMulticast(std::move(message), targets, retryTimeout, timeout, callback, parent);
 }
 
 ErrorCode FederationSubsystem::EndMulticast(
     AsyncOperationSPtr const & operation,
-    /* [out] */ vector<NodeInstance> & failedTargets,
+    /* [out] */ std::vector<NodeInstance> & failedTargets,
     /* [out] */ std::vector<NodeInstance> & pendingTargets)
 {
     return siteNode_->EndMulticast(operation, failedTargets, pendingTargets);
@@ -222,12 +221,12 @@ ErrorCode FederationSubsystem::EndMulticast(
 
 IMultipleReplyContextSPtr FederationSubsystem::MulticastRequest(Transport::MessageUPtr && message, std::vector<NodeInstance> && destinations)
 {
-    return siteNode_->MulticastRequest(move(message), move(destinations));
+    return siteNode_->MulticastRequest(std::move(message), std::move(destinations));
 }
 
 void FederationSubsystem::PToPSend(Transport::MessageUPtr && message, PartnerNodeSPtr const & to) const
 {
-    return siteNode_->Send(move(message), to);
+    return siteNode_->Send(std::move(message), to);
 }
 
 void FederationSubsystem::RegisterMessageHandler(
@@ -270,7 +269,7 @@ RoutingToken FederationSubsystem::GetRoutingTokenAndShutdownNodes(std::vector<No
     return siteNode_->GetRoutingTokenAndShutdownNodes(shutdownNodes);
 }
 
-void FederationSubsystem::SetShutdown(NodeInstance const & nodeInstance, wstring const & ringName)
+void FederationSubsystem::SetShutdown(NodeInstance const & nodeInstance, std::wstring const & ringName)
 {
     siteNode_->Table.SetShutdown(nodeInstance, ringName);
 }

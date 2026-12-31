@@ -13,7 +13,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -32,7 +31,7 @@ PartitionHealthQueryDescription::PartitionHealthQueryDescription(
     Common::Guid partitionId,
     std::unique_ptr<ApplicationHealthPolicy> && healthPolicy)
     : partitionId_(partitionId)
-    , healthPolicy_(move(healthPolicy))
+    , healthPolicy_(std::move(healthPolicy))
     , eventsFilter_()
     , replicasFilter_()
     , healthStatsFilter_()
@@ -58,7 +57,7 @@ ErrorCode PartitionHealthQueryDescription::FromPublicApi(FABRIC_PARTITION_HEALTH
             return error;
         }
 
-        healthPolicy_ = make_unique<ApplicationHealthPolicy>(move(appPolicy));
+        healthPolicy_ = std::make_unique<ApplicationHealthPolicy>(std::move(appPolicy));
     }
 
     // EventsFilter
@@ -72,7 +71,7 @@ ErrorCode PartitionHealthQueryDescription::FromPublicApi(FABRIC_PARTITION_HEALTH
             return error;
         }
 
-        eventsFilter_ = make_unique<HealthEventsFilter>(move(eventsFilter));
+        eventsFilter_ = std::make_unique<HealthEventsFilter>(std::move(eventsFilter));
     }
 
     // ReplicasFilter
@@ -86,7 +85,7 @@ ErrorCode PartitionHealthQueryDescription::FromPublicApi(FABRIC_PARTITION_HEALTH
             return error;
         }
 
-        replicasFilter_ = make_unique<ReplicaHealthStatesFilter>(move(replicasFilter));
+        replicasFilter_ = std::make_unique<ReplicaHealthStatesFilter>(std::move(replicasFilter));
     }
 
     if (publicPartitionHealthQueryDescription.Reserved != nullptr)
@@ -96,7 +95,7 @@ ErrorCode PartitionHealthQueryDescription::FromPublicApi(FABRIC_PARTITION_HEALTH
         // PartitionHealthStatisticsFilter
         if (ex1->HealthStatisticsFilter != nullptr)
         {
-            healthStatsFilter_ = make_unique<PartitionHealthStatisticsFilter>();
+            healthStatsFilter_ = std::make_unique<PartitionHealthStatisticsFilter>();
             auto error = healthStatsFilter_->FromPublicApi(*ex1->HealthStatisticsFilter);
             if (!error.IsSuccess())
             {

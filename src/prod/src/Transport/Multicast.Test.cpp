@@ -11,6 +11,7 @@
 #include "Transport/MulticastSendTarget.h"
 #include "Transport/MulticastDatagramSender.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -18,7 +19,6 @@ using boost::ut::expect;
 using boost::ut::fatal;
 
 using namespace Common;
-using namespace std;
 
 namespace TransportUnitTest
 {
@@ -31,20 +31,20 @@ namespace TransportUnitTest
     class Receiver;
     class MulticastSender;
 
-    typedef shared_ptr<Receiver> ReceiverSPtr;
-    typedef shared_ptr<MulticastSender> MulticastSenderSPtr;
+    typedef std::shared_ptr<Receiver> ReceiverSPtr;
+    typedef std::shared_ptr<MulticastSender> MulticastSenderSPtr;
 
     class TestMessageBody : public Serialization::FabricSerializable
     {
     public:
         TestMessageBody() {}
 
-        TestMessageBody(wstring&& str) 
+        TestMessageBody(std::wstring&& str)
             : str_(std::move(str))
         {
         }
 
-        wstring const & Value() const 
+        std::wstring const & Value() const
         { 
             return str_; 
         }
@@ -52,7 +52,7 @@ namespace TransportUnitTest
         FABRIC_FIELDS_01(str_);
 
     private:
-        wstring str_;
+        std::wstring str_;
     };
 
     struct TestHeader : MessageHeader<MessageHeaderId::MulticastTest_TargetSpecificHeader>, public Serialization::FabricSerializable
@@ -74,21 +74,21 @@ namespace TransportUnitTest
 
     struct Utility
     {
-        static IDatagramTransportSPtr CreateTransport(wstring const & address);
+        static IDatagramTransportSPtr CreateTransport(std::wstring const & address);
 
         static void CreateReceivers(
-            size_t numReceivers, 
-            /* [out] */ shared_ptr<vector<wstring>> & addresses,
-            /* [out] */ shared_ptr<vector<ReceiverSPtr>> & receivers,
+            std::size_t numReceivers,
+            /* [out] */ std::shared_ptr<std::vector<std::wstring>> & addresses,
+            /* [out] */ std::shared_ptr<std::vector<ReceiverSPtr>> & receivers,
             bool verifyContent);
 
-        static MulticastSenderSPtr CreateMulticastSender(/* [in] */ shared_ptr<vector<wstring>> const & receiverAddresses);
+        static MulticastSenderSPtr CreateMulticastSender(/* [in] */ std::shared_ptr<std::vector<std::wstring>> const & receiverAddresses);
 
         static void VerifySent(int numExpected, MulticastSenderSPtr const & sender);
 
         static void VerifyReceived(
             MulticastSenderSPtr const & sender,
-            shared_ptr<vector<ReceiverSPtr>> const & receivers, 
+            std::shared_ptr<std::vector<ReceiverSPtr>> const & receivers,
             bool verifyBody = false,
             bool verifyHeaders = false);
 
@@ -106,11 +106,11 @@ namespace TransportUnitTest
 
     struct Tests
     {
-        static void TestNoHeaders(size_t numReceivers, int numMessages, bool verifyContent = false);
-        static void TestWithHeaders(size_t numReceivers, int numMessages, bool verifyContent = false);
+        static void TestNoHeaders(std::size_t numReceivers, int numMessages, bool verifyContent = false);
+        static void TestWithHeaders(std::size_t numReceivers, int numMessages, bool verifyContent = false);
 
     private:
-        static void Run(size_t numReceivers, int numMessages, bool headers, bool verifyBody, bool verifyHeaders);
+        static void Run(std::size_t numReceivers, int numMessages, bool headers, bool verifyBody, bool verifyHeaders);
     };
     
     class MulticastSender
@@ -122,25 +122,25 @@ namespace TransportUnitTest
         __declspec(property(get=get_TestBody)) TestMessageBody const & TestBody;
         __declspec(property(get=get_TestHeaders)) MessageHeadersCollection & TestHeaders;
 
-        MulticastSender(wstring const & myaddress, shared_ptr<vector<wstring>> const & targets)
+        MulticastSender(std::wstring const & myaddress, std::shared_ptr<std::vector<std::wstring>> const & targets)
             :   transport_(Utility::CreateTransport(myaddress)),
-                sender_(make_shared<MulticastDatagramSender>(transport_)),
+                sender_(std::make_shared<MulticastDatagramSender>(transport_)),
                 sentMessageCount_(0),
-                testBody_((wstring)L"This is a test message."),
-                testHeaders_((size_t)(targets->end() - targets->begin()))
+                testBody_((std::wstring)L"This is a test message."),
+                testHeaders_((std::size_t)(targets->end() - targets->begin()))
         {
-            vector<NamedAddress> namedTargets;
-            for(wstring const & target : *targets)
+            std::vector<NamedAddress> namedTargets;
+            for(std::wstring const & target : *targets)
             {
                 namedTargets.push_back(NamedAddress(target));
             }
 
-            size_t failureCount = 0;
+            std::size_t failureCount = 0;
             target_ = sender_->Resolve(namedTargets.begin(), namedTargets.end(), failureCount);
 
             expect(failureCount == 0) << fatal;
 
-            for(size_t i = 0; i < testHeaders_.size(); i++)
+            for(std::size_t i = 0; i < testHeaders_.size(); i++)
             {
                 AddCommonHeaders(testHeaders_[i]);
             }
@@ -150,9 +150,9 @@ namespace TransportUnitTest
 
         void SendMessage_Headers()
         {
-            wstring str = L"This is a test message.";
+            std::wstring str = L"This is a test message.";
             TestMessageBody body(std::move(str));
-            auto message = make_unique<Message>(body);
+            auto message = std::make_unique<Message>(body);
 
             // add a common header
             AddCommonHeaders(message->Headers);
@@ -171,11 +171,11 @@ namespace TransportUnitTest
 
         void SendMessage_NoHeaders()
         {
-            wstring str = L"This is a test message.";
+            std::wstring str = L"This is a test message.";
             TestMessageBody body(std::move(str));
             sender_->Send(
                 target_, 
-                make_unique<Message>(body));
+                std::make_unique<Message>(body));
             sentMessageCount_++;
         }
 
@@ -214,7 +214,7 @@ namespace TransportUnitTest
 
         void AddTargetSpecificHeaders(MessageHeadersCollection & targetHeaders)
         {
-            for(size_t i = 0; i < targetHeaders.size(); i ++)
+            for(std::size_t i = 0; i < targetHeaders.size(); i ++)
             {
                 targetHeaders[i].Add(TestHeader(wformatString("Key{0}",i), wformatString("Value{0}",i)));
             }
@@ -226,12 +226,12 @@ namespace TransportUnitTest
         DENY_COPY(Receiver)
 
     public:
-        __declspec(property(get=get_Address)) wstring const & Address;
-        __declspec(property(get=get_Index)) size_t Index;
+        __declspec(property(get=get_Address)) std::wstring const & Address;
+        __declspec(property(get=get_Index)) std::size_t Index;
         __declspec(property(get=get_ReceivedMessageCount)) std::int32_t ReceivedMessageCount;
-        __declspec(property(get=get_ReceivedMessages)) vector<MessageUPtr> const & ReceivedMessages;
+        __declspec(property(get=get_ReceivedMessages)) std::vector<MessageUPtr> const & ReceivedMessages;
 
-        Receiver(wstring const & address, size_t index = 0, bool storeMessages = false)
+        Receiver(std::wstring const & address, std::size_t index = 0, bool storeMessages = false)
             : address_(address),
             index_(index),
             storeMessages_(storeMessages),
@@ -259,17 +259,17 @@ namespace TransportUnitTest
             return receivedMessageCount_.load();
         }
 
-        wstring const & get_Address() const
+        std::wstring const & get_Address() const
         {
             return address_;
         }
 
-        size_t get_Index() const
+        std::size_t get_Index() const
         {
             return index_;
         };
 
-        vector<MessageUPtr> const & get_ReceivedMessages() const
+        std::vector<MessageUPtr> const & get_ReceivedMessages() const
         {
             return (receivedMessages_);
         }
@@ -280,18 +280,18 @@ namespace TransportUnitTest
         }
 
     private:
-        wstring address_;
-        size_t index_;
+        std::wstring address_;
+        std::size_t index_;
         bool storeMessages_;
         IDatagramTransportSPtr transport_;
         Common::atomic_long receivedMessageCount_;
-        vector<MessageUPtr> receivedMessages_;
+        std::vector<MessageUPtr> receivedMessages_;
     };
 
     //
     // Utility Implementation
     // 
-    IDatagramTransportSPtr Utility::CreateTransport(wstring const & address)
+    IDatagramTransportSPtr Utility::CreateTransport(std::wstring const & address)
     {
         auto transport = DatagramTransportFactory::CreateMem(address);
 
@@ -302,27 +302,27 @@ namespace TransportUnitTest
     }
 
     void Utility::CreateReceivers(
-            size_t numReceivers, 
-            /* [out] */ shared_ptr<vector<wstring>> & addresses,
-            /* [out] */ shared_ptr<vector<ReceiverSPtr>> & receivers,
+            std::size_t numReceivers,
+            /* [out] */ std::shared_ptr<std::vector<std::wstring>> & addresses,
+            /* [out] */ std::shared_ptr<std::vector<ReceiverSPtr>> & receivers,
             bool verifyContent)
     {
         Trace.WriteInfo(TraceType, "Creating {0} Receivers", numReceivers);
 
-        addresses = make_shared<vector<wstring>>(numReceivers);
-        receivers = make_shared<vector<ReceiverSPtr>>(numReceivers);
+        addresses = std::make_shared<std::vector<std::wstring>>(numReceivers);
+        receivers = std::make_shared<std::vector<ReceiverSPtr>>(numReceivers);
 
-        for(size_t i = 0; i < numReceivers; i++)
+        for(std::size_t i = 0; i < numReceivers; i++)
         {
             (*addresses)[i] = Common::wformatString("MemoryTransport.Receiver#{0}", i);
-            (*receivers)[i] = make_shared<Receiver>((*addresses)[i], i, verifyContent);
+            (*receivers)[i] = std::make_shared<Receiver>((*addresses)[i], i, verifyContent);
         }
     }
 
-    MulticastSenderSPtr Utility::CreateMulticastSender(/* [in] */ shared_ptr<vector<wstring>> const & receiverAddresses)
+    MulticastSenderSPtr Utility::CreateMulticastSender(/* [in] */ std::shared_ptr<std::vector<std::wstring>> const & receiverAddresses)
     {
         Trace.WriteInfo(TraceType, "Creating a MulticastSender.");
-        return make_shared<MulticastSender>(L"MemoryTransport/MulticastSender", receiverAddresses);
+        return std::make_shared<MulticastSender>(L"MemoryTransport/MulticastSender", receiverAddresses);
     }
 
     void Utility::VerifySent(int numExpected, MulticastSenderSPtr const & sender)
@@ -334,11 +334,11 @@ namespace TransportUnitTest
 
     void Utility::VerifyReceived(
         MulticastSenderSPtr const & sender,
-        shared_ptr<vector<ReceiverSPtr>> const & receivers, 
+        std::shared_ptr<std::vector<ReceiverSPtr>> const & receivers,
         bool verifyBody,
         bool verifyHeaders)
     {
-        vector<ReceiverSPtr>::iterator iter;
+        std::vector<ReceiverSPtr>::iterator iter;
 
         for(iter = receivers->begin(); iter < receivers->end(); iter++)
         {
@@ -404,22 +404,22 @@ namespace TransportUnitTest
         }
     }
 
-    void Tests::TestNoHeaders(size_t numReceivers, int numMessages, bool verifyContent)
+    void Tests::TestNoHeaders(std::size_t numReceivers, int numMessages, bool verifyContent)
     {
         Tests::Run(numReceivers, numMessages, false, verifyContent, false);
     }
 
-    void Tests::TestWithHeaders(size_t numReceivers, int numMessages, bool verifyContent)
+    void Tests::TestWithHeaders(std::size_t numReceivers, int numMessages, bool verifyContent)
     {
         Tests::Run(numReceivers, numMessages, true, verifyContent, verifyContent);
     }
 
-    void Tests::Run(size_t numReceivers, int numMessages, bool headers, bool verifyBody, bool verifyHeaders)
+    void Tests::Run(std::size_t numReceivers, int numMessages, bool headers, bool verifyBody, bool verifyHeaders)
     {
         Trace.WriteInfo(TraceType, "Testing multicast one-way messages: NumReceivers {0}, NumMessages {1}", numReceivers, numMessages);
 
-        shared_ptr<vector<wstring>> receiverAddresses;
-        shared_ptr<vector<ReceiverSPtr>> receivers;
+        std::shared_ptr<std::vector<std::wstring>> receiverAddresses;
+        std::shared_ptr<std::vector<ReceiverSPtr>> receivers;
 
         // Create two receivers
         Utility::CreateReceivers(numReceivers, receiverAddresses, receivers, verifyBody || verifyHeaders);

@@ -3,6 +3,8 @@
 #include "Common/ProcessWait.h"
 #include <signal.h>
 
+import std;
+
 using namespace Common;
 using namespace Management::ClusterManager;
 

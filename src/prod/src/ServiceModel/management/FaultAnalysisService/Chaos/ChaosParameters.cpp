@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 
-#include <memory>
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 
@@ -16,7 +15,6 @@ import opensf.servicemodel.chaos;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 using namespace Management::FaultAnalysisService;
 
@@ -73,7 +71,7 @@ Common::ErrorCode ChaosParameters::FromPublicApi(
 
         if (parametersEx1->ClusterHealthPolicy != nullptr)
         {
-            healthPolicy_ = make_shared<ClusterHealthPolicy>();
+            healthPolicy_ = std::make_shared<ClusterHealthPolicy>();
             healthPolicy_->FromPublicApi(*const_cast<FABRIC_CLUSTER_HEALTH_POLICY*>(parametersEx1->ClusterHealthPolicy));
         }
 
@@ -83,7 +81,7 @@ Common::ErrorCode ChaosParameters::FromPublicApi(
 
             if (parametersEx2->ChaosTargetFilter != nullptr)
             {
-                chaosTargetFilter_ = make_shared<ChaosTargetFilter>();
+                chaosTargetFilter_ = std::make_shared<ChaosTargetFilter>();
                 chaosTargetFilter_->FromPublicApi(*const_cast<FABRIC_CHAOS_TARGET_FILTER*>(parametersEx2->ChaosTargetFilter));
             }
         }

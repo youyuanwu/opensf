@@ -17,7 +17,6 @@ import opensf.servicemodel.chaos;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 using namespace Management::FaultAnalysisService;
 using enum FABRIC_CHAOS_EVENT_KIND;
@@ -39,8 +38,8 @@ ValidationFailedEvent::ValidationFailedEvent(
 }
 
 ValidationFailedEvent::ValidationFailedEvent(ValidationFailedEvent && other)
-: ChaosEventBase(move(other))
-, reason_(move(other.reason_))
+: ChaosEventBase(std::move(other))
+, reason_(std::move(other.reason_))
 {
 }
 
@@ -48,10 +47,10 @@ ValidationFailedEvent & ValidationFailedEvent::operator = (ValidationFailedEvent
 {
     if (this != &other)
     {
-        reason_ = move(other.reason_);
+        reason_ = std::move(other.reason_);
     }
 
-    ChaosEventBase::operator=(move(other));
+    ChaosEventBase::operator=(std::move(other));
 
     return *this;
 }

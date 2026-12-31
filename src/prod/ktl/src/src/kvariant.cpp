@@ -3,6 +3,8 @@
 
 #include <ktl.h>
 
+import std;
+
 namespace
 {
     ktl::StatusCode CopyText(KStringView text, KAllocator& allocator, KBuffer::SPtr& buffer, bool terminate)

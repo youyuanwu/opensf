@@ -16,7 +16,6 @@ import opensf.common.tracing;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 using namespace Testability;
 
 StringLiteral const TraceType("TestabilitySubsystemSubsystem");
@@ -35,7 +34,7 @@ NodeHealthReportManager::NodeHealthReportManager(
 {
 }
 
-Common::ErrorCode NodeHealthReportManager::RegisterSource(wstring const & componentId)
+Common::ErrorCode NodeHealthReportManager::RegisterSource(std::wstring const & componentId)
 {
     ASSERT_IF(componentId.empty(), "ComponentId cannot be empty.");
     {
@@ -51,7 +50,7 @@ Common::ErrorCode NodeHealthReportManager::RegisterSource(wstring const & compon
             "ComponentId:{0} is already registered",
             componentId);
 
-        registeredComponents_.insert(make_pair(componentId, false));
+        registeredComponents_.insert(std::make_pair(componentId, false));
     }
 
     WriteNoise(
@@ -63,7 +62,7 @@ Common::ErrorCode NodeHealthReportManager::RegisterSource(wstring const & compon
     return ErrorCodeValue::Success;
 }
 
-void NodeHealthReportManager::UnregisterSource(wstring const & componentId)
+void NodeHealthReportManager::UnregisterSource(std::wstring const & componentId)
 {
     ASSERT_IF(componentId.empty(), "ComponentId cannot be empty.");
 
@@ -111,9 +110,9 @@ void NodeHealthReportManager::UnregisterSource(wstring const & componentId)
 }
 
 void NodeHealthReportManager::ReportHealth(
-    wstring const & componentId,
+    std::wstring const & componentId,
     SystemHealthReportCode::Enum reportCode,
-    wstring const & healthDescription,
+    std::wstring const & healthDescription,
     FABRIC_SEQUENCE_NUMBER sequenceNumber)
 {
     ASSERT_IF(componentId.empty(), "ComponentId cannot be empty.");
@@ -140,9 +139,9 @@ void NodeHealthReportManager::ReportHealth(
 }
 
 void NodeHealthReportManager::ReportHealthWithTTL(
-    wstring const & componentId,
+    std::wstring const & componentId,
     SystemHealthReportCode::Enum reportCode,
-    wstring const & healthDescription,
+    std::wstring const & healthDescription,
     FABRIC_SEQUENCE_NUMBER sequenceNumber,
     Common::TimeSpan const timeToLive)
 {
@@ -170,7 +169,7 @@ Common::ErrorCode NodeHealthReportManager::OnOpen()
 
 Common::ErrorCode NodeHealthReportManager::OnClose()
 {
-    map<wstring, bool> map;
+    std::map<std::wstring, bool> map;
     {
         AcquireWriteLock lock(this->lock_);
         map = registeredComponents_;
@@ -198,9 +197,9 @@ void NodeHealthReportManager::OnAbort()
 }
 
 void NodeHealthReportManager::ReportHealthEvent(
-    wstring const & propertyName,
+    std::wstring const & propertyName,
     SystemHealthReportCode::Enum reportCode,
-    wstring const & healthDescription,
+    std::wstring const & healthDescription,
     FABRIC_SEQUENCE_NUMBER healthSequenceNumber,
     Common::TimeSpan const timeToLive)
 {
@@ -220,12 +219,12 @@ void NodeHealthReportManager::ReportHealthEvent(
 
     auto healthReport = HealthReport::CreateSystemHealthReport(
         reportCode,
-        move(entityInfo),
+        std::move(entityInfo),
         propertyName,
         healthDescription,
         healthSequenceNumber,
         timeToLive,
-        move(attributeList));
+        std::move(attributeList));
 
     WriteInfo(
         TraceType,
@@ -233,11 +232,11 @@ void NodeHealthReportManager::ReportHealthEvent(
         "Node ReportHealth: {0}",
         healthReport);
 
-    healthClient_->AddHealthReport(move(healthReport));
+    healthClient_->AddHealthReport(std::move(healthReport));
 }
 
 void NodeHealthReportManager::DeleteHealthEvent(
-    wstring const & propertyName,
+    std::wstring const & propertyName,
     FABRIC_SEQUENCE_NUMBER healthSequenceNumber)
 {
     LargeInteger nodeIdAsLargeInteger;
@@ -256,7 +255,7 @@ void NodeHealthReportManager::DeleteHealthEvent(
 
     auto healthReport = HealthReport::CreateSystemRemoveHealthReport(
         SystemHealthReportCode::Hosting_DeleteEvent,
-        move(entityInfo),
+        std::move(entityInfo),
         propertyName,
         healthSequenceNumber);
 
@@ -266,5 +265,5 @@ void NodeHealthReportManager::DeleteHealthEvent(
         "Node DeleteEvent: {0}",
         healthReport);
 
-    healthClient_->AddHealthReport(move(healthReport));
+    healthClient_->AddHealthReport(std::move(healthReport));
 }

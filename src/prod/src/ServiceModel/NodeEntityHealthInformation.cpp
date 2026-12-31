@@ -16,7 +16,6 @@ import opensf.fabrictypes;
 import opensf.servicemodel.federation;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -34,7 +33,7 @@ NodeEntityHealthInformation::NodeEntityHealthInformation()
 
 NodeEntityHealthInformation::NodeEntityHealthInformation(
     Common::LargeInteger const& nodeId,
-    wstring const& nodeName,
+    std::wstring const& nodeName,
     FABRIC_NODE_INSTANCE_ID nodeInstanceId)
     : EntityHealthInformation(FABRIC_HEALTH_REPORT_KIND_NODE)
     , nodeId_(nodeId)
@@ -102,7 +101,7 @@ Common::ErrorCode NodeEntityHealthInformation::GenerateNodeId()
     return ErrorCode::Success();
 }
 
-wstring const& NodeEntityHealthInformation::get_EntityId() const
+std::wstring const& NodeEntityHealthInformation::get_EntityId() const
 {
     if (entityId_.empty())
     {

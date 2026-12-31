@@ -14,7 +14,6 @@ import std;
 import opensf.common.tracing;
 import opensf.failover.fm.events;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Reliability;
@@ -47,7 +46,7 @@ FailoverUnit::FailoverUnit(
     ConsistencyUnitDescription const& consistencyUnitDescription,
     bool isStateful,
     bool hasPersistedState,
-    wstring const& serviceName,
+    std::wstring const& serviceName,
     ServiceInfoSPtr const& serviceInfo)
     : StoreData(PersistenceState::ToBeInserted),
       failoverUnitDesc_(
@@ -161,11 +160,11 @@ FailoverUnit::FailoverUnit(FailoverUnit const& other)
 
 FailoverUnit::FailoverUnit(FailoverUnit && other)
     : StoreData(other),
-      failoverUnitDesc_(move(other.failoverUnitDesc_)),
-      idString_(move(other.idString_)),
+      failoverUnitDesc_(std::move(other.failoverUnitDesc_)),
+      idString_(std::move(other.idString_)),
       fm_(other.fm_),
-      serviceName_(move(other.serviceName_)),
-      serviceInfo_(move(other.serviceInfo_)),
+      serviceName_(std::move(other.serviceName_)),
+      serviceInfo_(std::move(other.serviceInfo_)),
       flags_(other.flags_),
       previousConfiguration_(false, EndIterator),
       currentConfiguration_(true, EndIterator),
@@ -201,12 +200,12 @@ FailoverUnit & FailoverUnit::operator=(FailoverUnit && other)
     {
         this->PostRead(other.UpdateVersion);
         fm_ = other.fm_;
-        serviceInfo_ = move(other.serviceInfo_);
-        failoverUnitDesc_ = move(other.failoverUnitDesc_);
-        serviceName_ = move(other.serviceName_);
-        idString_ = move(other.idString_);
-        replicas_ = move(other.replicas_);
-        flags_ = move(other.flags_);
+        serviceInfo_ = std::move(other.serviceInfo_);
+        failoverUnitDesc_ = std::move(other.failoverUnitDesc_);
+        serviceName_ = std::move(other.serviceName_);
+        idString_ = std::move(other.idString_);
+        replicas_ = std::move(other.replicas_);
+        flags_ = std::move(other.flags_);
         previousConfiguration_.isCurrentConfiguration_ = false;
         currentConfiguration_.isCurrentConfiguration_ = true;
         isConfigurationValid_ = false;
@@ -229,12 +228,12 @@ FailoverUnit & FailoverUnit::operator=(FailoverUnit && other)
     return *this;
 }
 
-wstring const& FailoverUnit::GetStoreType()
+std::wstring const& FailoverUnit::GetStoreType()
 {
     return FailoverManagerStore::FailoverUnitType;
 }
 
-wstring const& FailoverUnit::GetStoreKey() const
+std::wstring const& FailoverUnit::GetStoreKey() const
 {
     return IdString;
 }
@@ -256,7 +255,7 @@ void FailoverUnit::SetQuorumLossTime(std::int64_t ticks)
     lastQuorumLossTime_ = ticks;
 }
 
-wstring const& FailoverUnit::get_IdString() const
+std::wstring const& FailoverUnit::get_IdString() const
 {
     if (idString_.empty())
     {
@@ -412,9 +411,9 @@ void FailoverUnit::set_NoData(bool value)
     }
 }
 
-size_t FailoverUnit::get_UpReplicaCount() const
+std::size_t FailoverUnit::get_UpReplicaCount() const
 {
-    size_t count = 0;
+    std::size_t count = 0;
 
     for (auto it = replicas_.begin(); it != replicas_.end(); ++it)
     {
@@ -427,9 +426,9 @@ size_t FailoverUnit::get_UpReplicaCount() const
     return count;
 }
 
-size_t FailoverUnit::get_AvailableReplicaCount() const
+std::size_t FailoverUnit::get_AvailableReplicaCount() const
 {
-    size_t count = 0;
+    std::size_t count = 0;
 
     for (auto it = replicas_.begin(); it != replicas_.end(); ++it)
     {
@@ -442,9 +441,9 @@ size_t FailoverUnit::get_AvailableReplicaCount() const
     return count;
 }
 
-size_t FailoverUnit::get_PotentialReplicaCount() const
+std::size_t FailoverUnit::get_PotentialReplicaCount() const
 {
-    size_t result = 0;
+    std::size_t result = 0;
 
     ForEachUpReplica([&](Replica const & replica)
     {
@@ -457,9 +456,9 @@ size_t FailoverUnit::get_PotentialReplicaCount() const
     return result;
 }
 
-size_t FailoverUnit::get_InBuildReplicaCount() const
+std::size_t FailoverUnit::get_InBuildReplicaCount() const
 {
-    size_t result = 0;
+    std::size_t result = 0;
 
     ForEachUpReplica([&](Replica const & replica)
     {
@@ -472,9 +471,9 @@ size_t FailoverUnit::get_InBuildReplicaCount() const
     return result;
 }
 
-size_t FailoverUnit::get_IdleReadyReplicaCount() const
+std::size_t FailoverUnit::get_IdleReadyReplicaCount() const
 {
-    size_t result = 0;
+    std::size_t result = 0;
 
     ForEachUpReplica([&](Replica const & replica)
     {
@@ -487,9 +486,9 @@ size_t FailoverUnit::get_IdleReadyReplicaCount() const
     return result;
 }
 
-size_t FailoverUnit::get_OfflineReplicaCount() const
+std::size_t FailoverUnit::get_OfflineReplicaCount() const
 {
-    size_t count = 0;
+    std::size_t count = 0;
 
     if (HasPersistedState)
     {
@@ -505,9 +504,9 @@ size_t FailoverUnit::get_OfflineReplicaCount() const
     return count;
 }
 
-size_t FailoverUnit::get_StandByReplicaCount() const
+std::size_t FailoverUnit::get_StandByReplicaCount() const
 {
-    size_t count = 0;
+    std::size_t count = 0;
 
     if (HasPersistedState)
     {
@@ -523,9 +522,9 @@ size_t FailoverUnit::get_StandByReplicaCount() const
     return count;
 }
 
-size_t FailoverUnit::get_DroppedReplicaCount() const
+std::size_t FailoverUnit::get_DroppedReplicaCount() const
 {
-    size_t count = 0;
+    std::size_t count = 0;
 
     for (auto replica = BeginIterator; replica != EndIterator; ++replica)
     {
@@ -538,9 +537,9 @@ size_t FailoverUnit::get_DroppedReplicaCount() const
     return count;
 }
 
-size_t FailoverUnit::get_DeletedReplicaCount() const
+std::size_t FailoverUnit::get_DeletedReplicaCount() const
 {
-    size_t count = 0;
+    std::size_t count = 0;
 
     for (auto replica = BeginIterator; replica != EndIterator; ++replica)
     {
@@ -669,29 +668,29 @@ Replica * FailoverUnit::GetReplica(Federation::NodeId id)
 
 ReplicaIterator FailoverUnit::GetReplicaIterator(Federation::NodeId id)
 {
-    return find_if(replicas_.begin(), replicas_.end(), 
+    return std::find_if(replicas_.begin(), replicas_.end(),
         [=](Replica & replica) -> bool { return replica.FederationNodeId == id; });
 }
 
 ReplicaConstIterator FailoverUnit::GetReplicaIterator(Federation::NodeId id) const
 {
-    return find_if(replicas_.begin(), replicas_.end(), 
+    return std::find_if(replicas_.begin(), replicas_.end(),
         [=](Replica const & replica) -> bool { return replica.FederationNodeId == id; });
 }
 
 void FailoverUnit::ForEachReplica(std::function<void(Replica &)> processor)
 {
-    for_each(replicas_.begin(), replicas_.end(), processor);
+    std::for_each(replicas_.begin(), replicas_.end(), processor);
 }
 
 void FailoverUnit::ForEachReplica(std::function<void(Replica const &)> processor) const
 {
-    for_each(replicas_.begin(), replicas_.end(), processor);
+    std::for_each(replicas_.begin(), replicas_.end(), processor);
 }
 
 void FailoverUnit::ForEachUpReplica(std::function<void(Replica &)> processor)
 {
-    for_each(replicas_.begin(), replicas_.end(), [&](Replica& replica)
+    std::for_each(replicas_.begin(), replicas_.end(), [&](Replica& replica)
     {
         if (replica.IsUp)
         {
@@ -702,7 +701,7 @@ void FailoverUnit::ForEachUpReplica(std::function<void(Replica &)> processor)
 
 void FailoverUnit::ForEachUpReplica(std::function<void(Replica const &)> processor) const
 {
-    for_each(replicas_.begin(), replicas_.end(), [&](Replica const& replica)
+    std::for_each(replicas_.begin(), replicas_.end(), [&](Replica const& replica)
     {
         if (replica.IsUp)
         {
@@ -729,19 +728,19 @@ ReplicaIterator FailoverUnit::CreateReplica(NodeInfoSPtr && node)
     // create a new replica on the specified node
     Federation::NodeId nid = node->NodeInstance.Id;
 
-    ReplicaIterator it = find_if(replicas_.begin(), replicas_.end(), 
+    ReplicaIterator it = std::find_if(replicas_.begin(), replicas_.end(),
         [=](Replica & replica) -> bool { return replica.FederationNodeId == nid; });
 
     if (it == replicas_.end())
     {
-        it = replicas_.insert(replicas_.end(), Replica(this, move(node)));
+        it = replicas_.insert(replicas_.end(), Replica(this, std::move(node)));
         PersistenceState = PersistenceState::ToBeUpdated;
         isConfigurationValid_ = false;
     }
     else
     {
         ASSERT_IFNOT(it->IsDropped, "FailoverUnit {0} creating a new replica on {1} when old replica exists", *this, nid);
-        it->Reuse(move(node));
+        it->Reuse(std::move(node));
         PersistenceState = PersistenceState::ToBeUpdated;
     }
 
@@ -785,7 +784,7 @@ ReplicaIterator FailoverUnit::AddReplica(
         replicas_.end(), 
         Replica(
             this,
-            move(nodeInfo),
+            std::move(nodeInfo),
             replicaId,
             instanceId,
             state,
@@ -878,7 +877,7 @@ void FailoverUnit::UpdateEpochForDataLoss()
     failoverUnitDesc_.CurrentConfigurationEpoch = Epoch(
         FailoverConfig::GetConfig().IsTestMode ?
         failoverUnitDesc_.CurrentConfigurationEpoch.DataLossVersion + 1 :
-        max(DateTime::Now().Ticks, failoverUnitDesc_.CurrentConfigurationEpoch.DataLossVersion + 1),
+        std::max(DateTime::Now().Ticks, failoverUnitDesc_.CurrentConfigurationEpoch.DataLossVersion + 1),
         failoverUnitDesc_.CurrentConfigurationEpoch.ConfigurationVersion);
 
     PersistenceState = PersistenceState::ToBeUpdated;
@@ -943,7 +942,7 @@ void FailoverUnit::UpdatePointers(FailoverManager & fm, NodeCache const& nodeCac
                     "Replica is not deleted for non-existent node {0}: {1}",
                     replica->FederationNodeId, *this);
 
-                replica->NodeInfoObj = make_shared<NodeInfo>(
+                replica->NodeInfoObj = std::make_shared<NodeInfo>(
                     replica->FederationNodeInstance,
                     NodeDescription(replica->FederationNodeId),
                     false, // IsUp
@@ -964,7 +963,7 @@ void FailoverUnit::PostRead(std::int64_t operationLSN)
     StoreData::PostRead(operationLSN);
 
     idString_ = Id.ToString();
-    for_each(replicas_.begin(), replicas_.end(), [=](Replica & replica)
+    std::for_each(replicas_.begin(), replicas_.end(), [=](Replica & replica)
     {
         replica.failoverUnit_ = this;
     });
@@ -977,9 +976,9 @@ ServiceReplicaSet FailoverUnit::CreateServiceReplicaSet() const
         bool isPrimaryLocationValid = (!IsChangingConfiguration && CurrentConfiguration.IsPrimaryAvailable) ||
                                       (IsChangingConfiguration && CurrentConfiguration.Primary->IsEndpointAvailable);
 
-        wstring primaryLocation = (isPrimaryLocationValid ? CurrentConfiguration.Primary->ServiceLocation : Constants::InvalidPrimaryLocation);
+        std::wstring primaryLocation = (isPrimaryLocationValid ? CurrentConfiguration.Primary->ServiceLocation : Constants::InvalidPrimaryLocation);
 
-        vector<wstring> secondaryLocations;
+        std::vector<std::wstring> secondaryLocations;
         for (ReplicaConstIterator const& replica : CurrentConfiguration.Replicas)
         {
             if (replica->CurrentConfigurationRole == ReplicaRole::Secondary &&
@@ -990,11 +989,11 @@ ServiceReplicaSet FailoverUnit::CreateServiceReplicaSet() const
             }
         }
 
-        return ServiceReplicaSet(true, isPrimaryLocationValid, move(primaryLocation), move(secondaryLocations), lookupVersion_);
+        return ServiceReplicaSet(true, isPrimaryLocationValid, std::move(primaryLocation), std::move(secondaryLocations), lookupVersion_);
     }
     else
     {
-        vector<wstring> replicaLocations;
+        std::vector<std::wstring> replicaLocations;
         for (Replica const& replica : replicas_)
         {
             if (replica.IsStable)
@@ -1003,8 +1002,8 @@ ServiceReplicaSet FailoverUnit::CreateServiceReplicaSet() const
             }
         }
 
-        wstring primaryLocation = Constants::NotApplicable;
-        return ServiceReplicaSet(false, false, move(primaryLocation), move(replicaLocations), lookupVersion_);
+        std::wstring primaryLocation = Constants::NotApplicable;
+        return ServiceReplicaSet(false, false, std::move(primaryLocation), std::move(replicaLocations), lookupVersion_);
     }
 }
 
@@ -1405,8 +1404,8 @@ void FailoverUnit::VerifyConsistency() const
 
     if (isConfigurationValid_)
     {
-        set<ReplicaConstIterator> pcSet;
-        set<ReplicaConstIterator> ccSet;
+        std::set<ReplicaConstIterator> pcSet;
+        std::set<ReplicaConstIterator> ccSet;
 
         for (ReplicaConstIterator it = replicas_.begin(); it != replicas_.end(); it++)
         {
@@ -1422,8 +1421,8 @@ void FailoverUnit::VerifyConsistency() const
             }
         }
 
-        set<ReplicaConstIterator> pcSet2;
-        set<ReplicaConstIterator> ccSet2;
+        std::set<ReplicaConstIterator> pcSet2;
+        std::set<ReplicaConstIterator> ccSet2;
 
         for (ReplicaConstIterator it : previousConfiguration_.replicas_)
         {
@@ -1481,7 +1480,7 @@ void FailoverUnit::WriteTo(TextWriter& writer, FormatOptions const&) const
 
 void FailoverUnit::WriteToEtw(std::uint16_t contextSequenceId) const
 {
-    wstring serviceName;
+    std::wstring serviceName;
     if (DateTime::Now() - lastUpdated_ >= FailoverConfig::GetConfig().FTDetailedTraceInterval)
     {
         serviceName = serviceName_;
@@ -1532,7 +1531,7 @@ void FailoverUnit::ConstructConfiguration() const
 
 DoReconfigurationMessageBody FailoverUnit::CreateDoReconfigurationMessageBody() const
 {
-    vector<ReplicaDescription> replicaDescriptions;
+    std::vector<ReplicaDescription> replicaDescriptions;
     ForEachReplica([&] (Replica const & replica)
     {
         if (replica.IsInConfiguration)
@@ -1544,7 +1543,7 @@ DoReconfigurationMessageBody FailoverUnit::CreateDoReconfigurationMessageBody() 
 
                 ReplicaDescription description(replica.ReplicaDescription);
                 description.PackageVersionInstance = version;
-                replicaDescriptions.push_back(move(description));
+                replicaDescriptions.push_back(std::move(description));
             }
             else
             {
@@ -1553,7 +1552,7 @@ DoReconfigurationMessageBody FailoverUnit::CreateDoReconfigurationMessageBody() 
         }
     });
 
-    return DoReconfigurationMessageBody(FailoverUnitDescription, ServiceInfoObj->ServiceDescription, move(replicaDescriptions));
+    return DoReconfigurationMessageBody(FailoverUnitDescription, ServiceInfoObj->ServiceDescription, std::move(replicaDescriptions));
 }
 
 FailoverUnitMessageBody FailoverUnit::CreateFailoverUnitMessageBody() const
@@ -1622,13 +1621,13 @@ void FailoverUnit::ResetLSN()
 
 LoadBalancingComponent::FailoverUnitDescription FailoverUnit::GetPLBFailoverUnitDescription(StopwatchTime processingStartTime) const
 {
-    auto itToBePromoted = find_if(replicas_.begin(), replicas_.end(), [](Replica const& r)
+    auto itToBePromoted = std::find_if(replicas_.begin(), replicas_.end(), [](Replica const& r)
     {
         return ((r.CurrentConfigurationRole == ReplicaRole::Idle || r.IsCurrentConfigurationSecondary) && r.IsToBePromoted && !r.IsToBeDropped);
     });
 
-    bool hasSufficientReplicas = (ServiceInfoObj && CurrentConfiguration.AvailableCount >= static_cast<size_t>(TargetReplicaSetSize));
-    vector<LoadBalancingComponent::ReplicaDescription> replicas;
+    bool hasSufficientReplicas = (ServiceInfoObj && CurrentConfiguration.AvailableCount >= static_cast<std::size_t>(TargetReplicaSetSize));
+    std::vector<LoadBalancingComponent::ReplicaDescription> replicas;
 
     for (auto replica = replicas_.begin(); replica != replicas_.end(); ++replica)
     {
@@ -1686,9 +1685,9 @@ LoadBalancingComponent::FailoverUnitDescription FailoverUnit::GetPLBFailoverUnit
 
     return LoadBalancingComponent::FailoverUnitDescription(
         FailoverUnitDescription.FailoverUnitId.Guid,
-        wstring(serviceName_),
+        std::wstring(serviceName_),
         this->UpdateVersion,
-        move(replicas),
+        std::move(replicas),
         ReplicaDifference,
         this->FailoverUnitFlags,
         IsChangingConfiguration || IsStateful && !CurrentConfiguration.IsPrimaryAvailable,
@@ -1772,7 +1771,7 @@ int FailoverUnit::GetInitialReplicaPlacementCount() const
 
 bool FailoverUnit::IsBelowMinReplicaSetSize() const
 {
-    return (IsStateful && CurrentConfiguration.AvailableCount < static_cast<size_t>(MinReplicaSetSize));
+    return (IsStateful && CurrentConfiguration.AvailableCount < static_cast<std::size_t>(MinReplicaSetSize));
 }
 
 void FailoverUnit::AddDetailedHealthReportDescription(/* [out] */ std::wstring & extraDescription) const
@@ -1807,8 +1806,8 @@ void FailoverUnit::AddDetailedHealthReportDescription(/* [out] */ std::wstring &
         int numTotalReplicas = 0;
         int availableReplicaCount = 0;
         int numReplicasWritten = 0;
-        std::vector<size_t> availableReplicasIndexes;
-        for (size_t i = 0; i != replicas_.size(); i++)
+        std::vector<std::size_t> availableReplicasIndexes;
+        for (std::size_t i = 0; i != replicas_.size(); i++)
         {
             if (replicas_[i].IsDropped)
             {
@@ -1935,7 +1934,7 @@ FailoverUnitHealthState::Enum FailoverUnit::GetEffectiveHealth(FailoverUnitHealt
 
 bool FailoverUnit::UpdateHealthState()
 {
-    wstring extraDescription;
+    std::wstring extraDescription;
     FailoverUnitHealthState::Enum state = GetCurrentHealth(extraDescription);
 
     bool result = false;
@@ -1948,7 +1947,7 @@ bool FailoverUnit::UpdateHealthState()
     if (extraDescription != extraDescription_)
     {
         result = true;
-        extraDescription_ = move(extraDescription);
+        extraDescription_ = std::move(extraDescription);
     }
 
     return result || updateForHealthReport_;
@@ -1966,7 +1965,7 @@ bool FailoverUnit::IsHealthReportNeeded()
         return false;
     }
 
-    wstring extraDescription;
+    std::wstring extraDescription;
     FailoverUnitHealthState::Enum state = GetCurrentHealth(extraDescription);
 
     bool result = (GetEffectiveHealth(state) != GetEffectiveHealth(currentHealthState_));
@@ -2049,13 +2048,13 @@ bool FailoverUnit::IsSafeToCloseReplica(Replica const& replica, /* [out] */ bool
 
 int FailoverUnit::GetSafeReplicaCloseCount(FailoverManager const& fm, ApplicationInfo const& applicationInfo) const
 {
-    size_t effectiveUpCount = 0;
-    size_t minRequired = 0;
+    std::size_t effectiveUpCount = 0;
+    std::size_t minRequired = 0;
 
     if (IsStateful)
     {
-        size_t ccEffectiveUpCount = 0;
-        size_t pcEffectiveUpCount = 0;
+        std::size_t ccEffectiveUpCount = 0;
+        std::size_t pcEffectiveUpCount = 0;
 
         for (auto replica = replicas_.begin(); replica != replicas_.end(); replica++)
         {
@@ -2074,11 +2073,11 @@ int FailoverUnit::GetSafeReplicaCloseCount(FailoverManager const& fm, Applicatio
             }
         }
 
-        effectiveUpCount = (IsInReconfiguration ? min(ccEffectiveUpCount, pcEffectiveUpCount) : ccEffectiveUpCount);
+        effectiveUpCount = (IsInReconfiguration ? std::min(ccEffectiveUpCount, pcEffectiveUpCount) : ccEffectiveUpCount);
 
-        size_t ccMinRequired = max(CurrentConfiguration.WriteQuorumSize, static_cast<size_t>(MinReplicaSetSize));
-        size_t pcMinRequired = max(PreviousConfiguration.ReadQuorumSize, static_cast<size_t>(MinReplicaSetSize));
-        minRequired = (IsInReconfiguration ? max(ccMinRequired, pcMinRequired) : ccMinRequired);
+        std::size_t ccMinRequired = std::max(CurrentConfiguration.WriteQuorumSize, static_cast<std::size_t>(MinReplicaSetSize));
+        std::size_t pcMinRequired = std::max(PreviousConfiguration.ReadQuorumSize, static_cast<std::size_t>(MinReplicaSetSize));
+        minRequired = (IsInReconfiguration ? std::max(ccMinRequired, pcMinRequired) : ccMinRequired);
     }
     else
     {
@@ -2096,7 +2095,7 @@ int FailoverUnit::GetSafeReplicaCloseCount(FailoverManager const& fm, Applicatio
 
     int readyCount = static_cast<int>(effectiveUpCount) - static_cast<int>(minRequired);
 
-    if ((readyCount == 0 && effectiveUpCount >= static_cast<size_t>(TargetReplicaSetSize)))
+    if ((readyCount == 0 && effectiveUpCount >= static_cast<std::size_t>(TargetReplicaSetSize)))
     {
         readyCount = 1;
     }
@@ -2104,7 +2103,7 @@ int FailoverUnit::GetSafeReplicaCloseCount(FailoverManager const& fm, Applicatio
     return readyCount;
 }
 
-bool FailoverUnit::IsSafeToRemove(wstring const& batchId) const
+bool FailoverUnit::IsSafeToRemove(std::wstring const& batchId) const
 {
     if (NoData || IsToBeDeleted)
     {
@@ -2138,7 +2137,7 @@ bool FailoverUnit::IsSafeToUpgrade(DateTime upgradeStartTime) const
 
 bool FailoverUnit::AreAllReplicasInSameUD() const
 {
-    set<wstring> UDs;
+    std::set<std::wstring> UDs;
 
     for (auto replica = BeginIterator; replica != EndIterator; ++replica)
     {

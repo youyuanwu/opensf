@@ -26,7 +26,6 @@ using namespace Data::TStore;
 using namespace ktl;
 using namespace Reliability::ReplicationComponent;
 using namespace ServiceModel;
-using namespace std;
 using namespace Store;
 
 StringLiteral const TraceComponent("TSReplicatedStore");
@@ -77,7 +76,7 @@ public:
 
     static NTSTATUS Create(
         PartitionedReplicaTraceComponent const & trace,
-        wstring const & workDirectory,
+        std::wstring const & workDirectory,
         /* [in] */ KAllocator & allocator,
         /* [out] */ KSharedPtr<ComTransactionalReplicatorRuntimeConfigurations> & result)
     {
@@ -401,8 +400,8 @@ TSReplicatedStore::TSReplicatedStore(
     : RootedObject(root)
     , PartitionedReplicaTraceComponent(partitionId, replicaId)
     , TSComponent()
-    , replicatorSettings_(move(replicatorSettings))
-    , storeSettings_(move(storeSettings))
+    , replicatorSettings_(std::move(replicatorSettings))
+    , storeSettings_(std::move(storeSettings))
     , ktlSystem_()
     , stateReplicator_()
     , transactionalReplicator_()
@@ -468,7 +467,7 @@ ErrorCode TSReplicatedStore::CreateTransaction(/* [out] */ TransactionSPtr & txS
     //
     TRY_CATCH_VOID( storeTx->ReadIsolationLevel = StoreTransactionReadIsolationLevel::Snapshot );
 
-    txSPtr = TSTransaction::Create(this->PartitionedReplicaId, move(innerTx), move(storeTx));
+    txSPtr = TSTransaction::Create(this->PartitionedReplicaId, std::move(innerTx), std::move(storeTx));
 
     return ErrorCodeValue::Success;
 }
@@ -483,8 +482,8 @@ FILETIME TSReplicatedStore::GetStoreUtcFILETIME()
 
 ErrorCode TSReplicatedStore::CreateEnumerationByTypeAndKey(
     /* [in] */ TransactionSPtr const & txSPtr,
-    /* [in] */ wstring const & type,
-    /* [in] */ wstring const & key,
+    /* [in] */ std::wstring const & type,
+    /* [in] */ std::wstring const & key,
     /* [out] */ EnumerationSPtr & enumSPtr)
 {
     if (!this->HasReadStatus()) { return ErrorCodeValue::NotPrimary; }
@@ -504,17 +503,17 @@ ErrorCode TSReplicatedStore::CreateEnumerationByTypeAndKey(
         type,
         key,
         innerStore,
-        move(storeTx),
-        move(innerEnum));
+        std::move(storeTx),
+        std::move(innerEnum));
 
     return error;
 }
 
 ErrorCode TSReplicatedStore::ReadExact(
     /* [in] */ TransactionSPtr const & txSPtr,
-    /* [in] */ wstring const & type,
-    /* [in] */ wstring const & key,
-    /* [out] */ vector<::byte> & value,
+    /* [in] */ std::wstring const & type,
+    /* [in] */ std::wstring const & key,
+    /* [out] */ std::vector<::byte> & value,
     /* [out] */ std::int64_t & operationLsn)
 {
     FILETIME unusedLastModified;
@@ -523,9 +522,9 @@ ErrorCode TSReplicatedStore::ReadExact(
 
 ErrorCode TSReplicatedStore::ReadExact(
     /* [in] */ TransactionSPtr const & txSPtr,
-    /* [in] */ wstring const & type,
-    /* [in] */ wstring const & key,
-    /* [out] */ vector<::byte> & value,
+    /* [in] */ std::wstring const & type,
+    /* [in] */ std::wstring const & key,
+    /* [out] */ std::vector<::byte> & value,
     /* [out] */ std::int64_t & operationLsn,
     /* [out] */ FILETIME & lastModified)
 {
@@ -592,10 +591,10 @@ ErrorCode TSReplicatedStore::CreateSimpleTransaction(
 
 ErrorCode TSReplicatedStore::Insert(
     /* [in] */ TransactionSPtr const & txSPtr,
-    /* [in] */ wstring const & type,
-    /* [in] */ wstring const & key,
+    /* [in] */ std::wstring const & type,
+    /* [in] */ std::wstring const & key,
     /* [in] */ void const * value,
-    /* [in] */ size_t valueSize)
+    /* [in] */ std::size_t valueSize)
 {
     if (!this->HasWriteStatus()) { return ErrorCodeValue::NotPrimary; }
 
@@ -627,12 +626,12 @@ ErrorCode TSReplicatedStore::Insert(
 
 ErrorCode TSReplicatedStore::Update(
     /* [in] */ TransactionSPtr const & txSPtr,
-    /* [in] */ wstring const & type,
-    /* [in] */ wstring const & key,
+    /* [in] */ std::wstring const & type,
+    /* [in] */ std::wstring const & key,
     /* [in] */ std::int64_t checkSequenceNumber,
-    /* [in] */ wstring const &,
+    /* [in] */ std::wstring const &,
     /* [in][optional] */ void const * value,
-    /* [in] */ size_t valueSize)
+    /* [in] */ std::size_t valueSize)
 {
     if (!this->HasWriteStatus()) { return ErrorCodeValue::NotPrimary; }
 
@@ -686,8 +685,8 @@ ErrorCode TSReplicatedStore::Update(
 
 ErrorCode TSReplicatedStore::Delete(
     /* [in] */ TransactionSPtr const & txSPtr,
-    /* [in] */ wstring const & type,
-    /* [in] */ wstring const & key,
+    /* [in] */ std::wstring const & type,
+    /* [in] */ std::wstring const & key,
     /* [in] */ std::int64_t checkSequenceNumber)
 {
     if (!this->HasWriteStatus()) { return ErrorCodeValue::NotPrimary; }
@@ -801,8 +800,8 @@ ErrorCode TSReplicatedStore::UpdateReplicatorSettings(ReplicatorSettingsUPtr con
 
 ErrorCode TSReplicatedStore::GetQueryStatus(/* [out] */ Api::IStatefulServiceReplicaStatusResultPtr & result)
 {
-    wstring queryStatusDetails;
-    shared_ptr<MigrationQueryResult> migrationDetails;
+    std::wstring queryStatusDetails;
+    std::shared_ptr<MigrationQueryResult> migrationDetails;
     {
         AcquireReadLock lock(queryStatusDetailsLock_);
 
@@ -810,25 +809,25 @@ ErrorCode TSReplicatedStore::GetQueryStatus(/* [out] */ Api::IStatefulServiceRep
 
         if (migrationDetails_.get() != nullptr)
         {
-            migrationDetails = make_shared<MigrationQueryResult>(*migrationDetails_);
+            migrationDetails = std::make_shared<MigrationQueryResult>(*migrationDetails_);
         }
     }
 
-    size_t estimatedRowCount = 0;
+    std::size_t estimatedRowCount = 0;
     auto innerStore = this->TryGetTStore();
     if (innerStore.RawPtr() != nullptr)
     {
         estimatedRowCount = innerStore->Count;
     }
 
-    auto resultSPtr = make_shared<KeyValueStoreQueryResult>(
+    auto resultSPtr = std::make_shared<KeyValueStoreQueryResult>(
         estimatedRowCount,
         0, // TODO: estimatedDbSize
-        shared_ptr<wstring>(), // copyNotificationPrefix
+        std::shared_ptr<std::wstring>(), // copyNotificationPrefix
         0, // copyNotificationProgress
         queryStatusDetails,
         ProviderKind::TStore,
-        move(migrationDetails)); // migration details
+        std::move(migrationDetails)); // migration details
 
     WriteInfo(
         TraceComponent,
@@ -836,7 +835,7 @@ ErrorCode TSReplicatedStore::GetQueryStatus(/* [out] */ Api::IStatefulServiceRep
         this->TraceId,
         *resultSPtr);
 
-    auto wrapperSPtr = make_shared<KeyValueStoreQueryResultWrapper>(move(resultSPtr));
+    auto wrapperSPtr = std::make_shared<KeyValueStoreQueryResultWrapper>(std::move(resultSPtr));
 
     result = Api::IStatefulServiceReplicaStatusResultPtr(
         wrapperSPtr.get(),
@@ -846,18 +845,18 @@ ErrorCode TSReplicatedStore::GetQueryStatus(/* [out] */ Api::IStatefulServiceRep
 
 }
 
-void TSReplicatedStore::SetQueryStatusDetails(wstring const & status)
+void TSReplicatedStore::SetQueryStatusDetails(std::wstring const & status)
 {
     AcquireWriteLock lock(queryStatusDetailsLock_);
 
     queryStatusDetails_ = status;
 }
 
-void TSReplicatedStore::SetMigrationQueryResult(unique_ptr<MigrationQueryResult> && details)
+void TSReplicatedStore::SetMigrationQueryResult(std::unique_ptr<MigrationQueryResult> && details)
 {
     AcquireWriteLock lock(queryStatusDetailsLock_);
 
-    migrationDetails_ = move(details);
+    migrationDetails_ = std::move(details);
 }
 
 void TSReplicatedStore::Test_SetTestHookContext(TestHooks::TestHookContext const & testHookContext)
@@ -907,7 +906,7 @@ AsyncOperationSPtr TSReplicatedStore::BeginChangeRole(
 
 ErrorCode TSReplicatedStore::EndChangeRole(
     AsyncOperationSPtr const & operation, 
-    /* [out] */ wstring & result)
+    /* [out] */ std::wstring & result)
 {
     (void)result;
     return ChangeRoleAsyncOperation::End(operation);
@@ -1158,7 +1157,7 @@ ErrorCode TSReplicatedStore::InitializeReplicator(/* [in][out] */ ComPointer<IFa
             return ErrorCodeValue::InvalidArgument;
         }
 
-        status = TSChangeHandler::Create(*this, move(secondaryEventHandler_), changeHandler_);
+        status = TSChangeHandler::Create(*this, std::move(secondaryEventHandler_), changeHandler_);
 
         if (ktl::status::succeeded(status))
         {
@@ -1222,7 +1221,7 @@ void TSReplicatedStore::ScheduleInitializeStore(TimeSpan const & delay)
 
 ktl::Task TSReplicatedStore::InitializeStoreTask(ComponentRootSPtr const & root)
 {
-    shared_ptr<ScopedActiveFlag> activeFlag;
+    std::shared_ptr<ScopedActiveFlag> activeFlag;
     if (!ScopedActiveFlag::TryAcquire(isInitializationActive_, activeFlag))
     {
         WriteInfo(TraceComponent, "{0} TStore initialization already active", this->TraceId);
@@ -1380,7 +1379,7 @@ void TSReplicatedStore::WaitForInitialization()
     return txReplicator->Role;
 }
 
-void TSReplicatedStore::TransientFault(wstring const & message, ErrorCode const & error)
+void TSReplicatedStore::TransientFault(std::wstring const & message, ErrorCode const & error)
 {
     WriteWarning(
         TraceComponent,
@@ -1598,7 +1597,7 @@ ErrorCode TSReplicatedStore::CreateKey(std::wstring const & type, std::wstring c
 
 ErrorCode TSReplicatedStore::CreateBuffer(
     void const * value,
-    size_t valueSize,
+    std::size_t valueSize,
     /* [out] */ KBuffer::SPtr & result)
 {
     // TODO: This can be optimized if KBuffer can be initialized with just the pointer 
@@ -1617,7 +1616,7 @@ StringLiteral const & TSReplicatedStore::GetTraceComponent() const
     return TraceComponent;
 }
 
-wstring const & TSReplicatedStore::GetTraceId() const
+std::wstring const & TSReplicatedStore::GetTraceId() const
 {
     return this->TraceId;
 }

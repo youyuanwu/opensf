@@ -11,7 +11,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Store;
 using namespace Management::HealthManager;
 
@@ -267,7 +266,7 @@ void ReplicatedStoreWrapper::CommitTxAsyncOperation::OnStart(
             tx_.reset();
         }
 
-        ProcessResult(thisSPtr, move(error));
+        ProcessResult(thisSPtr, std::move(error));
     }
 }
 
@@ -284,7 +283,7 @@ void ReplicatedStoreWrapper::CommitTxAsyncOperation::OnCommitComplete(
 
     auto error = tx_->EndCommit(operation);
     tx_.reset();
-    ProcessResult(thisSPtr, move(error));
+    ProcessResult(thisSPtr, std::move(error));
 }
 
 void ReplicatedStoreWrapper::CommitTxAsyncOperation::ProcessResult(
@@ -296,6 +295,6 @@ void ReplicatedStoreWrapper::CommitTxAsyncOperation::ProcessResult(
         HMEvents::Trace->CommitFailed(replicaActivityId_.TraceId, error, error.Message);
     }
 
-    this->TryComplete(thisSPtr, move(error));
+    this->TryComplete(thisSPtr, std::move(error));
 }
 

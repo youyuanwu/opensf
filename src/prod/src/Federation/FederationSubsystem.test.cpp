@@ -10,6 +10,7 @@
 #include "Federation/FederationConfig.h"
 #include "Federation/SiteNodeHelper.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -18,7 +19,6 @@ using boost::ut::fatal;
 
 namespace FederationUnitTests
 {
-    using namespace std;
     using namespace Common;
     using namespace Federation;
 
@@ -29,29 +29,29 @@ namespace FederationUnitTests
     };
 
     class Root;
-    typedef shared_ptr<Root> RootSPtr;
+    typedef std::shared_ptr<Root> RootSPtr;
 
     class Root : public ComponentRoot
     {
     public:
         static RootSPtr Create(NodeId nodeId)
         {
-            RootSPtr root = make_shared<Root>();
+            RootSPtr root = std::make_shared<Root>();
 
-            wstring host = SiteNodeHelper::GetLoopbackAddress();
-            wstring port = SiteNodeHelper::GetFederationPort();
+            std::wstring host = SiteNodeHelper::GetLoopbackAddress();
+            std::wstring port = SiteNodeHelper::GetFederationPort();
 
             VoteConfig seedNodes;
             seedNodes.push_back(VoteEntryConfig(NodeId::MinNodeId, Federation::Constants::SeedNodeVoteType, host + L":" + port));
             FederationConfig & federationConfig = FederationConfig::GetConfig();
             federationConfig.Votes = seedNodes;
 
-            wstring addr = SiteNodeHelper::BuildAddress(host, port);
-            wstring laAddr = SiteNodeHelper::BuildAddress(host, SiteNodeHelper::GetLeaseAgentPort());
+            std::wstring addr = SiteNodeHelper::BuildAddress(host, port);
+            std::wstring laAddr = SiteNodeHelper::BuildAddress(host, SiteNodeHelper::GetLeaseAgentPort());
             NodeConfig config(nodeId, addr, laAddr, SiteNodeHelper::GetWorkingDir());
 
             Transport::SecuritySettings defaultSettings;
-            root->FS = make_shared<FederationSubsystem>(config, FabricCodeVersion(), nullptr, Common::Uri(), defaultSettings, *root);
+            root->FS = std::make_shared<FederationSubsystem>(config, FabricCodeVersion(), nullptr, Common::Uri(), defaultSettings, *root);
 
             return root;
         }
@@ -90,7 +90,7 @@ namespace FederationUnitTests
 
             root->FS->BeginClose(
                 TimeSpan::FromSeconds(60),
-                [weakRoot = weak_ptr<Root>(root), &closeCompleted] (AsyncOperationSPtr const& operation)
+                [weakRoot = std::weak_ptr<Root>(root), &closeCompleted] (AsyncOperationSPtr const& operation)
                 { 
                     std::this_thread::sleep_for(std::chrono::seconds(1)); // The close operation must keep the root alive.
                     auto closingRoot = weakRoot.lock();

@@ -10,19 +10,18 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
 FailoverUnit::FailoverUnit(
     FailoverUnitDescription && fuDescription,
-    vector<unsigned int> && primaryEntries,
-    vector<unsigned int> && secondaryEntries,
+    std::vector<unsigned int> && primaryEntries,
+    std::vector<unsigned int> && secondaryEntries,
     std::map<Federation::NodeId, std::vector<unsigned int>> && secondaryEntriesMap,
     unsigned int primaryMoveCost,
     unsigned int secondaryMoveCost,
     bool isServiceOnEveryNode,
-    map<Federation::NodeId, ResourceLoad> && resourceMap,
+    std::map<Federation::NodeId, ResourceLoad> && resourceMap,
     Common::StopwatchTime nextScalingCheck)
     : fuDescription_(std::move(fuDescription)),
     primaryEntries_(std::move(primaryEntries)),
@@ -91,7 +90,7 @@ FailoverUnit::FailoverUnit(FailoverUnit const & other)
 
 void FailoverUnit::UpdateDescription(FailoverUnitDescription && description)
 {
-    fuDescription_ = move(description);
+    fuDescription_ = std::move(description);
 }
 
 void FailoverUnit::UpdateActualReplicaDifference(int value)
@@ -126,13 +125,13 @@ void FailoverUnit::UpdateSecondaryLoadMap(FailoverUnitDescription const & newFai
                     if (itSecondarySource != SecondaryEntriesMap.end())
                     {
                         // Move is initiated: add specific secondary load for target replica into the map
-                        secondaryEntriesMap_.insert(make_pair(replica.NodeId, itSecondarySource->second));
+                        secondaryEntriesMap_.insert(std::make_pair(replica.NodeId, itSecondarySource->second));
 
                         // Update isSecondaryLoadMap in target replica with value from source replica
                         auto itMap = isSecondaryLoadMapReported_.find(sourceReplicaNode);
                         if (itMap != isSecondaryLoadMapReported_.end())
                         {
-                            isSecondaryLoadMapReported_.insert(make_pair(replica.NodeId, itMap->second));
+                            isSecondaryLoadMapReported_.insert(std::make_pair(replica.NodeId, itMap->second));
                         }
                     }
                     else
@@ -168,9 +167,9 @@ void FailoverUnit::UpdateSecondaryLoadMap(FailoverUnitDescription const & newFai
 
         if (hasNewSecondary && !SecondaryEntriesMap.empty())
         {
-            size_t numMetrics = SecondaryEntries.size();
-            vector<unsigned int> newSecondaryLoad(numMetrics, 0);
-            vector<bool> newSecondaryLoadReport(numMetrics, false);
+            std::size_t numMetrics = SecondaryEntries.size();
+            std::vector<unsigned int> newSecondaryLoad(numMetrics, 0);
+            std::vector<bool> newSecondaryLoadReport(numMetrics, false);
             bool useDefaultLoad = isServiceOnEveryNode_ && settings.UseDefaultLoadForServiceOnEveryNode;
             //if there is a secondary replica that doesn't have a load entry in the map, use average load
             //special case for -1 services to use default if config is set
@@ -212,8 +211,8 @@ void FailoverUnit::UpdateSecondaryLoadMap(FailoverUnitDescription const & newFai
                 // Case when this is a new secondary
                 if (SecondaryEntriesMap.find(replica.NodeId) == SecondaryEntriesMap.end())
                 {
-                    secondaryEntriesMap_.insert(make_pair(replica.NodeId, newSecondaryLoad));
-                    isSecondaryLoadMapReported_.insert(make_pair(replica.NodeId, newSecondaryLoadReport));
+                    secondaryEntriesMap_.insert(std::make_pair(replica.NodeId, newSecondaryLoad));
+                    isSecondaryLoadMapReported_.insert(std::make_pair(replica.NodeId, newSecondaryLoadReport));
                 }
             });
         }
@@ -222,7 +221,7 @@ void FailoverUnit::UpdateSecondaryLoadMap(FailoverUnitDescription const & newFai
     secondaryMoves_.clear();
 }
 
-bool FailoverUnit::UpdateLoad(ReplicaRole::Enum role, size_t index, unsigned int value, SearcherSettings const & settings,
+bool FailoverUnit::UpdateLoad(ReplicaRole::Enum role, std::size_t index, unsigned int value, SearcherSettings const & settings,
     bool useNodeId, Federation::NodeId const& nodeId, bool isReset,bool isSingletonReplicaService)
 {
     // Update routine for load reporting from nodeId
@@ -231,8 +230,8 @@ bool FailoverUnit::UpdateLoad(ReplicaRole::Enum role, size_t index, unsigned int
 
     if (secondaryUpdate)
     {
-        vector<unsigned int> & metrics = (role == ReplicaRole::Primary ? primaryEntries_ : secondaryEntries_);
-        vector<bool> & isLoadReported = (role == ReplicaRole::Primary ? isPrimaryLoadReported_ : isSecondaryLoadReported_);
+        std::vector<unsigned int> & metrics = (role == ReplicaRole::Primary ? primaryEntries_ : secondaryEntries_);
+        std::vector<bool> & isLoadReported = (role == ReplicaRole::Primary ? isPrimaryLoadReported_ : isSecondaryLoadReported_);
 
         ASSERT_IF(index >= metrics.size(), "Reporting primary/secondary load: Index should be <= metric size");
 
@@ -262,7 +261,7 @@ bool FailoverUnit::UpdateLoad(ReplicaRole::Enum role, size_t index, unsigned int
     if (useNodeId)
     {
         // loads is secondary default load metric vector
-        vector<unsigned int> loads = secondaryEntries_;
+        std::vector<unsigned int> loads = secondaryEntries_;
         bool hasReplicaOnNode = FuDescription.HasReplicaWithSecondaryLoadOnNode(nodeId);
         if (secondaryEntriesMap_.empty() && hasReplicaOnNode)
         {
@@ -271,8 +270,8 @@ bool FailoverUnit::UpdateLoad(ReplicaRole::Enum role, size_t index, unsigned int
             {
                 if (replica.UseSecondaryLoad())
                 {
-                    secondaryEntriesMap_.insert(make_pair(replica.NodeId, vector<unsigned int>(secondaryEntries_)));
-                    isSecondaryLoadMapReported_.insert(make_pair(replica.NodeId, vector<bool>(isSecondaryLoadReported_)));
+                    secondaryEntriesMap_.insert(std::make_pair(replica.NodeId, std::vector<unsigned int>(secondaryEntries_)));
+                    isSecondaryLoadMapReported_.insert(std::make_pair(replica.NodeId, std::vector<bool>(isSecondaryLoadReported_)));
                 }
             });
         }
@@ -309,7 +308,7 @@ bool FailoverUnit::UpdateLoad(ReplicaRole::Enum role, size_t index, unsigned int
     return updated;
 }
 
-unsigned int FailoverUnit::GetSecondaryLoad(size_t metricIndex, Federation::NodeId const& nodeId, SearcherSettings const & settings) const
+unsigned int FailoverUnit::GetSecondaryLoad(std::size_t metricIndex, Federation::NodeId const& nodeId, SearcherSettings const & settings) const
 {
     unsigned int load = SecondaryEntries[metricIndex];
     bool useDefaultLoad = isServiceOnEveryNode_ && settings.UseDefaultLoadForServiceOnEveryNode;
@@ -345,7 +344,7 @@ unsigned int FailoverUnit::GetSecondaryLoad(size_t metricIndex, Federation::Node
     return load;
 }
 
-unsigned int FailoverUnit::GetSecondaryLoadAverage(size_t metricIndex) const
+unsigned int FailoverUnit::GetSecondaryLoadAverage(std::size_t metricIndex) const
 {
     std::uint64_t averageLoad(0);
     for (auto it = SecondaryEntriesMap.begin(); it != SecondaryEntriesMap.end(); ++it)
@@ -367,7 +366,7 @@ void FailoverUnit::UpdateSecondaryMoves(Federation::NodeId const& src, Federatio
     }
     else
     {
-        secondaryMoves_.insert(make_pair(dst, src));
+        secondaryMoves_.insert(std::make_pair(dst, src));
     }
 }
 
@@ -376,7 +375,7 @@ bool FailoverUnit::HasSecondaryOnNode(Federation::NodeId const& src) const
     return fuDescription_.HasReplicaWithRoleOnNode(src, ReplicaRole::Secondary);
 }
 
-bool FailoverUnit::FindAndUpdateLoad(vector<unsigned int>& metrics, size_t metricIndex, unsigned int value)
+bool FailoverUnit::FindAndUpdateLoad(std::vector<unsigned int>& metrics, std::size_t metricIndex, unsigned int value)
 {
     ASSERT_IF(metricIndex >= metrics.size(), "Index should be <= metric size");
 
@@ -477,7 +476,7 @@ void FailoverUnit::ResetMovementMaps()
     secondaryMoves_.clear();
 }
 
-bool FailoverUnit::UpdateResourceLoad(wstring const& metricName, int value, Federation::NodeId const& nodeId)
+bool FailoverUnit::UpdateResourceLoad(std::wstring const& metricName, int value, Federation::NodeId const& nodeId)
 {
     if (!fuDescription_.HasAnyReplicaOnNode(nodeId))
     {

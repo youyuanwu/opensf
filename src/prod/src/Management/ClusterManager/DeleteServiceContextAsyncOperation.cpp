@@ -11,7 +11,6 @@ import opensf.clustermanager.operations;
 #include "DeleteServiceContextAsyncOperation.h"
 
 using namespace Common;
-using namespace std;
 using namespace Store;
 using namespace Management::ClusterManager;
 
@@ -37,7 +36,7 @@ void DeleteServiceContextAsyncOperation::OnStart(AsyncOperationSPtr const & this
 {
     auto storeTx = this->CreateTransaction();
 
-    auto appContext = make_unique<ApplicationContext>(context_.ApplicationName);
+    auto appContext = std::make_unique<ApplicationContext>(context_.ApplicationName);
     ErrorCode error = this->Replica.GetApplicationContextForServiceProcessing(storeTx, *appContext);
 
     if (error.IsSuccess())
@@ -147,7 +146,7 @@ void DeleteServiceContextAsyncOperation::FinishDelete(AsyncOperationSPtr const &
     if (error.IsSuccess())
     {
         auto operation = StoreTransaction::BeginCommit(
-            move(storeTx),
+            std::move(storeTx),
             context_,
             [this](AsyncOperationSPtr const & operation) { this->OnCommitComplete(operation, false); },
             thisSPtr);

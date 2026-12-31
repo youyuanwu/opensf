@@ -24,6 +24,8 @@ Revision History:
 
 #include <ktl.h>
 
+import std;
+
 
 KTableEntry::~KTableEntry(
     )

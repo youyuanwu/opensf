@@ -7,6 +7,7 @@
 #include "Common/Stopwatch.h"
 #include "FailoverThrottle.h"
 
+import std;
 import boost.ut;
 import opensf.common.formatting;
 import opensf.failover.config;
@@ -17,7 +18,6 @@ using boost::ut::fatal;
 namespace FailoverManagerUnitTest
 {
     using namespace Common;
-    using namespace std;
     using namespace Reliability;
     using namespace Reliability::FailoverManagerComponent;
 

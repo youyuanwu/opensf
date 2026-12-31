@@ -9,7 +9,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Api;
 using namespace Common;
 using namespace Transport;
@@ -30,7 +29,7 @@ public:
     ReceiveAsyncOperation(
         FileReceiver & owner,
         Guid const & operationId,
-        wstring const & destinationFullPath,
+        std::wstring const & destinationFullPath,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -43,9 +42,9 @@ public:
         , sequenceId_(0)
         , fileUPtr_()
     {
-        fileUPtr_ = make_unique<File>();
+        fileUPtr_ = std::make_unique<File>();
 
-        jobQueue_ = make_unique<CommonJobQueue<FileReceiver>>(
+        jobQueue_ = std::make_unique<CommonJobQueue<FileReceiver>>(
             L"FileReceiverJobQueue",
             owner_,
             false /* forceEnqueue */,
@@ -65,9 +64,9 @@ public:
     void ProcessMessage(AsyncOperationSPtr const & thisSPtr, MessageUPtr && message, ReceiverContextUPtr && receiverContext)
     {
         auto clonedMessage = message->Clone();
-        unique_ptr<JobItem<FileReceiver>> temp = make_unique<FileJobItem>(thisSPtr, move(clonedMessage), move(receiverContext));
+        std::unique_ptr<JobItem<FileReceiver>> temp = std::make_unique<FileJobItem>(thisSPtr, std::move(clonedMessage), std::move(receiverContext));
         
-        if (!this->jobQueue_->Enqueue(move(temp)))
+        if (!this->jobQueue_->Enqueue(std::move(temp)))
         {
             WriteWarning(
                 TraceComponent,
@@ -123,12 +122,12 @@ protected:
 
         jobQueue_->Close();
 
-        unique_ptr<File> fileSPtr;
+        std::unique_ptr<File> fileSPtr;
         {
             AcquireExclusiveLock lock(lock_);
             completedOrCanceled_ = true;
             owner_.activeDownloads_.Remove(operationId_);
-            fileSPtr = move(fileUPtr_);
+            fileSPtr = std::move(fileUPtr_);
         }
 
         WriteInfo(
@@ -151,7 +150,7 @@ protected:
 private:
     void ProcessFileContent(
         AsyncOperationSPtr const & thisSPtr,
-        vector<Common::const_buffer> && buffers,
+        std::vector<Common::const_buffer> && buffers,
         std::uint64_t const sequenceId,
         bool const isLast,
         std::uint64_t const totalBufferSize,
@@ -253,8 +252,8 @@ private:
     public:
         FileJobItem(AsyncOperationSPtr const & thisSPtr, MessageUPtr && message, ReceiverContextUPtr && receiverContext)
             : thisSPtr_(thisSPtr)
-            , message_(move(message))
-            , receiverContext_(move(receiverContext))
+            , message_(std::move(message))
+            , receiverContext_(std::move(receiverContext))
         {
         }
     
@@ -273,7 +272,7 @@ private:
                 return;
             }
     
-            vector<const_buffer> body;
+            std::vector<const_buffer> body;
             if (!message_->GetBody(body))
             {
                 WriteWarning(
@@ -285,8 +284,8 @@ private:
             }
     
             receiveOperation->ProcessFileContent(
-                move(thisSPtr_),
-                move(body),
+                std::move(thisSPtr_),
+                std::move(body),
                 sequenceHeader.SequenceNumber,
                 sequenceHeader.IsLast,
                 sequenceHeader.BufferSize,
@@ -300,13 +299,13 @@ private:
     };
 
     Guid const operationId_;
-    wstring const tempLocation_;
-    wstring const destinationFullPath_;
+    std::wstring const tempLocation_;
+    std::wstring const destinationFullPath_;
 
     atomic_uint64 sequenceId_;
 
     ExclusiveLock lock_;
-    unique_ptr<File> fileUPtr_;
+    std::unique_ptr<File> fileUPtr_;
     bool completedOrCanceled_;
 
     std::unique_ptr<Common::CommonJobQueue<FileReceiver>> jobQueue_;
@@ -318,8 +317,8 @@ private:
 FileReceiver::FileReceiver(
     std::shared_ptr<Client::ClientServerTransport> const &transport,
     bool const includeClientVersionHeaderInMessage,
-    wstring const & workingDir,
-    wstring const & traceId,
+    std::wstring const & workingDir,
+    std::wstring const & traceId,
     ComponentRoot const & root)
     : RootedObject(root)
     , transport_(transport)
@@ -368,7 +367,7 @@ ErrorCode FileReceiver::ReplyToSender(Transport::ISendTarget::SPtr const & sendT
         message->Headers.Replace(*ClientProtocolVersionHeader::SingleFileUploadVersionHeader);
     }
 
-    auto sendError = transport_->SendOneWay(sendTarget, move(message), timeout);
+    auto sendError = transport_->SendOneWay(sendTarget, std::move(message), timeout);
     if(!sendError.IsSuccess())
     {
         WriteWarning(
@@ -415,7 +414,7 @@ void FileReceiver::ProcessMessage(MessageUPtr && message, ReceiverContextUPtr &&
 
     if (message->Action == FileTransferTcpMessage::FileContentAction)
     {
-        receiveOperation->ProcessMessage(operation, move(message), move(receiverContext));
+        receiveOperation->ProcessMessage(operation, std::move(message), std::move(receiverContext));
     }
     else if (message->Action == FileTransferTcpMessage::ClientOperationFailureAction)
     {
@@ -448,7 +447,7 @@ void FileReceiver::ProcessMessage(MessageUPtr && message, ReceiverContextUPtr &&
 
 AsyncOperationSPtr FileReceiver::BeginReceiveFile(
     Guid const & operationId,
-    wstring const & destinationFullPath,
+    std::wstring const & destinationFullPath,
     TimeSpan const timeout,
     AsyncCallback const &callback,
     AsyncOperationSPtr const &parent)

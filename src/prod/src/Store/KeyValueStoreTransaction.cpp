@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <unordered_map>
 #include "Common/CompletedAsyncOperation.h"
 #include "Common/ComponentRoot.h"
 #include "Common/FabricComponent.h"
@@ -23,7 +22,6 @@ import opensf.fabrictypes;
 import opensf.common.tracing;
 import opensf.store.config;
 
-using namespace std;
 using namespace Common;
 using namespace Store;
 

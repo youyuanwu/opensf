@@ -30,28 +30,27 @@ import std;
 import opensf.common.strings;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 
-GlobalWString AccountHelper::UPNDelimiter = make_global<wstring>(L"@");
-GlobalWString AccountHelper::DLNDelimiter = make_global<wstring>(L"\\");
-GlobalWString AccountHelper::GroupNameLOCAL = make_global<wstring>(L"Local");
+GlobalWString AccountHelper::UPNDelimiter = make_global<std::wstring>(L"@");
+GlobalWString AccountHelper::DLNDelimiter = make_global<std::wstring>(L"\\");
+GlobalWString AccountHelper::GroupNameLOCAL = make_global<std::wstring>(L"Local");
 
 // Use a prefix that contains multiple different characters,
 // so the account password policy doesn't complain
-GlobalWString AccountHelper::PasswordPrefix = make_global<wstring>(L"ABCD!abcd@#$");
+GlobalWString AccountHelper::PasswordPrefix = make_global<std::wstring>(L"ABCD!abcd@#$");
 std::uint32_t const AccountHelper::RandomDigitsInPassword = 10;
-size_t const AccountHelper::MaxCharactersInAccountUsername = 20;
+std::size_t const AccountHelper::MaxCharactersInAccountUsername = 20;
 std::int64_t const AccountHelper::ExpiryBaselineTicks = 131592384000000000; // ticks for January 1st, 2018
 
 StringLiteral TraceType_AccountHelper = "AccountHelper";
 
-ErrorCode AccountHelper::GetDomainUserAccountName(wstring accountName, /* [out] */ wstring & userName, /* [out] */ wstring & domain, /* [out] */ wstring & dlnFormatName)
+ErrorCode AccountHelper::GetDomainUserAccountName(std::wstring accountName, /* [out] */ std::wstring & userName, /* [out] */ std::wstring & domain, /* [out] */ std::wstring & dlnFormatName)
 {
-    vector<wstring> names;
-    if(StringUtility::Contains<wstring>(accountName, UPNDelimiter))
+    std::vector<std::wstring> names;
+    if(StringUtility::Contains<std::wstring>(accountName, UPNDelimiter))
     {
-        StringUtility::Split<wstring>(accountName, names, UPNDelimiter, true);
+        StringUtility::Split<std::wstring>(accountName, names, UPNDelimiter, true);
 
         if(names.size() != 2)
         {
@@ -63,13 +62,13 @@ ErrorCode AccountHelper::GetDomainUserAccountName(wstring accountName, /* [out] 
             return ErrorCodeValue::InvalidArgument;
         }
 
-        domain = move(names[1]);
-        userName = move(names[0]);
+        domain = std::move(names[1]);
+        userName = std::move(names[0]);
         dlnFormatName = wformatString("{0}\\{1}", domain, userName);
     }
     else
     {
-        StringUtility::Split<wstring>(accountName, names, DLNDelimiter, true);
+        StringUtility::Split<std::wstring>(accountName, names, DLNDelimiter, true);
 
         if(names.size() != 2)
         {
@@ -81,20 +80,20 @@ ErrorCode AccountHelper::GetDomainUserAccountName(wstring accountName, /* [out] 
             return ErrorCodeValue::InvalidArgument;
         }
 
-        domain = move(names[0]);
-        userName = move(names[1]);
+        domain = std::move(names[0]);
+        userName = std::move(names[1]);
         dlnFormatName = accountName;
     }
 
     return ErrorCodeValue::Success;
 }
 
-ErrorCode AccountHelper::GetServiceAccountName(wstring accountName, /* [out] */ wstring & serviceName, /* [out] */ wstring & domain, /* [out] */ wstring & dlnFormatName)
+ErrorCode AccountHelper::GetServiceAccountName(std::wstring accountName, /* [out] */ std::wstring & serviceName, /* [out] */ std::wstring & domain, /* [out] */ std::wstring & dlnFormatName)
 {
-    vector<wstring> names;
-    if(StringUtility::Contains<wstring>(accountName, UPNDelimiter))
+    std::vector<std::wstring> names;
+    if(StringUtility::Contains<std::wstring>(accountName, UPNDelimiter))
     {
-        StringUtility::Split<wstring>(accountName, names, UPNDelimiter, true);
+        StringUtility::Split<std::wstring>(accountName, names, UPNDelimiter, true);
 
         if(names.size() != 2)
         {
@@ -106,12 +105,12 @@ ErrorCode AccountHelper::GetServiceAccountName(wstring accountName, /* [out] */ 
             return ErrorCodeValue::InvalidArgument;
         }
 
-        domain = move(names[1]);
-        serviceName = move(names[0]);
+        domain = std::move(names[1]);
+        serviceName = std::move(names[0]);
     }
     else
     {
-        StringUtility::Split<wstring>(accountName, names, DLNDelimiter, true);
+        StringUtility::Split<std::wstring>(accountName, names, DLNDelimiter, true);
 
         if(names.size() != 2)
         {
@@ -123,10 +122,10 @@ ErrorCode AccountHelper::GetServiceAccountName(wstring accountName, /* [out] */ 
             return ErrorCodeValue::InvalidArgument;
         }
 
-        domain = move(names[0]);
-        serviceName = move(names[1]);
+        domain = std::move(names[0]);
+        serviceName = std::move(names[1]);
     }
-    if(!StringUtility::EndsWith<wstring>(serviceName, L"$"))
+    if(!StringUtility::EndsWith<std::wstring>(serviceName, L"$"))
     {
         serviceName += L"$";
     }
@@ -136,7 +135,7 @@ ErrorCode AccountHelper::GetServiceAccountName(wstring accountName, /* [out] */ 
     return ErrorCodeValue::Success;
 }
 
-bool AccountHelper::GroupAllowsMemberAddition(wstring const & groupName)
+bool AccountHelper::GroupAllowsMemberAddition(std::wstring const & groupName)
 {
     if(StringUtility::AreEqualCaseInsensitive(groupName, AccountHelper::GroupNameLOCAL))
     {
@@ -145,14 +144,14 @@ bool AccountHelper::GroupAllowsMemberAddition(wstring const & groupName)
     return true;
 }
 
-wstring AccountHelper::GetAccountName(wstring const & name, std::uint32_t applicationPackageCounter, bool canSkipAddCounter)
+std::wstring AccountHelper::GetAccountName(std::wstring const & name, std::uint32_t applicationPackageCounter, bool canSkipAddCounter)
 {
     if (canSkipAddCounter && name.size() == MaxCharactersInAccountUsername)
     {
         return name;
     }
 
-    wstring output;
+    std::wstring output;
     StringWriter(output).Write("{0}{1:x}", name, applicationPackageCounter);
     return output;
 }
@@ -218,17 +217,17 @@ ErrorCode AccountHelper::GetAccountNamesWithCertificateCommonName(
             return errorCode;
         }
 
-        wstring thumbprint = wformatString(thumbprintObj);
+        std::wstring thumbprint = wformatString(thumbprintObj);
         if (generateV1Account)
         {
-            wstring accountNameV1 = AccountHelper::GenerateUserAcountNameV1(thumbprintObj);
+            std::wstring accountNameV1 = AccountHelper::GenerateUserAcountNameV1(thumbprintObj);
             TraceInfo(
                 TraceTaskCodes::Common,
                 TraceType_AccountHelper,
                 "GetAccountNamesWithCertificateCommonName: generate V1 user account name {0} based on thumbprint {1}.",
                 accountNameV1,
                 thumbprint);
-            accountNamesMap.insert(make_pair(move(accountNameV1), thumbprint));
+            accountNamesMap.insert(std::make_pair(std::move(accountNameV1), thumbprint));
         }
 
         // Generate account using v2 schema
@@ -257,7 +256,7 @@ ErrorCode AccountHelper::GetAccountNamesWithCertificateCommonName(
         }
         else
         {
-            wstring accountNameV2 = AccountHelper::GenerateUserAcountName(thumbprintObj, expirationTime);
+            std::wstring accountNameV2 = AccountHelper::GenerateUserAcountName(thumbprintObj, expirationTime);
             TraceInfo(
                 TraceTaskCodes::Common,
                 TraceType_AccountHelper,
@@ -265,7 +264,7 @@ ErrorCode AccountHelper::GetAccountNamesWithCertificateCommonName(
                 accountNameV2,
                 thumbprint,
                 expirationTime);
-            accountNamesMap.insert(make_pair(move(accountNameV2), move(thumbprint)));
+            accountNamesMap.insert(std::make_pair(std::move(accountNameV2), std::move(thumbprint)));
         }
     }
 
@@ -276,7 +275,7 @@ void AccountHelper::ReplaceAccountInvalidChars(/* [in][out] */ std::wstring & ac
 {
     // Account names invalid characters: " / \ [ ] : ; | = , + * ? < >
     // Base64 encoding returns digits, letters and /, + and =
-    for (size_t i = 0; i < accountName.size(); ++i)
+    for (std::size_t i = 0; i < accountName.size(); ++i)
     {
         if (accountName[i] == L'/')
         {
@@ -311,7 +310,7 @@ std::wstring AccountHelper::GenerateUserAcountName(
     ASSERT_IFNOT(hashSizeInBytes >= maxConvertByteCount, "GenerateUserAcountName: the certificate thumbprint has less than {0} bytes, can't create account name", maxConvertByteCount);
     
     // Encode the first 12 BYTEs to Base64, resulting in 16 chars string.
-    wstring userName = CryptoUtility::BytesToBase64String(hash, maxConvertByteCount);
+    std::wstring userName = CryptoUtility::BytesToBase64String(hash, maxConvertByteCount);
     
     // Compress the date time in 4 characters
     // Take the ticks for January 1, 2018
@@ -360,7 +359,7 @@ std::wstring AccountHelper::GenerateUserAcountName(
 
     // Add the chars for the ticks since baseline, using only the last 3 BYTES.
     unsigned char const* expiryBytes = reinterpret_cast<unsigned char const*>(&minSinceBaseline);
-    wstring expiryStr = CryptoUtility::BytesToBase64String(expiryBytes + 1, 3);
+    std::wstring expiryStr = CryptoUtility::BytesToBase64String(expiryBytes + 1, 3);
     userName.append(expiryStr);
 
     ReplaceAccountInvalidChars(userName);
@@ -442,18 +441,18 @@ std::wstring AccountHelper::GenerateUserAcountNameV1(Thumbprint::SPtr const & th
         userNameData,
         bytesToReplace);
 
-    wstring userName(reinterpret_cast<wchar_t*>(userNameData), charCount);
+    std::wstring userName(reinterpret_cast<wchar_t*>(userNameData), charCount);
     delete userNameData;
 
     return userName;
 }
 
 ErrorCode AccountHelper::GeneratePasswordForNTLMAuthenticatedUser(
-    wstring const& accountName,
+    std::wstring const& accountName,
     SecureString const & passwordSecret,
     X509StoreLocation::Enum storeLocation,
-    wstring const & x509StoreName,
-    wstring const & x509Thumbprint,
+    std::wstring const & x509StoreName,
+    std::wstring const & x509Thumbprint,
     /* [in][out] */ SecureString & password)
 {
     TraceInfo(
@@ -465,7 +464,7 @@ ErrorCode AccountHelper::GeneratePasswordForNTLMAuthenticatedUser(
         x509StoreName,
         x509Thumbprint);
 
-    shared_ptr<X509FindValue> findValue;
+    std::shared_ptr<X509FindValue> findValue;
     auto errorCode = X509FindValue::Create(X509FindType::FindByThumbprint, x509Thumbprint, findValue);
     if(!errorCode.IsSuccess())
     {
@@ -509,7 +508,7 @@ ErrorCode AccountHelper::GeneratePasswordForNTLMAuthenticatedUser(
     }
 
     ResourceHolder<ByteBuffer> signedMessageBufferHolder(
-        move(signedMessageBuffer),
+        std::move(signedMessageBuffer),
         [](ResourceHolder<ByteBuffer> * thisPtr)
     {
 #ifdef PLATFORM_UNIX
@@ -530,7 +529,7 @@ ErrorCode AccountHelper::GeneratePasswordForNTLMAuthenticatedUser(
     errorCode = cryptoUtil.DeriveKey(hashedSignedMsg, derivedKey);
     if(!errorCode.IsSuccess()) return errorCode;
 
-    wstring str = move(accountName + passwordSecret.GetPlaintext());
+    std::wstring str = std::move(accountName + passwordSecret.GetPlaintext());
     auto dataInputForHmac = StringToByteBuffer(str);
     ::explicit_bzero(str.data(), str.size() * sizeof(wchar_t));
 
@@ -642,7 +641,7 @@ ErrorCode AccountHelper::GeneratePasswordForNTLMAuthenticatedUser(
         return errorCode;
     }
 
-    wstring hashData = move(accountName + passwordSecret.GetPlaintext());
+    std::wstring hashData = std::move(accountName + passwordSecret.GetPlaintext());
 
     auto result = CryptHashData(
         hHmacHash,
@@ -676,14 +675,14 @@ ErrorCode AccountHelper::GeneratePasswordForNTLMAuthenticatedUser(
     }
 
     ASSERT_IF(dataSize == 0, "dataSize should be set to a positive value");
-    vector<BYTE> hashedData(dataSize);
+    std::vector<BYTE> hashedData(dataSize);
     if(!CryptGetHashParam(hHmacHash, HP_HASHVAL, hashedData.data(), &dataSize, 0))
     {
         Common::Assert::CodingError("Unable to retrieve hash value from the crypt framework, error: {0}", ErrorCode::FromWin32Error());
     }
 #endif
 
-    wstring value;
+    std::wstring value;
     StringWriter writer(value);
     writer.Write("{0}", PasswordPrefix);
     for(auto it = hashedData.begin(); it != hashedData.end(); ++it)
@@ -691,16 +690,16 @@ ErrorCode AccountHelper::GeneratePasswordForNTLMAuthenticatedUser(
         writer.Write("{0:x}", (*it)); //todo, length depends byte values, will this be an issue?
     }
 
-    password = SecureString(move(value));
+    password = SecureString(std::move(value));
 
     return ErrorCodeValue::Success;
 }
 
-ErrorCode AccountHelper::GeneratePasswordForNTLMAuthenticatedUser(wstring const& accountName, SecureString const & passwordSecret, /* [in][out] */ SecureString & password)
+ErrorCode AccountHelper::GeneratePasswordForNTLMAuthenticatedUser(std::wstring const& accountName, SecureString const & passwordSecret, /* [in][out] */ SecureString & password)
 {
 #if defined(PLATFORM_UNIX)
 
-    wstring str = move(accountName + passwordSecret.GetPlaintext());
+    std::wstring str = std::move(accountName + passwordSecret.GetPlaintext());
     auto hashInput = StringToByteBuffer(str);
     ::explicit_bzero(str.data(), str.size() * sizeof(wchar_t));
 
@@ -726,7 +725,7 @@ ErrorCode AccountHelper::GeneratePasswordForNTLMAuthenticatedUser(wstring const&
 
     if(result)
     {
-        wstring hashData = move(accountName + passwordSecret.GetPlaintext());
+        std::wstring hashData = std::move(accountName + passwordSecret.GetPlaintext());
 
         result = CryptHashData(hHash, (BYTE *)hashData.c_str(), (DWORD)hashData.size() * sizeof(WCHAR), 0);
 
@@ -740,7 +739,7 @@ ErrorCode AccountHelper::GeneratePasswordForNTLMAuthenticatedUser(wstring const&
         result = CryptGetHashParam(hHash, HP_HASHSIZE, (BYTE *)&dataSize, &dataSizeLength, 0);
     }
 
-    vector<BYTE> hashedData(dataSize);
+    std::vector<BYTE> hashedData(dataSize);
     if(result)
     {
         ASSERT_IF(dataSize == 0, "dataSize should be set to a positive value");
@@ -761,14 +760,14 @@ ErrorCode AccountHelper::GeneratePasswordForNTLMAuthenticatedUser(wstring const&
 
 #endif
 
-    wstring value;
+    std::wstring value;
     StringWriter writer(value);
     writer.Write("{0}", PasswordPrefix);
     for(auto it = hashedData.begin(); it != hashedData.end(); ++it)
     {
         writer.Write("{0:x}", (*it));
     }
-    password = SecureString(move(value));
+    password = SecureString(std::move(value));
 
     return ErrorCodeValue::Success;
 }
@@ -794,7 +793,7 @@ bool AccountHelper::GenerateRandomPassword(__out SecureString & password)
             return false;
         }
 
-        wstring value;
+        std::wstring value;
         StringWriter writer(value);
         writer.Write("{0}", PasswordPrefix);
         for(DWORD i = 0; i < RandomDigitsInPassword; ++i)
@@ -802,7 +801,7 @@ bool AccountHelper::GenerateRandomPassword(__out SecureString & password)
             writer.Write("{0:x}", arData[i]);
         }
 
-        password = SecureString(move(value));
+        password = SecureString(std::move(value));
 
         //clear out the memory - SecureZeroMemory clears the data working around compiler optimizations
         ::SecureZeroMemory(arData, RandomDigitsInPassword);

@@ -9,7 +9,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace Reliability;
@@ -92,9 +91,9 @@ ErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::End(
         thisPtr->proxyErrorCode_ = ProxyErrorCode::Success();
     }
     
-    reply = move(ProxyReplyMessageBody(thisPtr->replyFuDesc_, 
+    reply = std::move(ProxyReplyMessageBody(thisPtr->replyFuDesc_,
                                        thisPtr->replyLocalReplica_, 
-                                       move(thisPtr->replyRemoteReplicas_), 
+                                       std::move(thisPtr->replyRemoteReplicas_),
                                        std::move(thisPtr->proxyErrorCode_),
                                        flags));
 
@@ -103,7 +102,7 @@ ErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::End(
 
 void ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::ProcessNextAction(AsyncOperationSPtr const & thisSPtr)
 {
-    vector<ProxyActions::Enum> const & actions = actionsList_.Actions; 
+    std::vector<ProxyActions::Enum> const & actions = actionsList_.Actions;
 
     for(;;)
     {
@@ -265,7 +264,7 @@ bool ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::ProcessActionF
 {
     ASSERT_IF(failingErrorCode.IsSuccess(), "ProcessActionFailure() called for a success error code.");
 
-    vector<ProxyActions::Enum> const & actions = actionsList_.Actions; 
+    std::vector<ProxyActions::Enum> const & actions = actionsList_.Actions;
 
     RAPEventSource::Events->ActionFailure(
         context_.FailoverUnitProxy->FailoverUnitId.Guid,

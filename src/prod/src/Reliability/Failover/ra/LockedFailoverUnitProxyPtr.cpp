@@ -11,7 +11,6 @@ import opensf.fabrictypes;
 import opensf.common.formatting;
 import opensf.failover.ra.proxy;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;

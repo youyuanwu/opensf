@@ -14,6 +14,8 @@
 
 #include "KtlLogMarshal.h"
 
+import std;
+
 const opensf::utf16::code_unit* const RequestMarshaller::KTLLOGGER_DEVICE_NAME = DEVICEFILE_NAME_STRING;
 const std::uint32_t RequestMarshaller::KTLLOGGER_DEVICE_IOCTL;
 

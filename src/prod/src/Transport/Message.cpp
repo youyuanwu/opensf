@@ -16,7 +16,6 @@ import opensf.common.tracing;
 using namespace Transport;
 using namespace Serialization;
 using namespace Common;
-using namespace std;
 
 Message::Message()
     : body_(EmptyByteBique.begin(), EmptyByteBique.end(), false)
@@ -32,19 +31,19 @@ Message::Message(Message const & other)
 {
     this->Headers.CopyFrom(((Message&)other).Headers);
 
-    auto bufferRoot = make_shared<vector<unique_ptr<::byte[]>>>();
+    auto bufferRoot = std::make_shared<std::vector<std::unique_ptr<::byte[]>>>();
     auto bufferList = other.bodyBuffers_->GetBuffers();
     for (auto & buffer : bufferList)
     {
-        auto bytes = make_unique_for_overwrite<::byte[]>(buffer.size());
+        auto bytes = std::make_unique_for_overwrite<::byte[]>(buffer.size());
         Common::CopyBuffer(bytes.get(), buffer.size(), buffer.data(), buffer.size());
         buffer = Common::const_buffer(bytes.get(), buffer.size());
         bufferRoot->push_back(std::move(bytes));
     }
 
-    bodyBuffers_ = make_shared<BodyBuffers>(
+    bodyBuffers_ = std::make_shared<BodyBuffers>(
         bufferList,
-        [bufferRoot](vector<Common::const_buffer> const &, void *) {},
+        [bufferRoot](std::vector<Common::const_buffer> const &, void *) {},
         nullptr);
 }
 
@@ -56,7 +55,7 @@ Message::Message(
 {
 }
 
-Message::Message(ByteBiqueRange && headersRange, ByteBiqueRange && bodyRange, StopwatchTime recvTime, size_t reserveBodyBufferCount)
+Message::Message(ByteBiqueRange && headersRange, ByteBiqueRange && bodyRange, StopwatchTime recvTime, std::size_t reserveBodyBufferCount)
     : headers_(std::move(headersRange), recvTime)
     , body_(std::move(bodyRange))
     , bodyBuffers_(std::make_shared<BodyBuffers>(body_, reserveBodyBufferCount))
@@ -88,7 +87,7 @@ void Message::SetTraceId(Transport::MessageId const & value)
     headers_.SetTraceId(value);
 }
 
-wstring const & Message::LocalTraceContext() const
+std::wstring const & Message::LocalTraceContext() const
 {
     return localTraceContext_;
 }
@@ -100,12 +99,12 @@ void Message::SetLocalTraceContext(std::wstring const & context)
 
 void Message::SetLocalTraceContext(std::wstring && context)
 {
-    localTraceContext_ = move(context);
+    localTraceContext_ = std::move(context);
 }
 
 void Message::MoveLocalTraceContextFrom(Message & rhs)
 {
-    localTraceContext_ = move(rhs.localTraceContext_);
+    localTraceContext_ = std::move(rhs.localTraceContext_);
 }
 
 // For tracing
@@ -136,10 +135,10 @@ unsigned int Message::SerializedHeaderSize()
 
 unsigned int Message::SerializedBodySize()
 {
-    if (bodyBuffers_->size() > numeric_limits<unsigned int>::max())
+    if (bodyBuffers_->size() > std::numeric_limits<unsigned int>::max())
     {
         Fault(opensf::abi::BufferOverflow);
-        return numeric_limits<unsigned int>::max();
+        return std::numeric_limits<unsigned int>::max();
     }
 
     return (unsigned int)bodyBuffers_->size();
@@ -149,10 +148,10 @@ unsigned int Message::SerializedSize()
 {
     auto const headerSize = SerializedHeaderSize();
     auto const bodySize = SerializedBodySize();
-    if (bodySize > numeric_limits<unsigned int>::max() - headerSize)
+    if (bodySize > std::numeric_limits<unsigned int>::max() - headerSize)
     {
         Fault(opensf::abi::BufferOverflow);
-        return numeric_limits<unsigned int>::max();
+        return std::numeric_limits<unsigned int>::max();
     }
 
     return headerSize + bodySize;
@@ -205,7 +204,7 @@ MessageUPtr Message::CloneSharedParts()
     ByteBiqueRange headersToShare(headers_.sharedHeaders_); // copy leads to addRef on underlying buffers
     ByteBiqueRange body(body_); // copy leads to addRef on underlying buffers
 
-    auto clone = unique_ptr<Message>(new Message(move(headersToShare), move(body), bodyBuffers_, headers_.ReceiveTime()));
+    auto clone = std::unique_ptr<Message>(new Message(std::move(headersToShare), std::move(body), bodyBuffers_, headers_.ReceiveTime()));
     clone->securityContext_ = securityContext_;
 
     return clone;
@@ -294,7 +293,7 @@ bool Message::get_IsUncorrelatedReply() const
 
 void Message::UpdateBodyBufferList(BodyBuffers && other)
 {
-    bodyBuffers_->UpdateBufferList(move(other));
+    bodyBuffers_->UpdateBufferList(std::move(other));
 }
 
 Serialization::IFabricSerializableStreamUPtr Message::GetBodyStream()
@@ -405,7 +404,7 @@ bool Message::GetBodyInternal(Serialization::IFabricSerializable* body)
 
 std::wstring Message::ToString() const
 {
-    wstring result;
+    std::wstring result;
     result.reserve(const_cast<Message*>(this)->SerializedHeaderSize() * 2);
     StringWriter(result).Write(*this);
     return result;
@@ -441,7 +440,7 @@ Message::BodyBuffers::BodyBuffers(Serialization::IFabricSerializableStreamUPtr &
     this->streamUPtr_ = std::move(streamUPtr);
 }
 
-Message::BodyBuffers::BodyBuffers(ByteBiqueRange & body, size_t reserveCount)
+Message::BodyBuffers::BodyBuffers(ByteBiqueRange & body, std::size_t reserveCount)
     : state_(nullptr), totalSize_(0)
 {
     buffers_.reserve(reserveCount);
@@ -453,7 +452,7 @@ Message::BodyBuffers::BodyBuffers(ByteBiqueRange & body, size_t reserveCount)
     {
         if ((iter + iter.fragment_size()) <= endIter)
         {
-            size_t size = iter.fragment_size();
+            std::size_t size = iter.fragment_size();
 
             this->buffers_.push_back(Common::const_buffer(iter.fragment_begin(), size));
             this->totalSize_ += size;
@@ -462,7 +461,7 @@ Message::BodyBuffers::BodyBuffers(ByteBiqueRange & body, size_t reserveCount)
         else
         {
             // This is the last chunk and it is not filled yet
-            size_t size = endIter - iter;
+            std::size_t size = endIter - iter;
             ASSERT_IF(endIter < iter, "Size cannot be less than 0: {0}", size);
 
             this->buffers_.push_back(Common::const_buffer(iter.fragment_begin(), size));
@@ -483,7 +482,7 @@ Message::BodyBuffers::BodyBuffers(std::vector<Common::const_buffer> const & buff
     }
 }
 
-Message::BodyBuffers::BodyBuffers(size_t reserveCount) : state_(nullptr), totalSize_(0)
+Message::BodyBuffers::BodyBuffers(std::size_t reserveCount) : state_(nullptr), totalSize_(0)
 {
     buffers_.reserve(reserveCount);
 }
@@ -518,7 +517,7 @@ BufferIterator Message::BodyBuffers::end()
     return this->buffers_.end();
 }
 
-size_t Message::BodyBuffers::size()
+std::size_t Message::BodyBuffers::size()
 {
     return totalSize_;
 }
@@ -535,7 +534,7 @@ void Message::BodyBuffers::UpdateBufferList(BodyBuffers && other)
     Invariant(other.callback_ == nullptr);
     Invariant(other.state_ == nullptr);
 
-    buffers_ = move(other.buffers_);
+    buffers_ = std::move(other.buffers_);
     totalSize_ = other.totalSize_;
     other.totalSize_ = 0;
 }

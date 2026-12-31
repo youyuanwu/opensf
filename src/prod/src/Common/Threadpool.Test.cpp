@@ -9,13 +9,12 @@
 #include "Common/TimeSpan.h"
 #include "Common/WaitHandle.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
 using boost::ut::expect;
 using boost::ut::fatal;
-
-using namespace std;
 
 Common::StringLiteral const TraceType("ThreadpoolTest");
 

@@ -4,11 +4,11 @@
 // ------------------------------------------------------------
 
 #include <cstdint>
-#include <iostream>
 #include "Common/ConfigEntry.h"
 #include "Common/EnumTrace.h"
 #include "FMMessageStage.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
@@ -20,7 +20,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -28,7 +27,7 @@ using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest:
 
 namespace
 {
-    const wstring FT = L"SP1";
+    const std::wstring FT = L"SP1";
 
     namespace ExpectedReplicaUploadState
     {
@@ -78,7 +77,7 @@ protected:
         AddFT(L"C None 000/000/411 1:1 -", isDeleted);
     }
 
-    void AddFT(wstring const & state, bool isDeleted)
+    void AddFT(std::wstring const & state, bool isDeleted)
     {
         Test.AddFT(FT, state);
 
@@ -106,7 +105,7 @@ protected:
 
     void Execute(bool isActivated, UpgradeType::Enum e)
     {
-        vector<UpgradeDescription> upgrades;
+        std::vector<UpgradeDescription> upgrades;
 
         switch (e)
         {

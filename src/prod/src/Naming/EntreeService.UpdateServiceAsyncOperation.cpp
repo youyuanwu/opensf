@@ -12,7 +12,6 @@ import opensf.naming.gateway;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace Transport;
 
@@ -32,7 +31,7 @@ namespace Naming
     {
         if (ReceivedMessage->GetBody(requestBody_))
         {
-            if (StringUtility::StartsWithCaseInsensitive<wstring>(
+            if (StringUtility::StartsWithCaseInsensitive<std::wstring>(
                     requestBody_.ServiceName.ToString(),
                     ServiceModel::SystemServiceApplicationNameHelper::SystemServiceApplicationName))
             {

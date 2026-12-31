@@ -11,6 +11,7 @@ module;
 #include "Reliability/LoadBalancing/LoadOrMoveCostDescription.h"
 
 export module opensf.loadbalancing.loads;
+import std;
 
 // Instantiate the secondary load map destructor before delayed-parsing consumers use it.
 template std::map<Federation::NodeId, std::vector<Reliability::LoadBalancingComponent::LoadMetricStats>>::~map();

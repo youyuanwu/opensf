@@ -24,6 +24,7 @@
 #include "Common/RegistryKey.h"
 #endif
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -34,7 +35,6 @@ namespace Common
 {
     #define EnvironmentTraceType "EnvironmentTest"
 
-    using namespace std;
 
     class EnvironmentTest : protected TextTraceComponent<Common::TraceTaskCodes::Common>
     {
@@ -81,18 +81,18 @@ namespace Common
 
         envMap[L"_TestEnvVariable2_"] = L"_TestEnvValue2";
 
-        vector<wchar_t> envBlock;
+        std::vector<wchar_t> envBlock;
         Environment::ToEnvironmentBlock(envMap, envBlock);
         
         expect(::SetEnvironmentStringsW(&(envBlock.front())) != 0) << fatal;
 
-        vector<wchar_t> buffer;
+        std::vector<wchar_t> buffer;
         buffer.resize(36);
 
         DWORD result = ::GetEnvironmentVariableW(L"_TestEnvVariable2_", &buffer.front(), 36);
         expect(result != (DWORD)0) << fatal;
 
-        wstring testEnvValue2(&buffer.front());
+        std::wstring testEnvValue2(&buffer.front());
 
         expect(testEnvValue2 == L"_TestEnvValue2") << fatal;
     }
@@ -126,7 +126,7 @@ namespace Common
         auto lastRebootTime = Environment::GetLastRebootTime();
         expect(DateTime::Now() > lastRebootTime) << fatal;
 #if !defined(PLATFORM_UNIX)
-        wstring pathToOldFile;
+        std::wstring pathToOldFile;
         DateTime oldFileWriteTime;
         Environment::GetEnvironmentVariableW(L"SystemRoot", pathToOldFile);
         Path::CombineInPlace(pathToOldFile, L"System32\\rundll32.exe");
@@ -149,7 +149,7 @@ namespace Common
         "EnvironmentTestSuite/EnvironmentBlockRoundTrip"_test = []
         {
             EnvironmentMap source{{L"EMPTY", L""}, {L"KEY", L"a=b"}, {L"NAME", L"\u4e2d\U0001f680"}};
-            vector<wchar_t> block;
+            std::vector<wchar_t> block;
             Environment::ToEnvironmentBlock(source, block);
             EnvironmentMap result;
             Environment::FromEnvironmentBlock(block.data(), result);
@@ -161,14 +161,14 @@ namespace Common
         };
         "EnvironmentTestSuite/NativeExpansion"_test = []
         {
-            wstring key = L"OPENSF_TEST_EXPANSION";
-            wstring value = L"long value with spaces \u4e2d\U0001f680";
+            std::wstring key = L"OPENSF_TEST_EXPANSION";
+            std::wstring value = L"long value with spaces \u4e2d\U0001f680";
             expect(Environment::SetEnvironmentVariable(key, value)) << fatal;
-            wstring appended = L"prefix/";
+            std::wstring appended = L"prefix/";
             Environment::GetEnvironmentVariableW(key, appended, NOCLEAR());
             expect(appended == L"prefix/" + value);
             expect(Environment::GetEnvironmentVariable(key) == value);
-            wstring expanded = L"start/%OPENSF_TEST_EXPANSION%/end";
+            std::wstring expanded = L"start/%OPENSF_TEST_EXPANSION%/end";
             expect(Environment::Expand(expanded, expanded).IsSuccess()) << fatal;
             expect(expanded == L"start/" + value + L"/end");
             expect(Environment::SetEnvironmentVariable(key, L"")) << fatal;
@@ -182,7 +182,7 @@ namespace Common
             expect(Environment::Expand(L"a%OPENSF_TEST_EXPANSION%b") == L"a%OPENSF_TEST_EXPANSION%b");
             expect(EnvironmentVariable::AppendDirectoryToPathEnvVarValue(L"a", L"b") == L"a;b");
 #endif
-            expect(Environment::GetMachineName().find(L'\0') == wstring::npos);
+            expect(Environment::GetMachineName().find(L'\0') == std::wstring::npos);
         };
 #if !defined(PLATFORM_UNIX)
         "EnvironmentTestSuite/ToEnvironmentBlockTest"_test = [] { Cases().ToEnvironmentBlockTest(); };
@@ -195,10 +195,10 @@ namespace Common
             expect(Directory::Create2(folder).IsSuccess()) << fatal;
             struct RestoreSettings
             {
-                wstring const & folder;
-                wstring etc = *FabricConstants::FabricEtcConfigPath;
-                wstring registry = *FabricConstants::FabricRegistryKeyPath;
-                wstring variable = *FabricEnvironment::EnableCircularTraceSessionEnvironmentVariable;
+                std::wstring const & folder;
+                std::wstring etc = *FabricConstants::FabricEtcConfigPath;
+                std::wstring registry = *FabricConstants::FabricRegistryKeyPath;
+                std::wstring variable = *FabricEnvironment::EnableCircularTraceSessionEnvironmentVariable;
                 ~RestoreSettings()
                 {
                     FabricConstants::FabricEtcConfigPath->swap(etc);
@@ -218,7 +218,7 @@ namespace Common
             expect(key.SetValue(L"Count", UINT32_MAX)) << fatal;
             expect(key.GetValue(L"Count", count) && count == UINT32_MAX);
 
-            expect(key.SetValue(*FabricConstants::EnableCircularTraceSessionRegKeyName, wstring(L"0x10\n"))) << fatal;
+            expect(key.SetValue(*FabricConstants::EnableCircularTraceSessionRegKeyName, std::wstring(L"0x10\n"))) << fatal;
             bool enabled = false;
             expect(FabricEnvironment::GetEnableCircularTraceSession(enabled).IsSuccess() && enabled);
             expect(FabricEnvironment::SetEnableCircularTraceSession(false, nullptr).IsSuccess());

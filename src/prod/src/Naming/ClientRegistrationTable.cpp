@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Reliability;
@@ -30,19 +29,19 @@ ClientRegistration::ClientRegistration()
 { }
 
 ClientRegistration::ClientRegistration(
-    wstring const & traceId,
+    std::wstring const & traceId,
     EntreeServiceTransportSPtr const &transport, 
     ClientIdentityHeader const & clientIdentity,
-    wstring && clientId,
+    std::wstring && clientId,
     VersionRangeCollectionSPtr const & initialClientVersions,
     ServiceNotificationSender::TargetFaultHandler const & targetFaultHandler)
     : notificationSender_()
-    , clientId_(move(clientId))
+    , clientId_(std::move(clientId))
     , registrationId_(clientIdentity)
     , filtersById_()
     , isConnectionProcessingComplete_(false)
 {
-    notificationSender_ = make_shared<ServiceNotificationSender>(
+    notificationSender_ = std::make_shared<ServiceNotificationSender>(
         wformatString("[{0}+{1}]", traceId, registrationId_),
         transport,
         clientIdentity,
@@ -115,9 +114,9 @@ void ClientRegistration::CreateAndEnqueueNotification(
     notificationSender_->CreateAndEnqueueNotification(
         activityId,
         cacheGeneration,
-        move(cacheVersions),
-        move(matchedPartitions),
-        move(updateVersions));
+        std::move(cacheVersions),
+        std::move(matchedPartitions),
+        std::move(updateVersions));
 }
 
 void ClientRegistration::CreateAndEnqueueNotificationForClientSynchronization(
@@ -130,9 +129,9 @@ void ClientRegistration::CreateAndEnqueueNotificationForClientSynchronization(
     notificationSender_->CreateAndEnqueueNotificationForClientSynchronization(
         activityId,
         cacheGeneration,
-        move(cacheVersions),
-        move(matchedPartitions),
-        move(updateVersions));
+        std::move(cacheVersions),
+        std::move(matchedPartitions),
+        std::move(updateVersions));
 }
 
 bool ClientRegistration::IsConnectionProcessingComplete()
@@ -179,14 +178,14 @@ bool ClientRegistrationTable::TryAddOrGetExistingRegistration(
 
 ClientRegistrationSPtr ClientRegistrationTable::TryGetRegistration(
     ClientIdentityHeader const & clientIdentity, 
-    wstring const & clientId)
+    std::wstring const & clientId)
 {
     return this->TryGetRegistration(ClientRegistrationId(clientIdentity), clientId);
 }
 
 ClientRegistrationSPtr ClientRegistrationTable::TryGetRegistration(
     ClientRegistrationId const & clientIdentity,
-    wstring const & clientId)
+    std::wstring const & clientId)
 {
     auto it = registrations_.find(clientIdentity);
 
@@ -203,14 +202,14 @@ ClientRegistrationSPtr ClientRegistrationTable::TryGetRegistration(
 
 ClientRegistrationSPtr ClientRegistrationTable::TryRemoveRegistration(
     ClientIdentityHeader const & clientIdentity,
-    wstring const & clientId)
+    std::wstring const & clientId)
 {
     return this->TryRemoveRegistration(ClientRegistrationId(clientIdentity), clientId);
 }
 
 ClientRegistrationSPtr ClientRegistrationTable::TryRemoveRegistration(
     ClientRegistrationId const & clientIdentity,
-    wstring const & clientId)
+    std::wstring const & clientId)
 {
     auto it = registrations_.find(clientIdentity);
 

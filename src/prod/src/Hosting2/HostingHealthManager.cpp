@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/TimeSpan.h"
 #include "Common/AsyncOperation.h"
 #include "Common/ComponentRoot.h"
@@ -18,7 +17,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.hosting.proxies;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace ServiceModel;
@@ -53,7 +51,7 @@ public:
         healthClient_ = healthClient;
     }
 
-    Common::ErrorCode RegisterSource(wstring const & componentId)
+    Common::ErrorCode RegisterSource(std::wstring const & componentId)
     {
         ASSERT_IF(componentId.empty(), "ComponentId cannot be empty.");
         {
@@ -69,7 +67,7 @@ public:
                 "ComponentId:{0} is already registered",
                 componentId);
 
-            registeredComponents_.insert(make_pair(componentId, false));            
+            registeredComponents_.insert(std::make_pair(componentId, false));
         }
 
         WriteNoise(
@@ -81,7 +79,7 @@ public:
         return ErrorCodeValue::Success;
     }
 
-    void UnregisterSource(wstring const & componentId)
+    void UnregisterSource(std::wstring const & componentId)
     {
         ASSERT_IF(componentId.empty(), "ComponentId cannot be empty.");
 
@@ -129,9 +127,9 @@ public:
     }
 
     void ReportHealth(
-        wstring const & componentId,
+        std::wstring const & componentId,
         SystemHealthReportCode::Enum reportCode,
-        wstring const & healthDescription,
+        std::wstring const & healthDescription,
         FABRIC_SEQUENCE_NUMBER sequenceNumber)
     {
         ASSERT_IF(componentId.empty(), "ComponentId cannot be empty.");
@@ -159,9 +157,9 @@ public:
     }
 
     void ReportHealthWithTTL(
-        wstring const & componentId,
+        std::wstring const & componentId,
         SystemHealthReportCode::Enum reportCode,
-        wstring const & healthDescription,
+        std::wstring const & healthDescription,
         FABRIC_SEQUENCE_NUMBER sequenceNumber,
         Common::TimeSpan const timeToLive)
     {
@@ -195,7 +193,7 @@ protected:
 
     virtual Common::ErrorCode OnClose()
     {
-        map<wstring, bool> map;
+        std::map<std::wstring, bool> map;
         {
             AcquireWriteLock lock(this->lock_);
             map = registeredComponents_;
@@ -224,9 +222,9 @@ protected:
 
 private:
     void ReportHealthEvent(
-        wstring const & propertyName,
+        std::wstring const & propertyName,
         SystemHealthReportCode::Enum reportCode,
-        wstring const & healthDescription,
+        std::wstring const & healthDescription,
         FABRIC_SEQUENCE_NUMBER healthSequenceNumber,
         Common::TimeSpan const timeToLive)
     {
@@ -239,12 +237,12 @@ private:
 
         auto healthReport = HealthReport::CreateSystemHealthReport(
             reportCode,
-            move(entityInfo),
+            std::move(entityInfo),
             propertyName,
             healthDescription,
             healthSequenceNumber,
             timeToLive,
-            move(attributeList));
+            std::move(attributeList));
 
         WriteInfo(
             TraceType,
@@ -252,11 +250,11 @@ private:
             "Node ReportHealth: {0}",
             healthReport);
 
-        healthClient_->AddHealthReport(move(healthReport));
+        healthClient_->AddHealthReport(std::move(healthReport));
     }
 
     void DeleteHealthEvent(
-        wstring const & propertyName,
+        std::wstring const & propertyName,
         FABRIC_SEQUENCE_NUMBER healthSequenceNumber)
     {
         auto entityInfo = EntityHealthInformation::CreateNodeEntityHealthInformation(
@@ -268,7 +266,7 @@ private:
 
         auto healthReport = HealthReport::CreateSystemRemoveHealthReport(
             SystemHealthReportCode::Hosting_DeleteEvent,
-            move(entityInfo),
+            std::move(entityInfo),
             propertyName,
             healthSequenceNumber);
 
@@ -278,14 +276,14 @@ private:
             "Node DeleteEvent: {0}",
             healthReport);
 
-        healthClient_->AddHealthReport(move(healthReport));
+        healthClient_->AddHealthReport(std::move(healthReport));
     }
 
 private:
     HostingSubsystem & hosting_;
     HealthReportingComponentSPtr healthClient_;
 
-    map<wstring, bool> registeredComponents_;
+    std::map<std::wstring, bool> registeredComponents_;
     Common::RwLock lock_;
     bool isClosed_;
 };
@@ -318,7 +316,7 @@ public:
         healthClient_ = healthClient;
     }
 
-    Common::ErrorCode RegisterSource(TEntity const & entityId, wstring applicationName, wstring const & componentId)
+    Common::ErrorCode RegisterSource(TEntity const & entityId, std::wstring applicationName, std::wstring const & componentId)
     {
         ASSERT_IF(applicationName.empty(), "ApplicationName cannot be empty. EntityId: {0}", entityId);
         ASSERT_IF(componentId.empty(), "ComponentId cannot be empty. EntityId: {0}", entityId);
@@ -335,8 +333,8 @@ public:
             auto entityIter = entityMap_.find(entityId);
             if(entityIter == entityMap_.end())
             {
-                entity = make_shared<Entity>(entityId, applicationName);
-                entityMap_.insert(make_pair(entityId, entity));
+                entity = std::make_shared<Entity>(entityId, applicationName);
+                entityMap_.insert(std::make_pair(entityId, entity));
 
                 WriteInfo(        
                     TraceType,
@@ -355,7 +353,7 @@ public:
                 "ComponentId:{0} is already registered", 
                 componentId);                
 
-            entity->RegisteredComponents.insert(make_pair(componentId, false));
+            entity->RegisteredComponents.insert(std::make_pair(componentId, false));
 
             WriteNoise(        
                 TraceType,
@@ -368,7 +366,7 @@ public:
         return ErrorCodeValue::Success;
     }
 
-    void UnregisterSource(TEntity const & entityId, wstring const & componentId)
+    void UnregisterSource(TEntity const & entityId, std::wstring const & componentId)
     {
         ASSERT_IF(componentId.empty(), "ComponentId cannot be empty. EntityId: {0}", entityId);
 
@@ -461,9 +459,9 @@ public:
 
     void ReportHealth(
         TEntity const & entityId,
-        wstring const & componentId,
+        std::wstring const & componentId,
         SystemHealthReportCode::Enum reportCode,
-        wstring const & healthDescription,
+        std::wstring const & healthDescription,
         FABRIC_SEQUENCE_NUMBER sequenceNumber)
     {
         ASSERT_IF(componentId.empty(), "ComponentId cannot be empty. EntityId: {0}", entityId);
@@ -522,7 +520,7 @@ protected:
 
     virtual Common::ErrorCode OnClose()
     {
-        map<TEntity, EntitySPtr> map;
+        std::map<TEntity, EntitySPtr> map;
 
         {
             AcquireWriteLock lock(this->lock_);
@@ -551,23 +549,23 @@ protected:
 
     virtual void ReportHealthEvent(
         TEntity const & entity, 
-        wstring const & applicationName, 
+        std::wstring const & applicationName,
         std::int64_t const instanceId,
-        wstring const & propertyName,
+        std::wstring const & propertyName,
         SystemHealthReportCode::Enum reportCode,
-        wstring const & healthDescription,
+        std::wstring const & healthDescription,
         FABRIC_SEQUENCE_NUMBER healthSequenceNumber) = 0;
 
     virtual void DeleteHealthEvent(
         TEntity const & entity, 
-        wstring const & applicationName, 
+        std::wstring const & applicationName,
         std::int64_t const instanceId,
-        wstring const & propertyName,
+        std::wstring const & propertyName,
         FABRIC_SEQUENCE_NUMBER healthSequenceNumber) = 0;
 
     virtual void DeleteHealthEntity(
         TEntity const & entity, 
-        wstring const & applicationName, 
+        std::wstring const & applicationName,
         std::int64_t const instanceId,
         FABRIC_SEQUENCE_NUMBER healthSequenceNumber) = 0;                
 
@@ -577,10 +575,10 @@ protected:
 
 private:
     struct Entity;
-    typedef shared_ptr<Entity> EntitySPtr;    
+    typedef std::shared_ptr<Entity> EntitySPtr;
 
 private:    
-    map<TEntity, EntitySPtr> entityMap_;
+    std::map<TEntity, EntitySPtr> entityMap_;
     Common::RwLock lock_;
     bool isClosed_;
 };
@@ -591,7 +589,7 @@ struct HostingHealthManager::EntityManagerBase<TEntity>::Entity
     DENY_COPY(Entity)
 public:
 
-    Entity(TEntity const & entityId, wstring const & applicationName)
+    Entity(TEntity const & entityId, std::wstring const & applicationName)
         : EntityId(entityId),
         ApplicationName(applicationName),
         InstanceId(SequenceNumber::GetNext()),
@@ -622,9 +620,9 @@ public:
 
 public:
     TEntity const EntityId;
-    wstring const ApplicationName;
+    std::wstring const ApplicationName;
     std::int64_t const InstanceId;
-    map<wstring, bool> RegisteredComponents;
+    std::map<std::wstring, bool> RegisteredComponents;
     bool HasSentReport;
 };  
 
@@ -643,11 +641,11 @@ public:
 protected:
     virtual void ReportHealthEvent(
         ApplicationIdentifier const & applicationId, 
-        wstring const & applicationName, 
+        std::wstring const & applicationName,
         std::int64_t const instanceId,
-        wstring const & propertyName,
+        std::wstring const & propertyName,
         SystemHealthReportCode::Enum reportCode,
-        wstring const & healthDescription,
+        std::wstring const & healthDescription,
         FABRIC_SEQUENCE_NUMBER healthSequenceNumber)
     {     
         static_cast<void>(applicationId);
@@ -663,11 +661,11 @@ protected:
 
         auto healthReport = HealthReport::CreateSystemHealthReport(
             reportCode,
-            move(entityInfo),
+            std::move(entityInfo),
             propertyName,
             healthDescription,
             healthSequenceNumber,
-            move(attributeList));
+            std::move(attributeList));
 
         WriteInfo(
             TraceType,
@@ -675,15 +673,15 @@ protected:
             "Application ReportHealth: {0}",
             healthReport);
 
-        healthClient_->AddHealthReport(move(healthReport));
+        healthClient_->AddHealthReport(std::move(healthReport));
 
     }
 
     virtual void DeleteHealthEvent(
         ApplicationIdentifier const & applicationId,
-        wstring const & applicationName, 
+        std::wstring const & applicationName,
         std::int64_t const instanceId,
-        wstring const & propertyName,
+        std::wstring const & propertyName,
         FABRIC_SEQUENCE_NUMBER healthSequenceNumber)
     {
         static_cast<void>(applicationId);
@@ -696,7 +694,7 @@ protected:
         
         auto healthReport = HealthReport::CreateSystemRemoveHealthReport(
             SystemHealthReportCode::Hosting_DeleteEvent,
-            move(entityInfo),
+            std::move(entityInfo),
             propertyName,
             healthSequenceNumber);
 
@@ -706,12 +704,12 @@ protected:
             "Application DeleteEvent: {0}",
             healthReport);
 
-        healthClient_->AddHealthReport(move(healthReport));
+        healthClient_->AddHealthReport(std::move(healthReport));
     }
 
     virtual void DeleteHealthEntity(
         ApplicationIdentifier const & applicationId, 
-        wstring const & applicationName, 
+        std::wstring const & applicationName,
         std::int64_t const instanceId,
         FABRIC_SEQUENCE_NUMBER healthSequenceNumber)
     {        
@@ -725,7 +723,7 @@ protected:
 
         auto healthReport = HealthReport::CreateSystemDeleteEntityHealthReport(
             SystemHealthReportCode::Hosting_DeleteDeployedApplication,
-            move(entityInfo),
+            std::move(entityInfo),
             healthSequenceNumber);
 
         WriteInfo(
@@ -734,7 +732,7 @@ protected:
             "Application DeleteEntity: {0}",
             healthReport);
 
-        healthClient_->AddHealthReport(move(healthReport));
+        healthClient_->AddHealthReport(std::move(healthReport));
     }
 };
 
@@ -754,11 +752,11 @@ public:
 protected:
     virtual void ReportHealthEvent(
         ServicePackageInstanceIdentifier const & servicePackageInstanceId,
-        wstring const & applicationName, 
+        std::wstring const & applicationName,
         std::int64_t const instanceId,
-        wstring const & propertyName,
+        std::wstring const & propertyName,
         SystemHealthReportCode::Enum reportCode,
-        wstring const & healthDescription,
+        std::wstring const & healthDescription,
         FABRIC_SEQUENCE_NUMBER healthSequenceNumber)
     {     
         auto entityInfo = EntityHealthInformation::CreateDeployedServicePackageEntityHealthInformation(
@@ -775,11 +773,11 @@ protected:
 
         auto healthReport = HealthReport::CreateSystemHealthReport(
             reportCode,
-            move(entityInfo),
+            std::move(entityInfo),
             propertyName,
             healthDescription,
             healthSequenceNumber,
-            move(attributeList));
+            std::move(attributeList));
 
         WriteInfo(
             TraceType,
@@ -787,14 +785,14 @@ protected:
             "ServicePackage ReportHealth: {0}",
             healthReport);
 
-        healthClient_->AddHealthReport(move(healthReport));
+        healthClient_->AddHealthReport(std::move(healthReport));
     }
 
     virtual void DeleteHealthEvent(
         ServicePackageInstanceIdentifier const & servicePackageInstanceId,
-        wstring const & applicationName, 
+        std::wstring const & applicationName,
         std::int64_t const instanceId,
-        wstring const & propertyName,
+        std::wstring const & propertyName,
         FABRIC_SEQUENCE_NUMBER healthSequenceNumber)
     {
         auto entityInfo = EntityHealthInformation::CreateDeployedServicePackageEntityHealthInformation(
@@ -807,7 +805,7 @@ protected:
         
         auto healthReport = HealthReport::CreateSystemRemoveHealthReport(
             SystemHealthReportCode::Hosting_DeleteEvent,
-            move(entityInfo),
+            std::move(entityInfo),
             propertyName,
             healthSequenceNumber);
 
@@ -817,12 +815,12 @@ protected:
             "ServicePackage DeleteEvent: {0}",
             healthReport);
 
-        healthClient_->AddHealthReport(move(healthReport));
+        healthClient_->AddHealthReport(std::move(healthReport));
     }
 
     virtual void DeleteHealthEntity(
         ServicePackageInstanceIdentifier const & servicePackageInstanceId,
-        wstring const & applicationName, 
+        std::wstring const & applicationName,
         std::int64_t const instanceId,
         FABRIC_SEQUENCE_NUMBER healthSequenceNumber)
     {
@@ -835,7 +833,7 @@ protected:
             instanceId);
         auto healthReport = HealthReport::CreateSystemDeleteEntityHealthReport(
             SystemHealthReportCode::Hosting_DeleteDeployedServicePackage,
-            move(entityInfo),
+            std::move(entityInfo),
             healthSequenceNumber);
 
         WriteInfo(
@@ -844,7 +842,7 @@ protected:
             "ServicePackage DeleteEntity: {0}",
             healthReport);
 
-        healthClient_->AddHealthReport(move(healthReport));
+        healthClient_->AddHealthReport(std::move(healthReport));
     }
 };
 
@@ -856,9 +854,9 @@ HostingHealthManager::HostingHealthManager(
     servicePackageEntityManager_(),
     hosting_(hosting)
 {
-    nodeEntityManager_ = make_unique<NodeEntityManager>(root, hosting);
-    applicationEntityManager_ = make_unique<ApplicationEntityManager>(root, hosting);
-    servicePackageEntityManager_ = make_unique<ServicePackageInstanceEntityManager>(root, hosting);    
+    nodeEntityManager_ = std::make_unique<NodeEntityManager>(root, hosting);
+    applicationEntityManager_ = std::make_unique<ApplicationEntityManager>(root, hosting);
+    servicePackageEntityManager_ = std::make_unique<ServicePackageInstanceEntityManager>(root, hosting);
 }
 
 HostingHealthManager::~HostingHealthManager()
@@ -920,20 +918,20 @@ void HostingHealthManager::OnAbort()
 
 
 /* Methods for reporting health on Node*/
-ErrorCode HostingHealthManager::RegisterSource(wstring const & componentId)
+ErrorCode HostingHealthManager::RegisterSource(std::wstring const & componentId)
 {
     return nodeEntityManager_->RegisterSource(componentId);
 }
 
-void HostingHealthManager::UnregisterSource(wstring const & componentId)
+void HostingHealthManager::UnregisterSource(std::wstring const & componentId)
 {
     return nodeEntityManager_->UnregisterSource(componentId);
 }
 
 void HostingHealthManager::ReportHealth(
-    wstring const & componentId,
+    std::wstring const & componentId,
     SystemHealthReportCode::Enum reportCode,
-    wstring const & healthDescription,
+    std::wstring const & healthDescription,
     FABRIC_SEQUENCE_NUMBER sequenceNumber)
 {
     return nodeEntityManager_->ReportHealth(
@@ -944,9 +942,9 @@ void HostingHealthManager::ReportHealth(
 }
 
 void HostingHealthManager::ReportHealthWithTTL(
-    wstring const & componentId,
+    std::wstring const & componentId,
     SystemHealthReportCode::Enum reportCode,
-    wstring const & healthDescription,
+    std::wstring const & healthDescription,
     FABRIC_SEQUENCE_NUMBER sequenceNumber,
     Common::TimeSpan const timeToLive)
 {
@@ -959,21 +957,21 @@ void HostingHealthManager::ReportHealthWithTTL(
 }
 
 /* Methods for reporting health on Application*/
-ErrorCode HostingHealthManager::RegisterSource(ApplicationIdentifier const & applicationId, wstring applicationName, wstring const & componentId)
+ErrorCode HostingHealthManager::RegisterSource(ApplicationIdentifier const & applicationId, std::wstring applicationName, std::wstring const & componentId)
 {
     return applicationEntityManager_->RegisterSource(applicationId, applicationName, componentId);
 }
 
-void HostingHealthManager::UnregisterSource(ApplicationIdentifier const & applicationId, wstring const & componentId)
+void HostingHealthManager::UnregisterSource(ApplicationIdentifier const & applicationId, std::wstring const & componentId)
 {
     return applicationEntityManager_->UnregisterSource(applicationId, componentId);
 }
 
 void HostingHealthManager::ReportHealth(
     ApplicationIdentifier const & applicationId,
-    wstring const & componentId,
+    std::wstring const & componentId,
     SystemHealthReportCode::Enum reportCode,
-    wstring const & healthDescription,
+    std::wstring const & healthDescription,
     FABRIC_SEQUENCE_NUMBER sequenceNumber)
 {
     return applicationEntityManager_->ReportHealth(
@@ -985,21 +983,21 @@ void HostingHealthManager::ReportHealth(
 }
 
 /* Methods for reporting health on ServicePackage*/
-ErrorCode HostingHealthManager::RegisterSource(ServicePackageInstanceIdentifier const & servicePackageInstanceId, wstring applicationName, wstring const & componentId)
+ErrorCode HostingHealthManager::RegisterSource(ServicePackageInstanceIdentifier const & servicePackageInstanceId, std::wstring applicationName, std::wstring const & componentId)
 {
     return servicePackageEntityManager_->RegisterSource(servicePackageInstanceId, applicationName, componentId);
 }
 
-void HostingHealthManager::UnregisterSource(ServicePackageInstanceIdentifier const & servicePackageInstanceId, wstring const & componentId)
+void HostingHealthManager::UnregisterSource(ServicePackageInstanceIdentifier const & servicePackageInstanceId, std::wstring const & componentId)
 {
     return servicePackageEntityManager_->UnregisterSource(servicePackageInstanceId, componentId);
 }
 
 void HostingHealthManager::ReportHealth(
     ServicePackageInstanceIdentifier const & servicePackageInstanceId,
-    wstring const & componentId,
+    std::wstring const & componentId,
     SystemHealthReportCode::Enum reportCode,
-    wstring const & healthDescription,
+    std::wstring const & healthDescription,
     FABRIC_SEQUENCE_NUMBER sequenceNumber)
 {
     return servicePackageEntityManager_->ReportHealth(
@@ -1014,22 +1012,22 @@ void HostingHealthManager::ForwardHealthReportFromApplicationHostToHealthManager
     Transport::MessageUPtr && messagePtr,
     Transport::IpcReceiverContextUPtr && ipcTransportContext)
 {
-    Transport::MessageUPtr msgPtr = move(messagePtr);
+    Transport::MessageUPtr msgPtr = std::move(messagePtr);
 
     // Ensure HM header is set
     msgPtr->Headers.Replace(Transport::ActorHeader(Transport::Actor::HM));
 
-    MoveUPtr<Transport::IpcReceiverContext> contextMover(move(ipcTransportContext));
+    MoveUPtr<Transport::IpcReceiverContext> contextMover(std::move(ipcTransportContext));
 
     AsyncOperationSPtr sendToHealthManager =
         healthClient_->HealthReportingTransportObj.BeginReport(
-        move(msgPtr),
+        std::move(msgPtr),
         Client::ClientConfig::GetConfig().HealthOperationTimeout,
         [this, contextMover](AsyncOperationSPtr const & operation) mutable
     {
         Transport::IpcReceiverContextUPtr context = contextMover.TakeUPtr();
 
-        this->SendToHealthManagerCompletedCallback(operation, move(context));
+        this->SendToHealthManagerCompletedCallback(operation, std::move(context));
     },
         hosting_.Root.CreateAsyncOperationRoot());
 }
@@ -1044,6 +1042,6 @@ void HostingHealthManager::SendToHealthManagerCompletedCallback(AsyncOperationSP
     if (reply != nullptr)
     {
         // No error check needed as errors will be sent back to ApplicationHost as part of reply.
-        context->Reply(move(reply));
+        context->Reply(std::move(reply));
     }
 }

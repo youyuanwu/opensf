@@ -6,7 +6,6 @@
 import std;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -15,8 +14,8 @@ ApplicationTypeQueryContinuationToken::ApplicationTypeQueryContinuationToken()
 }
 
 ApplicationTypeQueryContinuationToken::ApplicationTypeQueryContinuationToken(
-    wstring const & applicationTypeName,
-    wstring const & applicationTypeVersion)
+    std::wstring const & applicationTypeName,
+    std::wstring const & applicationTypeVersion)
     : applicationTypeName_(applicationTypeName)
     , applicationTypeVersion_(applicationTypeVersion)
 {
@@ -34,8 +33,8 @@ bool ServiceModel::ApplicationTypeQueryContinuationToken::IsValid() const
 
 void ServiceModel::ApplicationTypeQueryContinuationToken::TakeContinuationTokenComponents(/* [out] */ std::wstring & typeName, /* [out] */ std::wstring & typeVersion)
 {
-    typeName = move(applicationTypeName_);
-    typeVersion = move(applicationTypeVersion_);
+    typeName = std::move(applicationTypeName_);
+    typeVersion = std::move(applicationTypeVersion_);
 }
 
 

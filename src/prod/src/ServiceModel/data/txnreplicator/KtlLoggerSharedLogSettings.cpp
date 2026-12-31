@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <memory>
 #include "Common/FormatHandler.h"
 #include "Common/Global.h"
 #include "Common/ScopedHeap.h"
@@ -20,13 +19,12 @@ import opensf.fabrictypes.internal;
 import opensf.servicemodel.configstores;
 import opensf.servicemodel.replication;
 
-using namespace std;
 using namespace Common;
 using namespace TxnReplicator;
 using namespace ServiceModel;
 
-GlobalWString const KtlLoggerSharedLogSettings::WindowsPathPrefix = make_global<wstring>(L"\\??\\");
-GlobalWString const KtlLoggerSharedLogSettings::MockSharedLogPathForContainers = make_global<wstring>(L"X:\\mock_container_shared_log_path");
+GlobalWString const KtlLoggerSharedLogSettings::WindowsPathPrefix = make_global<std::wstring>(L"\\??\\");
+GlobalWString const KtlLoggerSharedLogSettings::MockSharedLogPathForContainers = make_global<std::wstring>(L"X:\\mock_container_shared_log_path");
 StringLiteral const TraceSource("KtlLoggerSharedLogSettings");
 
 KtlLoggerSharedLogSettings::KtlLoggerSharedLogSettings()
@@ -55,7 +53,7 @@ ErrorCode KtlLoggerSharedLogSettings::FromPublicApi(
     /* [in] */ KTLLOGGER_SHARED_LOG_SETTINGS const & publicSettings,
     /* [out] */ KtlLoggerSharedLogSettingsUPtr & output)
 {
-    auto created = unique_ptr<KtlLoggerSharedLogSettings>(new KtlLoggerSharedLogSettings());
+    auto created = std::unique_ptr<KtlLoggerSharedLogSettings>(new KtlLoggerSharedLogSettings());
 
     TRY_PARSE_PUBLIC_STRING_OUT(publicSettings.ContainerPath, created->containerPath_, true) // AllowNull
     TRY_PARSE_PUBLIC_STRING_OUT(publicSettings.ContainerId, created->containerId_, true) // AllowNull
@@ -66,7 +64,7 @@ ErrorCode KtlLoggerSharedLogSettings::FromPublicApi(
     created->createFlags_ = publicSettings.CreateFlags;
     created->hashSharedLogIdFromPath_ = false; // for testing only
 
-    return MoveIfValid(move(created), output);
+    return MoveIfValid(std::move(created), output);
 }
 
 Common::SfResult KtlLoggerSharedLogSettings::FromConfig(
@@ -108,7 +106,7 @@ Common::SfResult KtlLoggerSharedLogSettings::FromConfig(
     if (hr == Common::HResultValues::Success)
     {
         ASSERT_IFNOT(settings, "SharedLog settings cannot be null if validation succeeded");
-        auto settingsSptr = shared_ptr<KtlLoggerSharedLogSettings>(new KtlLoggerSharedLogSettings(*settings));
+        auto settingsSptr = std::shared_ptr<KtlLoggerSharedLogSettings>(new KtlLoggerSharedLogSettings(*settings));
         auto isharedLogSettingsResult = RootedObjectPointer<Api::ISharedLogSettingsResult>(settingsSptr.get(), settingsSptr->CreateComponentRoot());
         auto comSharedLogSettingsResult = make_com<Api::ComSharedLogSettingsResult, IFabricSharedLogSettingsResult>(isharedLogSettingsResult);
         *sharedLogSettingsResult = comSharedLogSettingsResult.DetachNoRelease();
@@ -127,7 +125,7 @@ Common::ErrorCode KtlLoggerSharedLogSettings::ReadFromConfigurationPackage(
     ASSERT_IF(codePackageActivationContextCPtr.GetRawPointer() == nullptr, "activationContext is null");
     ASSERT_IF(configPackageCPtr.GetRawPointer() == nullptr, "configPackageCPtr is null");
 
-    auto created = unique_ptr<KtlLoggerSharedLogSettings>(new KtlLoggerSharedLogSettings());
+    auto created = std::unique_ptr<KtlLoggerSharedLogSettings>(new KtlLoggerSharedLogSettings());
     KtlLoggerSharedLogSettings::GetDefaultSettingsFromClusterConfig(*created);
     KtlLoggerSharedLogSettings temp;
 
@@ -213,7 +211,7 @@ Common::ErrorCode KtlLoggerSharedLogSettings::ReadFromConfigurationPackage(
     if (hasValue) {	created->maximumRecordSize_ = temp.maximumRecordSize_; }
 
     return MoveIfValid(
-        move(created),
+        std::move(created),
         output);
 }
 
@@ -234,7 +232,7 @@ ErrorCode KtlLoggerSharedLogSettings::FromConfig(
     /* [in] */ SLConfigBase const & configBase,
     /* [out] */ KtlLoggerSharedLogSettingsUPtr & result)
 {
-    result = unique_ptr<KtlLoggerSharedLogSettings>(new KtlLoggerSharedLogSettings());
+    result = std::unique_ptr<KtlLoggerSharedLogSettings>(new KtlLoggerSharedLogSettings());
 
     SLConfigValues configValues;
     configBase.GetTransactionalReplicatorSharedLogSettingsStructValues(configValues);
@@ -252,9 +250,9 @@ ErrorCode KtlLoggerSharedLogSettings::FromConfig(
 
 ErrorCode KtlLoggerSharedLogSettings::CreateForSystemService(
     /* [in] */ SLConfigBase const & configBase,
-    wstring const & workingDirectory,
-    wstring const & sharedLogDirectory,
-    wstring const & sharedLogFilename,
+    std::wstring const & workingDirectory,
+    std::wstring const & sharedLogDirectory,
+    std::wstring const & sharedLogFilename,
     Common::Guid const & logId,
     /* [out] */ KtlLoggerSharedLogSettingsUPtr & result)
 {
@@ -263,7 +261,7 @@ ErrorCode KtlLoggerSharedLogSettings::CreateForSystemService(
 
     if (result->ContainerPath.empty())
     {
-        wstring sharedLogPath;
+        std::wstring sharedLogPath;
         error = GetSharedLogFullPath(
             workingDirectory,
             sharedLogDirectory,
@@ -305,16 +303,16 @@ void KtlLoggerSharedLogSettings::GetDefaultSettingsFromClusterConfig(
 
 Api::ISharedLogSettingsResultPtr KtlLoggerSharedLogSettings::GetDefaultReliableServiceSettings()
 {
-    auto settings = shared_ptr<KtlLoggerSharedLogSettings>(new KtlLoggerSharedLogSettings());
+    auto settings = std::shared_ptr<KtlLoggerSharedLogSettings>(new KtlLoggerSharedLogSettings());
     KtlLoggerSharedLogSettings::GetDefaultSettingsFromClusterConfig(*settings);
 
     return RootedObjectPointer<Api::ISharedLogSettingsResult>(settings.get(), settings->CreateComponentRoot());
 }
 
 Api::ISharedLogSettingsResultPtr KtlLoggerSharedLogSettings::GetKeyValueStoreReplicaDefaultSettings(
-    wstring const & workingDirectory,
-    wstring const & sharedLogDirectory,
-    wstring const & sharedLogFilename,
+    std::wstring const & workingDirectory,
+    std::wstring const & sharedLogDirectory,
+    std::wstring const & sharedLogFilename,
     Guid const & sharedLogGuid)
 {
     //
@@ -322,7 +320,7 @@ Api::ISharedLogSettingsResultPtr KtlLoggerSharedLogSettings::GetKeyValueStoreRep
     //
     bool isSystemService = (sharedLogGuid != Guid::Empty());
 
-    wstring sharedLogPath;
+    std::wstring sharedLogPath;
     auto error = GetSharedLogFullPath(
         workingDirectory,
         sharedLogDirectory,
@@ -344,7 +342,7 @@ Api::ISharedLogSettingsResultPtr KtlLoggerSharedLogSettings::GetKeyValueStoreRep
         ASSERT_IFNOT(error.IsSuccess(), "GetSharedLogFullPath for KTL shared log settings failed: error={0}", error);
     }
 
-    auto settings = shared_ptr<KtlLoggerSharedLogSettings>(new KtlLoggerSharedLogSettings());
+    auto settings = std::shared_ptr<KtlLoggerSharedLogSettings>(new KtlLoggerSharedLogSettings());
 
     if (isSystemService)
     {
@@ -364,15 +362,15 @@ Api::ISharedLogSettingsResultPtr KtlLoggerSharedLogSettings::GetKeyValueStoreRep
 }
 
 ErrorCode KtlLoggerSharedLogSettings::GetSharedLogFullPath(
-    wstring const & workingDirectory,
-    wstring const & sharedLogDirectory,
-    wstring const & sharedLogFilename,
-    /* [out] */ wstring & sharedLogPath)
+    std::wstring const & workingDirectory,
+    std::wstring const & sharedLogDirectory,
+    std::wstring const & sharedLogFilename,
+    /* [out] */ std::wstring & sharedLogPath)
 {
 #if !defined(PLATFORM_UNIX)
         static_cast<void>(workingDirectory);
 
-        wstring fabricDataRoot;
+        std::wstring fabricDataRoot;
         auto error = FabricEnvironment::GetFabricDataRoot(fabricDataRoot);
         if (!error.IsSuccess()) { return error; }
 
@@ -423,7 +421,7 @@ std::wstring KtlLoggerSharedLogSettings::get_ContainerPath() const
     return containerPath_;
 }
 
-void KtlLoggerSharedLogSettings::set_ContainerPath(wstring const & value)
+void KtlLoggerSharedLogSettings::set_ContainerPath(std::wstring const & value)
 {
     containerPath_ = value;
 }
@@ -433,7 +431,7 @@ std::wstring KtlLoggerSharedLogSettings::get_ContainerId() const
     return containerId_;
 }
 
-void KtlLoggerSharedLogSettings::set_ContainerId(wstring const & value)
+void KtlLoggerSharedLogSettings::set_ContainerId(std::wstring const & value)
 {
     containerId_ = value;
 }
@@ -467,6 +465,6 @@ ErrorCode KtlLoggerSharedLogSettings::MoveIfValid(
     /* [in] */ KtlLoggerSharedLogSettingsUPtr && toBeValidated,
     /* [in] */ KtlLoggerSharedLogSettingsUPtr & output)
 {   
-    output = move(toBeValidated);
+    output = std::move(toBeValidated);
     return ErrorCode();
 }

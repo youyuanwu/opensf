@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;
@@ -26,17 +25,17 @@ void FederationWrapperStub::Reset()
 
 void FederationWrapperStub::SendToFM(MessageUPtr&& msg)
 {
-    fmMessages_.push_back(move(msg));
+    fmMessages_.push_back(std::move(msg));
 }
 
 void FederationWrapperStub::SendToFMM(MessageUPtr&& msg)
 {
-    fmmMessages_.push_back(move(msg));
+    fmmMessages_.push_back(std::move(msg));
 }
 
 void FederationWrapperStub::SendToNode(Transport::MessageUPtr && message, Federation::NodeInstance const & target)
 {
-    otherNodeMessages_[target.Id].push_back(move(message));
+    otherNodeMessages_[target.Id].push_back(std::move(message));
 }
 
 void FederationWrapperStub::VerifyNoMessagesSentToFMAndFMM()
@@ -60,11 +59,11 @@ void FederationWrapperStub::CompleteRequestReceiverContext(Federation::RequestRe
     if (validateRequestReplyContext_)
     {
         RequestReceiverContextState & obj = GetRequestReceiver(context);
-        obj.Complete(move(reply));
+        obj.Complete(std::move(reply));
     }
     else
     {
-        context.Reply(move(reply));
+        context.Reply(std::move(reply));
     }
 }
 
@@ -96,9 +95,9 @@ public:
 
 RequestReceiverContextUPtr FederationWrapperStub::CreateRequestReceiverContext(Transport::MessageId const & source, std::wstring const & tag)
 {
-    RequestReceiverContextUPtr rv = make_unique<DummyRequestReceiveContext>(source);
+    RequestReceiverContextUPtr rv = std::make_unique<DummyRequestReceiveContext>(source);
 
-    RequestReceiverContextStateSPtr metadata = make_shared<RequestReceiverContextState>(tag);
+    RequestReceiverContextStateSPtr metadata = std::make_shared<RequestReceiverContextState>(tag);
     requestReceiverContexts_[source] = metadata;
     return rv;
 }
@@ -141,7 +140,7 @@ RequestReceiverContextState & FederationWrapperStub::GetRequestReceiver(Federati
     return *it->second;
 }
 
-RequestReceiverContextState::RequestReceiverContextState(wstring const & tag)
+RequestReceiverContextState::RequestReceiverContextState(std::wstring const & tag)
 : state_(Created),
   tag_(tag)
 {
@@ -151,7 +150,7 @@ void RequestReceiverContextState::Complete(Transport::MessageUPtr && reply)
 {
     ASSERT_IF(state_ != RequestReceiverContextState::Created, "must be in created");
     state_ = Completed;
-    replyMessage_ = move(reply);
+    replyMessage_ = std::move(reply);
 }
 
 void RequestReceiverContextState::Reject(ErrorCode const & err)

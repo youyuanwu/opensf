@@ -11,7 +11,6 @@ import std;
 import opensf.common.tracing;
 import opensf.query.specifications;
 
-using namespace std;
 using namespace Query;
 using namespace Common;
 using namespace ServiceModel;
@@ -94,7 +93,7 @@ ParallelQuerySpecification::ParallelQuerySpecification(
 }
 
 QueryArgumentMap ParallelQuerySpecification::GetQueryArgumentMap(
-    size_t,
+    std::size_t,
     QueryArgumentMap const & baseArg)
 {
     return baseArg;

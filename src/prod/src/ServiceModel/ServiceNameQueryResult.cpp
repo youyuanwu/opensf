@@ -11,7 +11,6 @@ import opensf.common.formatting;
 import opensf.fabrictypes;
 import opensf.servicemodel.queryresults;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -47,7 +46,7 @@ void ServiceNameQueryResult::WriteTo(TextWriter& w, FormatOptions const &) const
     w.Write(ToString());
 }
 
-wstring ServiceNameQueryResult::ToString() const
+std::wstring ServiceNameQueryResult::ToString() const
 {
     return wformatString("ServiceName = '{0}'", serviceName_.ToString()); 
 }

@@ -12,7 +12,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Federation;
 using namespace LeaseWrapper;
 
@@ -52,7 +51,7 @@ void ArbitrationOperation::ArbitrationVote::WriteTo(TextWriter& w, FormatOptions
 
 ArbitrationOperation::ArbitrationOperation(
     SiteNodeSPtr const & siteNode,
-    vector<VoteProxySPtr> && votes,
+    std::vector<VoteProxySPtr> && votes,
     LeaseAgentInstance const & local,
     LeaseAgentInstance const & remote,
     TimeSpan remoteTTL,
@@ -83,9 +82,9 @@ ArbitrationOperation::ArbitrationOperation(
         completed_(false),
         isLocalPreferred_(IsLocalPreferred(local_, remote_))
 {
-    for (size_t i = 0; i < votes.size(); i++)
+    for (std::size_t i = 0; i < votes.size(); i++)
     {
-        votes_.push_back(make_unique<ArbitrationVote>(move(votes[i])));
+        votes_.push_back(std::make_unique<ArbitrationVote>(std::move(votes[i])));
     }
 }
 
@@ -349,7 +348,7 @@ void ArbitrationOperation::ProcessDelayedReply(
     RunStateMachine(thisSPtr);
 }
 
-void ArbitrationOperation::RunStateMachine(shared_ptr<ArbitrationOperation> const & thisSPtr)
+void ArbitrationOperation::RunStateMachine(std::shared_ptr<ArbitrationOperation> const & thisSPtr)
 {
     bool partialCompleted = partialCompleted_;
     bool completed = completed_;
@@ -466,7 +465,7 @@ void ArbitrationOperation::CheckState()
             }
             else
             {
-                StopwatchTime checkRevertTime = max(startTime_ + FederationConfig::GetConfig().LeaseSuspendTimeout, lastResponseTime_ + TimeSpan::FromSeconds(1));
+                StopwatchTime checkRevertTime = std::max(startTime_ + FederationConfig::GetConfig().LeaseSuspendTimeout, lastResponseTime_ + TimeSpan::FromSeconds(1));
                 if (Stopwatch::Now() > checkRevertTime)
                 {
                     revertType_ = ArbitrationType::RevertToReject;
@@ -548,7 +547,7 @@ void ArbitrationOperation::CheckState()
         }
     }
 
-    string desc;
+    std::string desc;
     StringWriterA w(desc);
     if (revertType_ != type_)
     {
@@ -574,7 +573,7 @@ void ArbitrationOperation::CheckState()
         *this, grant, reject, neutral, delay, desc);
 }
 
-void ArbitrationOperation::GenerationActions(shared_ptr<ArbitrationOperation> const & thisSPtr, bool partialCompleted, bool completed)
+void ArbitrationOperation::GenerationActions(std::shared_ptr<ArbitrationOperation> const & thisSPtr, bool partialCompleted, bool completed)
 {
     FederationConfig const & config = FederationConfig::GetConfig();
 
@@ -595,7 +594,7 @@ void ArbitrationOperation::GenerationActions(shared_ptr<ArbitrationOperation> co
         }
     }
 
-    StopwatchTime nextCheck = min(expireTime_, checkRevertTime_);
+    StopwatchTime nextCheck = std::min(expireTime_, checkRevertTime_);
     StopwatchTime now = Stopwatch::Now();
 
     for (ArbitrationVoteUPtr const & vote : votes_)
@@ -635,7 +634,7 @@ void ArbitrationOperation::GenerationActions(shared_ptr<ArbitrationOperation> co
 
 TimeSpan ArbitrationOperation::GetRemoteTTL() const
 {
-    vector<StopwatchTime> values;
+    std::vector<StopwatchTime> values;
     for (ArbitrationVoteUPtr const & vote : votes_)
     {
         if (vote->HasResult() && vote->result_.SubjectTTL != TimeSpan::MaxValue)
@@ -644,11 +643,11 @@ TimeSpan ArbitrationOperation::GetRemoteTTL() const
         }
     }
 
-    size_t quorumCount = votes_.size() / 2 + 1;
+    std::size_t quorumCount = votes_.size() / 2 + 1;
     ASSERT_IF(values.size() < quorumCount, "Not enough grants");
-    sort(values.begin(), values.end());
+    std::sort(values.begin(), values.end());
 
-    return max(values[quorumCount - 1] - Stopwatch::Now(), TimeSpan::Zero);
+    return std::max(values[quorumCount - 1] - Stopwatch::Now(), TimeSpan::Zero);
 }
 
 bool ArbitrationOperation::CheckDueTime(StopwatchTime dueTime, StopwatchTime now, StopwatchTime & nextCheck)
@@ -666,7 +665,7 @@ bool ArbitrationOperation::CheckDueTime(StopwatchTime dueTime, StopwatchTime now
     return false;
 }
 
-void ArbitrationOperation::ReportResult(shared_ptr<ArbitrationOperation> const & thisSPtr, bool isDelayed)
+void ArbitrationOperation::ReportResult(std::shared_ptr<ArbitrationOperation> const & thisSPtr, bool isDelayed)
 {
     WriteInfo("Result", siteNode_->IdString,
         "{0} result {1}/{2}{3}",
@@ -678,7 +677,7 @@ void ArbitrationOperation::ReportResult(shared_ptr<ArbitrationOperation> const &
     }
     else if (type_ == ArbitrationType::Query)
     {
-        vector<StopwatchTime> values;
+        std::vector<StopwatchTime> values;
         for (ArbitrationVoteUPtr const & vote : votes_)
         {
             if (vote->HasResult())
@@ -688,10 +687,10 @@ void ArbitrationOperation::ReportResult(shared_ptr<ArbitrationOperation> const &
         }
 
         StopwatchTime result;
-        size_t quorumCount = votes_.size() / 2 + 1;
+        std::size_t quorumCount = votes_.size() / 2 + 1;
         if (values.size() >= quorumCount)
         {
-            sort(values.begin(), values.end());
+            std::sort(values.begin(), values.end());
             result = values[quorumCount - 1];
         }
         else

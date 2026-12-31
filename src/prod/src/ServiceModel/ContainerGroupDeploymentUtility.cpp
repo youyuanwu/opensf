@@ -6,26 +6,25 @@ import std;
 import opensf.common.formatting;
 import opensf.servicemodel.upgrades;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
-NamingUri ContainerGroupDeploymentUtility::GetApplicationName(wstring const &deploymentName)
+NamingUri ContainerGroupDeploymentUtility::GetApplicationName(std::wstring const &deploymentName)
 {
     return NamingUri(deploymentName);
 }
 
-NamingUri ContainerGroupDeploymentUtility::GetServiceName(wstring const &deploymentName, wstring const &instanceName)
+NamingUri ContainerGroupDeploymentUtility::GetServiceName(std::wstring const &deploymentName, std::wstring const &instanceName)
 {
     return NamingUri(wformatString("{0}{1}{2}", deploymentName, NamingUri::SegmentDelimiter, instanceName));
 }
 
-wstring ContainerGroupDeploymentUtility::GetServiceManifestName(wstring const &deploymentName)
+std::wstring ContainerGroupDeploymentUtility::GetServiceManifestName(std::wstring const &deploymentName)
 {
     return wformatString("{0}Pkg", deploymentName);
 }
 
-wstring ContainerGroupDeploymentUtility::GetCodePackageName(wstring const &containerName)
+std::wstring ContainerGroupDeploymentUtility::GetCodePackageName(std::wstring const &containerName)
 {
     return wformatString("{0}Pkg", containerName);
 }

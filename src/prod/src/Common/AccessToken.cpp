@@ -6,9 +6,6 @@
 #include "Common/AccessToken.h"
 #include <cstdint>
 #include "Common/NtStatusInterop.h"
-#include <charconv>
-#include <memory>
-#include <string_view>
 #include <fcntl.h>
 #include <stddef.h>
 #include <sys/types.h>
@@ -21,7 +18,8 @@
 #include "Common/StringLiteral.h"
 #include "Common/Utility.h"
 
-using namespace std;
+import std;
+
 using namespace Common;
 
 StringLiteral TraceType_AccessToken = "AccessToken";
@@ -32,7 +30,7 @@ AccessToken::~AccessToken() {}
 
 ErrorCode AccessToken::Impersonate(/* [out] */ ImpersonationContextUPtr & impersonationContext)
 {
-    impersonationContext = make_unique<ImpersonationContext>(nullptr);
+    impersonationContext = std::make_unique<ImpersonationContext>(nullptr);
     return ErrorCode::Success();
 }
 
@@ -49,7 +47,7 @@ ErrorCode AccessToken::GetUserSid(/* [out] */ SidSPtr & sid)
 
 ErrorCode AccessToken::DuplicateToken(Win32ULong desiredAccess, /* [out] */ AccessTokenSPtr & accessToken)
 {
-    accessToken = make_shared<AccessToken>();
+    accessToken = std::make_shared<AccessToken>();
     accessToken->uid_ = this->uid_;
     return ErrorCode::Success();
 }
@@ -60,30 +58,30 @@ ErrorCode AccessToken::CreateProcessToken(NativeHandle processHandle, Win32ULong
     auto processId = reinterpret_cast<std::uintptr_t>(processHandle);
 
     char buf[4096];
-    string_view status;
-    auto path = "/proc/" + to_string(processId) + "/status";
+    std::string_view status;
+    auto path = "/proc/" + std::to_string(processId) + "/status";
     int fd = open(path.c_str(), O_RDONLY | O_NOATIME);
     if (fd >= 0)
     {
         auto length = read(fd, buf, sizeof(buf));
         close(fd);
-        if (length > 0) status = string_view(buf, static_cast<size_t>(length));
+        if (length > 0) status = std::string_view(buf, static_cast<std::size_t>(length));
     }
 
     // The first of the four UIDs is the real user ID.
-    constexpr string_view tag = "\nUid:";
+    constexpr std::string_view tag = "\nUid:";
     auto pos = status.find(tag);
-    if (pos != string_view::npos)
+    if (pos != std::string_view::npos)
     {
         auto first = status.find_first_not_of(" \t", pos + tag.size());
-        if (first == string_view::npos ||
-            from_chars(buf + first, buf + status.size(), uid).ec != errc{})
+        if (first == std::string_view::npos ||
+            std::from_chars(buf + first, buf + status.size(), uid).ec != std::errc{})
         {
             return ErrorCodeValue::InvalidArgument;
         }
     }
 
-    accessToken = make_shared<AccessToken>();
+    accessToken = std::make_shared<AccessToken>();
     accessToken->uid_ = uid;
     return ErrorCode::Success();
 }
@@ -92,11 +90,11 @@ ErrorCode AccessToken::CreateRestrictedToken(SidPointer sidToDeny, /* [out] */ A
 {
     (void)sidToDeny;
 
-    restrictedToken = make_shared<AccessToken>();
+    restrictedToken = std::make_shared<AccessToken>();
     return ErrorCode::Success();
 }
 
-ErrorCode AccessToken::CreateServiceAccountToken(wstring const & serviceAccountName, wstring const & domain, wstring const & password, bool loadProfile, SidPointer const & sid, /* [out] */ AccessTokenSPtr & accessToken)
+ErrorCode AccessToken::CreateServiceAccountToken(std::wstring const & serviceAccountName, std::wstring const & domain, std::wstring const & password, bool loadProfile, SidPointer const & sid, /* [out] */ AccessTokenSPtr & accessToken)
 {
     (void)serviceAccountName;
     (void)domain;
@@ -104,13 +102,13 @@ ErrorCode AccessToken::CreateServiceAccountToken(wstring const & serviceAccountN
     (void)loadProfile;
     (void)sid;
 
-    accessToken = make_shared<AccessToken>();
+    accessToken = std::make_shared<AccessToken>();
     return ErrorCode::Success();
 }
 
 ErrorCode AccessToken::CreateDomainUserToken(
-    wstring const & userName,
-    wstring const & domain,
+    std::wstring const & userName,
+    std::wstring const & domain,
     SecureString const & password,
     bool,
     bool loadProfile,
@@ -122,16 +120,16 @@ ErrorCode AccessToken::CreateDomainUserToken(
 }
 
 ErrorCode AccessToken::CreateUserToken(
-    wstring const & accountName,
-    wstring const & domain,
-    wstring const & password,
+    std::wstring const & accountName,
+    std::wstring const & domain,
+    std::wstring const & password,
     Win32ULong logonType,
     Win32ULong logonProvider,
     bool loadProfile,
     SidPointer const & sid,
     /* [out] */ AccessTokenSPtr & accessToken)
 {
-    accessToken = make_shared<AccessToken>();
+    accessToken = std::make_shared<AccessToken>();
     accessToken->accountName_ = accountName;
     accessToken->password_ = password;
     return ErrorCode(ErrorCodeValue::Success);
@@ -149,7 +147,7 @@ class AccessToken::TokenDacl : public Dacl
 public:
     TokenDacl(ByteBuffer && buffer)
         : Dacl(GetPACL(buffer)),
-        buffer_(move(buffer))
+        buffer_(std::move(buffer))
     {
     }
 
@@ -160,7 +158,7 @@ public:
 public:
     static ErrorCode CreateSPtr(ByteBuffer && buffer, __out DaclSPtr & dacl)
     {
-        dacl = make_shared<TokenDacl>(move(buffer));
+        dacl = std::make_shared<TokenDacl>(std::move(buffer));
         return ErrorCode(ErrorCodeValue::Success);
     }
 
@@ -188,9 +186,9 @@ class AccessToken::TokenSecurityDescriptor : public SecurityDescriptor
     DENY_COPY(TokenSecurityDescriptor)
 
 public:
-    explicit TokenSecurityDescriptor(unique_ptr<SECURITY_DESCRIPTOR> && descriptor, DaclSPtr const & dacl)
+    explicit TokenSecurityDescriptor(std::unique_ptr<SECURITY_DESCRIPTOR> && descriptor, DaclSPtr const & dacl)
         : SecurityDescriptor(descriptor.get()),
-        descriptor_(move(descriptor)),
+        descriptor_(std::move(descriptor)),
         dacl_(dacl)
     {
         ASSERT_IF(dacl.get() == nullptr, "Specified Dacl must be valid.");
@@ -221,12 +219,12 @@ public:
                 "SetSecurityDescriptorDacl");
         }
 
-        sd = make_shared<TokenSecurityDescriptor>(move(descriptor), dacl);
+        sd = std::make_shared<TokenSecurityDescriptor>(std::move(descriptor), dacl);
         return ErrorCode(ErrorCodeValue::Success);
     }
 
 private:
-    unique_ptr<SECURITY_DESCRIPTOR> descriptor_;
+    std::unique_ptr<SECURITY_DESCRIPTOR> descriptor_;
     DaclSPtr const dacl_;
 };
 
@@ -241,12 +239,12 @@ AccessToken::AccessToken(TokenHandleSPtr const & tokenHandle, ProfileHandleSPtr 
 }
 
 AccessToken::AccessToken(TokenHandleSPtr && tokenHandle)
-    : tokenHandle_(move(tokenHandle)), profileHandle_()
+    : tokenHandle_(std::move(tokenHandle)), profileHandle_()
 {
 }
 
 AccessToken::AccessToken(TokenHandleSPtr && tokenHandle, ProfileHandleSPtr && profileHandle)
-    : tokenHandle_(move(tokenHandle)), profileHandle_(move(profileHandle))
+    : tokenHandle_(std::move(tokenHandle)), profileHandle_(std::move(profileHandle))
 {
 }
 
@@ -271,15 +269,15 @@ ErrorCode AccessToken::CreateProcessToken(HANDLE processHandle, DWORD desiredAcc
     }
 
     auto tokenHandle = TokenHandle::CreateSPtr(token);
-    accessToken = make_shared<AccessToken>(move(tokenHandle));
+    accessToken = std::make_shared<AccessToken>(std::move(tokenHandle));
 
     return ErrorCode(ErrorCodeValue::Success);
 }
 
 ErrorCode AccessToken::GetUserTokenAndProfileHandle(
-    wstring const & accountName,
-    wstring const & domain,
-    wstring const & password,
+    std::wstring const & accountName,
+    std::wstring const & domain,
+    std::wstring const & password,
     DWORD logonType,
     DWORD logonProvider,
     bool loadProfile,
@@ -345,9 +343,9 @@ ErrorCode AccessToken::GetUserTokenAndProfileHandle(
 }
 
 ErrorCode AccessToken::CreateUserToken(
-    wstring const & accountName,
-    wstring const & domain,
-    wstring const & password,
+    std::wstring const & accountName,
+    std::wstring const & domain,
+    std::wstring const & password,
     DWORD logonType,
     DWORD logonProvider,
     bool loadProfile,
@@ -372,15 +370,15 @@ ErrorCode AccessToken::CreateUserToken(
         return error;
     }
 
-    accessToken = make_shared<AccessToken>(move(tokenHandle), move(profileHandle));
+    accessToken = std::make_shared<AccessToken>(std::move(tokenHandle), std::move(profileHandle));
 
     return ErrorCode(ErrorCodeValue::Success);
 }
 
 ErrorCode AccessToken::CreateUserToken(
-    wstring const & accountName,
-    wstring const & domain,
-    wstring const & password,
+    std::wstring const & accountName,
+    std::wstring const & domain,
+    std::wstring const & password,
     DWORD logonType,
     DWORD logonProvider,
     bool loadProfile,
@@ -404,15 +402,15 @@ ErrorCode AccessToken::CreateUserToken(
         return error;
     }
 
-    accessToken = make_unique<AccessToken>(move(tokenHandle), move(profileHandle));
+    accessToken = std::make_unique<AccessToken>(std::move(tokenHandle), std::move(profileHandle));
 
     return ErrorCode(ErrorCodeValue::Success);
 }
 
 ErrorCode AccessToken::CreateUserTokenWithSid(
-    wstring const & accountName,
-    wstring const & domain,
-    wstring const & password,
+    std::wstring const & accountName,
+    std::wstring const & domain,
+    std::wstring const & password,
     DWORD logonType,
     DWORD logonProvider,
     PSID const & sidToAdd,
@@ -559,8 +557,8 @@ ErrorCode AccessToken::FreeSidAndReturnError(
 }
 
 ErrorCode AccessToken::CreateDomainUserToken(
-    wstring const & userName,
-    wstring const & domain,
+    std::wstring const & userName,
+    std::wstring const & domain,
     SecureString const & password,
     bool interactiveLogon,
     bool loadProfile,
@@ -571,7 +569,7 @@ ErrorCode AccessToken::CreateDomainUserToken(
     return AccessToken::CreateUserToken(userName, domain, password.GetPlaintext(), logonType, LOGON32_PROVIDER_DEFAULT, loadProfile, sid, accessToken);
 }
 
-ErrorCode AccessToken::CreateServiceAccountToken(wstring const & serviceAccountName, wstring const & domain, wstring const & password, bool loadProfile, PSID const & sid, __out AccessTokenSPtr & accessToken)
+ErrorCode AccessToken::CreateServiceAccountToken(std::wstring const & serviceAccountName, std::wstring const & domain, std::wstring const & password, bool loadProfile, PSID const & sid, __out AccessTokenSPtr & accessToken)
 {
     TokenHandleSPtr tokenHandle = nullptr;
     ProfileHandleSPtr profileHandle = nullptr;
@@ -634,7 +632,7 @@ ErrorCode AccessToken::CreateServiceAccountToken(wstring const & serviceAccountN
             serviceAccountName);
     }
 
-    accessToken = make_unique<AccessToken>(move(tokenHandle), move(profileHandle));
+    accessToken = std::make_unique<AccessToken>(std::move(tokenHandle), std::move(profileHandle));
     return ErrorCode(ErrorCodeValue::Success);
 }
 
@@ -651,11 +649,11 @@ ErrorCode AccessToken::DuplicateToken(DWORD desiredAccess, __out AccessTokenSPtr
         return ErrorCode::FromWin32Error();
     }
     TokenHandleSPtr tokenHandle = TokenHandle::CreateSPtr(token);
-    accessToken = make_shared<AccessToken>(move(tokenHandle));
+    accessToken = std::make_shared<AccessToken>(std::move(tokenHandle));
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode AccessToken::IsAllowedPrivilege(__in wstring const & privilege, __out bool & isAllowed)
+ErrorCode AccessToken::IsAllowedPrivilege(__in std::wstring const & privilege, __out bool & isAllowed)
 {
     LUID luid = { 0 };
     if (!::LookupPrivilegeValue(NULL, &privilege[0], &luid))
@@ -687,7 +685,7 @@ ErrorCode AccessToken::IsAllowedPrivilege(__in wstring const & privilege, __out 
     return ErrorCode(ErrorCode(ErrorCodeValue::Success));
 }
 
-ErrorCode AccessToken::EnablePrivilege(__in wstring const & privilege)
+ErrorCode AccessToken::EnablePrivilege(__in std::wstring const & privilege)
 {
     if (privilege.empty())
     {
@@ -731,7 +729,7 @@ ErrorCode AccessToken::EnablePrivilege(__in wstring const & privilege)
 ErrorCode AccessToken::CreateRestrictedToken(__out AccessTokenSPtr & restrictedToken)
 {
     ByteBufferUPtr originalTokenGroupsBuffer;
-    vector<SID_AND_ATTRIBUTES> groupsToDelete;
+    std::vector<SID_AND_ATTRIBUTES> groupsToDelete;
     auto error = this->GetRestrictedGroups(originalTokenGroupsBuffer, groupsToDelete);
     if (!error.IsSuccess()) { return error; }
 
@@ -755,7 +753,7 @@ ErrorCode AccessToken::CreateRestrictedToken(__out AccessTokenSPtr & restrictedT
     }
 
     auto restricatedTokenHandle = TokenHandle::CreateSPtr(tHandle);
-    restrictedToken = make_shared<AccessToken>(move(restricatedTokenHandle));
+    restrictedToken = std::make_shared<AccessToken>(std::move(restricatedTokenHandle));
 
     // Now get the default DACL, add usersid and logon sid to DACL and apply updated DACL
     DaclSPtr defaultDacl;
@@ -770,7 +768,7 @@ ErrorCode AccessToken::CreateRestrictedToken(__out AccessTokenSPtr & restrictedT
     error = this->GetSid(TokenUser, userSid);
     if (!error.IsSuccess()) { return error; }
 
-    vector<Dacl::ACEInfo> additionalACEs;
+    std::vector<Dacl::ACEInfo> additionalACEs;
 
     additionalACEs.push_back(Dacl::ACEInfo(ACCESS_ALLOWED_ACE_TYPE, 0, GENERIC_ALL, logonSid->PSid));
     additionalACEs.push_back(Dacl::ACEInfo(ACCESS_ALLOWED_ACE_TYPE, 0, GENERIC_ALL, userSid->PSid));
@@ -819,7 +817,7 @@ ErrorCode AccessToken::CreateRestrictedToken(PSID sidToDeny, __out AccessTokenSP
         return ErrorCode::FromWin32Error();
     }
     auto restrictedTokenHandle = TokenHandle::CreateSPtr(token);
-    restrictedToken = make_shared<AccessToken>(move(restrictedTokenHandle));
+    restrictedToken = std::make_shared<AccessToken>(std::move(restrictedTokenHandle));
     return ErrorCode(ErrorCodeValue::Success);
 }
 
@@ -920,7 +918,7 @@ ErrorCode AccessToken::GetLogonSid(__out SidSPtr & sid)
     }
 }
 
-ErrorCode AccessToken::GetRestrictedGroups(__out ByteBufferUPtr & tokenGroupsBuffer, __out vector<SID_AND_ATTRIBUTES> & groupsToDelete)
+ErrorCode AccessToken::GetRestrictedGroups(__out ByteBufferUPtr & tokenGroupsBuffer, __out std::vector<SID_AND_ATTRIBUTES> & groupsToDelete)
 {
     DWORD length;
     ::GetTokenInformation(TokenHandle->Value, ::TokenGroups, NULL, 0, &length);
@@ -934,7 +932,7 @@ ErrorCode AccessToken::GetRestrictedGroups(__out ByteBufferUPtr & tokenGroupsBuf
             "GetRestrictedGroups:GetTokenInformation-Size");
     }
 
-    ByteBufferUPtr buffer = make_unique<ByteBuffer>();
+    ByteBufferUPtr buffer = std::make_unique<ByteBuffer>();
     buffer->resize(length);
     PBYTE tokenInformationBuffer = (*buffer).data();
     if (!::GetTokenInformation(TokenHandle->Value, ::TokenGroups, tokenInformationBuffer, length, &length))
@@ -1021,7 +1019,7 @@ ErrorCode AccessToken::GetRestrictedGroups(__out ByteBufferUPtr & tokenGroupsBuf
         }
     }
 
-    tokenGroupsBuffer = move(buffer);
+    tokenGroupsBuffer = std::move(buffer);
     return ErrorCode(ErrorCodeValue::Success);
 }
 
@@ -1050,7 +1048,7 @@ ErrorCode AccessToken::GetDefaultDacl(__out DaclSPtr & defaultDacl)
             "GetDefaultDacl:GetTokenInformation");
     }
 
-    return TokenDacl::CreateSPtr(move(buffer), defaultDacl);
+    return TokenDacl::CreateSPtr(std::move(buffer), defaultDacl);
 }
 
 ErrorCode AccessToken::SetDefaultDacl(__in DaclSPtr const & dacl)
@@ -1083,7 +1081,7 @@ ErrorCode AccessToken::CreateSecurityDescriptor(DWORD access, __out SecurityDesc
 
     //TODO: what is the purpose of these?
     // get admin Sid for admin ACE
-    vector<DWORD> subauthorities;
+    std::vector<DWORD> subauthorities;
     subauthorities.push_back(SECURITY_BUILTIN_DOMAIN_RID);
     subauthorities.push_back(DOMAIN_ALIAS_RID_ADMINS);
     SID_IDENTIFIER_AUTHORITY ntauthority = SECURITY_NT_AUTHORITY;
@@ -1099,7 +1097,7 @@ ErrorCode AccessToken::CreateSecurityDescriptor(DWORD access, __out SecurityDesc
     error = BufferedSid::CreateSPtr(creatorAuthority, subauthorities, creatorSid);
     if (!error.IsSuccess()) { return error; }
 
-    vector<Dacl::ACEInfo> aceEntries;
+    std::vector<Dacl::ACEInfo> aceEntries;
     aceEntries.push_back(Dacl::ACEInfo(ACCESS_ALLOWED_ACE_TYPE, 0, GENERIC_ALL, adminSid->PSid));
     aceEntries.push_back(Dacl::ACEInfo(ACCESS_ALLOWED_ACE_TYPE, 0, GENERIC_ALL, creatorSid->PSid));
     aceEntries.push_back(Dacl::ACEInfo(ACCESS_ALLOWED_ACE_TYPE, 0, access, userSid->PSid));
@@ -1114,7 +1112,7 @@ ErrorCode AccessToken::CreateSecurityDescriptor(DWORD access, __out SecurityDesc
     return TokenSecurityDescriptor::CreateSPtr(dacl, sd);
 }
 
-ErrorCode AccessToken::UpdateCachedCredentials(wstring const & username, wstring const & domain, wstring const & password)
+ErrorCode AccessToken::UpdateCachedCredentials(std::wstring const & username, std::wstring const & domain, std::wstring const & password)
 {
     ErrorCode error(ErrorCodeValue::Success);
 
@@ -1123,14 +1121,14 @@ ErrorCode AccessToken::UpdateCachedCredentials(wstring const & username, wstring
 
     DWORD cbResponse = sizeof(*pResponse);
 
-    size_t cbLogonInfo;
-    size_t usernameLen = username.size();
-    size_t domainLen = domain.size();
-    size_t passwordLen = password.size();
+    std::size_t cbLogonInfo;
+    std::size_t usernameLen = username.size();
+    std::size_t domainLen = domain.size();
+    std::size_t passwordLen = password.size();
 
-    size_t usernameBufSize = (usernameLen + 1) * sizeof(WCHAR);
-    size_t domainBufSize = (domainLen + 1) * sizeof(WCHAR);
-    size_t passwordBufSize = (passwordLen + 1) * sizeof(WCHAR);
+    std::size_t usernameBufSize = (usernameLen + 1) * sizeof(WCHAR);
+    std::size_t domainBufSize = (domainLen + 1) * sizeof(WCHAR);
+    std::size_t passwordBufSize = (passwordLen + 1) * sizeof(WCHAR);
 
 
     cbLogonInfo = sizeof(MSV1_0_CHANGEPASSWORD_REQUEST);
@@ -1184,7 +1182,7 @@ ErrorCode AccessToken::UpdateCachedCredentials(wstring const & username, wstring
     pLogonInfo->OldPassword.Buffer = NULL;
 
     STRING logonName;
-    string appName = "WinFabric"; //Logon application name, just used for auditing purposes.   
+    std::string appName = "WinFabric"; //Logon application name, just used for auditing purposes.
     LSA_OPERATIONAL_MODE securityModeIgnored = 0;  //This is ignored
 
     RtlInitString(&logonName, appName.c_str());
@@ -1205,7 +1203,7 @@ ErrorCode AccessToken::UpdateCachedCredentials(wstring const & username, wstring
     else
     {
         STRING packageName;
-        string package = MSV1_0_PACKAGE_NAME;
+        std::string package = MSV1_0_PACKAGE_NAME;
         ULONG authPkgId;
 
         ::RtlInitString(&packageName, package.c_str());
@@ -1272,7 +1270,7 @@ ErrorCode AccessToken::UpdateCachedCredentials(wstring const & username, wstring
 
 ErrorCode AccessToken::Impersonate(__out ImpersonationContextUPtr & impersonationContext)
 {
-    impersonationContext = make_unique<ImpersonationContext>(this->TokenHandle);
+    impersonationContext = std::make_unique<ImpersonationContext>(this->TokenHandle);
     return impersonationContext->ImpersonateLoggedOnUser();
 }
 #endif

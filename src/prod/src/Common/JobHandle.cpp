@@ -4,11 +4,11 @@
 // ------------------------------------------------------------
 
 #include "Common/JobHandle.h"
-#include <memory>
 #include "Common/HandleBase.h"
 #include "Common/Utility.h"
 
-using namespace std;
+import std;
+
 using namespace Common;
 
 JobHandle::JobHandle(NativeHandle hValue, bool autoTerminate)
@@ -38,7 +38,7 @@ JobHandleUPtr JobHandle::CreateUPtr(NativeHandle hValue, bool autoTerminate)
 {
     try
     {
-        return make_unique<JobHandle>(hValue, autoTerminate);
+        return std::make_unique<JobHandle>(hValue, autoTerminate);
     }
     catch(...)
     {

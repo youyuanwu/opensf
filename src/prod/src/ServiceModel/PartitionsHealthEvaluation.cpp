@@ -15,7 +15,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -35,7 +34,7 @@ PartitionsHealthEvaluation::PartitionsHealthEvaluation(
     std::vector<HealthEvaluation> && unhealthyEvaluations,
     std::uint32_t totalCount,
     unsigned char maxPercentUnhealthyPartitionsPerService)
-    : HealthEvaluationWithChildrenBase(FABRIC_HEALTH_EVALUATION_KIND_PARTITIONS, aggregatedHealthState, move(unhealthyEvaluations))
+    : HealthEvaluationWithChildrenBase(FABRIC_HEALTH_EVALUATION_KIND_PARTITIONS, aggregatedHealthState, std::move(unhealthyEvaluations))
     , maxPercentUnhealthyPartitionsPerService_(maxPercentUnhealthyPartitionsPerService)
     , totalCount_(totalCount)
 {
@@ -98,7 +97,7 @@ Common::ErrorCode PartitionsHealthEvaluation::FromPublicApi(
 
 void PartitionsHealthEvaluation::SetDescription()
 {
-    size_t unhealthyCount = unhealthyEvaluations_.size();
+    std::size_t unhealthyCount = unhealthyEvaluations_.size();
     description_ = wformatString(
         HMResource::GetResources().HealthEvaluationUnhealthyPartitionsPerPolicy,
         GetUnhealthyPercent(unhealthyCount, totalCount_),

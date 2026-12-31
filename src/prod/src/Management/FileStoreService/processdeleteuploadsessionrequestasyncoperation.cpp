@@ -9,7 +9,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Transport;
@@ -96,7 +95,7 @@ ProcessDeleteUploadSessionRequestAsyncOperation::ProcessDeleteUploadSessionReque
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
-    : ProcessRequestAsyncOperation(requestManager, L"", OperationKind::DeleteUploadSession, move(receiverContext), activityId, timeout, callback, parent)
+    : ProcessRequestAsyncOperation(requestManager, L"", OperationKind::DeleteUploadSession, std::move(receiverContext), activityId, timeout, callback, parent)
     , sessionId_(deleteRequest.SessionId)
 {
 }

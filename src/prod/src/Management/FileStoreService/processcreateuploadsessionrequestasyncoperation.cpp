@@ -9,7 +9,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Transport;
@@ -74,7 +73,7 @@ ProcessCreateUploadSessionRequestAsyncOperation::ProcessCreateUploadSessionReque
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
-    : ProcessRequestAsyncOperation(requestManager, createRequest.StoreRelativePath, OperationKind::CreateUploadSession, move(receiverContext), activityId, timeout, callback, parent)
+    : ProcessRequestAsyncOperation(requestManager, createRequest.StoreRelativePath, OperationKind::CreateUploadSession, std::move(receiverContext), activityId, timeout, callback, parent)
     , storeRelativePath_(createRequest.StoreRelativePath)
     , sessionId_(createRequest.SessionId)
     , fileSize_(createRequest.FileSize)

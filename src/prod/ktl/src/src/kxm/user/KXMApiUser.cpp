@@ -9,6 +9,7 @@
 #include "KxmCompletionQueue.h"
 #include "KXMUKApi.h"
 
+import std;
 import opensf.os.error;
 
 using ktl::kxm::Direction;

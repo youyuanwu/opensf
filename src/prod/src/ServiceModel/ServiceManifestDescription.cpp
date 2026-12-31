@@ -10,7 +10,6 @@ import opensf.common.strings;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -44,16 +43,16 @@ ServiceManifestDescription::ServiceManifestDescription(
 }
 
 ServiceManifestDescription::ServiceManifestDescription(ServiceManifestDescription && other)
-    : Name(move(other.Name)),
-    Version(move(other.Version)),
-    ManifestId(move(other.ManifestId)),
-    ServiceTypeNames(move(other.ServiceTypeNames)),
-    ServiceGroupTypes(move(other.ServiceGroupTypes)),
-    CodePackages(move(other.CodePackages)),
-    ConfigPackages(move(other.ConfigPackages)),
-    DataPackages(move(other.DataPackages)),
-    Resources(move(other.Resources)),
-    Diagnostics(move(other.Diagnostics))
+    : Name(std::move(other.Name)),
+    Version(std::move(other.Version)),
+    ManifestId(std::move(other.ManifestId)),
+    ServiceTypeNames(std::move(other.ServiceTypeNames)),
+    ServiceGroupTypes(std::move(other.ServiceGroupTypes)),
+    CodePackages(std::move(other.CodePackages)),
+    ConfigPackages(std::move(other.ConfigPackages)),
+    DataPackages(std::move(other.DataPackages)),
+    Resources(std::move(other.Resources)),
+    Diagnostics(std::move(other.Diagnostics))
 {
 }
 
@@ -80,16 +79,16 @@ ServiceManifestDescription const & ServiceManifestDescription::operator = (Servi
 {
     if (this != &other)
     {
-        this->Name = move(other.Name);
-        this->Version = move(other.Version);
-        this->ManifestId = move(other.ManifestId);
-        this->ServiceTypeNames = move(other.ServiceTypeNames);
-        this->ServiceGroupTypes = move(other.ServiceGroupTypes);
-        this->CodePackages = move(other.CodePackages);
-        this->ConfigPackages = move(other.ConfigPackages);
-        this->DataPackages = move(other.DataPackages);
-        this->Resources = move(other.Resources);
-        this->Diagnostics = move(other.Diagnostics);
+        this->Name = std::move(other.Name);
+        this->Version = std::move(other.Version);
+        this->ManifestId = std::move(other.ManifestId);
+        this->ServiceTypeNames = std::move(other.ServiceTypeNames);
+        this->ServiceGroupTypes = std::move(other.ServiceGroupTypes);
+        this->CodePackages = std::move(other.CodePackages);
+        this->ConfigPackages = std::move(other.ConfigPackages);
+        this->DataPackages = std::move(other.DataPackages);
+        this->Resources = std::move(other.Resources);
+        this->Diagnostics = std::move(other.Diagnostics);
     }
 
     return *this;
@@ -111,9 +110,9 @@ bool ServiceManifestDescription::operator == (ServiceManifestDescription const &
     equals = this->ServiceTypeNames.size() == other.ServiceTypeNames.size();
     if (!equals) { return equals; }
 
-    for (size_t ix = 0; ix < this->ServiceTypeNames.size(); ++ix)
+    for (std::size_t ix = 0; ix < this->ServiceTypeNames.size(); ++ix)
     {
-        auto it = find(other.ServiceTypeNames.begin(), other.ServiceTypeNames.end(), this->ServiceTypeNames[ix]);
+        auto it = std::find(other.ServiceTypeNames.begin(), other.ServiceTypeNames.end(), this->ServiceTypeNames[ix]);
         equals = it != other.ServiceTypeNames.end();
         if (!equals) { return equals; }
     }
@@ -121,9 +120,9 @@ bool ServiceManifestDescription::operator == (ServiceManifestDescription const &
     equals = this->ServiceGroupTypes.size() == other.ServiceGroupTypes.size();
     if (!equals) { return equals; };
 
-    for (size_t ix = 0; ix < this->ServiceGroupTypes.size(); ++ix)
+    for (std::size_t ix = 0; ix < this->ServiceGroupTypes.size(); ++ix)
     {
-        auto it = find(other.ServiceGroupTypes.begin(), other.ServiceGroupTypes.end(), this->ServiceGroupTypes[ix]);
+        auto it = std::find(other.ServiceGroupTypes.begin(), other.ServiceGroupTypes.end(), this->ServiceGroupTypes[ix]);
         equals = it != other.ServiceGroupTypes.end();
         if (!equals) { return equals; }
     }
@@ -131,9 +130,9 @@ bool ServiceManifestDescription::operator == (ServiceManifestDescription const &
     equals = this->CodePackages.size() == other.CodePackages.size();
     if (!equals) { return equals; }
 
-    for (size_t ix = 0; ix < this->CodePackages.size(); ++ix)
+    for (std::size_t ix = 0; ix < this->CodePackages.size(); ++ix)
     {
-        auto it = find(other.CodePackages.begin(), other.CodePackages.end(), this->CodePackages[ix]);
+        auto it = std::find(other.CodePackages.begin(), other.CodePackages.end(), this->CodePackages[ix]);
         equals = it != other.CodePackages.end();
         if (!equals) { return equals; }
     }
@@ -141,9 +140,9 @@ bool ServiceManifestDescription::operator == (ServiceManifestDescription const &
     equals = this->ConfigPackages.size() == other.ConfigPackages.size();
     if (!equals) { return equals; }
 
-    for (size_t ix = 0; ix < this->ConfigPackages.size(); ++ix)
+    for (std::size_t ix = 0; ix < this->ConfigPackages.size(); ++ix)
     {
-        auto it = find(other.ConfigPackages.begin(), other.ConfigPackages.end(), this->ConfigPackages[ix]);
+        auto it = std::find(other.ConfigPackages.begin(), other.ConfigPackages.end(), this->ConfigPackages[ix]);
         equals = it != other.ConfigPackages.end();
         if (!equals) { return equals; }
     }
@@ -151,9 +150,9 @@ bool ServiceManifestDescription::operator == (ServiceManifestDescription const &
     equals = this->DataPackages.size() == other.DataPackages.size();
     if (!equals) { return equals; }
 
-    for (size_t ix = 0; ix < this->DataPackages.size(); ++ix)
+    for (std::size_t ix = 0; ix < this->DataPackages.size(); ++ix)
     {
-        auto it = find(other.DataPackages.begin(), other.DataPackages.end(), this->DataPackages[ix]);
+        auto it = std::find(other.DataPackages.begin(), other.DataPackages.end(), this->DataPackages[ix]);
         equals = it != other.DataPackages.end();
         if (!equals) { return equals; }
     }
@@ -188,7 +187,7 @@ void ServiceManifestDescription::WriteTo(TextWriter & w, FormatOptions const &) 
     w.Write("}");
 
     w.Write("ServiceGroupTypes { ");
-    for (auto iter = begin(ServiceGroupTypes); iter != end(ServiceGroupTypes); ++iter)
+    for (auto iter = std::begin(ServiceGroupTypes); iter != std::end(ServiceGroupTypes); ++iter)
     {
         w.Write("{0}", *iter);
     }
@@ -227,7 +226,7 @@ void ServiceManifestDescription::WriteTo(TextWriter & w, FormatOptions const &) 
     w.Write("}");
 }
 
-ErrorCode ServiceManifestDescription::FromXml(wstring const & fileName)
+ErrorCode ServiceManifestDescription::FromXml(std::wstring const & fileName)
 {
     return Parser::ParseServiceManifest(fileName, *this);
 }
@@ -385,7 +384,7 @@ void ServiceManifestDescription::ParseCodePackages(XmlReaderUPtr const & xmlRead
         {
             CodePackageDescription codePackage;
             codePackage.ReadFromXml(xmlReader);
-            this->CodePackages.push_back(move(codePackage));
+            this->CodePackages.push_back(std::move(codePackage));
         }
         else
         {
@@ -406,7 +405,7 @@ void ServiceManifestDescription::ParseConfigPackages(XmlReaderUPtr const & xmlRe
         {
             ConfigPackageDescription configPackage;
             configPackage.ReadFromXml(xmlReader);
-            this->ConfigPackages.push_back(move(configPackage));
+            this->ConfigPackages.push_back(std::move(configPackage));
         }
         else
         {
@@ -427,7 +426,7 @@ void ServiceManifestDescription::ParseDataPackages(XmlReaderUPtr const & xmlRead
         {
             DataPackageDescription dataPackage;
             dataPackage.ReadFromXml(xmlReader);
-            this->DataPackages.push_back(move(dataPackage));
+            this->DataPackages.push_back(std::move(dataPackage));
         }
         else
         {

@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 import std;
 import opensf.common.error;
 import opensf.common.formatting;
@@ -11,7 +10,6 @@ import opensf.common.strings;
 import opensf.fabrictypes;
 import opensf.servicemodel.upgrades;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -80,7 +78,7 @@ Common::ErrorCode ApplicationUpdateDescriptionWrapper::FromPublicApi(/* [in] */ 
     return ErrorCode::Success();
 }
 
-bool ApplicationUpdateDescriptionWrapper::TryValidate(/* [out] */ wstring & validationErrorMessage) const
+bool ApplicationUpdateDescriptionWrapper::TryValidate(/* [out] */ std::wstring & validationErrorMessage) const
 {
     if (RemoveApplicationCapacity && (UpdateMinimumNodes || UpdateMaximumNodes || UpdateMetrics))
     {
@@ -98,7 +96,7 @@ bool ApplicationUpdateDescriptionWrapper::TryValidate(/* [out] */ wstring & vali
 
     for (auto metric = metrics_.begin(); metric != metrics_.end(); metric++)
     {
-        wstring tempErrorMessage;
+        std::wstring tempErrorMessage;
         // If we are updating MaximumNodes, validate with the new value. If not, then validate with 0.
         // Additional validation in CM will happen to check if metrics are valid with correct MaximumNodes
         if (!metric->TryValidate(tempErrorMessage, (UpdateMaximumNodes ? MaximumNodes : 0)))

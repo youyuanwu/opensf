@@ -10,6 +10,8 @@
 #include "KtlLogShimUser.h"
 #include <stdint.h>
 
+import std;
+
 //************************************************************************************
 //
 // KtlLogStream Implementation

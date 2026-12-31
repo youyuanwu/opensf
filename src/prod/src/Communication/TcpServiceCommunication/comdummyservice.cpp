@@ -10,7 +10,6 @@ import std;
 import opensf.common.strings;
 
 using namespace Common;
-using namespace std;
 using  namespace Communication::TcpServiceCommunication;
 
 ComDummyService::ComDummyService(ComPointer<IFabricServiceCommunicationMessage>  reply)
@@ -37,7 +36,7 @@ HRESULT ComDummyService::BeginProcessRequest(
         return hr;
     }
 
-    wstring sclientId;
+    std::wstring sclientId;
     hr = StringUtility::LpcwstrToWstring(clientId,
                                          false,
                                          ParameterValidator::MinStringSize,
@@ -74,7 +73,7 @@ HRESULT  ComDummyService::HandleOneWay(
 {
 	static_cast<void>(message);
 
-    wstring sclientId;
+    std::wstring sclientId;
     auto hr = StringUtility::LpcwstrToWstring(
         clientId,
         false,

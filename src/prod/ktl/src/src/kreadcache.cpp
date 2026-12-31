@@ -22,9 +22,10 @@ Revision History:
 
 --*/
 
-#include <thread>
 #include <ktl.h>
 #include <ktrace.h>
+
+import std;
 
 
 KReadCache::~KReadCache(

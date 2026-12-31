@@ -14,7 +14,6 @@ import opensf.servicemodel.management;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 using namespace Management::CentralSecretService;
 
@@ -116,16 +115,16 @@ void SecretReference::WriteTo(/* [in] */ TextWriter & writer, FormatOptions cons
     writer.Write("SecretRef:{0}#{1}#", this->Name, this->Version);
 }
 
-wstring SecretReference::ToResourceName() const
+std::wstring SecretReference::ToResourceName() const
 {
     return wformatString(ServiceModelConstants::SecretResourceNameFormat, this->Name, this->Version);
 }
 
 ErrorCode SecretReference::FromResourceName(
-    wstring const & resourceName,
+    std::wstring const & resourceName,
     SecretReference & secretRef)
 {
-    size_t pos = resourceName.find_first_of(ServiceModelConstants::SecretResourceNameSeparator);
+    std::size_t pos = resourceName.find_first_of(ServiceModelConstants::SecretResourceNameSeparator);
 
     if (pos == std::wstring::npos)
     {

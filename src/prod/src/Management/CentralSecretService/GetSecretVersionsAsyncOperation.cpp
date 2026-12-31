@@ -12,7 +12,6 @@ import opensf.common.tracing;
 using namespace Common;
 using namespace Federation;
 using namespace Transport;
-using namespace std;
 using namespace ClientServerTransport;
 using namespace Store;
 using namespace ServiceModel;
@@ -33,8 +32,8 @@ GetSecretVersionsAsyncOperation::GetSecretVersionsAsyncOperation(
     : ClientRequestAsyncOperation(
         secretManager,
         resourceManager,
-        move(requestMsg),
-        move(receiverContext),
+        std::move(requestMsg),
+        std::move(receiverContext),
         timeout,
         callback,
         parent)
@@ -84,7 +83,7 @@ void GetSecretVersionsAsyncOperation::CompleteGetSecretVersionsOperation(
 {
     if (operationSPtr->CompletedSynchronously != expectedCompletedSynchronously) { return; }
 
-    vector<SecretReference> retrievedSecretRefs;
+    std::vector<SecretReference> retrievedSecretRefs;
 
     auto error = this->SecretManager.EndGetSecretVersions(operationSPtr, retrievedSecretRefs);
     if (!error.IsSuccess())
@@ -98,7 +97,7 @@ void GetSecretVersionsAsyncOperation::CompleteGetSecretVersionsOperation(
     }
     else
     {
-        this->SetReply(make_unique<SecretReferencesDescription>(retrievedSecretRefs));
+        this->SetReply(std::make_unique<SecretReferencesDescription>(retrievedSecretRefs));
     }
 
     this->Complete(operationSPtr->Parent, error);

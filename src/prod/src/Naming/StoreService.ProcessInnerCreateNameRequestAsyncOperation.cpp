@@ -16,7 +16,6 @@ namespace Naming
     using namespace Federation;
     using namespace Reliability;
     using namespace Store;
-    using namespace std;
 
     StringLiteral const TraceComponent("ProcessInnerCreateName");
 
@@ -41,7 +40,7 @@ namespace Naming
     {
         if (this->TryGetNameFromRequest(request))
         {
-            this->ProcessRecoveryHeader(move(request));
+            this->ProcessRecoveryHeader(std::move(request));
             return ErrorCodeValue::Success;
         }
         else
@@ -69,7 +68,7 @@ namespace Naming
 
     void StoreService::ProcessInnerCreateNameRequestAsyncOperation::StartCreateName(AsyncOperationSPtr const & thisSPtr)
     {
-        wstring const & dataType = Constants::NonHierarchyNameEntryType;
+        std::wstring const & dataType = Constants::NonHierarchyNameEntryType;
 
         TransactionSPtr txSPtr;
         ErrorCode error = this->Store.CreateTransaction(this->ActivityHeader, txSPtr);
@@ -110,7 +109,7 @@ namespace Naming
         if (error.IsSuccess())
         {
             auto operation = NamingStore::BeginCommit(
-                move(txSPtr),
+                std::move(txSPtr),
                 this->GetRemainingTime(),
                 [this](AsyncOperationSPtr const & operation) { this->OnCommitComplete(operation, false); },
                 thisSPtr);

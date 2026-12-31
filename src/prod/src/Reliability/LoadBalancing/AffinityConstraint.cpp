@@ -9,7 +9,6 @@ import std;
 import opensf.common.formatting;
 import opensf.loadbalancing.constraints;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -201,7 +200,7 @@ void AffinitySubspace::GetTargetNodesForReplicas(
 void AffinitySubspace::GetNodesForReplicaDrop(TempSolution const& tempSolution, PartitionEntry const& partition, NodeSet & candidateNodes) const
 {
     ServiceEntry const* service = partition.Service;
-    size_t serviceToDropTargetReplicaCount = partition.TargetReplicaSetSize;
+    std::size_t serviceToDropTargetReplicaCount = partition.TargetReplicaSetSize;
 
     if (service->DependentServices.size() == 0)
     {
@@ -216,7 +215,7 @@ void AffinitySubspace::GetNodesForReplicaDrop(TempSolution const& tempSolution, 
         }
 
         PartitionEntry const& parentPartition = service->DependedService->SelectPartition(0);
-        size_t parentTargetReplicaCount = parentPartition.TargetReplicaSetSize;
+        std::size_t parentTargetReplicaCount = parentPartition.TargetReplicaSetSize;
 
         if (tempSolution.OriginalPlacement->Settings.AllowHigherChildTargetReplicaCountForAffinity
             && serviceToDropTargetReplicaCount > parentTargetReplicaCount)
@@ -262,16 +261,16 @@ void AffinitySubspace::GetNodesForReplicaDrop(TempSolution const& tempSolution, 
         }
     }
 
-    for (size_t childIndex = 0; childIndex < service->DependentServices.size(); ++childIndex)
+    for (std::size_t childIndex = 0; childIndex < service->DependentServices.size(); ++childIndex)
     {
         ServiceEntry const* childService = service->DependentServices[childIndex];
 
-        for (size_t partitionIndex = 0; partitionIndex < childService->PartitionCount; ++partitionIndex)
+        for (std::size_t partitionIndex = 0; partitionIndex < childService->PartitionCount; ++partitionIndex)
         {
             PartitionEntry const& childPartition = childService->SelectPartition(partitionIndex);
             std::vector<NodeEntry const*> nodesWithChild;
 
-            size_t childTargetReplicaCount = childPartition.TargetReplicaSetSize;
+            std::size_t childTargetReplicaCount = childPartition.TargetReplicaSetSize;
 
             childPartition.ForEachExistingReplica([&](PlacementReplica const* r)
             {
@@ -336,7 +335,7 @@ IViolationUPtr AffinityConstraint::GetViolations(
 {
     (void)useNodeBufferCapacity;
     (void)random;
-    return make_unique<ReplicaSetViolation>(GetInvalidReplicas(tempSolution, changedOnly, relaxed));
+    return std::make_unique<ReplicaSetViolation>(GetInvalidReplicas(tempSolution, changedOnly, relaxed));
 }
 
 void AffinityConstraint::CorrectViolations(TempSolution & solution, std::vector<ISubspaceUPtr> const& subspaces, Common::Random & random) const
@@ -404,11 +403,11 @@ ConstraintCheckResult AffinityConstraint::CheckSolutionAndGenerateSubspace(
                 ? (*(diagnosticsDataPtr->plbNodesPtr_)).at(r->Node->NodeIndex).NodeDescriptionObj.NodeName
                 : L"");
 
-            aff->AddBasicDiagnosticsInfo(move(info));
+            aff->AddBasicDiagnosticsInfo(std::move(info));
         }
     }
 
-    return ConstraintCheckResult(make_unique<AffinitySubspace>(relaxed), move(invalidReplicas));
+    return ConstraintCheckResult(std::make_unique<AffinitySubspace>(relaxed), std::move(invalidReplicas));
 }
 
 PlacementReplicaSet AffinityConstraint::GetInvalidReplicas(
@@ -421,7 +420,7 @@ PlacementReplicaSet AffinityConstraint::GetInvalidReplicas(
 
     if (changedOnly)
     {
-        set<PartitionEntry const*> parentPartitions;
+        std::set<PartitionEntry const*> parentPartitions;
         tempSolution.ForEachPartition(true, [&](PartitionEntry const* partition) -> bool
         {
             ServiceEntry const* service = partition->Service;
@@ -474,7 +473,7 @@ void AffinityConstraint::GetInvalidReplicas(
 
     PlacementReplicaSet invalidChildReplicasPerParent;
 
-    vector<ServiceEntry const*> const& childServices = parentPartition->Service->DependentServices;
+    std::vector<ServiceEntry const*> const& childServices = parentPartition->Service->DependentServices;
     bool isParentMovable = (tempSolution.OriginalPlacement->Settings.MoveParentToFixAffinityViolation
         || tempSolution.OriginalPlacement->Settings.IsAffinityBidirectional) && allowParentToMove_;
     bool allowHigherChildTargetReplicaCount = tempSolution.OriginalPlacement->Settings.AllowHigherChildTargetReplicaCountForAffinity;
@@ -482,7 +481,7 @@ void AffinityConstraint::GetInvalidReplicas(
     // add child services which are without parent service to invalidReplicas
     for (ServiceEntry const* childService : childServices)
     {
-        for (size_t i = 0; i < childService->PartitionCount; ++i)
+        for (std::size_t i = 0; i < childService->PartitionCount; ++i)
         {
             PartitionEntry const& childPartition = childService->SelectPartition(i);
             int targetReplicaDif = childPartition.TargetReplicaSetSize - parentPartition->TargetReplicaSetSize;
@@ -596,7 +595,7 @@ void AffinityConstraint::GetInvalidReplicas(
 
                     for (ServiceEntry const* childService : childServices)
                     {
-                        for (size_t i = 0; i < childService->PartitionCount; ++i)
+                        for (std::size_t i = 0; i < childService->PartitionCount; ++i)
                         {
                             PartitionEntry const& childPartitionAll = childService->SelectPartition(i);
 

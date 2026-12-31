@@ -9,12 +9,11 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
 ApplicationEntry::ApplicationEntry(
-    wstring && name,
+    std::wstring && name,
     std::uint64_t applicationId,
     int scaleoutCount,
     LoadEntry && appCapacities,
@@ -23,22 +22,22 @@ ApplicationEntry::ApplicationEntry(
     LoadEntry && totalLoad,
     std::map<NodeEntry const*, LoadEntry> && nodeLoads,
     std::map<NodeEntry const*, LoadEntry> && disappearingNodeLoads,
-    std::map<NodeEntry const*, size_t> && nodeCounts,
+    std::map<NodeEntry const*, std::size_t> && nodeCounts,
     std::set<Common::TreeNodeIndex> && ugradedUDs)
-    : name_(move(name)),
+    : name_(std::move(name)),
     applicationId_(applicationId),
     scaleoutCount_(scaleoutCount),
-    appCapacities_(move(appCapacities)),
-    perNodeCapacities_(move(perNodeCapacities)),
-    reservation_(move(reservation)),
+    appCapacities_(std::move(appCapacities)),
+    perNodeCapacities_(std::move(perNodeCapacities)),
+    reservation_(std::move(reservation)),
     hasAppCapacity_(false),
     hasPerNodeCapacity_(false),
     hasReservation_(false),
-    totalLoads_(move(totalLoad)),
-    nodeLoads_(move(nodeLoads)),
-    disappearingNodeLoads_(move(disappearingNodeLoads)),
-    nodeCounts_(move(nodeCounts)),
-    upgradeCompletedUDs_(move(ugradedUDs)),
+    totalLoads_(std::move(totalLoad)),
+    nodeLoads_(std::move(nodeLoads)),
+    disappearingNodeLoads_(std::move(disappearingNodeLoads)),
+    nodeCounts_(std::move(nodeCounts)),
+    upgradeCompletedUDs_(std::move(ugradedUDs)),
     hasPartitionsInSingletonReplicaUpgrade_(false),
     corelatedSingletonReplicasInUpgrade_()
 {
@@ -46,19 +45,19 @@ ApplicationEntry::ApplicationEntry(
         "Application capacities size {0} and capacity per node size {1} should be equal",
         appCapacities_.Values.size(), perNodeCapacities_.Values.size());
 
-    if (find_if(appCapacities_.Values.begin(), appCapacities_.Values.end(), [](std::int64_t value) { return value >= 0; })
+    if (std::find_if(appCapacities_.Values.begin(), appCapacities_.Values.end(), [](std::int64_t value) { return value >= 0; })
         != appCapacities_.Values.end())
     {
         hasAppCapacity_ = true;
     }
 
-    if (find_if(perNodeCapacities_.Values.begin(), perNodeCapacities_.Values.end(), [](std::int64_t value) { return value >= 0; })
+    if (std::find_if(perNodeCapacities_.Values.begin(), perNodeCapacities_.Values.end(), [](std::int64_t value) { return value >= 0; })
         != perNodeCapacities_.Values.end())
     {
         hasPerNodeCapacity_ = true;
     }
 
-    if (find_if(reservation_.Values.begin(), reservation_.Values.end(), [](std::int64_t value) { return value > 0; })
+    if (std::find_if(reservation_.Values.begin(), reservation_.Values.end(), [](std::int64_t value) { return value > 0; })
         != reservation_.Values.end())
     {
         hasReservation_ = true;
@@ -68,23 +67,23 @@ ApplicationEntry::ApplicationEntry(
 }
 
 ApplicationEntry::ApplicationEntry(ApplicationEntry && other)
-    : name_(move(other.name_)),
+    : name_(std::move(other.name_)),
     applicationId_(other.applicationId_),
     scaleoutCount_(other.scaleoutCount_),
-    appCapacities_(move(other.appCapacities_)),
-    perNodeCapacities_(move(other.perNodeCapacities_)),
-    reservation_(move(other.reservation_)),
+    appCapacities_(std::move(other.appCapacities_)),
+    perNodeCapacities_(std::move(other.perNodeCapacities_)),
+    reservation_(std::move(other.reservation_)),
     hasAppCapacity_(other.hasAppCapacity_),
     hasPerNodeCapacity_(other.hasPerNodeCapacity_),
     hasReservation_(other.hasReservation_),
-    totalLoads_(move(other.totalLoads_)),
-    nodeLoads_(move(other.NodeLoads)),
-    disappearingNodeLoads_(move(other.disappearingNodeLoads_)),
-    nodeCounts_(move(other.nodeCounts_)),
-    upgradeCompletedUDs_(move(other.upgradeCompletedUDs_)),
+    totalLoads_(std::move(other.totalLoads_)),
+    nodeLoads_(std::move(other.NodeLoads)),
+    disappearingNodeLoads_(std::move(other.disappearingNodeLoads_)),
+    nodeCounts_(std::move(other.nodeCounts_)),
+    upgradeCompletedUDs_(std::move(other.upgradeCompletedUDs_)),
     hasScaleoutOrCapacity_(other.hasScaleoutOrCapacity_),
     hasPartitionsInSingletonReplicaUpgrade_(other.hasPartitionsInSingletonReplicaUpgrade_),
-    corelatedSingletonReplicasInUpgrade_(move(other.corelatedSingletonReplicasInUpgrade_))
+    corelatedSingletonReplicasInUpgrade_(std::move(other.corelatedSingletonReplicasInUpgrade_))
 {
 }
 
@@ -92,30 +91,30 @@ ApplicationEntry & ApplicationEntry::operator = (ApplicationEntry && other)
 {
     if (this != &other)
     {
-        name_ = move(other.name_);
+        name_ = std::move(other.name_);
         applicationId_ = other.applicationId_;
         scaleoutCount_ = other.scaleoutCount_;
-        appCapacities_ = move(other.appCapacities_);
-        perNodeCapacities_ = move(other.perNodeCapacities_);
-        reservation_ = move(other.reservation_);
+        appCapacities_ = std::move(other.appCapacities_);
+        perNodeCapacities_ = std::move(other.perNodeCapacities_);
+        reservation_ = std::move(other.reservation_);
         hasAppCapacity_ = other.hasAppCapacity_;
         hasPerNodeCapacity_ = other.hasPerNodeCapacity_;
         hasReservation_ = other.hasReservation_;
-        totalLoads_ = move(other.totalLoads_);
-        nodeLoads_ = move(other.nodeLoads_);
-        disappearingNodeLoads_ = move(other.disappearingNodeLoads_);
-        nodeCounts_ = move(other.nodeCounts_);
-        upgradeCompletedUDs_ = move(other.upgradeCompletedUDs_);
+        totalLoads_ = std::move(other.totalLoads_);
+        nodeLoads_ = std::move(other.nodeLoads_);
+        disappearingNodeLoads_ = std::move(other.disappearingNodeLoads_);
+        nodeCounts_ = std::move(other.nodeCounts_);
+        upgradeCompletedUDs_ = std::move(other.upgradeCompletedUDs_);
         hasScaleoutOrCapacity_ = other.hasScaleoutOrCapacity_;
         hasPartitionsInSingletonReplicaUpgrade_ = other.hasPartitionsInSingletonReplicaUpgrade_;
-        corelatedSingletonReplicasInUpgrade_ = move(other.corelatedSingletonReplicasInUpgrade_);
+        corelatedSingletonReplicasInUpgrade_ = std::move(other.corelatedSingletonReplicasInUpgrade_);
     }
 
     return *this;
 }
 
 // return the effective load reservation.
-std::int64_t ApplicationEntry::GetReservationDiff(size_t capacityIndex, std::int64_t actualNodeLoad) const
+std::int64_t ApplicationEntry::GetReservationDiff(std::size_t capacityIndex, std::int64_t actualNodeLoad) const
 {
     if (reservation_.Values.empty())
     {
@@ -127,7 +126,7 @@ std::int64_t ApplicationEntry::GetReservationDiff(size_t capacityIndex, std::int
     return diff;
 }
 
-std::int64_t ApplicationEntry::GetMetricNodeLoad(NodeEntry const* node, size_t metricIndex) const
+std::int64_t ApplicationEntry::GetMetricNodeLoad(NodeEntry const* node, std::size_t metricIndex) const
 {
     auto itOrigLoad = NodeLoads.find(node);
     if (itOrigLoad != NodeLoads.end())
@@ -138,7 +137,7 @@ std::int64_t ApplicationEntry::GetMetricNodeLoad(NodeEntry const* node, size_t m
     return 0;
 }
 
-std::int64_t ApplicationEntry::GetDisappearingMetricNodeLoad(NodeEntry const* node, size_t metricIndex) const
+std::int64_t ApplicationEntry::GetDisappearingMetricNodeLoad(NodeEntry const* node, std::size_t metricIndex) const
 {
     auto itDisappearingLoad = DisappearingNodeLoads.find(node);
     if (itDisappearingLoad != DisappearingNodeLoads.end())
@@ -229,7 +228,7 @@ void ApplicationEntry::SetRelaxedScaleoutReplicaSet(Placement const* placement)
     }
 }
 
-bool ApplicationEntry::IsInSingletonReplicaUpgrade(PlacementAndLoadBalancing const& plb, vector<PlacementReplica *>& replicas) const
+bool ApplicationEntry::IsInSingletonReplicaUpgrade(PlacementAndLoadBalancing const& plb, std::vector<PlacementReplica *>& replicas) const
 {
     bool isAppInSingletonUpgrade = false;
 
@@ -260,7 +259,7 @@ bool ApplicationEntry::IsInSingletonReplicaUpgrade(PlacementAndLoadBalancing con
     return isAppInSingletonUpgrade;
 }
 
-GlobalWString const ApplicationEntry::TraceDescription = make_global<wstring>(
+GlobalWString const ApplicationEntry::TraceDescription = make_global<std::wstring>(
     L"[Applications]\r\n#applicationName scaleoutCount appCapacities perNodeCapacities");
 
 void ApplicationEntry::WriteTo(TextWriter& writer, FormatOptions const&) const

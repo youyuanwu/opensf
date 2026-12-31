@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/Global.h"
 #include "Common/StringLiteral.h"
 #include "ServiceModel/ServiceGroup/ServiceGroupConstants.h"
@@ -15,7 +14,6 @@ import opensf.servicemodel.naming;
 
 #include "ServiceModel/ServiceGroup/Utility.h"
 
-using namespace std;
 using namespace Common;
 using namespace Naming;
 using namespace Reliability;
@@ -26,23 +24,23 @@ bool Utility::ParseServiceGroupAddress(
     std::wstring const & pattern,
     /* [out] */ std::wstring & memberServiceAddress)
 {
-    size_t startPos = serviceGroupAddress.find(pattern);
+    std::size_t startPos = serviceGroupAddress.find(pattern);
     if (std::wstring::npos == startPos)
     {
         return false;
     }
 
     startPos += pattern.size();
-    size_t endPos = serviceGroupAddress.find(*ServiceGroupConstants::ServiceAddressDoubleDelimiter, startPos);
+    std::size_t endPos = serviceGroupAddress.find(*ServiceGroupConstants::ServiceAddressDoubleDelimiter, startPos);
     memberServiceAddress = serviceGroupAddress.substr(startPos, std::wstring::npos == endPos ? endPos : endPos - startPos);
-    StringUtility::Replace<wstring>(memberServiceAddress, ServiceGroupConstants::ServiceAddressEscapedDelimiter, ServiceGroupConstants::ServiceAddressDelimiter);
+    StringUtility::Replace<std::wstring>(memberServiceAddress, ServiceGroupConstants::ServiceAddressEscapedDelimiter, ServiceGroupConstants::ServiceAddressDelimiter);
 
     return true;
 }
 
 bool Utility::ExtractMemberServiceLocation(
     ResolvedServicePartitionSPtr const & serviceGroupLocation,
-    wstring const & serviceName,
+    std::wstring const & serviceName,
     /* [out] */ ResolvedServicePartitionSPtr & serviceMemberLocation)
 {
     if (!serviceGroupLocation->IsServiceGroup)
@@ -71,7 +69,7 @@ bool Utility::ExtractMemberServiceLocation(
         serviceGroupLocation->Locations.ServiceReplicaSet.SecondaryLocations :
         serviceGroupLocation->Locations.ServiceReplicaSet.ReplicaLocations;
     std::vector<std::wstring> replicaLocations(groupSecondaryLocations.size());
-    for (size_t i =0 ; i < groupSecondaryLocations.size(); i++)
+    for (std::size_t i =0 ; i < groupSecondaryLocations.size(); i++)
     {
         if (!ParseServiceGroupAddress(groupSecondaryLocations[i], patternInAddress, replicaLocations[i]))
         {
@@ -87,14 +85,14 @@ bool Utility::ExtractMemberServiceLocation(
     ServiceReplicaSet memberServiceReplicaSet(
         serviceGroupLocation->Locations.ServiceReplicaSet.IsStateful,
         serviceGroupLocation->Locations.ServiceReplicaSet.IsPrimaryLocationValid,
-        move(primaryLocation),
-        move(replicaLocations),
+        std::move(primaryLocation),
+        std::move(replicaLocations),
         serviceGroupLocation->Locations.ServiceReplicaSet.LookupVersion);
     
     ServiceTableEntry memberServiceTableEntry(
         serviceGroupLocation->Locations.ConsistencyUnitId,
         serviceName,
-        move(memberServiceReplicaSet));
+        std::move(memberServiceReplicaSet));
         
     auto memberResolvedServicePartition = std::make_shared<ResolvedServicePartition>(
         false, // isServiceGroup
@@ -111,7 +109,7 @@ bool Utility::ExtractMemberServiceLocation(
 
 bool Utility::TryConvertToServiceGroupMembers(
     ServiceTableEntry const & ste,
-    /* [out] */ vector<ServiceTableEntrySPtr> & results)
+    /* [out] */ std::vector<ServiceTableEntrySPtr> & results)
 {
     results.clear();
 
@@ -119,10 +117,10 @@ bool Utility::TryConvertToServiceGroupMembers(
 
     // map of: <member name, pair<primary location, vector<secondary location>>>
     //
-    map<wstring, pair<wstring, vector<wstring>>> memberLocations;
+    std::map<std::wstring, std::pair<std::wstring, std::vector<std::wstring>>> memberLocations;
     if (replicaSet.IsStateful && replicaSet.IsPrimaryLocationValid)
     {
-        map<wstring, wstring> memberPrimaries;
+        std::map<std::wstring, std::wstring> memberPrimaries;
         if (!TryExtractServiceGroupMemberAddresses(replicaSet.PrimaryLocation, memberPrimaries))
         {
             return false;
@@ -133,16 +131,16 @@ bool Utility::TryConvertToServiceGroupMembers(
             auto const & memberName = primary.first;
             auto const & memberLocation = primary.second;
 
-            memberLocations.insert(make_pair<wstring, pair<wstring, vector<wstring>>>(
-                wstring(memberName),
-                make_pair<wstring, vector<wstring>>(wstring(memberLocation), vector<wstring>())));
+            memberLocations.insert(std::make_pair<std::wstring, std::pair<std::wstring, std::vector<std::wstring>>>(
+                std::wstring(memberName),
+                std::make_pair<std::wstring, std::vector<std::wstring>>(std::wstring(memberLocation), std::vector<std::wstring>())));
         }
     }
 
     for (auto const & locations : 
         (replicaSet.IsStateful ? replicaSet.SecondaryLocations : replicaSet.ReplicaLocations))
     {
-        map<wstring, wstring> memberReplicas;
+        std::map<std::wstring, std::wstring> memberReplicas;
         if (!TryExtractServiceGroupMemberAddresses(locations, memberReplicas))
         {
             return false;
@@ -156,9 +154,9 @@ bool Utility::TryConvertToServiceGroupMembers(
             auto findIt = memberLocations.find(memberName);
             if (findIt == memberLocations.end())
             {
-                findIt = memberLocations.insert(make_pair<wstring, pair<wstring, vector<wstring>>>(
-                    wstring(memberName),
-                    make_pair<wstring, vector<wstring>>(L"", vector<wstring>()))).first;
+                findIt = memberLocations.insert(std::make_pair<std::wstring, std::pair<std::wstring, std::vector<std::wstring>>>(
+                    std::wstring(memberName),
+                    std::make_pair<std::wstring, std::vector<std::wstring>>(L"", std::vector<std::wstring>()))).first;
             }
 
             findIt->second.second.push_back(memberLocation);
@@ -171,30 +169,30 @@ bool Utility::TryConvertToServiceGroupMembers(
         auto primaryLocation = member.second.first;
         auto replicaLocations = member.second.second;
 
-        auto entry = make_shared<ServiceTableEntry>(
+        auto entry = std::make_shared<ServiceTableEntry>(
             ste.ConsistencyUnitId,
             wformatString("{0}{1}{2}", ste.ServiceName, ServiceGroupConstants::MemberServiceNameDelimiter, memberName),
             ServiceReplicaSet(
                 replicaSet.IsStateful,
                 !primaryLocation.empty(),
-                move(primaryLocation),
-                move(replicaLocations),
+                std::move(primaryLocation),
+                std::move(replicaLocations),
                 replicaSet.LookupVersion));
 
-        results.push_back(move(entry));
+        results.push_back(std::move(entry));
     }
 
     return true;
 }
 
 bool Utility::TryExtractServiceGroupMemberAddresses(
-    wstring const & serviceGroupAddress,
-    /* [out] */ map<wstring, wstring> & memberServiceAddresses)
+    std::wstring const & serviceGroupAddress,
+    /* [out] */ std::map<std::wstring, std::wstring> & memberServiceAddresses)
 {
     memberServiceAddresses.clear();
 
-    vector<wstring> tokens;
-    StringUtility::Split<wstring>(serviceGroupAddress, tokens, ServiceGroupConstants::ServiceAddressDoubleDelimiter);
+    std::vector<std::wstring> tokens;
+    StringUtility::Split<std::wstring>(serviceGroupAddress, tokens, ServiceGroupConstants::ServiceAddressDoubleDelimiter);
 
     if (tokens.empty())
     {
@@ -205,8 +203,8 @@ bool Utility::TryExtractServiceGroupMemberAddresses(
     {
         // Don't skip empty segments - the member may intentionally have an empty address
         //
-        vector<wstring> segments;
-        StringUtility::Split<wstring>(token, segments, ServiceGroupConstants::MemberServiceNameDelimiter, false); 
+        std::vector<std::wstring> segments;
+        StringUtility::Split<std::wstring>(token, segments, ServiceGroupConstants::MemberServiceNameDelimiter, false);
 
         if (segments.size() != 2 && segments.size() != 3)
         {
@@ -218,7 +216,7 @@ bool Utility::TryExtractServiceGroupMemberAddresses(
         }
 
         auto const & serviceName = segments[0];
-        if (!StringUtility::StartsWith<wstring>(serviceName, L"fabric:/"))
+        if (!StringUtility::StartsWith<std::wstring>(serviceName, L"fabric:/"))
         {
             return false;
         }
@@ -226,12 +224,12 @@ bool Utility::TryExtractServiceGroupMemberAddresses(
         auto memberName = segments[1];
         auto memberAddress = segments.size() == 3 ? segments[2] : L"";
 
-        StringUtility::Replace<wstring>(
+        StringUtility::Replace<std::wstring>(
             memberAddress, 
             ServiceGroupConstants::ServiceAddressEscapedDelimiter, 
             ServiceGroupConstants::ServiceAddressDelimiter);
 
-        memberServiceAddresses.insert(make_pair<wstring, wstring>(std::move(memberName), std::move(memberAddress)));
+        memberServiceAddresses.insert(std::make_pair<std::wstring, std::wstring>(std::move(memberName), std::move(memberAddress)));
     }
 
     return true;

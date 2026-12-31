@@ -11,7 +11,6 @@ import opensf.common.strings;
 import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -26,7 +25,7 @@ NetworkNodeQueryResult::NetworkNodeQueryResult(std::wstring const & nodeName)
 }
 
 NetworkNodeQueryResult::NetworkNodeQueryResult(NetworkNodeQueryResult && other)
-    : nodeName_(move(other.nodeName_))
+    : nodeName_(std::move(other.nodeName_))
 {
 }
 
@@ -34,7 +33,7 @@ NetworkNodeQueryResult const & NetworkNodeQueryResult::operator = (NetworkNodeQu
 {
     if (this != &other)
     {
-        nodeName_ = move(other.nodeName_);
+        nodeName_ = std::move(other.nodeName_);
     }
 
     return *this;

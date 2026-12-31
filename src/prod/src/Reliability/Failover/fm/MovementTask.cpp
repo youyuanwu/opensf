@@ -14,7 +14,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;
@@ -26,13 +25,13 @@ MovementTask::MovementTask(
     INodeCache const& nodeCache,
     FailoverUnitMovement && movement,
     LoadBalancingComponent::DecisionToken && decisionToken)
-    : fm_(fm), nodeCache_(nodeCache), movement_(move(movement)), decisionToken_(move(decisionToken))
+    : fm_(fm), nodeCache_(nodeCache), movement_(std::move(movement)), decisionToken_(std::move(decisionToken))
 {
 }
 
-vector<MovementTask::Action> MovementTask::GetActions() const
+std::vector<MovementTask::Action> MovementTask::GetActions() const
 {
-    vector<Action> actions;
+    std::vector<Action> actions;
 
     for (auto it = movement_.Actions.begin(); it != movement_.Actions.end(); ++it)
     {
@@ -40,47 +39,47 @@ vector<MovementTask::Action> MovementTask::GetActions() const
         {
             // if there is an AddPrimary, make it the only action
             actions.clear();
-            actions.push_back(make_pair(it->TargetNode, ActionType::AddPrimaryReplica));
+            actions.push_back(std::make_pair(it->TargetNode, ActionType::AddPrimaryReplica));
             break;
         }
         else if (it->Action == FailoverUnitMovementType::AddSecondary)
         {
             auto actionType = ActionType::AddReplica;
-            actions.push_back(make_pair(it->TargetNode, actionType));
+            actions.push_back(std::make_pair(it->TargetNode, actionType));
         }
         else if (it->Action == FailoverUnitMovementType::AddInstance)
         {
             auto actionType = ActionType::AddInstance;
-            actions.push_back(make_pair(it->TargetNode, actionType));
+            actions.push_back(std::make_pair(it->TargetNode, actionType));
         }
         else if (it->Action == FailoverUnitMovementType::MoveSecondary ||
             it->Action == FailoverUnitMovementType::MoveInstance)
         {
-            actions.push_back(make_pair(it->SourceNode, ActionType::MoveReplica));
+            actions.push_back(std::make_pair(it->SourceNode, ActionType::MoveReplica));
 
             auto actionType = (it->Action == FailoverUnitMovementType::MoveSecondary ? ActionType::AddReplica : ActionType::AddInstance);
-            actions.push_back(make_pair(it->TargetNode, actionType));
+            actions.push_back(std::make_pair(it->TargetNode, actionType));
         }
         else if (it->Action == FailoverUnitMovementType::SwapPrimarySecondary ||
             it->Action == FailoverUnitMovementType::PromoteSecondary)
         {
-            actions.push_back(make_pair(it->TargetNode, ActionType::PromoteReplica));
+            actions.push_back(std::make_pair(it->TargetNode, ActionType::PromoteReplica));
         }
         else if (it->Action == FailoverUnitMovementType::MovePrimary)
         {
-            actions.push_back(make_pair(it->SourceNode, ActionType::MoveReplica));
+            actions.push_back(std::make_pair(it->SourceNode, ActionType::MoveReplica));
 
-            actions.push_back(make_pair(it->TargetNode, ActionType::AddReplicaAndPromote));
+            actions.push_back(std::make_pair(it->TargetNode, ActionType::AddReplicaAndPromote));
         }
         else if (it->Action == FailoverUnitMovementType::RequestedPlacementNotPossible)
         {
-            actions.push_back(make_pair(it->SourceNode, ActionType::ClearFlags));
+            actions.push_back(std::make_pair(it->SourceNode, ActionType::ClearFlags));
         }
         else if (it->Action == FailoverUnitMovementType::DropPrimary ||
             it->Action == FailoverUnitMovementType::DropSecondary ||
             it->Action == FailoverUnitMovementType::DropInstance)
         {
-            actions.push_back(make_pair(it->SourceNode, ActionType::DropReplica));
+            actions.push_back(std::make_pair(it->SourceNode, ActionType::DropReplica));
         }
         else
         {
@@ -93,7 +92,7 @@ vector<MovementTask::Action> MovementTask::GetActions() const
         return actions;
     }
 
-    sort(actions.begin(), actions.end(), [](Action const& a1, Action const& a2) -> bool
+    std::sort(actions.begin(), actions.end(), [](Action const& a1, Action const& a2) -> bool
     {
         if (a1.first != a2.first)
         {
@@ -105,11 +104,11 @@ vector<MovementTask::Action> MovementTask::GetActions() const
         }
     });
 
-    size_t index = 0;
+    std::size_t index = 0;
 
     while (actions.size() > 1 && index < actions.size() - 1)
     {
-        size_t next = index;
+        std::size_t next = index;
 
         while (next < actions.size() && actions[next].first == actions[index].first)
         {
@@ -149,15 +148,15 @@ vector<MovementTask::Action> MovementTask::GetActions() const
     return actions;
 }
 
-vector<MovementTask::Action> MovementTask::GetActionsForEmptyFT() const
+std::vector<MovementTask::Action> MovementTask::GetActionsForEmptyFT() const
 {
-    vector<Action> actions;
+    std::vector<Action> actions;
     for (auto it = movement_.Actions.begin(); it != movement_.Actions.end(); ++it)
     {
         if (it->Action == FailoverUnitMovementType::AddSecondary || it->Action == FailoverUnitMovementType::AddInstance)
         {
             // Make it the only action
-            actions.push_back(make_pair(it->TargetNode, ActionType::AddPrimaryReplica));
+            actions.push_back(std::make_pair(it->TargetNode, ActionType::AddPrimaryReplica));
             break;
         }
     }
@@ -183,7 +182,7 @@ bool MovementTask::AddPrimary(LockedFailoverUnitPtr & failoverUnit, NodeId nodeI
             {
                 failoverUnit.EnableUpdate();
 
-                auto replica = failoverUnit->CreateReplica(move(nodeInfo));
+                auto replica = failoverUnit->CreateReplica(std::move(nodeInfo));
                 failoverUnit->StartReconfiguration(true /*isPrimaryChange*/);
                 failoverUnit->NoData = true;
                 failoverUnit->UpdateReplicaCurrentConfigurationRole(replica, ReplicaRole::Primary);
@@ -256,7 +255,7 @@ bool MovementTask::AddReplica(LockedFailoverUnitPtr & failoverUnit, NodeId nodeI
 
         failoverUnit.EnableUpdate();
 
-        auto replica = failoverUnit->CreateReplica(move(nodeInfo));
+        auto replica = failoverUnit->CreateReplica(std::move(nodeInfo));
         replica->IsToBePromoted = isToBePromoted;
         replica->IsPrimaryToBePlaced = false;
         replica->IsReplicaToBePlaced = false;
@@ -351,7 +350,7 @@ bool MovementTask::AddInstance(LockedFailoverUnitPtr & failoverUnit, NodeId node
         {
             failoverUnit.EnableUpdate();
 
-            failoverUnit->CreateReplica(move(nodeInfo));
+            failoverUnit->CreateReplica(std::move(nodeInfo));
             return true;
         }
         else
@@ -445,7 +444,7 @@ bool MovementTask::ClearFlags(LockedFailoverUnitPtr & failoverUnit, NodeId nodeI
     return true;
 }
 
-void MovementTask::CheckFailoverUnit(LockedFailoverUnitPtr & failoverUnit, vector<StateMachineActionUPtr> & actions)
+void MovementTask::CheckFailoverUnit(LockedFailoverUnitPtr & failoverUnit, std::vector<StateMachineActionUPtr> & actions)
 {
     if (failoverUnit->IsToBeDeleted)
     {
@@ -516,7 +515,7 @@ void MovementTask::CheckFailoverUnit(LockedFailoverUnitPtr & failoverUnit, vecto
     {
         // Copying this because the plb method takes a lock, and I don't want to block this push back.
         auto guid = movement_.FailoverUnitId;
-        actions.push_back(make_unique<TraceMovementAction>(move(movement_), decisionToken_.DecisionId));
+        actions.push_back(std::make_unique<TraceMovementAction>(std::move(movement_), decisionToken_.DecisionId));
 
         // Call a method here that will remove this failoverunit from the plbdiagnostics table that keeps track of consecutive drops
         fm_.PLB.OnExecutePLBMovement(guid);

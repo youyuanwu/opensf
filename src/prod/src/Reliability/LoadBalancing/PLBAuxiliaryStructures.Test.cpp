@@ -3,13 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <functional>
 #include "Common/macro.h"
 #include "AccumulatorWithMinMax.h"
 #include "DynamicBitSet.h"
 #include "Common/ErrorCode.h"
 #include "ServiceModel/federation/NodeIdGenerator.h"
 
+import std;
 import boost.ut;
 import opensf.common.formatting;
 
@@ -18,7 +18,6 @@ using boost::ut::fatal;
 
 namespace PlacementAndLoadBalancingUnitTest
 {
-    using namespace std;
     using namespace Common;
     using namespace Reliability::LoadBalancingComponent;
 
@@ -26,7 +25,7 @@ namespace PlacementAndLoadBalancingUnitTest
     class TestAuxiliaryStructures
     {
     protected:
-        void CompareSets(DynamicBitSet const& set, std::set<size_t> const& controlSet);
+        void CompareSets(DynamicBitSet const& set, std::set<std::size_t> const& controlSet);
     };
 
     namespace TestAuxiliaryStructuresSuite
@@ -87,13 +86,13 @@ namespace PlacementAndLoadBalancingUnitTest
         expect(set2.Count == 0) << fatal;
 
         // Control structures (we trust in std::set)
-        std::set<size_t> controlSet;
-        std::vector<size_t> elementsToRemove;
+        std::set<std::size_t> controlSet;
+        std::vector<std::size_t> elementsToRemove;
 
         // Random insert of 100 elements between 1 and 1000
-        for (size_t count = 0; count < 100; ++count)
+        for (std::size_t count = 0; count < 100; ++count)
         {
-            size_t element = (std::rand() % 1000) + 1;
+            std::size_t element = (std::rand() % 1000) + 1;
             set1.Add(element);
             set2.Add(element);
             controlSet.insert(element);
@@ -107,7 +106,7 @@ namespace PlacementAndLoadBalancingUnitTest
         CompareSets(set2, controlSet);
 
         // Remove elements from the set
-        for (size_t element : elementsToRemove)
+        for (std::size_t element : elementsToRemove)
         {
             set1.Delete(element);
             set2.Delete(element);
@@ -124,12 +123,12 @@ namespace PlacementAndLoadBalancingUnitTest
         DynamicBitSet bitSet(0);
 
         // Control structures (we trust in std::set)
-        std::set<size_t> controlSet;
+        std::set<std::size_t> controlSet;
 
         // Random insert of 100 elements between 1 and 1000
-        for (size_t count = 0; count < 100; ++count)
+        for (std::size_t count = 0; count < 100; ++count)
         {
-            size_t element = (std::rand() % 1000) + 1;
+            std::size_t element = (std::rand() % 1000) + 1;
             bitSet.Add(element);
             controlSet.insert(element);
         }
@@ -144,9 +143,9 @@ namespace PlacementAndLoadBalancingUnitTest
         controlSet.insert(63);
         controlSet.insert(64);
 
-        std::set<size_t> forEachOutput;
+        std::set<std::size_t> forEachOutput;
 
-        bitSet.ForEach([&forEachOutput](size_t element) -> void
+        bitSet.ForEach([&forEachOutput](std::size_t element) -> void
         {
             // Sanity check: can't have the same element 2 times
             expect(!(forEachOutput.find(element) != forEachOutput.end())) << fatal;
@@ -169,10 +168,10 @@ namespace PlacementAndLoadBalancingUnitTest
     };
     }
 
-    void TestAuxiliaryStructures::CompareSets(DynamicBitSet const& set, std::set<size_t> const& controlSet)
+    void TestAuxiliaryStructures::CompareSets(DynamicBitSet const& set, std::set<std::size_t> const& controlSet)
     {
         expect(set.Count == controlSet.size()) << fatal;
-        for (size_t element : controlSet)
+        for (std::size_t element : controlSet)
         {
             expect(set.Check(element)) << fatal;
         }

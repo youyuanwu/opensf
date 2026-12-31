@@ -14,7 +14,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace ServiceModel;
@@ -25,7 +24,7 @@ using namespace Api;
 
 StringLiteral const TraceComponent("ReplicationManager");
 
-class ReplicationManager::ProcessCopyJobQueue : public JobQueue<unique_ptr<JobItem<ReplicationManager>>, ReplicationManager>
+class ReplicationManager::ProcessCopyJobQueue : public JobQueue<std::unique_ptr<JobItem<ReplicationManager>>, ReplicationManager>
 {
     DENY_COPY(ProcessCopyJobQueue)
 
@@ -112,7 +111,7 @@ bool ReplicationManager::ProcessCopyNotification(IStoreItemEnumeratorPtr const &
         }
 
         FileMetadata metadata;
-        vector<unsigned char> data = storeItem->GetValue();
+        std::vector<unsigned char> data = storeItem->GetValue();
         error = FabricSerializer::Deserialize(metadata, data);
 
         ASSERT_IFNOT(error.IsSuccess(), "Deserialization of metadata object should succeed. Error:{0}", error);
@@ -130,7 +129,7 @@ bool ReplicationManager::ProcessCopyNotification(IStoreItemEnumeratorPtr const &
             else
             {
                 // Need to copy the file from another replica in the partition. Add it to job queue
-                jobQueue.Enqueue(make_unique<ProcessCopyJobItem>(metadata, failureCount));
+                jobQueue.Enqueue(std::make_unique<ProcessCopyJobItem>(metadata, failureCount));
             }
         }
     }
@@ -153,11 +152,11 @@ bool ReplicationManager::ProcessCopyNotification(IStoreItemEnumeratorPtr const &
     // delete all files in store for which are not in a stable state
     for (auto const & file : filesToDelete)
     {       
-        wstring versionedStoreRelativePath = file.substr(this->ReplicaObj.StoreRoot.size(), file.size());
+        std::wstring versionedStoreRelativePath = file.substr(this->ReplicaObj.StoreRoot.size(), file.size());
 #if !defined(PLATFORM_UNIX)
-        StringUtility::TrimLeading<wstring>(versionedStoreRelativePath, L"\\");
+        StringUtility::TrimLeading<std::wstring>(versionedStoreRelativePath, L"\\");
 #else
-        StringUtility::TrimLeading<wstring>(versionedStoreRelativePath, L"/");
+        StringUtility::TrimLeading<std::wstring>(versionedStoreRelativePath, L"/");
 #endif
 
         error = Utility::DeleteVersionedStoreFile(
@@ -201,7 +200,7 @@ bool ReplicationManager::ProcessReplicationNotification(IStoreNotificationEnumer
         if (!shouldDelete)
         {
             FileMetadata metadata;
-            vector<unsigned char> data = storeItem->GetValue();
+            std::vector<unsigned char> data = storeItem->GetValue();
             error = FabricSerializer::Deserialize(metadata, data);
 
             ASSERT_IFNOT(error.IsSuccess(), "Deserialization of metadata object should succeed. Error:{0}", error);
@@ -215,7 +214,7 @@ bool ReplicationManager::ProcessReplicationNotification(IStoreNotificationEnumer
                 ++jobCount;
 
                 // Need to copy the file from primary. Add it to job queue
-                jobQueue.Enqueue(make_unique<ProcessCopyJobItem>(metadata, failureCount));
+                jobQueue.Enqueue(std::make_unique<ProcessCopyJobItem>(metadata, failureCount));
             }
         }
 
@@ -268,7 +267,7 @@ bool ReplicationManager::ReplicateFileAndDeleteOlderVersion(FileMetadata const &
 
     if(success && metadata.PreviousVersion != StoreFileVersion::Default)
     {
-        wstring previousFilePath = Utility::GetVersionedFileFullPath(this->ReplicaObj.StoreRoot, metadata.StoreRelativeLocation, metadata.PreviousVersion);
+        std::wstring previousFilePath = Utility::GetVersionedFileFullPath(this->ReplicaObj.StoreRoot, metadata.StoreRelativeLocation, metadata.PreviousVersion);
         if(File::Exists(previousFilePath))
         {
             auto error = File::Delete2(previousFilePath, true /*deleteReadOnlyFiles*/);
@@ -287,7 +286,7 @@ bool ReplicationManager::ReplicateFileAndDeleteOlderVersion(FileMetadata const &
 
 bool ReplicationManager::ReplicateFile(FileMetadata const & metadata)
 {
-    wstring currentDestinationFilePath = Utility::GetVersionedFileFullPath(this->ReplicaObj.StoreRoot, metadata.StoreRelativeLocation, metadata.CurrentVersion);
+    std::wstring currentDestinationFilePath = Utility::GetVersionedFileFullPath(this->ReplicaObj.StoreRoot, metadata.StoreRelativeLocation, metadata.CurrentVersion);
     if(File::Exists(currentDestinationFilePath))
     {
         // If file is already in the secondary's store, skip copy
@@ -297,10 +296,10 @@ bool ReplicationManager::ReplicateFile(FileMetadata const & metadata)
     // If CopyDescription is present and the source file is available locally, attempt to copy locally
     if (!metadata.CopyDesc.IsEmpty())
     {        
-        wstring localSourceFilePath = Utility::GetVersionedFileFullPath(this->ReplicaObj.StoreRoot, metadata.CopyDesc.StoreRelativeLocation, metadata.CopyDesc.Version);
+        std::wstring localSourceFilePath = Utility::GetVersionedFileFullPath(this->ReplicaObj.StoreRoot, metadata.CopyDesc.StoreRelativeLocation, metadata.CopyDesc.Version);
         if (File::Exists(localSourceFilePath))
         {
-            wstring directory = Path::GetDirectoryName(currentDestinationFilePath);
+            std::wstring directory = Path::GetDirectoryName(currentDestinationFilePath);
             if(!Directory::Exists(directory))
             {
                 auto error = Directory::Create2(directory);
@@ -337,7 +336,7 @@ bool ReplicationManager::ReplicateFile(FileMetadata const & metadata)
 
     do
     {
-        vector<wstring> storeLocations;
+        std::vector<std::wstring> storeLocations;
         {
             AcquireReadLock lock(lock_);
 
@@ -417,7 +416,7 @@ bool ReplicationManager::ReplicateFile(FileMetadata const & metadata)
         bool isPresent;
         FileState::Enum state;
         StoreFileVersion version;
-        wstring storeLocation;
+        std::wstring storeLocation;
         auto error = this->IsFilePresentInPrimary(metadata.StoreRelativeLocation, isPresent, state, version, storeLocation);
 
         WriteTrace(
@@ -500,7 +499,7 @@ bool ReplicationManager::ReplicateFile(FileMetadata const & metadata)
     return false;
 }
 
-void ReplicationManager::TryRefreshShareLocations(wstring const & relativeStorePath)
+void ReplicationManager::TryRefreshShareLocations(std::wstring const & relativeStorePath)
 {
     ManualResetEvent event(false);
 
@@ -512,7 +511,7 @@ void ReplicationManager::TryRefreshShareLocations(wstring const & relativeStoreP
 
     event.WaitOne();
 
-    vector<wstring> secondaryShares;
+    std::vector<std::wstring> secondaryShares;
     auto error = this->ReplicaObj.StoreClient->EndInternalGetStoreLocations(operation, secondaryShares);
 
     if (error.IsSuccess())
@@ -598,7 +597,7 @@ ErrorCode ReplicationManager::EnsurePrimaryStoreShareLocation()
 
     event.WaitOne();
 
-    wstring primaryStoreShareLocation;
+    std::wstring primaryStoreShareLocation;
     auto error = ReplicaObj.StoreClient->EndInternalGetStoreLocation(operation, primaryStoreShareLocation);
 
     WriteTrace(
@@ -622,7 +621,7 @@ ErrorCode ReplicationManager::EnsurePrimaryStoreShareLocation()
 
 void ReplicationManager::GetReplicationFileAction(
     FileState::Enum fileState, 
-    wstring const & key, 
+    std::wstring const & key,
     /* [out] */ bool & shouldCopy,
     /* [out] */ bool & shouldDelete)
 {

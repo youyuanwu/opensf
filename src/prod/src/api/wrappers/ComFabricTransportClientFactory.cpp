@@ -16,20 +16,19 @@
 import std;
 import opensf.api.communication;
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 using namespace Communication::TcpServiceCommunication;
 
 ComFabricTransportClientFactory::ComFabricTransportClientFactory( /* [in] */ IFabricTransportMessageDisposer *disposeProcessor)
 {
-    auto root = make_shared<ComponentRoot>();
+    auto root = std::make_shared<ComponentRoot>();
     this->comDisposerImpl_.SetAndAddRef(disposeProcessor);
     this->impl_ = Communication::TcpServiceCommunication::ServiceCommunicationClientFactory::Create();
-    this->disposeQueue_ = make_unique<BatchJobQueue<ComFabricTransportMessageCPtr,
+    this->disposeQueue_ = std::make_unique<BatchJobQueue<ComFabricTransportMessageCPtr,
         ComponentRoot>>(
             L"DisposeQueue",
-            [this](vector<ComFabricTransportMessageCPtr> & items, ComponentRoot &)
+            [this](std::vector<ComFabricTransportMessageCPtr> & items, ComponentRoot &)
     {
         DisposeMessages(comDisposerImpl_, items);
     },
@@ -68,7 +67,7 @@ ComFabricTransportClientFactory& ComFabricTransportClientFactory::GetComFabricTr
         return ComUtility::OnPublicApiReturn(E_POINTER);
     }
 
-    wstring address;
+    std::wstring address;
     auto hr = StringUtility::LpcwstrToWstring(connectionAddress, false, address);
     if (FAILED(hr))
     {
@@ -99,7 +98,7 @@ ComFabricTransportClientFactory& ComFabricTransportClientFactory::GetComFabricTr
 
     ComPointer<IFabricTransportClient> clientCPtr = make_com<ComFabricTransportClient, IFabricTransportClient>(clientPtr, [this](ComPointer<IFabricTransportMessage> message) {
 
-        if (!this->disposeQueue_->Enqueue(move(message)))
+        if (!this->disposeQueue_->Enqueue(std::move(message)))
         {//if Enqueue Fails(e.g Queue Full), then Dispose will be called on the same threads
             message->Dispose();
         }

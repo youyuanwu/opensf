@@ -28,6 +28,7 @@ Revision History:
 #include <KAsyncService.h>
 #include <kawipc.h>
 
+import std;
 
 ktl::Awaitable<ktl::StatusCode> KAWIpcClient::OpenAsync(
     /* [in][optional] */ KAsyncContextBase* const ParentAsync,

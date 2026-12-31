@@ -16,7 +16,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceGroup;
 
@@ -55,13 +54,13 @@ HRESULT ReplicatorSettings::ReadFromConfigurationPackage(/* [in] */ IFabricConfi
 		bool hasValue = false;
 
 		// replicator endpoint
-		wstring endpointName;
+		std::wstring endpointName;
 		ErrorCode error = ReadSettingsValue(configPackage, ReplicatorSettingsNames::ReplicatorEndpoint, endpointName, hasValue);
 		if (!error.IsSuccess()) { return error.ToHResult(); }
 		if (hasValue)
 		{
 			// todo: use certificate name to initialize findValue_
-			wstring certificateName;
+			std::wstring certificateName;
 			error = ReadSettingsFromEndpoint(activationContext, endpointName, replicatorAddress_, certificateName);
 			if (!error.IsSuccess()) { return error.ToHResult(); }
 			flags_ |= FABRIC_REPLICATOR_ADDRESS;
@@ -203,16 +202,16 @@ HRESULT ReplicatorSettings::ReadFromConfigurationPackage(/* [in] */ IFabricConfi
 		//
 		bool hasSecurity = false;
 
-		wstring credentialType;
-		wstring allowedCommonNames;
-		wstring issuerThumbprints;
-		wstring remoteCertThumbprints;
-		wstring findType;
-		wstring findValue;
-		wstring findValueSecondary;
-		wstring storeLocation;
-		wstring storeName;
-		wstring protectionLevel;
+		std::wstring credentialType;
+		std::wstring allowedCommonNames;
+		std::wstring issuerThumbprints;
+		std::wstring remoteCertThumbprints;
+		std::wstring findType;
+		std::wstring findValue;
+		std::wstring findValueSecondary;
+		std::wstring storeLocation;
+		std::wstring storeName;
+		std::wstring protectionLevel;
 
 		// credential type
 		hasValue = false;
@@ -248,7 +247,7 @@ HRESULT ReplicatorSettings::ReadFromConfigurationPackage(/* [in] */ IFabricConfi
         }
 
         hasValue = false;
-        std::map<wstring, wstring> issuerStores;
+        std::map<std::wstring, std::wstring> issuerStores;
         error = ReadSettingsValue(configPackage2CPtr.GetRawPointer(), ReplicatorSettingsNames::ApplicationIssuerStorePrefix, issuerStores, hasValue);
         if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(error.ToHResult()); }
         hasSecurity |= hasValue;
@@ -290,13 +289,13 @@ HRESULT ReplicatorSettings::ReadFromConfigurationPackage(/* [in] */ IFabricConfi
 		hasSecurity |= hasValue;
 
 		// service principal name
-		wstring servicePrincipalName;
+		std::wstring servicePrincipalName;
 		error = ReadSettingsValue(configPackage, ReplicatorSettingsNames::ServicePrincipalName, servicePrincipalName, hasValue);
 		if (!error.IsSuccess()) { return error.ToHResult(); }
 		hasSecurity |= hasValue;
 
 		// Windows identity list of all replicas
-		wstring windowsIdentities;
+		std::wstring windowsIdentities;
 		error = ReadSettingsValue(configPackage, ReplicatorSettingsNames::WindowsIdentities, windowsIdentities, hasValue);
 		if (!error.IsSuccess()) { return error.ToHResult(); }
 		hasSecurity |= hasValue;
@@ -486,7 +485,7 @@ FABRIC_REPLICATOR_SETTINGS * ReplicatorSettings::GetRawPointer()
 Common::ErrorCode ReplicatorSettings::ReadSettingsValue(
 	/* [in] */ IFabricConfigurationPackage * configPackage,
 	/* [in] */ std::wstring const & name,
-	/* [out] */ wstring & value,
+	/* [out] */ std::wstring & value,
 	/* [out] */ bool & hasValue)
 {
 	LPCWSTR configValue = nullptr;
@@ -514,7 +513,7 @@ Common::ErrorCode ReplicatorSettings::ReadSettingsValue(
 		return ErrorCode::FromHResult(hr);
 	}
 
-	value = wstring(configValue);
+	value = std::wstring(configValue);
 	hasValue = true;
 
 	return ErrorCode::Success();
@@ -522,7 +521,7 @@ Common::ErrorCode ReplicatorSettings::ReadSettingsValue(
 ErrorCode ServiceGroup::ReplicatorSettings::ReadSettingsValue(
     /* [in] */ IFabricConfigurationPackage2 * configPackage,
     /* [in] */ std::wstring const & paramPrefix,
-    /* [out] */ std::map<wstring, wstring> & values,
+    /* [out] */ std::map<std::wstring, std::wstring> & values,
     /* [out] */ bool & hasValue)
 {
     FABRIC_CONFIGURATION_PARAMETER_LIST *configValues = nullptr;
@@ -547,12 +546,12 @@ ErrorCode ServiceGroup::ReplicatorSettings::ReadSettingsValue(
         return ErrorCode::FromHResult(hr);
     }
 
-    for (size_t ix = 0; ix < configValues->Count; ++ix)
+    for (std::size_t ix = 0; ix < configValues->Count; ++ix)
     {
         ASSERT_IF(configValues->Items[ix].IsEncrypted == true, "ReplicatorSettings value cannot be encrypted");
 
-        wstring parameterNameWithoutPrefix = wstring(configValues->Items[ix].Name).substr(paramPrefix.size());
-        values.insert(std::pair<wstring, wstring>(parameterNameWithoutPrefix, wstring(configValues->Items[ix].Value)));
+        std::wstring parameterNameWithoutPrefix = std::wstring(configValues->Items[ix].Name).substr(paramPrefix.size());
+        values.insert(std::pair<std::wstring, std::wstring>(parameterNameWithoutPrefix, std::wstring(configValues->Items[ix].Value)));
     }
 
     hasValue = true;
@@ -565,7 +564,7 @@ Common::ErrorCode ReplicatorSettings::ReadSettingsValue(
 	/* [out] */ std::uint32_t & value,
 	/* [out] */ bool & hasValue)
 {
-	wstring configValue;
+	std::wstring configValue;
 	hasValue = false;
 	value = 0;
 
@@ -608,7 +607,7 @@ Common::ErrorCode ReplicatorSettings::ReadSettingsValue(
 	/* [out] */ BOOLEAN & value,
 	/* [out] */ bool & hasValue)
 {
-	wstring configValue;
+	std::wstring configValue;
 	hasValue = false;
 	value = false;
 
@@ -646,8 +645,8 @@ Common::ErrorCode ReplicatorSettings::ReadSettingsValue(
 Common::ErrorCode ReplicatorSettings::ReadSettingsFromEndpoint(
 	/* [in] */ IFabricCodePackageActivationContext * activationContext,
 	/* [in] */ std::wstring & endpointName,
-	/* [out] */ wstring & endpointAddress,
-	/* [out] */ wstring & certificateName)
+	/* [out] */ std::wstring & endpointAddress,
+	/* [out] */ std::wstring & certificateName)
 {
 	ASSERT_IF(activationContext == NULL, "activationContext is null");
 
@@ -765,7 +764,7 @@ Common::ErrorCode ReplicatorSettings::GetEndpointResourceFromManifest(
 
 			if (endpoint.CertificateName != NULL)
 			{
-				certificateName = std::move(wstring(endpoint.CertificateName));
+				certificateName = std::move(std::wstring(endpoint.CertificateName));
 			}
 
 			return ErrorCode::Success();

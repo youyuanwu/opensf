@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <numeric>
 #include "EngineTypes.h"
 #include "ServiceModel/reliability/failover/InstanceCountScalingMechanism.h"
 #include "PlacementCreator.h"
@@ -12,7 +11,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -20,12 +18,12 @@ PlacementCreator::PlacementCreator(
     PlacementAndLoadBalancing const& plb,
     ServiceDomain const& serviceDomain,
     BalanceCheckerUPtr && balanceChecker,
-    set<Guid> && throttledPartitions,
+    std::set<Guid> && throttledPartitions,
     PartitionClosureUPtr const& partitionClosure)
     : plb_(plb),
     serviceDomain_(serviceDomain),
-    balanceChecker_(move(balanceChecker)),
-    throttledPartitions_(move(throttledPartitions)),
+    balanceChecker_(std::move(balanceChecker)),
+    throttledPartitions_(std::move(throttledPartitions)),
     partitionClosure_(partitionClosure),
     partitionsInUpgradeCount_(0),
     reservationLoads_(balanceChecker_->LBDomains.back().MetricCount),
@@ -34,10 +32,10 @@ PlacementCreator::PlacementCreator(
 {
     // Prepare global metric indexes.
     auto& globalLBDomainEntry = balanceChecker_->LBDomains.back();
-    for (size_t i = 0; i < globalLBDomainEntry.MetricCount; i++)
+    for (std::size_t i = 0; i < globalLBDomainEntry.MetricCount; i++)
     {
         metricNameToGlobalIndex_.insert(
-            make_pair(globalLBDomainEntry.Metrics[i].Name,
+            std::make_pair(globalLBDomainEntry.Metrics[i].Name,
             i + globalLBDomainEntry.MetricStartIndex));
     }
 }
@@ -70,7 +68,7 @@ void PlacementCreator::CalculateApplicationNodeLoads(
                 auto it = loadsToCalculate.find(node);
                 if (it == loadsToCalculate.end())
                 {
-                    it = loadsToCalculate.insert(make_pair(node, LoadEntry(globalLBDomainEntry.MetricCount))).first;
+                    it = loadsToCalculate.insert(std::make_pair(node, LoadEntry(globalLBDomainEntry.MetricCount))).first;
                 }
                 it->second.Set(metricIndex, nodeLoad.second);
             }
@@ -96,7 +94,7 @@ void PlacementCreator::CreateApplicationEntries()
         LoadEntry perNodeCapacity(globalLBDomainEntry.MetricCount, -1LL);
         LoadEntry reservationCapacity(globalLBDomainEntry.MetricCount, -1LL);
 
-        for (size_t j = 0; j < globalLBDomainEntry.MetricCount; j++)
+        for (std::size_t j = 0; j < globalLBDomainEntry.MetricCount; j++)
         {
             auto &globalMetricName = globalLBDomainEntry.Metrics[j].Name;
             auto itCapacities = appDesc.AppCapacities.find(globalMetricName);
@@ -110,7 +108,7 @@ void PlacementCreator::CreateApplicationEntries()
 
         std::map<NodeEntry const*, LoadEntry> activeLoads;
         std::map<NodeEntry const*, LoadEntry> disappearingLoads;
-        std::map<NodeEntry const*, size_t> nodeCounts;
+        std::map<NodeEntry const*, std::size_t> nodeCounts;
 
         LoadEntry totalLoad(globalLBDomainEntry.MetricCount);
 
@@ -134,7 +132,7 @@ void PlacementCreator::CreateApplicationEntries()
                     continue;
                 }
 
-                nodeCounts.insert(make_pair(&(balanceChecker_->Nodes[nodeIndex]), nodeCount.second));
+                nodeCounts.insert(std::make_pair(&(balanceChecker_->Nodes[nodeIndex]), nodeCount.second));
             }
         }
 
@@ -145,26 +143,26 @@ void PlacementCreator::CreateApplicationEntries()
             auto itAppUDs = balanceChecker_->ApplicationUpgradedUDs.find(app->ApplicationDesc.ApplicationId);
             if (itAppUDs != balanceChecker_->ApplicationUpgradedUDs.end())
             {
-                udIndex = move(itAppUDs->second);
+                udIndex = std::move(itAppUDs->second);
             }
         }
 
         applicationEntries_.push_back(ApplicationEntry(
-            wstring(appDesc.Name),
+            std::wstring(appDesc.Name),
             applicationId,
             app->ApplicationDesc.ScaleoutCount,
-            move(appTotalCapacity),
-            move(perNodeCapacity),
-            move(reservationCapacity),
-            move(totalLoad),
-            move(activeLoads),
-            move(disappearingLoads),
-            move(nodeCounts),
-            move(udIndex)
+            std::move(appTotalCapacity),
+            std::move(perNodeCapacity),
+            std::move(reservationCapacity),
+            std::move(totalLoad),
+            std::move(activeLoads),
+            std::move(disappearingLoads),
+            std::move(nodeCounts),
+            std::move(udIndex)
             ));
 
         ApplicationEntry & applicationEntry = applicationEntries_.back();
-        applicationEntryDict_.insert(make_pair(applicationId, &applicationEntry));
+        applicationEntryDict_.insert(std::make_pair(applicationId, &applicationEntry));
     }
 }
 
@@ -172,8 +170,8 @@ void PlacementCreator::CreateApplicationReservedLoads()
 {
     for (auto const& reservedIt : serviceDomain_.reservationLoadTable_)
     {
-        wstring const& metricName = reservedIt.first;
-        size_t metricIndex = metricNameToGlobalIndex_[metricName] - balanceChecker_->LBDomains.back().MetricStartIndex;
+        std::wstring const& metricName = reservedIt.first;
+        std::size_t metricIndex = metricNameToGlobalIndex_[metricName] - balanceChecker_->LBDomains.back().MetricStartIndex;
 
         for (auto const& nodeLoadIt : reservedIt.second.NodeReservedLoad)
         {
@@ -228,7 +226,7 @@ void PlacementCreator::CreateServicePackageEntries()
                 auto itMetricNameToIndex = metricNameToGlobalIndex_.find(requiredResource.first);
                 if (itMetricNameToIndex != metricNameToGlobalIndex_.end())
                 {
-                    size_t totalMetricIndex = itMetricNameToIndex->second;
+                    std::size_t totalMetricIndex = itMetricNameToIndex->second;
                     resources.Set(totalMetricIndex, requiredResource.second);
                 }
                 else
@@ -243,9 +241,9 @@ void PlacementCreator::CreateServicePackageEntries()
 
             servicePackageEntries_.push_back(ServicePackageEntry(
                 servicePackage->Description.Name,
-                move(resources),
-                move(containerImages)));
-            servicePackageDict_.insert(make_pair(itServicePackage->second, &(servicePackageEntries_.back())));
+                std::move(resources),
+                std::move(containerImages)));
+            servicePackageDict_.insert(std::make_pair(itServicePackage->second, &(servicePackageEntries_.back())));
 
             //we setup the initial replica counts on the nodes
             for (auto itNode = balanceChecker_->Nodes.begin(); itNode != balanceChecker_->Nodes.end(); ++itNode)
@@ -268,29 +266,29 @@ void PlacementCreator::CreateServicePackageEntries()
 
 void PlacementCreator::CreateServiceEntries()
 {
-    vector<LoadBalancingDomainEntry> const& lbDomains = balanceChecker_->LBDomains;
+    std::vector<LoadBalancingDomainEntry> const& lbDomains = balanceChecker_->LBDomains;
 
     auto& globalLBDomainEntry = lbDomains.back();
 
     // Create service entries and set the metrics, LB domains and block lists
-    vector<Service const*> const& services = partitionClosure_->Services;
+    std::vector<Service const*> const& services = partitionClosure_->Services;
 
     // MSVC++ does not support reserve, hence using rehash explicitly on empty container.
     serviceEntryDict_.rehash(services.size());
     serviceEntries_.reserve(services.size());
 
     LoadBalancingDomainEntry const* nextLBDomain = lbDomains.data();
-    for (size_t i = 0; i < services.size(); i++)
+    for (std::size_t i = 0; i < services.size(); i++)
     {
         Service const* service = services[i];
 
         ServiceDescription const& serviceDesc = service->ServiceDesc;
 
-        vector<ServiceMetric> const& metrics = serviceDesc.Metrics;
-        vector<size_t> globalMetricIndices(metrics.size());
+        std::vector<ServiceMetric> const& metrics = serviceDesc.Metrics;
+        std::vector<std::size_t> globalMetricIndices(metrics.size());
         bool metricHasCapacity = false;
 
-        for (size_t m = 0; m < metrics.size(); m++)
+        for (std::size_t m = 0; m < metrics.size(); m++)
         {
             auto it = metricNameToGlobalIndex_.find(metrics[m].Name);
             ASSERT_IF(it == metricNameToGlobalIndex_.end(),
@@ -307,12 +305,12 @@ void PlacementCreator::CreateServiceEntries()
             globalMetricIndices[m] = it->second;
         }
 
-        size_t fdDomainCount = 0;
-        size_t fdNodeCount = 0;
+        std::size_t fdDomainCount = 0;
+        std::size_t fdNodeCount = 0;
         BalanceChecker::DomainTree faultDomainStructure = FilterAndCalculateDomainStructure(fdDomainCount, fdNodeCount, true, service);
 
-        size_t udDomainCount = 0;
-        size_t udNodeCount = 0;
+        std::size_t udDomainCount = 0;
+        std::size_t udNodeCount = 0;
         BalanceChecker::DomainTree upgradeDomainStructure = FilterAndCalculateDomainStructure(udDomainCount, udNodeCount, false, service);
 
         //TESTASSERT_IF(fdNodeCount != udNodeCount,
@@ -383,7 +381,7 @@ void PlacementCreator::CreateServiceEntries()
         }
 
         serviceEntries_.push_back(ServiceEntry(
-            wstring(serviceDesc.Name),
+            std::wstring(serviceDesc.Name),
             servicePackage,
             serviceDesc.IsStateful,
             serviceDesc.HasPersistedState,
@@ -391,12 +389,12 @@ void PlacementCreator::CreateServiceEntries()
             DynamicBitSet(service->BlockList),
             DynamicBitSet(service->PrimaryReplicaBlockList),
             service->ServiceBlockList.Count,
-            move(globalMetricIndices),
+            std::move(globalMetricIndices),
             serviceDesc.OnEveryNode,
             service->FDDistribution,
-            move(faultDomainStructure),
-            move(upgradeDomainStructure),
-            move(ServiceEntryDiagnosticsData(wstring(serviceDesc.PlacementConstraints))),
+            std::move(faultDomainStructure),
+            std::move(upgradeDomainStructure),
+            std::move(ServiceEntryDiagnosticsData(std::wstring(serviceDesc.PlacementConstraints))),
             service->PartiallyPlace,
             applicationEntry,
             metricHasCapacity,
@@ -404,7 +402,7 @@ void PlacementCreator::CreateServiceEntries()
 
         ServiceEntry & serviceEntry = serviceEntries_.back();
 
-        if (static_cast<size_t>(nextLBDomain->ServiceIndex) == i)
+        if (static_cast<std::size_t>(nextLBDomain->ServiceIndex) == i)
         {
             serviceEntry.SetLBDomain(nextLBDomain++, &globalLBDomainEntry);
         }
@@ -414,21 +412,21 @@ void PlacementCreator::CreateServiceEntries()
         }
 
         // TODO: is the following code used?
-        double weightSum = accumulate(serviceDesc.Metrics.begin(), serviceDesc.Metrics.end(), 0.0,
+        double weightSum = std::accumulate(serviceDesc.Metrics.begin(), serviceDesc.Metrics.end(), 0.0,
             [](double sum, ServiceMetric const& metric) { return sum + metric.Weight; });
         ASSERT_IF(serviceEntry.LBDomain == nullptr && !partitionClosure_->Services[i]->IsSingleton && weightSum > 0.0,
             "Nonsingleton service {0} with a positive weight sum {1} does not have a load balancing domain.",
             serviceDesc.Name,
             weightSum);
 
-        serviceEntryDict_.insert(make_pair(serviceDesc.ServiceId, &serviceEntry));
+        serviceEntryDict_.insert(std::make_pair(serviceDesc.ServiceId, &serviceEntry));
     }
 
     // set the dependency relationships
-    for (size_t i = 0; i < services.size(); i++)
+    for (std::size_t i = 0; i < services.size(); i++)
     {
         ServiceDescription const& serviceDesc = services[i]->ServiceDesc;
-        wstring const& dependedService = serviceDesc.AffinitizedService;
+        std::wstring const& dependedService = serviceDesc.AffinitizedService;
         if (!dependedService.empty() && !serviceDesc.OnEveryNode)
         {
             ServiceEntry & serviceEntry = serviceEntries_[i];
@@ -456,15 +454,15 @@ void PlacementCreator::CreateServiceEntries()
 
 void PlacementCreator::CreatePartitionEntries()
 {
-    size_t allReplicaCount = 0;
-    size_t replicaIndex = 0;
+    std::size_t allReplicaCount = 0;
+    std::size_t replicaIndex = 0;
     for (auto it = partitionClosure_->Partitions.begin(); it != partitionClosure_->Partitions.end(); ++it)
     {
         FailoverUnit const& failoverUnit = *(*it);
         int replicaDiff = 0;
         if (failoverUnit.ActualReplicaDifference > 0)
         {
-            replicaDiff = min(failoverUnit.ActualReplicaDifference, static_cast<int>(plb_.upNodeCount_));
+            replicaDiff = std::min(failoverUnit.ActualReplicaDifference, static_cast<int>(plb_.upNodeCount_));
         }
         allReplicaCount += failoverUnit.FuDescription.Replicas.size() + replicaDiff;
     }
@@ -487,14 +485,14 @@ void PlacementCreator::CreatePartitionEntries()
 
         ServiceType const& serviceType = plb_.GetServiceType(service.ServiceDesc);
 
-        vector<PlacementReplica *> replicas;
+        std::vector<PlacementReplica *> replicas;
         replicas.reserve(fuDesc.Replicas.size());
-        size_t upReplicaCount = 0;
-        vector<PlacementReplica *> partitionStandBy;
-        vector<NodeEntry const*> standByLocations;
+        std::size_t upReplicaCount = 0;
+        std::vector<PlacementReplica *> partitionStandBy;
+        std::vector<NodeEntry const*> standByLocations;
         NodeEntry const* primarySwapOutLocation = nullptr;
         NodeEntry const* primaryUpgradeLocation = nullptr;
-        vector<NodeEntry const*> secondaryUpgradeLocations;
+        std::vector<NodeEntry const*> secondaryUpgradeLocations;
         PlacementReplica* primaryReplica = nullptr;
 
         bool isPartitionInUpgrade = false;
@@ -559,7 +557,7 @@ void PlacementCreator::CreatePartitionEntries()
                     else if (currentRole == ReplicaRole::StandBy)
                     {
                         standByLocations.push_back(&(balanceChecker_->Nodes[nodeIndex]));
-                        standByReplicas_.push_back(make_unique<PlacementReplica>(
+                        standByReplicas_.push_back(std::make_unique<PlacementReplica>(
                             replicaIndex++,
                             currentRole,
                             false,
@@ -607,7 +605,7 @@ void PlacementCreator::CreatePartitionEntries()
                             PlacementReplica::CheckIfSingletonReplicaIsMovableDuringUpgrade(replica) :
                             false;
 
-                        allReplicas_.push_back(make_unique<PlacementReplica>(
+                        allReplicas_.push_back(std::make_unique<PlacementReplica>(
                             replicaIndex++,
                             currentRole,
                             isMovable,
@@ -706,7 +704,7 @@ void PlacementCreator::CreatePartitionEntries()
             && service.ServiceDesc.AutoScalingPolicy.IsPartitionScaled()
             && service.ServiceDesc.AutoScalingPolicy.Mechanism->Kind == ScalingMechanismKind::PartitionInstanceCount)
         {
-            InstanceCountScalingMechanismSPtr mechanism = static_pointer_cast<InstanceCountScalingMechanism>(service.ServiceDesc.AutoScalingPolicy.Mechanism);
+            InstanceCountScalingMechanismSPtr mechanism = std::static_pointer_cast<InstanceCountScalingMechanism>(service.ServiceDesc.AutoScalingPolicy.Mechanism);
             if (mechanism->MaximumInstanceCount == -1)
             {
                 isScaledToEveryNode = true;
@@ -733,7 +731,7 @@ void PlacementCreator::CreatePartitionEntries()
             // If target is below nonBlocklisted node count, replicas on blocklisted nodes should be moved in Constraint check phase.
             if (INT_MAX == replicaDiff || failoverUnit.FuDescription.TargetReplicaSetSize > static_cast<int>(plb_.nodes_.size()) - nodes.GetTotalOneCount())
             {
-                serviceEntry->BlockList.ForEach([&](size_t nodeIndex) -> void
+                serviceEntry->BlockList.ForEach([&](std::size_t nodeIndex) -> void
                 {
                     nodes.Add(static_cast<int>(nodeIndex));
                 });
@@ -772,20 +770,20 @@ void PlacementCreator::CreatePartitionEntries()
 
                     if (isScaledToEveryNode)
                     {
-                        replicaDiff = max(replicaDiff, minInstanceCount - (int)replicas.size());
+                        replicaDiff = std::max(replicaDiff, minInstanceCount - (int)replicas.size());
                     }
                 }
             }
         }
 
-        replicaDiff = min(replicaDiff, static_cast<int>(plb_.upNodeCount_));
+        replicaDiff = std::min(replicaDiff, static_cast<int>(plb_.upNodeCount_));
         int extraReplicaCount = 0;
 
         if (replicaDiff > 0)
         {
             if (service.ServiceDesc.IsStateful)
             {
-                bool havingPrimary = any_of(failoverUnit.FuDescription.Replicas.begin(), failoverUnit.FuDescription.Replicas.end(), [](ReplicaDescription const& r)
+                bool havingPrimary = std::any_of(failoverUnit.FuDescription.Replicas.begin(), failoverUnit.FuDescription.Replicas.end(), [](ReplicaDescription const& r)
                 {
                     if (r.CurrentRole == ReplicaRole::Primary && !r.IsToBeDropped)
                     {
@@ -805,7 +803,7 @@ void PlacementCreator::CreatePartitionEntries()
                 {
                     // Primary build cannot be throttled if there are no replicas in the configuration.
                     bool canPrimaryBeThrottled = canBeThrottled &&
-                        any_of(failoverUnit.FuDescription.Replicas.begin(),
+                        std::any_of(failoverUnit.FuDescription.Replicas.begin(),
                             failoverUnit.FuDescription.Replicas.end(),
                             [](ReplicaDescription const& r) {
                                 if (r.CurrentRole == ReplicaRole::Primary || r.CurrentRole == ReplicaRole::Secondary)
@@ -814,7 +812,7 @@ void PlacementCreator::CreatePartitionEntries()
                                 }
                                 return false;
                             });
-                    allReplicas_.push_back(make_unique<PlacementReplica>(replicaIndex++, ReplicaRole::Primary, canPrimaryBeThrottled));
+                    allReplicas_.push_back(std::make_unique<PlacementReplica>(replicaIndex++, ReplicaRole::Primary, canPrimaryBeThrottled));
                     replicas.push_back(allReplicas_.back().get());
                     replicaDiff--;
                 }
@@ -822,7 +820,7 @@ void PlacementCreator::CreatePartitionEntries()
 
             while (replicaDiff > 0)
             {
-                allReplicas_.push_back(make_unique<PlacementReplica>(replicaIndex++, ReplicaRole::Secondary, service.ServiceDesc.IsStateful));
+                allReplicas_.push_back(std::make_unique<PlacementReplica>(replicaIndex++, ReplicaRole::Secondary, service.ServiceDesc.IsStateful));
                 replicas.push_back(allReplicas_.back().get());
                 replicaDiff--;
             }
@@ -866,8 +864,8 @@ void PlacementCreator::CreatePartitionEntries()
             ++order;
         }
 
-        vector<std::int64_t> primaryEntry(failoverUnit.PrimaryEntries.begin(), failoverUnit.PrimaryEntries.end());
-        vector<std::int64_t> secondaryEntry(failoverUnit.SecondaryEntries.begin(), failoverUnit.SecondaryEntries.end());
+        std::vector<std::int64_t> primaryEntry(failoverUnit.PrimaryEntries.begin(), failoverUnit.PrimaryEntries.end());
+        std::vector<std::int64_t> secondaryEntry(failoverUnit.SecondaryEntries.begin(), failoverUnit.SecondaryEntries.end());
 
         if (isPartitionInUpgrade)
         {
@@ -891,15 +889,15 @@ void PlacementCreator::CreatePartitionEntries()
             fuDesc.IsInTransition,
             isPartitionMovable,
             serviceEntry,
-            move(replicas),
-            LoadEntry(move(primaryEntry)),
-            LoadEntry(move(secondaryEntry)),
+            std::move(replicas),
+            LoadEntry(std::move(primaryEntry)),
+            LoadEntry(std::move(secondaryEntry)),
             failoverUnit.GetMoveCostValue(ReplicaRole::Primary, balanceChecker_->Settings),
             failoverUnit.GetMoveCostValue(ReplicaRole::Secondary, balanceChecker_->Settings),
-            move(standByLocations),
+            std::move(standByLocations),
             primarySwapOutLocation,
             primaryUpgradeLocation,
-            move(secondaryUpgradeLocations),
+            std::move(secondaryUpgradeLocations),
             isPartitionInUpgrade,
             fuDesc.IsInUpgrade,
             isSingletonReplicaUpgrade,
@@ -907,7 +905,7 @@ void PlacementCreator::CreatePartitionEntries()
             order,
             extraReplicaCount,
             failoverUnit.SecondaryEntriesMap,
-            move(partitionStandBy),
+            std::move(partitionStandBy),
             balanceChecker_->Settings,
             failoverUnit.TargetReplicaSetSize));
     }
@@ -960,7 +958,7 @@ BalanceChecker::DomainTree PlacementCreator::GetFilteredDomainTree(BalanceChecke
 
     BalanceChecker::DomainTree tree(baseTree);
 
-    blockList.ForEach([&](size_t nodeIndex) -> void
+    blockList.ForEach([&](std::size_t nodeIndex) -> void
     {
         auto const& plbNode = plb_.nodes_[nodeIndex];
 
@@ -985,7 +983,7 @@ BalanceChecker::DomainTree PlacementCreator::GetFilteredDomainTree(BalanceChecke
     return tree;
 }
 
-BalanceChecker::DomainTree PlacementCreator::FilterAndCalculateDomainStructure(size_t & domainCount, size_t & nodeCount, bool isFaultDomain, Service const* service)
+BalanceChecker::DomainTree PlacementCreator::FilterAndCalculateDomainStructure(std::size_t & domainCount, std::size_t & nodeCount, bool isFaultDomain, Service const* service)
 {
     domainCount = 0;
     nodeCount = 0;
@@ -1028,9 +1026,9 @@ BalanceChecker::DomainTree PlacementCreator::FilterAndCalculateDomainStructure(s
             break;
         }
 
-        size_t lastChildWithNodes = 0;
+        std::size_t lastChildWithNodes = 0;
         domainCount = 0;
-        for (size_t childId = 0; childId < currentNode->Children.size(); childId++)
+        for (std::size_t childId = 0; childId < currentNode->Children.size(); childId++)
         {
             if (currentNode->Children[childId].Data.NodeCount != 0)
             {
@@ -1057,24 +1055,24 @@ PlacementUPtr PlacementCreator::Create(int randomSeed)
     CreateApplicationReservedLoads();
     PrepareNodes();
 
-    return make_unique<Placement>(
-        move(balanceChecker_),
-        move(serviceEntries_),
-        move(partitionEntries_),
-        move(applicationEntries_),
-        move(servicePackageEntries_),
-        move(allReplicas_),
-        move(standByReplicas_),
-        move(reservationLoads_),
-        move(inBuildCountPerNode_),
+    return std::make_unique<Placement>(
+        std::move(balanceChecker_),
+        std::move(serviceEntries_),
+        std::move(partitionEntries_),
+        std::move(applicationEntries_),
+        std::move(servicePackageEntries_),
+        std::move(allReplicas_),
+        std::move(standByReplicas_),
+        std::move(reservationLoads_),
+        std::move(inBuildCountPerNode_),
         partitionsInUpgradeCount_,
         plb_.isSingletonReplicaMoveAllowedDuringUpgradeEntry_.GetValue(),
         randomSeed,
         serviceDomain_.Scheduler.CurrentAction,
         partitionClosure_->Type,
         partitionClosure_->PartialClosureFailoverUnits,
-        move(servicePackagePlacement_),
+        std::move(servicePackagePlacement_),
         quorumBasedServicesCount_,
         quorumBasedPartitionsCount_,
-        move(quorumBasedServicesTempCache_));
+        std::move(quorumBasedServicesTempCache_));
 }

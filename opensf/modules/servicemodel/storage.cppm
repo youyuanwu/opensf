@@ -10,6 +10,7 @@ module;
 #include "ServiceModel/store/ProviderKind.h"
 
 export module opensf.servicemodel.storage;
+import std;
 
 // Parse the delayed formatting overloads before importers instantiate them.
 template std::wstring Common::detail::wformat_handler::operator()(

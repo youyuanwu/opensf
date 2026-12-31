@@ -13,7 +13,6 @@ import opensf.servicemodel.naming;
 #include "api/wrappers/ComNamedProperty.h"
 #include "api/wrappers/ComPropertyBatchResult.h"
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 using namespace Naming;

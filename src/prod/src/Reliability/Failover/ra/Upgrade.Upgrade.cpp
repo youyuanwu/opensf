@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;
@@ -24,7 +23,7 @@ namespace
 
     void TraceAsyncOperation(
         ReconfigurationAgent& ra, 
-        wstring const & activityId, 
+        std::wstring const & activityId,
         StringLiteral const & tag,
         UpgradeStateName::Enum state, 
         AsyncOperation & op, 

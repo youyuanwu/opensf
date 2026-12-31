@@ -12,7 +12,6 @@ import std;
 import opensf.failover.ra.routing;
 import opensf.servicemodel.resourcemonitor;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;

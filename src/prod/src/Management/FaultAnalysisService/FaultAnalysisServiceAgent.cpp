@@ -13,7 +13,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Api;
 using namespace Common;
 using namespace Federation;
@@ -49,8 +48,8 @@ public:
         : TimedAsyncOperation(timeout, callback, parent)
         , NodeActivityTraceComponent(nodeInstance, FabricActivityHeader::FromMessage(*message).ActivityId)
         , service_(service)
-        , request_(move(message))
-        , receiverContext_(move(receiverContext))
+        , request_(std::move(message))
+        , receiverContext_(std::move(receiverContext))
     {
     }
 
@@ -68,11 +67,11 @@ public:
 
         if (casted->Error.IsSuccess())
         {
-            reply = move(casted->reply_);
+            reply = std::move(casted->reply_);
         }
 
         // Always return receiver context for caller to send IPC failure
-        receiverContext = move(casted->receiverContext_);
+        receiverContext = std::move(casted->receiverContext_);
 
         return casted->Error;
     }
@@ -103,7 +102,7 @@ protected:
 
 	virtual ErrorCode EndDispatch(AsyncOperationSPtr const & operation, /* [out] */ MessageUPtr & reply)
 	{
-		wstring result;
+		std::wstring result;
 
 		ErrorCode error = this->Service.EndCallSystemService(operation, result);
 
@@ -113,7 +112,7 @@ protected:
 			return error;
 		}
 
-		SystemServiceReplyMessageBody replyBody(move(result));
+		SystemServiceReplyMessageBody replyBody(std::move(result));
 		reply = FaultAnalysisServiceMessage::GetClientOperationSuccess(replyBody);
 		return error;
 	}
@@ -147,7 +146,7 @@ public:
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
-        : DispatchMessageAsyncOperationBase(nodeInstance, service, move(message), move(receiverContext), timeout, callback, parent)
+        : DispatchMessageAsyncOperationBase(nodeInstance, service, std::move(message), std::move(receiverContext), timeout, callback, parent)
     {
     }
 
@@ -212,7 +211,7 @@ public:
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
-        : DispatchMessageAsyncOperationBase(nodeInstance, service, move(message), move(receiverContext), timeout, callback, parent)
+        : DispatchMessageAsyncOperationBase(nodeInstance, service, std::move(message), std::move(receiverContext), timeout, callback, parent)
     {
     }
 
@@ -267,7 +266,7 @@ public:
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
-        : DispatchMessageAsyncOperationBase(nodeInstance, service, move(message), move(receiverContext), timeout, callback, parent)
+        : DispatchMessageAsyncOperationBase(nodeInstance, service, std::move(message), std::move(receiverContext), timeout, callback, parent)
     {
     }
 
@@ -335,7 +334,7 @@ public:
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
-        : DispatchMessageAsyncOperationBase(nodeInstance, service, move(message), move(receiverContext), timeout, callback, parent)
+        : DispatchMessageAsyncOperationBase(nodeInstance, service, std::move(message), std::move(receiverContext), timeout, callback, parent)
     {
     }
 
@@ -384,8 +383,8 @@ protected:
         }
         else
         {
-            InvokeDataLossProgress invokeDataLossProgress(move(progress));
-            GetInvokeDataLossProgressReplyMessageBody replyBody(move(invokeDataLossProgress));
+            InvokeDataLossProgress invokeDataLossProgress(std::move(progress));
+            GetInvokeDataLossProgressReplyMessageBody replyBody(std::move(invokeDataLossProgress));
             reply = FaultAnalysisServiceMessage::GetClientOperationSuccess(replyBody);
         }
 
@@ -406,7 +405,7 @@ public:
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
-        : DispatchMessageAsyncOperationBase(nodeInstance, service, move(message), move(receiverContext), timeout, callback, parent)
+        : DispatchMessageAsyncOperationBase(nodeInstance, service, std::move(message), std::move(receiverContext), timeout, callback, parent)
     {
     }
 
@@ -469,7 +468,7 @@ public:
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
-        : DispatchMessageAsyncOperationBase(nodeInstance, service, move(message), move(receiverContext), timeout, callback, parent)
+        : DispatchMessageAsyncOperationBase(nodeInstance, service, std::move(message), std::move(receiverContext), timeout, callback, parent)
     {
     }
 
@@ -515,8 +514,8 @@ protected:
         }
         else
         {
-            InvokeQuorumLossProgress invokeQuorumLossProgress(move(progress));
-            GetInvokeQuorumLossProgressReplyMessageBody replyBody(move(invokeQuorumLossProgress));
+            InvokeQuorumLossProgress invokeQuorumLossProgress(std::move(progress));
+            GetInvokeQuorumLossProgressReplyMessageBody replyBody(std::move(invokeQuorumLossProgress));
             reply = FaultAnalysisServiceMessage::GetClientOperationSuccess(replyBody);
         }
 
@@ -538,7 +537,7 @@ public:
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
-        : DispatchMessageAsyncOperationBase(nodeInstance, service, move(message), move(receiverContext), timeout, callback, parent)
+        : DispatchMessageAsyncOperationBase(nodeInstance, service, std::move(message), std::move(receiverContext), timeout, callback, parent)
     {
     }
 
@@ -601,7 +600,7 @@ public:
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
-        : DispatchMessageAsyncOperationBase(nodeInstance, service, move(message), move(receiverContext), timeout, callback, parent)
+        : DispatchMessageAsyncOperationBase(nodeInstance, service, std::move(message), std::move(receiverContext), timeout, callback, parent)
     {
     }
 
@@ -647,8 +646,8 @@ protected:
         }
         else
         {
-            RestartPartitionProgress restartPartitionProgress(move(progress));
-            GetRestartPartitionProgressReplyMessageBody replyBody(move(restartPartitionProgress));
+            RestartPartitionProgress restartPartitionProgress(std::move(progress));
+            GetRestartPartitionProgressReplyMessageBody replyBody(std::move(restartPartitionProgress));
             reply = FaultAnalysisServiceMessage::GetClientOperationSuccess(replyBody);
         }
 
@@ -671,7 +670,7 @@ public:
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
-        : DispatchMessageAsyncOperationBase(nodeInstance, service, move(message), move(receiverContext), timeout, callback, parent)
+        : DispatchMessageAsyncOperationBase(nodeInstance, service, std::move(message), std::move(receiverContext), timeout, callback, parent)
     {
     }
 
@@ -745,8 +744,8 @@ protected:
         }
         else
         {
-            NodeTransitionProgress nodeOperationProgress(move(progress));
-            GetNodeTransitionProgressReplyMessageBody replyBody(move(nodeOperationProgress));
+            NodeTransitionProgress nodeOperationProgress(std::move(progress));
+            GetNodeTransitionProgressReplyMessageBody replyBody(std::move(nodeOperationProgress));
             reply = FaultAnalysisServiceMessage::GetClientOperationSuccess(replyBody);
         }
 
@@ -770,7 +769,7 @@ public:
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
-        : DispatchMessageAsyncOperationBase(nodeInstance, service, move(message), move(receiverContext), timeout, callback, parent)
+        : DispatchMessageAsyncOperationBase(nodeInstance, service, std::move(message), std::move(receiverContext), timeout, callback, parent)
     {
     }
 
@@ -834,7 +833,7 @@ public:
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
-        : DispatchMessageAsyncOperationBase(nodeInstance, service, move(message), move(receiverContext), timeout, callback, parent)
+        : DispatchMessageAsyncOperationBase(nodeInstance, service, std::move(message), std::move(receiverContext), timeout, callback, parent)
     {
     }
 
@@ -874,7 +873,7 @@ public:
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
-        : DispatchMessageAsyncOperationBase(nodeInstance, service, move(message), move(receiverContext), timeout, callback, parent)
+        : DispatchMessageAsyncOperationBase(nodeInstance, service, std::move(message), std::move(receiverContext), timeout, callback, parent)
     {
     }
 
@@ -926,8 +925,8 @@ protected:
         }
         else
         {
-            ChaosReport chaosReport(move(report));
-            GetChaosReportReplyMessageBody replyBody(move(chaosReport));
+            ChaosReport chaosReport(std::move(report));
+            GetChaosReportReplyMessageBody replyBody(std::move(chaosReport));
             reply = FaultAnalysisServiceMessage::GetClientOperationSuccess(replyBody);
         }
 
@@ -966,7 +965,7 @@ FaultAnalysisServiceAgent::~FaultAnalysisServiceAgent()
     WriteInfo(TraceComponent, "{0} ~dtor", this->TraceId);
 }
 
-ErrorCode FaultAnalysisServiceAgent::Create(/* [out] */ shared_ptr<FaultAnalysisServiceAgent> & result)
+ErrorCode FaultAnalysisServiceAgent::Create(/* [out] */ std::shared_ptr<FaultAnalysisServiceAgent> & result)
 {
     ComPointer<IFabricRuntime> runtimeCPtr;
 
@@ -1009,7 +1008,7 @@ ErrorCode FaultAnalysisServiceAgent::Create(/* [out] */ shared_ptr<FaultAnalysis
 
     IpcClient & ipcClient = castedRuntimePtr->Runtime->Host.Client;
 
-    shared_ptr<FaultAnalysisServiceAgent> agentSPtr(new FaultAnalysisServiceAgent(nodeInstance, ipcClient, runtimeCPtr));
+    std::shared_ptr<FaultAnalysisServiceAgent> agentSPtr(new FaultAnalysisServiceAgent(nodeInstance, ipcClient, runtimeCPtr));
 
     error = agentSPtr->Initialize();
 
@@ -1036,7 +1035,7 @@ void FaultAnalysisServiceAgent::RegisterFaultAnalysisService(
     ::FABRIC_PARTITION_ID partitionId,
     ::FABRIC_REPLICA_ID replicaId,
     IFaultAnalysisServicePtr const & rootedService,
-    /* [out] */ wstring & serviceAddress)
+    /* [out] */ std::wstring & serviceAddress)
 {
     SystemServiceLocation serviceLocation(
         routingAgentProxyUPtr_->NodeInstance,
@@ -1049,7 +1048,7 @@ void FaultAnalysisServiceAgent::RegisterFaultAnalysisService(
     auto selfRoot = this->CreateComponentRoot();
 
     // Create and register the query handlers
-    queryMessageHandler_ = make_unique<QueryMessageHandler>(*selfRoot, QueryAddresses::TSAddressSegment);
+    queryMessageHandler_ = std::make_unique<QueryMessageHandler>(*selfRoot, QueryAddresses::TSAddressSegment);
     queryMessageHandler_->RegisterQueryHandler(
      [this](QueryNames::Enum queryName, QueryArgumentMap const & queryArgs, Common::ActivityId const & activityId, TimeSpan timeout, AsyncCallback const & callback, AsyncOperationSPtr const & parent)
     {
@@ -1095,7 +1094,7 @@ void FaultAnalysisServiceAgent::UnregisterFaultAnalysisService(
     {
         AcquireExclusiveLock lock(lock_);
 
-        auto findIt = find_if(registeredServiceLocations_.begin(), registeredServiceLocations_.end(),
+        auto findIt = std::find_if(registeredServiceLocations_.begin(), registeredServiceLocations_.end(),
             [&serviceLocation](SystemServiceLocation const & it) { return serviceLocation.EqualsIgnoreInstances(it); });
 
         if (findIt != registeredServiceLocations_.end())
@@ -1129,7 +1128,7 @@ void FaultAnalysisServiceAgent::ReplaceServiceLocation(SystemServiceLocation con
     {
         AcquireExclusiveLock lock(lock_);
 
-        auto findIt = find_if(registeredServiceLocations_.begin(), registeredServiceLocations_.end(),
+        auto findIt = std::find_if(registeredServiceLocations_.begin(), registeredServiceLocations_.end(),
             [&serviceLocation](SystemServiceLocation const & it) { return serviceLocation.EqualsIgnoreInstances(it); });
 
         if (findIt != registeredServiceLocations_.end())
@@ -1217,16 +1216,16 @@ ErrorCode FaultAnalysisServiceAgent::EndSendQueryToService(
 
     const TEST_COMMAND_QUERY_RESULT_LIST * resultObj = commandQueryResult->get_Result();
 
-    vector<TestCommandListQueryResult> resultList;
+    std::vector<TestCommandListQueryResult> resultList;
     TEST_COMMAND_QUERY_RESULT_ITEM * item = (TEST_COMMAND_QUERY_RESULT_ITEM *)resultObj->Items;
     for (unsigned int i = 0; i < resultObj->Count; i++, ++item)
     {  
         resultList.push_back(TestCommandListQueryResult(Guid(item->OperationId), (FABRIC_TEST_COMMAND_PROGRESS_STATE)item->TestCommandState, (FABRIC_TEST_COMMAND_TYPE)item->TestCommandType));
     }   
     
-    QueryResult queryResult = ServiceModel::QueryResult(move(resultList));
+    QueryResult queryResult = ServiceModel::QueryResult(std::move(resultList));
 
-    realReply = FaultAnalysisServiceMessage::GetQueryReply(move(queryResult));
+    realReply = FaultAnalysisServiceMessage::GetQueryReply(std::move(queryResult));
     return queryResult.QueryProcessingError;
 }
 
@@ -1249,7 +1248,7 @@ ErrorCode FaultAnalysisServiceAgent::EndGetStoppedNodeList(
     AsyncOperationSPtr const & operation,
     MessageUPtr & realReply)
 {
-    wstring result;
+    std::wstring result;
 
     Trace.WriteInfo(TraceComponent, "FaultAnalysisServiceAgent - Calling EndGetStoppedNodeList");
 
@@ -1262,7 +1261,7 @@ ErrorCode FaultAnalysisServiceAgent::EndGetStoppedNodeList(
     Federation::NodeId nodeId;
 
     StringCollection stoppedNodes;
-    StringUtility::Split<wstring>(result, stoppedNodes, L";");
+    StringUtility::Split<std::wstring>(result, stoppedNodes, L";");
     for (int i = 0; i < (int)stoppedNodes.size(); i++)
     {
         Trace.WriteInfo(TraceComponent, "  string parsed '{0}'", stoppedNodes[i]);
@@ -1275,9 +1274,9 @@ ErrorCode FaultAnalysisServiceAgent::EndGetStoppedNodeList(
         }
     }
 
-    QueryResult queryResult = ServiceModel::QueryResult(move(nodeQueryResultList));
+    QueryResult queryResult = ServiceModel::QueryResult(std::move(nodeQueryResultList));
 
-    realReply = FaultAnalysisServiceMessage::GetQueryReply(move(queryResult));
+    realReply = FaultAnalysisServiceMessage::GetQueryReply(std::move(queryResult));
     return queryResult.QueryProcessingError;
 }
 
@@ -1296,7 +1295,7 @@ void FaultAnalysisServiceAgent::DispatchMessage(
             return;
         }
 
-        vector<ComponentRootSPtr> roots;
+        std::vector<ComponentRootSPtr> roots;
         roots.push_back(servicePtr.get_Root());
         roots.push_back(this->CreateComponentRoot());
 
@@ -1305,11 +1304,11 @@ void FaultAnalysisServiceAgent::DispatchMessage(
             auto operation = AsyncOperation::CreateAndStart<InvokeDataLossAsyncOperation>(
                 routingAgentProxyUPtr_->NodeInstance,
                 *servicePtr.get(),
-                move(message),
-                move(receiverContext),
+                std::move(message),
+                std::move(receiverContext),
                 timeoutHeader.Timeout,
                 [this](AsyncOperationSPtr const & operation) { return this->OnDispatchMessageComplete(operation, false); },
-                ComponentRoot::CreateAsyncOperationMultiRoot(move(roots)));
+                ComponentRoot::CreateAsyncOperationMultiRoot(std::move(roots)));
             this->OnDispatchMessageComplete(operation, true);
         }
         else if (message->Action == FaultAnalysisServiceTcpMessage::GetPartitionDataLossProgressAction)
@@ -1317,11 +1316,11 @@ void FaultAnalysisServiceAgent::DispatchMessage(
             auto operation = AsyncOperation::CreateAndStart<GetInvokeDataLossProgressAsyncOperation>(
                 routingAgentProxyUPtr_->NodeInstance,
                 *servicePtr.get(),
-                move(message),
-                move(receiverContext),
+                std::move(message),
+                std::move(receiverContext),
                 timeoutHeader.Timeout,
                 [this](AsyncOperationSPtr const & operation) { return this->OnDispatchMessageComplete(operation, false); },
-                ComponentRoot::CreateAsyncOperationMultiRoot(move(roots)));
+                ComponentRoot::CreateAsyncOperationMultiRoot(std::move(roots)));
             this->OnDispatchMessageComplete(operation, true);
         }
         else if (message->Action == FaultAnalysisServiceTcpMessage::StartPartitionQuorumLossAction)
@@ -1329,11 +1328,11 @@ void FaultAnalysisServiceAgent::DispatchMessage(
             auto operation = AsyncOperation::CreateAndStart<InvokeQuorumLossAsyncOperation>(
                 routingAgentProxyUPtr_->NodeInstance,
                 *servicePtr.get(),
-                move(message),
-                move(receiverContext),
+                std::move(message),
+                std::move(receiverContext),
                 timeoutHeader.Timeout,
                 [this](AsyncOperationSPtr const & operation) { return this->OnDispatchMessageComplete(operation, false); },
-                ComponentRoot::CreateAsyncOperationMultiRoot(move(roots)));
+                ComponentRoot::CreateAsyncOperationMultiRoot(std::move(roots)));
             this->OnDispatchMessageComplete(operation, true);
         }
         else if (message->Action == FaultAnalysisServiceTcpMessage::GetPartitionQuorumLossProgressAction)
@@ -1341,11 +1340,11 @@ void FaultAnalysisServiceAgent::DispatchMessage(
             auto operation = AsyncOperation::CreateAndStart<GetInvokeQuorumLossProgressAsyncOperation>(
                 routingAgentProxyUPtr_->NodeInstance,
                 *servicePtr.get(),
-                move(message),
-                move(receiverContext),
+                std::move(message),
+                std::move(receiverContext),
                 timeoutHeader.Timeout,
                 [this](AsyncOperationSPtr const & operation) { return this->OnDispatchMessageComplete(operation, false); },
-                ComponentRoot::CreateAsyncOperationMultiRoot(move(roots)));
+                ComponentRoot::CreateAsyncOperationMultiRoot(std::move(roots)));
             this->OnDispatchMessageComplete(operation, true);
         }
         else if (message->Action == FaultAnalysisServiceTcpMessage::StartPartitionRestartAction)
@@ -1353,11 +1352,11 @@ void FaultAnalysisServiceAgent::DispatchMessage(
             auto operation = AsyncOperation::CreateAndStart<RestartPartitionAsyncOperation>(
                 routingAgentProxyUPtr_->NodeInstance,
                 *servicePtr.get(),
-                move(message),
-                move(receiverContext),
+                std::move(message),
+                std::move(receiverContext),
                 timeoutHeader.Timeout,
                 [this](AsyncOperationSPtr const & operation) { return this->OnDispatchMessageComplete(operation, false); },
-                ComponentRoot::CreateAsyncOperationMultiRoot(move(roots)));
+                ComponentRoot::CreateAsyncOperationMultiRoot(std::move(roots)));
             this->OnDispatchMessageComplete(operation, true);
         }
         else if (message->Action == FaultAnalysisServiceTcpMessage::GetPartitionRestartProgressAction)
@@ -1365,11 +1364,11 @@ void FaultAnalysisServiceAgent::DispatchMessage(
             auto operation = AsyncOperation::CreateAndStart<GetRestartPartitionProgressAsyncOperation>(
                 routingAgentProxyUPtr_->NodeInstance,
                 *servicePtr.get(),
-                move(message),
-                move(receiverContext),
+                std::move(message),
+                std::move(receiverContext),
                 timeoutHeader.Timeout,
                 [this](AsyncOperationSPtr const & operation) { return this->OnDispatchMessageComplete(operation, false); },
-                ComponentRoot::CreateAsyncOperationMultiRoot(move(roots)));
+                ComponentRoot::CreateAsyncOperationMultiRoot(std::move(roots)));
             this->OnDispatchMessageComplete(operation, true);
         }       
         else if (message->Action == FaultAnalysisServiceTcpMessage::CancelTestCommandAction)
@@ -1377,11 +1376,11 @@ void FaultAnalysisServiceAgent::DispatchMessage(
             auto operation = AsyncOperation::CreateAndStart<CancelTestCommandAsyncOperation>(
                 routingAgentProxyUPtr_->NodeInstance,
                 *servicePtr.get(),
-                move(message),
-                move(receiverContext),
+                std::move(message),
+                std::move(receiverContext),
                 timeoutHeader.Timeout,
                 [this](AsyncOperationSPtr const & operation) { return this->OnDispatchMessageComplete(operation, false); },
-                ComponentRoot::CreateAsyncOperationMultiRoot(move(roots)));
+                ComponentRoot::CreateAsyncOperationMultiRoot(std::move(roots)));
             this->OnDispatchMessageComplete(operation, true);
         }
         else if (message->Action == QueryTcpMessage::QueryAction)
@@ -1389,11 +1388,11 @@ void FaultAnalysisServiceAgent::DispatchMessage(
             auto operation = AsyncOperation::CreateAndStart<FaultAnalysisServiceAgentQueryMessageHandler>(
               *this,
               queryMessageHandler_,
-              move(message),
-              move(receiverContext),
+              std::move(message),
+              std::move(receiverContext),
               timeoutHeader.Timeout,
               [this](AsyncOperationSPtr const & operation) { return this->OnDispatchMessageComplete2(operation, false); },
-              ComponentRoot::CreateAsyncOperationMultiRoot(move(roots)));
+              ComponentRoot::CreateAsyncOperationMultiRoot(std::move(roots)));
 
             this->OnDispatchMessageComplete2(operation, true);
         }
@@ -1402,11 +1401,11 @@ void FaultAnalysisServiceAgent::DispatchMessage(
             auto operation = AsyncOperation::CreateAndStart<StartChaosAsyncOperation>(
                 routingAgentProxyUPtr_->NodeInstance,
                 *servicePtr.get(),
-                move(message),
-                move(receiverContext),
+                std::move(message),
+                std::move(receiverContext),
                 timeoutHeader.Timeout,
                 [this](AsyncOperationSPtr const & operation) { return this->OnDispatchMessageComplete(operation, false); },
-                ComponentRoot::CreateAsyncOperationMultiRoot(move(roots)));
+                ComponentRoot::CreateAsyncOperationMultiRoot(std::move(roots)));
             this->OnDispatchMessageComplete(operation, true);
         }
         else if (message->Action == FaultAnalysisServiceTcpMessage::StopChaosAction)
@@ -1414,11 +1413,11 @@ void FaultAnalysisServiceAgent::DispatchMessage(
             auto operation = AsyncOperation::CreateAndStart<StopChaosAsyncOperation>(
                 routingAgentProxyUPtr_->NodeInstance,
                 *servicePtr.get(),
-                move(message),
-                move(receiverContext),
+                std::move(message),
+                std::move(receiverContext),
                 timeoutHeader.Timeout,
                 [this](AsyncOperationSPtr const & operation) { return this->OnDispatchMessageComplete(operation, false); },
-                ComponentRoot::CreateAsyncOperationMultiRoot(move(roots)));
+                ComponentRoot::CreateAsyncOperationMultiRoot(std::move(roots)));
             this->OnDispatchMessageComplete(operation, true);
         }
         else if (message->Action == FaultAnalysisServiceTcpMessage::GetChaosReportAction)
@@ -1426,11 +1425,11 @@ void FaultAnalysisServiceAgent::DispatchMessage(
             auto operation = AsyncOperation::CreateAndStart<GetChaosReportAsyncOperation>(
                 routingAgentProxyUPtr_->NodeInstance,
                 *servicePtr.get(),
-                move(message),
-                move(receiverContext),
+                std::move(message),
+                std::move(receiverContext),
                 timeoutHeader.Timeout,
                 [this](AsyncOperationSPtr const & operation) { return this->OnDispatchMessageComplete(operation, false); },
-                ComponentRoot::CreateAsyncOperationMultiRoot(move(roots)));
+                ComponentRoot::CreateAsyncOperationMultiRoot(std::move(roots)));
             this->OnDispatchMessageComplete(operation, true);
         }
         else if (message->Action == FaultAnalysisServiceTcpMessage::StartNodeTransitionAction)
@@ -1438,11 +1437,11 @@ void FaultAnalysisServiceAgent::DispatchMessage(
             auto operation = AsyncOperation::CreateAndStart<StartNodeTransitionAsyncOperation>(
                 routingAgentProxyUPtr_->NodeInstance,
                 *servicePtr.get(),
-                move(message),
-                move(receiverContext),
+                std::move(message),
+                std::move(receiverContext),
                 timeoutHeader.Timeout,
                 [this](AsyncOperationSPtr const & operation) { return this->OnDispatchMessageComplete(operation, false); },
-                ComponentRoot::CreateAsyncOperationMultiRoot(move(roots)));
+                ComponentRoot::CreateAsyncOperationMultiRoot(std::move(roots)));
             this->OnDispatchMessageComplete(operation, true);
         }
         else if (message->Action == FaultAnalysisServiceTcpMessage::GetNodeTransitionProgressAction)
@@ -1450,11 +1449,11 @@ void FaultAnalysisServiceAgent::DispatchMessage(
             auto operation = AsyncOperation::CreateAndStart<GetNodeTransitionProgressAsyncOperation>(
                 routingAgentProxyUPtr_->NodeInstance,
                 *servicePtr.get(),
-                move(message),
-                move(receiverContext),
+                std::move(message),
+                std::move(receiverContext),
                 timeoutHeader.Timeout,
                 [this](AsyncOperationSPtr const & operation) { return this->OnDispatchMessageComplete(operation, false); },
-                ComponentRoot::CreateAsyncOperationMultiRoot(move(roots)));
+                ComponentRoot::CreateAsyncOperationMultiRoot(std::move(roots)));
             this->OnDispatchMessageComplete(operation, true);
         }
 		else
@@ -1462,11 +1461,11 @@ void FaultAnalysisServiceAgent::DispatchMessage(
 			auto operation = AsyncOperation::CreateAndStart<DispatchMessageAsyncOperationBase>(
 				routingAgentProxyUPtr_->NodeInstance,
 				*servicePtr.get(),
-				move(message),
-				move(receiverContext),
+				std::move(message),
+				std::move(receiverContext),
 				timeoutHeader.Timeout,
 				[this](AsyncOperationSPtr const & operation) { return this->OnDispatchMessageComplete(operation, false); },
-				ComponentRoot::CreateAsyncOperationMultiRoot(move(roots)));
+				ComponentRoot::CreateAsyncOperationMultiRoot(std::move(roots)));
 			this->OnDispatchMessageComplete(operation, true);
 		}
     }
@@ -1490,7 +1489,7 @@ void FaultAnalysisServiceAgent::OnDispatchMessageComplete(
 
     if (error.IsSuccess())
     {
-        routingAgentProxyUPtr_->SendIpcReply(move(reply), *receiverContext);
+        routingAgentProxyUPtr_->SendIpcReply(std::move(reply), *receiverContext);
     }
     else
     {
@@ -1510,7 +1509,7 @@ void FaultAnalysisServiceAgent::OnDispatchMessageComplete2(
 
     if (error.IsSuccess())
     {
-        routingAgentProxyUPtr_->SendIpcReply(move(reply), *receiverContext);
+        routingAgentProxyUPtr_->SendIpcReply(std::move(reply), *receiverContext);
     }
     else
     {

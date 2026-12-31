@@ -15,7 +15,6 @@ import opensf.servicemodel.failover;
 
 using namespace Common;
 using namespace Reliability;
-using namespace std;
 
 INITIALIZE_SIZE_ESTIMATION(SafetyCheckWrapper);
 
@@ -26,7 +25,7 @@ SafetyCheckWrapper::SafetyCheckWrapper()
 
 SafetyCheckWrapper::SafetyCheckWrapper(
     SafetyCheckSPtr && safetyCheck)
-    : safetyCheck_(move(safetyCheck))
+    : safetyCheck_(std::move(safetyCheck))
 {
 }
 
@@ -37,7 +36,7 @@ SafetyCheckWrapper::SafetyCheckWrapper(
 }
 
 SafetyCheckWrapper::SafetyCheckWrapper(SafetyCheckWrapper && other)
-    : safetyCheck_(move(other.safetyCheck_))
+    : safetyCheck_(std::move(other.safetyCheck_))
 {
 }
 
@@ -45,7 +44,7 @@ SafetyCheckWrapper & SafetyCheckWrapper::operator=(SafetyCheckWrapper && other)
 {
     if (this != &other)
     {
-        safetyCheck_ = move(other.safetyCheck_);
+        safetyCheck_ = std::move(other.safetyCheck_);
     }
 
     return *this;
@@ -111,7 +110,7 @@ ErrorCode SafetyCheckWrapper::FromPublicApi(
     {
     case FABRIC_SEED_NODE_SAFETY_CHECK_KIND_ENSURE_QUORUM:
     {
-        safetyCheck_ = make_shared<SeedNodeSafetyCheck>();
+        safetyCheck_ = std::make_shared<SeedNodeSafetyCheck>();
         return safetyCheck_->FromPublicApi(safetyCheck);
     }
 
@@ -122,7 +121,7 @@ ErrorCode SafetyCheckWrapper::FromPublicApi(
     case FABRIC_PARTITION_SAFETY_CHECK_KIND_WAIT_FOR_INBUILD_REPLICA:
     case FABRIC_PARTITION_SAFETY_CHECK_KIND_ENSURE_AVAILABILITY:
     {
-        safetyCheck_ = make_shared<PartitionSafetyCheck>();
+        safetyCheck_ = std::make_shared<PartitionSafetyCheck>();
         return safetyCheck_->FromPublicApi(safetyCheck);
     }
 
@@ -214,16 +213,16 @@ SafetyCheckSPtr SafetyCheck::CreateSPtr(SafetyCheckKind::Enum kind)
     switch (kind)
     {
     case Reliability::SafetyCheckKind::EnsureSeedNodeQuorum:
-        return make_shared<SeedNodeSafetyCheck>();
+        return std::make_shared<SeedNodeSafetyCheck>();
     case Reliability::SafetyCheckKind::EnsurePartitionQuorum:
     case Reliability::SafetyCheckKind::WaitForPrimaryPlacement:
     case Reliability::SafetyCheckKind::WaitForPrimarySwap:
     case Reliability::SafetyCheckKind::WaitForReconfiguration:
     case Reliability::SafetyCheckKind::WaitForInBuildReplica:
     case Reliability::SafetyCheckKind::EnsureAvailability:
-        return make_shared<PartitionSafetyCheck>();
+        return std::make_shared<PartitionSafetyCheck>();
     default:
-        return make_shared<SafetyCheck>();
+        return std::make_shared<SafetyCheck>();
     }
 }
 

@@ -11,7 +11,6 @@ import opensf.common.tracing;
 
 using namespace Common;
 using namespace Federation;
-using namespace std;
 using namespace Store;
 using namespace Management::HealthManager;
 
@@ -285,8 +284,8 @@ void EntityJobQueueManager::AddWork(IHealthJobItemSPtr && jobItem)
     if (it == workMap_.end())
     {
         // If the Entity does not exist at all then the Entity has not been seen. Create a pending work list
-        auto entry = make_unique<SortedJobItems>(move(jobItem));
-        auto result = workMap_.insert(make_pair(id, move(entry)));
+        auto entry = std::make_unique<SortedJobItems>(std::move(jobItem));
+        auto result = workMap_.insert(std::make_pair(id, std::move(entry)));
 
         // If this Entity was never been seen before, schedule it
         // If we have capacity then run a work item from the ready queue.
@@ -300,13 +299,13 @@ void EntityJobQueueManager::AddWork(IHealthJobItemSPtr && jobItem)
         if (sortedList.Position == -1)
         {
             // The item doesn't exist in ready queue.
-            sortedList.JobItems.push(move(jobItem));
+            sortedList.JobItems.push(std::move(jobItem));
         }
         else
         {
             ASSERT_IF(sortedList.JobItems.empty(), "AddWork {0}+{1}: the sorted list for the entity has Position {2} and no items.", id, jobItem->SequenceNumber, sortedList.Position);
             auto prevFirst = sortedList.JobItems.top().get();
-            sortedList.JobItems.push(move(jobItem));
+            sortedList.JobItems.push(std::move(jobItem));
             if (sortedList.JobItems.top().get() != prevFirst)
             {
                 // The top item changed. Since priority may have changed,
@@ -419,8 +418,8 @@ void EntityJobQueueManager::OnAsyncWorkCompleted(
 
 void EntityJobQueueManager::Close()
 {
-    vector<IHealthJobItemSPtr> pendingWork;
-    vector<AsyncOperationSPtr> pendingCommits;
+    std::vector<IHealthJobItemSPtr> pendingWork;
+    std::vector<AsyncOperationSPtr> pendingCommits;
 
     { // lock
         Common::AcquireWriteLock lock(lock_);
@@ -442,10 +441,10 @@ void EntityJobQueueManager::Close()
                 auto commitOp = jobItem->OnWorkCanceled();
                 if (commitOp)
                 {
-                    pendingCommits.push_back(move(commitOp));
+                    pendingCommits.push_back(std::move(commitOp));
                 }
 
-                pendingWork.push_back(move(jobItem));
+                pendingWork.push_back(std::move(jobItem));
             }
         }
 
@@ -572,9 +571,9 @@ void EntityJobQueueManager::EnqueueFromWorkList(
         {
             if (work->CanCombine(pendingWorkList->JobItems.top()))
             {
-                auto nextWork = move(pendingWorkList->JobItems.top());
+                auto nextWork = std::move(pendingWorkList->JobItems.top());
                 pendingWorkList->JobItems.pop();
-                work->Append(move(nextWork));
+                work->Append(std::move(nextWork));
             }
             else
             {

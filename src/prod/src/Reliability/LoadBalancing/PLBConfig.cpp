@@ -10,7 +10,6 @@ import std;
 import opensf.common.formatting;
 import opensf.loadbalancing.config;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -22,7 +21,7 @@ PLBConfig::KeyDoubleValueMap PLBConfig::KeyDoubleValueMap::Parse(StringMap const
 
     for (auto it = entries.begin(); it != entries.end(); ++it)
     {
-        wstring key = Config::Parse<wstring>(it->first);
+        std::wstring key = Config::Parse<std::wstring>(it->first);
         double value = Config::Parse<double>(it->second);
         // remove the entry if the value is invalid
         if (value >= 0)
@@ -48,7 +47,7 @@ PLBConfig::KeyBoolValueMap PLBConfig::KeyBoolValueMap::Parse(StringMap const & e
 
     for (auto it = entries.begin(); it != entries.end(); ++it)
     {
-        wstring key = Config::Parse<wstring>(it->first);
+        std::wstring key = Config::Parse<std::wstring>(it->first);
         bool value = Config::Parse<bool>(it->second);
 
         result[key] = value;

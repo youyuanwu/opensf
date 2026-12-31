@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <functional>
 #include "Common/AssertWF.h"
 #include "Common/TextWriter.h"
 #include "ApplicationTypes.h"
@@ -15,11 +14,10 @@ import std;
 import opensf.common.formatting;
 import opensf.loadbalancing.events;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
-GlobalWString const ApplicationLoad::FormatHeader = make_global<wstring>(L"{Metric:Load}");
+GlobalWString const ApplicationLoad::FormatHeader = make_global<std::wstring>(L"{Metric:Load}");
 
 ApplicationLoad::ApplicationLoad(std::uint64_t applicationId)
     : applicationId_(applicationId),
@@ -30,10 +28,10 @@ ApplicationLoad::ApplicationLoad(std::uint64_t applicationId)
 }
 
 ApplicationLoad::ApplicationLoad(ApplicationLoad && other)
-    : applicationId_(move(other.applicationId_)),
-    loadTable_(move(other.loadTable_)),
-    metricLoads_(move(other.metricLoads_)),
-    nodeCounts_(move(other.nodeCounts_))
+    : applicationId_(std::move(other.applicationId_)),
+    loadTable_(std::move(other.loadTable_)),
+    metricLoads_(std::move(other.metricLoads_)),
+    nodeCounts_(std::move(other.nodeCounts_))
 {
 }
 
@@ -42,7 +40,7 @@ void ApplicationLoad::AddLoad(std::wstring const& metricName, std::int64_t load)
     auto it = loadTable_.find(metricName);
     if (it == loadTable_.end())
     {
-        loadTable_.insert(make_pair(metricName, load));
+        loadTable_.insert(std::make_pair(metricName, load));
     }
     else
     {
@@ -74,7 +72,7 @@ void ApplicationLoad::AddNodeLoad(std::wstring const& metricName, Federation::No
         if (itApplicationLoad == metricLoads_.end())
         {
             // Insert the load if it does not exist for this metric
-            itApplicationLoad = metricLoads_.insert(make_pair(metricName, ServiceDomainMetric(wstring(metricName)))).first;
+            itApplicationLoad = metricLoads_.insert(std::make_pair(metricName, ServiceDomainMetric(std::wstring(metricName)))).first;
         }
         itApplicationLoad->second.AddLoad(node, load, shouldDisappear);
     }
@@ -95,7 +93,7 @@ void ApplicationLoad::AddReplicaToNode(Federation::NodeId node)
     auto itNodeCount = nodeCounts_.find(node);
     if (itNodeCount == nodeCounts_.end())
     {
-        itNodeCount = nodeCounts_.insert(make_pair(node, 0)).first;
+        itNodeCount = nodeCounts_.insert(std::make_pair(node, 0)).first;
     }
     nodeCounts_[node]++;
 }
@@ -160,7 +158,7 @@ void ApplicationLoad::Merge(ApplicationLoad& other)
         auto itLoad = loadTable_.find(itOtherLoad->first);
         if (itLoad == loadTable_.end())
         {
-            loadTable_.insert(make_pair(move(itOtherLoad->first), move(itOtherLoad->second)));
+            loadTable_.insert(std::make_pair(std::move(itOtherLoad->first), std::move(itOtherLoad->second)));
         }
         else
         {
@@ -181,7 +179,7 @@ void ApplicationLoad::Merge(ApplicationLoad& other)
         }
         else
         {
-            nodeCounts_.insert(make_pair(move(itOtherNodeCount->first), move(itOtherNodeCount->second)));
+            nodeCounts_.insert(std::make_pair(std::move(itOtherNodeCount->first), std::move(itOtherNodeCount->second)));
         }
     }
 
@@ -191,7 +189,7 @@ void ApplicationLoad::Merge(ApplicationLoad& other)
         auto itMetricLoad = metricLoads_.find(itOtherMetricLoad->first);
         if (itMetricLoad == metricLoads_.end())
         {
-            metricLoads_.insert(make_pair(move(itOtherMetricLoad->first), itOtherMetricLoad->second));
+            metricLoads_.insert(std::make_pair(std::move(itOtherMetricLoad->first), itOtherMetricLoad->second));
         }
         else
         {

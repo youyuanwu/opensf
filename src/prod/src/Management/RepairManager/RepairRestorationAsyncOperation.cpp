@@ -12,7 +12,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace ClientServerTransport;
 using namespace Common;
 using namespace Federation;
@@ -74,7 +73,7 @@ void RepairRestorationAsyncOperation::CancelPreparation(AsyncOperationSPtr const
             context_.TaskId);
 
         auto operation = storeTx.BeginCommit(
-            move(storeTx),
+            std::move(storeTx),
             context_,
             TimeSpan::MaxValue,
             [this](AsyncOperationSPtr const & operation) { this->OnCancelPreparationComplete(operation, false); },
@@ -196,7 +195,7 @@ void RepairRestorationAsyncOperation::UpdateHealthCheckStartInfo(/* [in] */ Asyn
         if (error.IsSuccess())
         {
             auto operation = storeTx.BeginCommit(
-                move(storeTx),
+                std::move(storeTx),
                 context_,
                 TimeSpan::MaxValue,
                 [this](AsyncOperationSPtr const & operation) { this->OnUpdateHealthCheckStartInfoComplete(operation, false); },
@@ -328,7 +327,7 @@ void RepairRestorationAsyncOperation::UpdateHealthCheckResultInStore(/* [in] */ 
     if (error.IsSuccess())
     {
         auto operation = storeTx.BeginCommit(
-            move(storeTx),
+            std::move(storeTx),
             context_,
             TimeSpan::MaxValue,
             [this](AsyncOperationSPtr const & operation) { this->OnHealthCheckEndComplete(operation, false); },
@@ -392,7 +391,7 @@ void RepairRestorationAsyncOperation::CompleteTask(AsyncOperationSPtr const & th
         owner_.CreditCompletedTask(this->ReplicaActivityId);
 
         auto operation = storeTx.BeginCommit(
-            move(storeTx),
+            std::move(storeTx),
             context_,
             TimeSpan::MaxValue,
             [this](AsyncOperationSPtr const & operation) { this->OnCompleteTaskComplete(operation, false); },

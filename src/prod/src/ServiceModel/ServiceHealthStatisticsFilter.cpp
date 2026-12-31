@@ -9,7 +9,6 @@ import opensf.common.json;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -25,13 +24,13 @@ ServiceHealthStatisticsFilter::ServiceHealthStatisticsFilter(
 }
 
 ServiceHealthStatisticsFilter::ServiceHealthStatisticsFilter(ServiceHealthStatisticsFilter && other)
-    : HealthStatisticsFilter(move(other))
+    : HealthStatisticsFilter(std::move(other))
 {
 }
 
 ServiceHealthStatisticsFilter & ServiceHealthStatisticsFilter::operator =(ServiceHealthStatisticsFilter && other)
 {
-    HealthStatisticsFilter::operator=(move(other));
+    HealthStatisticsFilter::operator=(std::move(other));
     return *this;
 }
 
@@ -46,20 +45,20 @@ ErrorCode ServiceHealthStatisticsFilter::FromPublicApi(FABRIC_SERVICE_HEALTH_STA
     return ErrorCode::Success();
 }
 
-wstring ServiceHealthStatisticsFilter::ToString() const
+std::wstring ServiceHealthStatisticsFilter::ToString() const
 {
-    wstring objectString;
+    std::wstring objectString;
     auto error = opensf::serialize_json(const_cast<ServiceHealthStatisticsFilter&>(*this), objectString);
     if (!error.IsSuccess())
     {
-        return wstring();
+        return std::wstring();
     }
 
     return objectString;
 }
 
 ErrorCode ServiceHealthStatisticsFilter::FromString(
-    wstring const & str,
+    std::wstring const & str,
     /* [out] */ ServiceHealthStatisticsFilter & filter)
 {
     return opensf::deserialize_json(filter, str);

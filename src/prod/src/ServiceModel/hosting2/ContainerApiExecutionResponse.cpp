@@ -10,7 +10,6 @@ import opensf.common.formatting;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -25,13 +24,13 @@ ContainerApiExecutionResponse::ContainerApiExecutionResponse()
 
 ContainerApiExecutionResponse::ContainerApiExecutionResponse(
     unsigned short statusCode,
-    wstring const & contentType,
-    wstring const & contentEncoding,
-    vector<unsigned char> && responseBody)
+    std::wstring const & contentType,
+    std::wstring const & contentEncoding,
+    std::vector<unsigned char> && responseBody)
     : StatusCode(statusCode)
     , ContentType(contentType)
     , ContentEncoding(contentEncoding)
-    , ResponseBody(move(responseBody))
+    , ResponseBody(std::move(responseBody))
 {
 }
 
@@ -54,11 +53,11 @@ ErrorCode ContainerApiExecutionResponse::FromPublicApi(
 
     if (apiExecutionResponse.ResponseBodyBufferSize > 0)
     {
-        vector<unsigned char> responseBody(
+        std::vector<unsigned char> responseBody(
             apiExecutionResponse.ResponseBodyBuffer,
             apiExecutionResponse.ResponseBodyBuffer + apiExecutionResponse.ResponseBodyBufferSize);
 
-        this->ResponseBody = move(responseBody);
+        this->ResponseBody = std::move(responseBody);
     }
 
     return ErrorCode::Success();

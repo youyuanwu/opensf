@@ -5,6 +5,7 @@
 
 #include "Test.Utility.ScenarioTypes.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -13,7 +14,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -23,8 +23,8 @@ namespace
 {
     const int ErrorThreshold = 3;
     const int RestartThreshold = 5;
-    const wstring DefaultFT = L"SP1";
-    const wstring Volatile = L"SV1";
+    const std::wstring DefaultFT = L"SP1";
+    const std::wstring Volatile = L"SV1";
     const ErrorCodeValue::Enum DefaultError = ErrorCodeValue::GlobalLeaseLost;
 	const ErrorCodeValue::Enum RAPStateChangedOnDataLossError = ErrorCodeValue::RAProxyStateChangedOnDataLoss;
 }
@@ -57,7 +57,7 @@ protected:
 		ProcessUpdateConfigurationReply(msg, count);
 	}
 
-    void ProcessUpdateConfigurationReply(wstring const & message, int count)
+    void ProcessUpdateConfigurationReply(std::wstring const & message, int count)
     {
         for (int i = 0; i < count; i++)
         {
@@ -80,7 +80,7 @@ protected:
         SetupReadyPrimaryReplica(DefaultFT);
     }
 
-    void SetupReadyPrimaryReplica(wstring const & ft)
+    void SetupReadyPrimaryReplica(std::wstring const & ft)
     {
         ft_ = ft;
         Test.AddFT(ft_, L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1] [N/N/S RD U N F 2:1] [N/N/S RD U N F 3:1]");
@@ -173,7 +173,7 @@ protected:
         ValidateHealthEventCleared();
     }
 
-    wstring ft_;
+    std::wstring ft_;
 };
 
 namespace StateMachine

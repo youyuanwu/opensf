@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <set>
 #include "Common/AssertWF.h"
 #include "Common/Global.h"
 #include "ServiceModel/federation/NodeId.h"
@@ -13,17 +12,16 @@ import std;
 import opensf.common.formatting;
 import opensf.loadbalancing.descriptions;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
-GlobalWString const ServiceTypeDescription::FormatHeader = make_global<wstring>(L"ServiceTypeName BlockList");
+GlobalWString const ServiceTypeDescription::FormatHeader = make_global<std::wstring>(L"ServiceTypeName BlockList");
 
 ServiceTypeDescription::ServiceTypeDescription(
-    wstring && name, 
-    set<Federation::NodeId> && blockList)
-    : name_(move(name)),
-      blockList_(move(blockList))
+    std::wstring && name,
+    std::set<Federation::NodeId> && blockList)
+    : name_(std::move(name)),
+      blockList_(std::move(blockList))
 {
 }
 
@@ -34,8 +32,8 @@ ServiceTypeDescription::ServiceTypeDescription(ServiceTypeDescription const & ot
 }
 
 ServiceTypeDescription::ServiceTypeDescription(ServiceTypeDescription && other)
-    : name_(move(other.name_)),
-    blockList_(move(other.blockList_))
+    : name_(std::move(other.name_)),
+    blockList_(std::move(other.blockList_))
 {
 }
 
@@ -43,8 +41,8 @@ ServiceTypeDescription & ServiceTypeDescription::operator = (ServiceTypeDescript
 {
     if (this != &other)
     {
-        name_ = move(other.name_);
-        blockList_ = move(other.blockList_);
+        name_ = std::move(other.name_);
+        blockList_ = std::move(other.blockList_);
     }
 
     return *this;
@@ -70,7 +68,7 @@ bool ServiceTypeDescription::IsInBlockList(Federation::NodeId node) const
 
 void ServiceTypeDescription::WriteTo(TextWriter& writer, FormatOptions const&) const
 {
-    writer.Write("{0} blockList:{1}", name_, vector<Federation::NodeId>(blockList_.begin(), blockList_.end()));
+    writer.Write("{0} blockList:{1}", name_, std::vector<Federation::NodeId>(blockList_.begin(), blockList_.end()));
 }
 
 void ServiceTypeDescription::WriteToEtw(std::uint16_t contextSequenceId) const

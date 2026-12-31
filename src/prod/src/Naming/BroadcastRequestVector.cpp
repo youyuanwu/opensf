@@ -11,7 +11,6 @@ import opensf.naming.broadcast;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
 
     BroadcastRequestVector::BroadcastRequestVector() 

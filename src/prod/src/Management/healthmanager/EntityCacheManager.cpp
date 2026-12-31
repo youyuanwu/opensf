@@ -10,7 +10,6 @@ import opensf.common.tracing;
 
 using namespace Common;
 using namespace Federation;
-using namespace std;
 using namespace Store;
 using namespace Management::HealthManager;
 using namespace ServiceModel;
@@ -106,16 +105,16 @@ Common::ErrorCode EntityCacheManager::Open()
 Common::ErrorCode EntityCacheManager::Close()
 {
     ErrorCode error(ErrorCodeValue::Success);
-    vector<ReportRequestContext> blockedReports;
-    vector<SequenceStreamRequestContext> blockedStreams;
+    std::vector<ReportRequestContext> blockedReports;
+    std::vector<SequenceStreamRequestContext> blockedStreams;
 
     { // lock
         AcquireWriteLock grab(lock_);
-        swap(blockedReports, blockedReports_);
-        swap(blockedStreams, blockedStreams_);
+        std::swap(blockedReports, blockedReports_);
+        std::swap(blockedStreams, blockedStreams_);
 
         // Set cache count to high number, so even if the loading of the last cache completes, it won't have any effect
-        loadingCacheCount_ = numeric_limits<LONG>::max();
+        loadingCacheCount_ = std::numeric_limits<LONG>::max();
     } // endlock
 
     //
@@ -176,12 +175,12 @@ Common::ErrorCode EntityCacheManager::Close()
     //
     for (auto it = blockedReports.begin(); it != blockedReports.end(); ++it)
     {
-        healthManagerReplica_.QueueReportForCompletion(move(*it), ErrorCode(ErrorCodeValue::ObjectClosed));
+        healthManagerReplica_.QueueReportForCompletion(std::move(*it), ErrorCode(ErrorCodeValue::ObjectClosed));
     }
 
     for (auto it = blockedStreams.begin(); it != blockedStreams.end(); ++it)
     {
-        healthManagerReplica_.QueueSequenceStreamForCompletion(move(*it), ErrorCode(ErrorCodeValue::ObjectClosed));
+        healthManagerReplica_.QueueSequenceStreamForCompletion(std::move(*it), ErrorCode(ErrorCodeValue::ObjectClosed));
     }
 
     return error;
@@ -191,8 +190,8 @@ void EntityCacheManager::OnCacheLoadCompleted()
 {
     bool allCachesLoadCompleted = false;
 
-    vector<ReportRequestContext> blockedReports;
-    vector<SequenceStreamRequestContext> blockedStreams;
+    std::vector<ReportRequestContext> blockedReports;
+    std::vector<SequenceStreamRequestContext> blockedStreams;
 
     { // lock
         AcquireWriteLock lock(lock_);
@@ -217,11 +216,11 @@ void EntityCacheManager::OnCacheLoadCompleted()
             blockedStreams.size());
 
         // The requests have already been counted, so process them directly
-        ProcessReports(move(blockedReports));
+        ProcessReports(std::move(blockedReports));
 
         for (auto it = blockedStreams.begin(); it != blockedStreams.end(); ++it)
         {
-            ProcessSequenceStream(move(*it));
+            ProcessSequenceStream(std::move(*it));
         }
     }
 }
@@ -232,16 +231,16 @@ bool EntityCacheManager::IsReady() const
     return (loadingCacheCount_ == 0);
 }
 
-void EntityCacheManager::AddReports(vector<ReportRequestContext> && contexts)
+void EntityCacheManager::AddReports(std::vector<ReportRequestContext> && contexts)
 {
     if (contexts.empty())
     {
         return;
     }
 
-    vector<ReportRequestContext> acceptedReports;
-    vector<ReportRequestContext> rejectedReports;
-    TryAccept(move(contexts), acceptedReports, rejectedReports);
+    std::vector<ReportRequestContext> acceptedReports;
+    std::vector<ReportRequestContext> rejectedReports;
+    TryAccept(std::move(contexts), acceptedReports, rejectedReports);
 
     if (!IsReady())
     { // lock
@@ -249,22 +248,22 @@ void EntityCacheManager::AddReports(vector<ReportRequestContext> && contexts)
         for (auto it = acceptedReports.begin(); it != acceptedReports.end(); ++it)
         {
             HMEvents::Trace->BlockReport(it->Report.EntityInformation->EntityId, *it);
-            blockedReports_.push_back(move(*it));
+            blockedReports_.push_back(std::move(*it));
         }
     } // endlock
     else
     {
-        ProcessReports(move(acceptedReports));
+        ProcessReports(std::move(acceptedReports));
     }
 
     // Reject the reports that couldn't be accepted
     for (auto it = rejectedReports.begin(); it != rejectedReports.end(); ++it)
     {
-        healthManagerReplica_.QueueReportForCompletion(move(*it), ErrorCode(ErrorCodeValue::ServiceTooBusy));
+        healthManagerReplica_.QueueReportForCompletion(std::move(*it), ErrorCode(ErrorCodeValue::ServiceTooBusy));
     }
 }
 
-void EntityCacheManager::ProcessReports(vector<ReportRequestContext> && contexts)
+void EntityCacheManager::ProcessReports(std::vector<ReportRequestContext> && contexts)
 {
     // For each request, find the entity and enqueue the request under the cache lock
     // if the request can be accepted.
@@ -279,33 +278,33 @@ void EntityCacheManager::ProcessReports(vector<ReportRequestContext> && contexts
         switch (it->Kind)
         {
         case HealthEntityKind::Replica:
-            replicas_.AddReport(move(*it));
+            replicas_.AddReport(std::move(*it));
             break;
         case HealthEntityKind::Partition:
-            partitions_.AddReport(move(*it));
+            partitions_.AddReport(std::move(*it));
             break;
         case HealthEntityKind::Node:
-            nodes_.AddReport(move(*it));
+            nodes_.AddReport(std::move(*it));
             break;
         case HealthEntityKind::DeployedServicePackage:
-            deployedServicePackages_.AddReport(move(*it));
+            deployedServicePackages_.AddReport(std::move(*it));
             break;
         case HealthEntityKind::DeployedApplication:
-            deployedApplications_.AddReport(move(*it));
+            deployedApplications_.AddReport(std::move(*it));
             break;
         case HealthEntityKind::Application:
-            applications_.AddReport(move(*it));
+            applications_.AddReport(std::move(*it));
             break;
         case HealthEntityKind::Service:
-            services_.AddReport(move(*it));
+            services_.AddReport(std::move(*it));
             break;
         case HealthEntityKind::Cluster:
-            cluster_.AddReport(move(*it));
+            cluster_.AddReport(std::move(*it));
             break;
         default:
             TRACE_LEVEL_AND_TESTASSERT(healthManagerReplica_.WriteInfo, TraceComponent, "{0}: Invalid context kind", *it);
             // Complete the report with non-retryable error
-            healthManagerReplica_.QueueReportForCompletion(move(*it), ErrorCode(ErrorCodeValue::InvalidArgument));
+            healthManagerReplica_.QueueReportForCompletion(std::move(*it), ErrorCode(ErrorCodeValue::InvalidArgument));
             break;
         }
     }
@@ -321,16 +320,16 @@ void EntityCacheManager::AddSequenceStreamContext(
             // Cache the context for later processing
             HMEvents::Trace->BlockSS(context);
             AcquireWriteLock grab(lock_);
-            blockedStreams_.push_back(move(context));
+            blockedStreams_.push_back(std::move(context));
         }
         else
         {
-            ProcessSequenceStream(move(context));
+            ProcessSequenceStream(std::move(context));
         }
     }
     else
     {
-        healthManagerReplica_.QueueSequenceStreamForCompletion(move(context), ErrorCode(ErrorCodeValue::ServiceTooBusy));
+        healthManagerReplica_.QueueSequenceStreamForCompletion(std::move(context), ErrorCode(ErrorCodeValue::ServiceTooBusy));
     }
 }
 
@@ -340,21 +339,21 @@ void EntityCacheManager::ProcessSequenceStream(
     switch (context.EntityKind)
     {
     case HealthEntityKind::Replica:
-        replicas_.AddSequenceStream(move(context));
+        replicas_.AddSequenceStream(std::move(context));
         break;
     case HealthEntityKind::Partition:
-        partitions_.AddSequenceStream(move(context));
+        partitions_.AddSequenceStream(std::move(context));
         break;
     case HealthEntityKind::Node:
-        nodes_.AddSequenceStream(move(context));
+        nodes_.AddSequenceStream(std::move(context));
         break;
     case HealthEntityKind::Service:
-        services_.AddSequenceStream(move(context));
+        services_.AddSequenceStream(std::move(context));
         break;
     default:
         TRACE_LEVEL_AND_TESTASSERT(healthManagerReplica_.WriteInfo, TraceComponent, "{0}: Invalid kind", context);
 
-        healthManagerReplica_.QueueSequenceStreamForCompletion(move(context), ErrorCode(ErrorCodeValue::InvalidArgument));
+        healthManagerReplica_.QueueSequenceStreamForCompletion(std::move(context), ErrorCode(ErrorCodeValue::InvalidArgument));
         break;
     }
 }
@@ -445,11 +444,11 @@ void EntityCacheManager::TryAccept(
     {
         if (TryAccept(context))
         {
-            acceptedReports.push_back(move(context));
+            acceptedReports.push_back(std::move(context));
         }
         else
         {
-            rejectedReports.push_back(move(context));
+            rejectedReports.push_back(std::move(context));
         }
     }
 

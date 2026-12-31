@@ -15,7 +15,6 @@ import std;
 import opensf.common.formatting;
 import opensf.failover.ra.storage;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -40,7 +39,7 @@ public:
         innerStore_(innerStore),
         operationType_(operationType),
         id_(id),
-        bytes_(move(bytes)),
+        bytes_(std::move(bytes)),
         timeout_(timeout),
         AsyncOperation(callback, parent)
     {
@@ -129,18 +128,18 @@ void FaultInjectionAdapter::DisableFaultInjection()
     faultError_ = ErrorCodeValue::Success;
 }
 
-size_t FaultInjectionAdapter::FinishPendingCommits()
+std::size_t FaultInjectionAdapter::FinishPendingCommits()
 {
     std::vector<Common::AsyncOperationSPtr> snap;
 
     {
         AcquireExclusiveLock grab(lock_);
-        swap(snap, pendingCommits_);
+        std::swap(snap, pendingCommits_);
     }
 
     for (auto it : snap)
     {
-        auto casted = static_pointer_cast<FaultInjectionAsyncOperation>(it);
+        auto casted = std::static_pointer_cast<FaultInjectionAsyncOperation>(it);
         casted->FinishAsync(it);
     }
 
@@ -170,7 +169,7 @@ AsyncOperationSPtr FaultInjectionAdapter::BeginStoreOperation(
         inner_, 
         operationType, 
         id, 
-        move(bytes), 
+        std::move(bytes),
         timeout, 
         callback, 
         parent);

@@ -11,7 +11,6 @@ import opensf.common.json;
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Transport;
@@ -23,7 +22,7 @@ std::int64_t const SystemServiceLocation::ReplicaInstance_AnyReplica = 0;
 StringLiteral const TraceComponent("SystemServiceLocation");
 StringLiteral const LocationFormat("{0}+{1}+{2}+{3}+{4}");
 
-GlobalWString SystemServiceLocation::TokenDelimiter = make_global<wstring>(L"+");
+GlobalWString SystemServiceLocation::TokenDelimiter = make_global<std::wstring>(L"+");
 
 SystemServiceLocation::SystemServiceLocation()
     : nodeInstance_()
@@ -55,7 +54,7 @@ SystemServiceLocation::SystemServiceLocation(
     Common::Guid const & partitionId, 
     ::FABRIC_REPLICA_ID replicaId,
     std::int64_t replicaInstance,
-    wstring const & hostAddress)
+    std::wstring const & hostAddress)
     : nodeInstance_(nodeInstance)
     , partitionId_(partitionId)
     , replicaId_(replicaId)
@@ -90,7 +89,7 @@ ErrorCode SystemServiceLocation::Create(
     std::wstring const & hostAddress,
     /* [out] */ SystemServiceLocation & result)
 {
-    if (StringUtility::Contains<wstring>(hostAddress, TokenDelimiter))
+    if (StringUtility::Contains<std::wstring>(hostAddress, TokenDelimiter))
     {
         WriteWarning(
             TraceComponent,
@@ -108,12 +107,12 @@ ErrorCode SystemServiceLocation::Create(
 
 SystemServiceLocation & SystemServiceLocation::operator = (SystemServiceLocation && other)
 {
-    nodeInstance_ = move(other.nodeInstance_);
-    partitionId_ = move(other.partitionId_);
-    replicaId_ = move(other.replicaId_);
-    replicaInstance_ = move(other.replicaInstance_);
-    hostAddress_ = move(other.hostAddress_);
-    location_ = move(other.location_);
+    nodeInstance_ = std::move(other.nodeInstance_);
+    partitionId_ = std::move(other.partitionId_);
+    replicaId_ = std::move(other.replicaId_);
+    replicaInstance_ = std::move(other.replicaInstance_);
+    hostAddress_ = std::move(other.hostAddress_);
+    location_ = std::move(other.location_);
     return *this;
 }
 
@@ -137,18 +136,18 @@ SystemServiceFilterHeader SystemServiceLocation::CreateFilterHeader() const
 }
 
 bool SystemServiceLocation::TryParse(
-    wstring const & serviceLocation,     
+    std::wstring const & serviceLocation,
     /* [out] */ SystemServiceLocation & result)
 {
     return TryParse(serviceLocation, false, result);
 }
 
 bool SystemServiceLocation::TryParse(
-    wstring const & serviceLocation, 
+    std::wstring const & serviceLocation,
     bool isFabSrvService,
     /* [out] */ SystemServiceLocation & result)
 {
-	wstring temp;
+	std::wstring temp;
 	if (isFabSrvService)
 	{
 		ExtractedEndpointList extractedEndpointList;
@@ -167,8 +166,8 @@ bool SystemServiceLocation::TryParse(
 		temp = serviceLocation;
 	}
     
-    vector<wstring> tokens;
-	StringUtility::Split<wstring>(temp, tokens, TokenDelimiter);
+    std::vector<std::wstring> tokens;
+	StringUtility::Split<std::wstring>(temp, tokens, TokenDelimiter);
 
     if (tokens.size() < 4)
     {
@@ -207,7 +206,7 @@ bool SystemServiceLocation::TryParse(
         return false;
     }
 
-    wstring hostAddress;
+    std::wstring hostAddress;
     if (tokens.size() >= 5)
     {
         hostAddress = tokens[4];
@@ -223,16 +222,16 @@ void SystemServiceLocation::WriteTo(Common::TextWriter & w, Common::FormatOption
     w << location_;
 }
 
-string SystemServiceLocation::AddField(Common::TraceEvent & traceEvent, string const & name)
+std::string SystemServiceLocation::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {   
-    size_t index = 0;
-    string locationFormat("{0}+{1}+{2}+{3}+{4}");
+    std::size_t index = 0;
+    std::string locationFormat("{0}+{1}+{2}+{3}+{4}");
 
     traceEvent.AddEventField<Federation::NodeInstance>(locationFormat, name + ".node", index);
     traceEvent.AddEventField<Guid>(locationFormat, name + ".partitionId", index);
     traceEvent.AddEventField<std::int64_t>(locationFormat, name + ".replicaId", index);
     traceEvent.AddEventField<std::int64_t>(locationFormat, name + ".replicaInstance", index);
-    traceEvent.AddEventField<wstring>(locationFormat, name + ".hostAddress", index);
+    traceEvent.AddEventField<std::wstring>(locationFormat, name + ".hostAddress", index);
 
     return locationFormat;
 }
@@ -243,5 +242,5 @@ void SystemServiceLocation::FillEventData(Common::TraceEventContext & context) c
     context.Write<Guid>(partitionId_);
     context.Write<std::int64_t>(static_cast<std::int64_t>(replicaId_));
     context.Write<std::int64_t>(replicaInstance_);
-    context.Write<wstring>(hostAddress_);
+    context.Write<std::wstring>(hostAddress_);
 }

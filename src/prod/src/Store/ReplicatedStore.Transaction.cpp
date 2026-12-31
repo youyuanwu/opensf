@@ -10,7 +10,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 
 namespace Store
 {
@@ -18,7 +17,7 @@ namespace Store
 
     ReplicatedStore::Transaction::Transaction(
         /* [in] */ Store::ReplicatedStore & store,
-        shared_ptr<TransactionReplicator> const & txReplicator,
+        std::shared_ptr<TransactionReplicator> const & txReplicator,
         TransactionSPtr const & innerTransactionSPtr,
         IReplicatedStoreTxEventHandlerWPtr const & txEventHandler,
         Common::ActivityId const & activityId,
@@ -82,7 +81,7 @@ namespace Store
         {
             AcquireExclusiveLock lock(txLock_);
 
-            toDestruct = move(innerTransactionSPtr_);
+            toDestruct = std::move(innerTransactionSPtr_);
         }
 
         // Do not explicitly rollback since replication
@@ -113,29 +112,29 @@ namespace Store
     { 
         if (operation.Operation == ReplicationOperationType::Delete)
         {
-            deleteKeys_.insert(make_pair(operation.Type, operation.Key));
+            deleteKeys_.insert(std::make_pair(operation.Type, operation.Key));
         }
         else
         {
-            liveKeys_.insert(make_pair(operation.Type, operation.Key));
+            liveKeys_.insert(std::make_pair(operation.Type, operation.Key));
         }
 
-        replicationOperations_.push_back(move(operation)); 
+        replicationOperations_.push_back(std::move(operation));
 
         return ErrorCodeValue::Success; 
     };
 
-    bool ReplicatedStore::Transaction::ContainsDelete(wstring const & type, wstring const & key)
+    bool ReplicatedStore::Transaction::ContainsDelete(std::wstring const & type, std::wstring const & key)
     {
-        return (deleteKeys_.find(make_pair(type, key)) != deleteKeys_.end());
+        return (deleteKeys_.find(std::make_pair(type, key)) != deleteKeys_.end());
     }
 
-    bool ReplicatedStore::Transaction::ContainsOperation(wstring const & type, wstring const & key)
+    bool ReplicatedStore::Transaction::ContainsOperation(std::wstring const & type, std::wstring const & key)
     {
-        return (liveKeys_.find(make_pair(type, key)) != liveKeys_.end());
+        return (liveKeys_.find(std::make_pair(type, key)) != liveKeys_.end());
     }
 
-    vector<ReplicationOperation> && ReplicatedStore::Transaction::MoveReplicationOperations()
+    std::vector<ReplicationOperation> && ReplicatedStore::Transaction::MoveReplicationOperations()
     {
         AcquireExclusiveLock lock(replicationOperationsLock_);
 
@@ -143,7 +142,7 @@ namespace Store
         liveKeys_.clear();
         deleteKeys_.clear();
 
-        return move(replicationOperations_);
+        return std::move(replicationOperations_);
     }
 
     AsyncOperationSPtr ReplicatedStore::Transaction::BeginCommit(
@@ -195,7 +194,7 @@ namespace Store
 
     // *** Hasher
 
-    size_t ReplicatedStore::Transaction::Hasher::operator() (KeyTrackerEntry const & key) const
+    std::size_t ReplicatedStore::Transaction::Hasher::operator() (KeyTrackerEntry const & key) const
     {
         return StringUtility::GetHash(wformatString("{0}:{1}", key.first, key.second));
     }

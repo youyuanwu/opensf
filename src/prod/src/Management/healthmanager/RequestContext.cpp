@@ -12,7 +12,6 @@ import opensf.healthmanager.entities;
 
 using namespace Common;
 using namespace Federation;
-using namespace std;
 using namespace Store;
 using namespace ServiceModel;
 using namespace Management::HealthManager;
@@ -35,13 +34,13 @@ RequestContext::RequestContext(
 }
 
 RequestContext::RequestContext(RequestContext && other)
-    : ReplicaActivityTraceComponent(move(other))
-    , owner_(move(other.owner_))
+    : ReplicaActivityTraceComponent(std::move(other))
+    , owner_(std::move(other.owner_))
     , timedOwner_(other.timedOwner_)
-    , startTime_(move(other.startTime_))
-    , error_(move(other.error_))
-    , estimatedSize_(move(other.estimatedSize_))
-    , isAccepted_(move(other.isAccepted_))
+    , startTime_(std::move(other.startTime_))
+    , error_(std::move(other.error_))
+    , estimatedSize_(std::move(other.estimatedSize_))
+    , isAccepted_(std::move(other.isAccepted_))
 {
 }
 
@@ -49,15 +48,15 @@ RequestContext & RequestContext::operator = (RequestContext && other)
 {
     if (this != &other)
     {
-        owner_ = move(other.owner_);
+        owner_ = std::move(other.owner_);
         timedOwner_ = other.timedOwner_;
-        startTime_ = move(other.startTime_);
-        error_ = move(other.error_);
-        estimatedSize_ = move(other.estimatedSize_);
-        isAccepted_ = move(other.isAccepted_);
+        startTime_ = std::move(other.startTime_);
+        error_ = std::move(other.error_);
+        estimatedSize_ = std::move(other.estimatedSize_);
+        isAccepted_ = std::move(other.isAccepted_);
     }
 
-    ReplicaActivityTraceComponent::operator=(move(other));
+    ReplicaActivityTraceComponent::operator=(std::move(other));
     return *this;
 }
 
@@ -86,7 +85,7 @@ void RequestContext::SetError(ErrorCode && error) const
 {
     if (!IsErrorSet())
     {
-        error_ = move(error);
+        error_ = std::move(error);
     }
 }
 

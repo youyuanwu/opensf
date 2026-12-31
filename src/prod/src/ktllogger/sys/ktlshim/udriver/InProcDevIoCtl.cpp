@@ -6,6 +6,8 @@
 #include "KtlLogShimUser.h"
 #include "KtlLogShimKernel.h"
 
+import std;
+
 class DevIoControlInprocUser;
 
 class OpenCloseUser : public OpenCloseDriver, public KThreadPool::WorkItem

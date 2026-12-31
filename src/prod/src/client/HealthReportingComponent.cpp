@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Client;
 using namespace ServiceModel;
@@ -33,13 +32,13 @@ HealthReportingComponent::SequenceStreamMap::~SequenceStreamMap()
 
 std::vector<HealthReportingComponent::SequenceStreamSPtr> HealthReportingComponent::SequenceStreamMap::GetSequenceStreamList() const
 {
-    vector<HealthReportingComponent::SequenceStreamSPtr> sequenceStreams;
+    std::vector<HealthReportingComponent::SequenceStreamSPtr> sequenceStreams;
     for (auto & ss : entries_)
     {
         sequenceStreams.push_back(ss.second);
     }
 
-    return move(sequenceStreams);
+    return std::move(sequenceStreams);
 }
 
 HealthReportingComponent::SequenceStreamSPtr HealthReportingComponent::SequenceStreamMap::GetSequenceStream(
@@ -62,8 +61,8 @@ HealthReportingComponent::SequenceStreamSPtr HealthReportingComponent::SequenceS
     // Otherwise create a new sequence stream.
     // Optimize for the case where the sequence stream doesn't exist.
     auto key = sequenceStreamId;
-    auto ss = make_shared<SequenceStream>(owner, move(sequenceStreamId), owner.traceContext_);
-    auto insertResult = entries_.insert(make_pair(move(key), move(ss)));
+    auto ss = std::make_shared<SequenceStream>(owner, std::move(sequenceStreamId), owner.traceContext_);
+    auto insertResult = entries_.insert(std::make_pair(std::move(key), std::move(ss)));
     return insertResult.first->second;
 }
 
@@ -81,7 +80,7 @@ HealthReportingComponent::HealthReportingComponent(
     , scheduledFireTime_(DateTime::MaxValue)
     , lock_()
     , transport_(transport)
-    , settingsHolder_(move(settingsHolder))
+    , settingsHolder_(std::move(settingsHolder))
     , transportRoot_()
     , traceContext_(traceContext)
     , isEnabled_(ClientConfig::GetConfig().IsHealthReportingEnabled)
@@ -108,7 +107,7 @@ HealthReportingComponent::HealthReportingComponent(
     , transportRoot_()
     , traceContext_(traceContext)
     , isEnabled_(ClientConfig::GetConfig().IsHealthReportingEnabled)
-    , maxNumberOfReports_(enableMaxNumberOfReportThrottle ? ClientConfig::GetConfig().MaxNumberOfHealthReports : numeric_limits<int>::max())
+    , maxNumberOfReports_(enableMaxNumberOfReportThrottle ? ClientConfig::GetConfig().MaxNumberOfHealthReports : std::numeric_limits<int>::max())
     , currentReportCount_(0)
     , isMessageLimitReached_(false)
     , consecutiveHMBusyCount_(0)
@@ -236,7 +235,7 @@ void HealthReportingComponent::ReplaceTimerValueCallerHoldsLock(TimeSpan const d
 void HealthReportingComponent::ReportHealthTimerCallback()
 {
     // Get the list of sequence streams using the reader lock
-    vector<SequenceStreamSPtr> sequenceStreams;
+    std::vector<SequenceStreamSPtr> sequenceStreams;
     { // lock
         AcquireReadLock grab(lock_);
         if (!open_)
@@ -247,9 +246,9 @@ void HealthReportingComponent::ReportHealthTimerCallback()
         sequenceStreams = sequenceStreams_.GetSequenceStreamList();
     } // endlock
 
-    vector<HealthReport> healthReports;
-    vector<SequenceStreamInformation> sequenceStreamInfos;
-    vector<GetSequenceStreamProgressMessageBody> getProgressMessages;
+    std::vector<HealthReport> healthReports;
+    std::vector<SequenceStreamInformation> sequenceStreamInfos;
+    std::vector<GetSequenceStreamProgressMessageBody> getProgressMessages;
     ActivityId activityId;
     int maxNumberOfReportsPerMessage = ClientConfig::GetConfig().MaxNumberOfHealthReportsPerMessage;
     int remainingCount = maxNumberOfReportsPerMessage;
@@ -303,13 +302,13 @@ void HealthReportingComponent::ReportHealthTimerCallback()
     for (auto && getProgressMessage : getProgressMessages)
     {
         activityId.IncrementIndex();
-        GetSequenceStreamProgress(activityId, move(getProgressMessage), transportRoot);
+        GetSequenceStreamProgress(activityId, std::move(getProgressMessage), transportRoot);
     }
 
     if (!healthReports.empty() || !sequenceStreamInfos.empty())
     {
         activityId.IncrementIndex();
-        ReportHealth(activityId, ReportHealthMessageBody(move(healthReports), move(sequenceStreamInfos)), transportRoot);
+        ReportHealth(activityId, ReportHealthMessageBody(std::move(healthReports), std::move(sequenceStreamInfos)), transportRoot);
     }
 }
 
@@ -319,11 +318,11 @@ void HealthReportingComponent::ReportHealth(
     ComponentRootSPtr const & transportRoot)
 {
     auto request = HealthManagerTcpMessage::GetReportHealth(
-        activityId,std::make_unique<ReportHealthMessageBody>(move(messageBody)))->GetTcpMessage();
+        activityId,std::make_unique<ReportHealthMessageBody>(std::move(messageBody)))->GetTcpMessage();
     request->Headers.Add(Transport::TimeoutHeader(settingsHolder_.Settings->HealthOperationTimeout));
 
     AsyncOperationSPtr forwardToServiceOperation = transport_.BeginReport(
-        move(request),
+        std::move(request),
         settingsHolder_.Settings->HealthOperationTimeout,
         [this](AsyncOperationSPtr const & operation) { this->OnReportHealthCompleted(operation, false); },
         CreateTransportOperationRoot(transportRoot));
@@ -357,14 +356,14 @@ void HealthReportingComponent::OnReportHealthCompleted(
 
     auto activityId = Transport::FabricActivityHeader::FromMessage(*reply).ActivityId;
     
-    vector<HealthReportResult> reportResults = replyBody.MoveEntries();
-    vector<SequenceStreamResult> sequenceStreamResults = replyBody.MoveSequenceStreamResults();
+    std::vector<HealthReportResult> reportResults = replyBody.MoveEntries();
+    std::vector<SequenceStreamResult> sequenceStreamResults = replyBody.MoveSequenceStreamResults();
     
     bool hasServiceTooBusy = false;
 
     // Look through the sequence streams and keep the ones that are relevant to the reply
-    vector<pair<SequenceStreamSPtr, HealthReportResult>> ssReportResults;
-    vector<pair<SequenceStreamSPtr, SequenceStreamResult>> ssSequenceStreamResults;
+    std::vector<std::pair<SequenceStreamSPtr, HealthReportResult>> ssReportResults;
+    std::vector<std::pair<SequenceStreamSPtr, SequenceStreamResult>> ssSequenceStreamResults;
 
     // Get the list of sequence streams using the reader lock
     { // lock
@@ -396,7 +395,7 @@ void HealthReportingComponent::OnReportHealthCompleted(
                 continue;
             }
 
-            if (!sequenceStreams_.TryAppendSequenceStreamWithResult<HealthReportResult>(move(healthReportResult), ssReportResults))
+            if (!sequenceStreams_.TryAppendSequenceStreamWithResult<HealthReportResult>(std::move(healthReportResult), ssReportResults))
             {
                 WriteInfo(
                     Constants::HealthClientReportSource,
@@ -411,7 +410,7 @@ void HealthReportingComponent::OnReportHealthCompleted(
         // Possible improvement: for sequence stream, HM doesn't reply with ServiceTooBusy, it just doesn't process result
         for (auto && sequenceStreamResult : sequenceStreamResults)
         {
-            if (!sequenceStreams_.TryAppendSequenceStreamWithResult<SequenceStreamResult>(move(sequenceStreamResult), ssSequenceStreamResults))
+            if (!sequenceStreams_.TryAppendSequenceStreamWithResult<SequenceStreamResult>(std::move(sequenceStreamResult), ssSequenceStreamResults))
             {
                 WriteInfo(
                     Constants::HealthClientReportSource,
@@ -512,13 +511,13 @@ ErrorCode HealthReportingComponent::AddHealthReport(
             return ErrorCodeValue::ObjectClosed;
         }
 
-        sequenceStream = sequenceStreams_.GetOrCreateSequenceStream(move(ssId), *this);
+        sequenceStream = sequenceStreams_.GetOrCreateSequenceStream(std::move(ssId), *this);
     } // endlock
 
     // Process the report outside the lock
     long updateCount = 0;
     bool sendImmediately = sendOptions && sendOptions->Immediate;
-    auto error = sequenceStream->ProcessReport(move(report), sendImmediately, updateCount);
+    auto error = sequenceStream->ProcessReport(std::move(report), sendImmediately, updateCount);
     if (error.IsSuccess())
     {
         // If the report was accepted, the updateCount takes it into consideration, but it has been already counted.
@@ -547,7 +546,7 @@ ErrorCode HealthReportingComponent::AddHealthReport(
 }
 
 ErrorCode HealthReportingComponent::AddHealthReports(
-    vector<HealthReport> && reports,
+    std::vector<HealthReport> && reports,
     ServiceModel::HealthReportSendOptionsUPtr && sendOptions)
 {
     if (!isEnabled_ || reports.empty())
@@ -563,16 +562,16 @@ ErrorCode HealthReportingComponent::AddHealthReports(
         return ErrorCode(ErrorCodeValue::HealthMaxReportsReached);
     }
 
-    size_t acceptedCount = static_cast<size_t>(accepted);
+    std::size_t acceptedCount = static_cast<std::size_t>(accepted);
 
     ASSERT_IF(acceptedCount > reports.size(), "{0}: can't accept more reports than provided in input: accepted {1}, total {2}", traceContext_, acceptedCount, reports.size());
 
     // Get the sequence streams that should process the reports. If they don't exist, create them.
-    vector<pair<SequenceStreamSPtr, HealthReport>> sequenceStreams;
-    for (size_t i = 0; i < acceptedCount; ++i)
+    std::vector<std::pair<SequenceStreamSPtr, HealthReport>> sequenceStreams;
+    for (std::size_t i = 0; i < acceptedCount; ++i)
     {
         // First populate with empty sequence streams
-        sequenceStreams.push_back(make_pair(nullptr, move(reports[i])));
+        sequenceStreams.push_back(std::make_pair(nullptr, std::move(reports[i])));
     }
 
     // Optimize for the case where most of the time the sequence stream exists, since a sequence stream usually sends many reports.
@@ -591,7 +590,7 @@ ErrorCode HealthReportingComponent::AddHealthReports(
             auto ss = sequenceStreams_.GetSequenceStream(ssId);
             if (ss)
             {
-                entry.first = move(ss);
+                entry.first = std::move(ss);
             }
             else
             {
@@ -613,7 +612,7 @@ ErrorCode HealthReportingComponent::AddHealthReports(
             if (!entry.first)
             {
                 SequenceStreamId ssId(entry.second.Kind, entry.second.SourceId);
-                entry.first = sequenceStreams_.GetOrCreateSequenceStream(move(ssId), *this);
+                entry.first = sequenceStreams_.GetOrCreateSequenceStream(std::move(ssId), *this);
             }
         }
     } // endlock
@@ -626,7 +625,7 @@ ErrorCode HealthReportingComponent::AddHealthReports(
     for (auto & entry : sequenceStreams)
     {
         long updateCount = 0;
-        auto innerError = entry.first->ProcessReport(move(entry.second), sendImmediately, updateCount);
+        auto innerError = entry.first->ProcessReport(std::move(entry.second), sendImmediately, updateCount);
         if (innerError.IsSuccess())
         {
             totalUpdateCount += updateCount;
@@ -688,7 +687,7 @@ ErrorCode HealthReportingComponent::AddHealthReports(
     return error;
 }
 
-ErrorCode HealthReportingComponent::HealthPreInitialize(wstring const & sourceId, ::FABRIC_HEALTH_REPORT_KIND kind, FABRIC_INSTANCE_ID instance)
+ErrorCode HealthReportingComponent::HealthPreInitialize(std::wstring const & sourceId, ::FABRIC_HEALTH_REPORT_KIND kind, FABRIC_INSTANCE_ID instance)
 {
     if (!isEnabled_)
     {
@@ -709,7 +708,7 @@ ErrorCode HealthReportingComponent::HealthPreInitialize(wstring const & sourceId
             return ErrorCodeValue::ObjectClosed;
         }
 
-        sequenceStream = sequenceStreams_.GetOrCreateSequenceStream(move(ssId), *this);
+        sequenceStream = sequenceStreams_.GetOrCreateSequenceStream(std::move(ssId), *this);
     } // endlock
 
     long updateCount = 0;
@@ -734,12 +733,12 @@ ErrorCode HealthReportingComponent::HealthPreInitialize(wstring const & sourceId
     } // endlock
 
     ActivityId activityId;
-    GetSequenceStreamProgress(activityId, move(messageBody), transportRoot);
+    GetSequenceStreamProgress(activityId, std::move(messageBody), transportRoot);
 
     return ErrorCode::Success();
 }
 
-ErrorCode HealthReportingComponent::HealthPostInitialize(wstring const & sourceId, ::FABRIC_HEALTH_REPORT_KIND kind, FABRIC_SEQUENCE_NUMBER sequence, FABRIC_SEQUENCE_NUMBER invalidateSequence)
+ErrorCode HealthReportingComponent::HealthPostInitialize(std::wstring const & sourceId, ::FABRIC_HEALTH_REPORT_KIND kind, FABRIC_SEQUENCE_NUMBER sequence, FABRIC_SEQUENCE_NUMBER invalidateSequence)
 {
     if (!isEnabled_)
     {
@@ -762,7 +761,7 @@ ErrorCode HealthReportingComponent::HealthPostInitialize(wstring const & sourceI
 }
 
 ErrorCode HealthReportingComponent::HealthGetProgress(
-    wstring const & sourceId,
+    std::wstring const & sourceId,
     ::FABRIC_HEALTH_REPORT_KIND kind,
     /* [out] */ FABRIC_SEQUENCE_NUMBER & progress)
 {
@@ -793,7 +792,7 @@ void HealthReportingComponent::GetSequenceStreamProgress(
     ComponentRootSPtr const & transportRoot)
 {
     AsyncOperationSPtr forwardToServiceOperation = transport_.BeginReport(
-        HealthManagerTcpMessage::GetSequenceStreamProgressRequest(std::make_unique<GetSequenceStreamProgressMessageBody>(move(messageBody)), activityId)->GetTcpMessage(),
+        HealthManagerTcpMessage::GetSequenceStreamProgressRequest(std::make_unique<GetSequenceStreamProgressMessageBody>(std::move(messageBody)), activityId)->GetTcpMessage(),
         settingsHolder_.Settings->HealthOperationTimeout,
         [this, activityId](AsyncOperationSPtr const & operation) { this->OnGetSequenceStreamProgressCompleted(operation, activityId, false); },
         this->CreateTransportOperationRoot(transportRoot));

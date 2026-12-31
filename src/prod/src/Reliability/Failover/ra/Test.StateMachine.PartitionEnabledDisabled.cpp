@@ -4,11 +4,11 @@
 // ------------------------------------------------------------
 
 #include <cstdint>
-#include <iostream>
 #include "Common/Config.h"
 #include "Common/ConfigEntry.h"
 #include "Common/FormatHandler.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
@@ -21,7 +21,6 @@ using boost::ut::fatal;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -34,10 +33,10 @@ protected:
     ~TestStateMachine_PartitionEnabledDisabled() { expect(TestCleanup()) << fatal; }
     bool TestCleanup(); ;
 
-    void PerformAddPrimary(wstring const & shortName) const;
+    void PerformAddPrimary(std::wstring const & shortName) const;
 
-    void ProcessPartitionEnabled(wstring const& shortName, std::uint64_t sequenceNumber) const;
-    void ProcessPartitionDisabled(wstring const& shortName, std::uint64_t sequenceNumber) const;
+    void ProcessPartitionEnabled(std::wstring const& shortName, std::uint64_t sequenceNumber) const;
+    void ProcessPartitionDisabled(std::wstring const& shortName, std::uint64_t sequenceNumber) const;
 
     void ValidateNoPartitionMessage() const;
     void ValidateNoEnabledMessage() const;
@@ -45,9 +44,9 @@ protected:
 
     void ValidateEmptyDisabledMessage(std::uint64_t sequenceNumber) const;
     void ValidatePartitionMesssage(std::wstring const& shortName, std::uint64_t sequenceNumber) const;
-    void ValidatePartitionMesssage(vector<wstring> const& shortName, std::uint64_t sequenceNumber) const;
-    void ValidateEnabledMessage(wstring const& shortName, std::uint64_t sequenceNumber) const;
-    void ValidateDisabledMessage(wstring const& shortName, std::uint64_t sequenceNumber) const;
+    void ValidatePartitionMesssage(std::vector<std::wstring> const& shortName, std::uint64_t sequenceNumber) const;
+    void ValidateEnabledMessage(std::wstring const& shortName, std::uint64_t sequenceNumber) const;
+    void ValidateDisabledMessage(std::wstring const& shortName, std::uint64_t sequenceNumber) const;
 
     void ProcessReply(std::uint64_t sequenceNumber) const;
     void ProcessEnabledReply(std::uint64_t sequenceNumber) const;
@@ -92,13 +91,13 @@ bool TestStateMachine_PartitionEnabledDisabled::TestCleanup()
     return true;
 }
 
-void TestStateMachine_PartitionEnabledDisabled::PerformAddPrimary(wstring const & shortName) const
+void TestStateMachine_PartitionEnabledDisabled::PerformAddPrimary(std::wstring const & shortName) const
 {
     auto & test = holder_->ScenarioTestObj;
     test.ProcessFMMessageAndDrain<MessageType::AddPrimary>(shortName, L"311/422 [P/P IB U 1:1]");
 }
 
-void TestStateMachine_PartitionEnabledDisabled::ProcessPartitionEnabled(wstring const & shortName, std::uint64_t sequenceNumber) const
+void TestStateMachine_PartitionEnabledDisabled::ProcessPartitionEnabled(std::wstring const & shortName, std::uint64_t sequenceNumber) const
 {
     GetScenarioTest().ProcessServiceTypeEnabled(
         shortName,
@@ -106,7 +105,7 @@ void TestStateMachine_PartitionEnabledDisabled::ProcessPartitionEnabled(wstring 
         ServiceModel::ServicePackageActivationMode::ExclusiveProcess);
 }
 
-void TestStateMachine_PartitionEnabledDisabled::ProcessPartitionDisabled(wstring const & shortName, std::uint64_t sequenceNumber) const
+void TestStateMachine_PartitionEnabledDisabled::ProcessPartitionDisabled(std::wstring const & shortName, std::uint64_t sequenceNumber) const
 {
     GetScenarioTest().ProcessServiceTypeDisabled(
         shortName,
@@ -136,12 +135,12 @@ void TestStateMachine_PartitionEnabledDisabled::ValidateNoDisabledMessage() cons
 
 void TestStateMachine_PartitionEnabledDisabled::ValidatePartitionMesssage(std::wstring const& shortName, std::uint64_t sequenceNumber) const
 {
-    vector<std::wstring> shortNames;
+    std::vector<std::wstring> shortNames;
     shortNames.push_back(shortName);
     ValidatePartitionMesssage(shortNames, sequenceNumber);
 }
 
-void TestStateMachine_PartitionEnabledDisabled::ValidateEnabledMessage(wstring const & shortName, std::uint64_t sequenceNumber) const
+void TestStateMachine_PartitionEnabledDisabled::ValidateEnabledMessage(std::wstring const & shortName, std::uint64_t sequenceNumber) const
 {
     auto serviceTypeId = GetScenarioTest().GetSingleFTContext(shortName).STInfo.ServiceTypeId;
 
@@ -153,7 +152,7 @@ void TestStateMachine_PartitionEnabledDisabled::ValidateEnabledMessage(wstring c
     GetScenarioTest().ValidateFMMessage<MessageType::ServiceTypeEnabled>(body);
 }
 
-void TestStateMachine_PartitionEnabledDisabled::ValidateDisabledMessage(wstring const & shortName, std::uint64_t sequenceNumber) const
+void TestStateMachine_PartitionEnabledDisabled::ValidateDisabledMessage(std::wstring const & shortName, std::uint64_t sequenceNumber) const
 {
     auto serviceTypeId = GetScenarioTest().GetSingleFTContext(shortName).STInfo.ServiceTypeId;
 
@@ -165,7 +164,7 @@ void TestStateMachine_PartitionEnabledDisabled::ValidateDisabledMessage(wstring 
     GetScenarioTest().ValidateFMMessage<MessageType::ServiceTypeDisabled>(body);
 }
 
-void TestStateMachine_PartitionEnabledDisabled::ValidatePartitionMesssage(vector<std::wstring> const& shortNames, std::uint64_t sequenceNumber) const
+void TestStateMachine_PartitionEnabledDisabled::ValidatePartitionMesssage(std::vector<std::wstring> const& shortNames, std::uint64_t sequenceNumber) const
 {
     std::wstring partitionList;
     for (auto it = shortNames.begin(); it != shortNames.end(); ++it)

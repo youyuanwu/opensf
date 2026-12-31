@@ -13,7 +13,6 @@ module opensf.federation.ranges;
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 
@@ -26,12 +25,12 @@ NodeIdRangeTable::~NodeIdRangeTable()
 {
 }
 
-vector<NodeIdRange>::const_iterator NodeIdRangeTable::begin() const
+std::vector<NodeIdRange>::const_iterator NodeIdRangeTable::begin() const
 {
     return rangesNotReceived_.begin();
 }
 
-vector<NodeIdRange>::const_iterator NodeIdRangeTable::end() const
+std::vector<NodeIdRange>::const_iterator NodeIdRangeTable::end() const
 {
     return rangesNotReceived_.end();
 }
@@ -81,7 +80,7 @@ void NodeIdRangeTable::WriteTo(Common::TextWriter & w, Common::FormatOptions con
 
 void NodeIdRangeTable::InternalAddRange(NodeId const & rangeStart, NodeId const & rangeEnd)
 {
-    vector<NodeIdRange> temp;
+    std::vector<NodeIdRange> temp;
 
     for (auto range : this->rangesNotReceived_)
     {

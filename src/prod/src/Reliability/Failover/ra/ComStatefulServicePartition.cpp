@@ -17,7 +17,6 @@ import opensf.failover.ra.contracts;
 import opensf.failover.ra.events;
 import opensf.failover.ra.partitions;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -196,7 +195,7 @@ HRESULT ComStatefulServicePartition::CreateReplicator(
         stateProvider, 
         replicatorSettings,
         hasPersistedState_,
-        move(forReplicator),
+        std::move(forReplicator),
         localReplicator.InitializationAddress());
 
     if(FAILED(hr))
@@ -259,17 +258,17 @@ HRESULT ComStatefulServicePartition::ReportReplicaHealth2(
     auto error = healthInfoObj.FromCommonPublicApi(*healthInformation);
     if (!error.IsSuccess())
     {
-        return ComUtility::OnPublicApiReturn(move(error));
+        return ComUtility::OnPublicApiReturn(std::move(error));
     }
 
     HealthReportSendOptionsUPtr sendOptionsObj;
     if (sendOptions != nullptr)
     {
-        sendOptionsObj = make_unique<HealthReportSendOptions>();
+        sendOptionsObj = std::make_unique<HealthReportSendOptions>();
         error = sendOptionsObj->FromPublicApi(*sendOptions);
         if (!error.IsSuccess())
         {
-            return ComUtility::OnPublicApiReturn(move(error));
+            return ComUtility::OnPublicApiReturn(std::move(error));
         }
     }
 
@@ -281,13 +280,13 @@ HRESULT ComStatefulServicePartition::ReportReplicaHealth2(
         }
     }
 
-    auto healthReport = ServiceModel::HealthReport::GenerateReplicaHealthReport(move(healthInfoObj), partitionId_, replicaId_);
+    auto healthReport = ServiceModel::HealthReport::GenerateReplicaHealthReport(std::move(healthInfoObj), partitionId_, replicaId_);
     
     FailoverUnitProxySPtr failoverUnitProxySPtr = failoverUnitProxyWPtr_.lock();
     if (failoverUnitProxySPtr)
     {
-        error = failoverUnitProxySPtr->ReportHealth(move(healthReport), move(sendOptionsObj));
-        return ComUtility::OnPublicApiReturn(move(error));
+        error = failoverUnitProxySPtr->ReportHealth(std::move(healthReport), std::move(sendOptionsObj));
+        return ComUtility::OnPublicApiReturn(std::move(error));
     }
 
     return ComUtility::OnPublicApiReturn(FABRIC_E_COMMUNICATION_ERROR);
@@ -311,17 +310,17 @@ HRESULT ComStatefulServicePartition::ReportPartitionHealth2(
     auto error = healthInfoObj.FromCommonPublicApi(*healthInformation);
     if (!error.IsSuccess())
     {
-        return ComUtility::OnPublicApiReturn(move(error));
+        return ComUtility::OnPublicApiReturn(std::move(error));
     }
 
     HealthReportSendOptionsUPtr sendOptionsObj;
     if (sendOptions != nullptr)
     {
-        sendOptionsObj = make_unique<HealthReportSendOptions>();
+        sendOptionsObj = std::make_unique<HealthReportSendOptions>();
         error = sendOptionsObj->FromPublicApi(*sendOptions);
         if (!error.IsSuccess())
         {
-            return ComUtility::OnPublicApiReturn(move(error));
+            return ComUtility::OnPublicApiReturn(std::move(error));
         }
     }
 
@@ -333,13 +332,13 @@ HRESULT ComStatefulServicePartition::ReportPartitionHealth2(
         }
     }
 
-    auto healthReport = ServiceModel::HealthReport::GeneratePartitionHealthReport(move(healthInfoObj), partitionId_);
+    auto healthReport = ServiceModel::HealthReport::GeneratePartitionHealthReport(std::move(healthInfoObj), partitionId_);
     
     FailoverUnitProxySPtr failoverUnitProxySPtr = failoverUnitProxyWPtr_.lock();
     if (failoverUnitProxySPtr)
     {
-        error = failoverUnitProxySPtr->ReportHealth(move(healthReport), move(sendOptionsObj));
-        return ComUtility::OnPublicApiReturn(move(error));
+        error = failoverUnitProxySPtr->ReportHealth(std::move(healthReport), std::move(sendOptionsObj));
+        return ComUtility::OnPublicApiReturn(std::move(error));
     }
 
     return ComUtility::OnPublicApiReturn(FABRIC_E_COMMUNICATION_ERROR);
@@ -354,11 +353,11 @@ HRESULT ComStatefulServicePartition::ReportMoveCost(FABRIC_MOVE_COST moveCost)
         return ComUtility::OnPublicApiReturn(error);
     }
     
-    vector<LoadBalancingComponent::LoadMetric> loadMetrics;
+    std::vector<LoadBalancingComponent::LoadMetric> loadMetrics;
     std::wstring moveCostMetricName(*LoadBalancingComponent::Constants::MoveCostMetricName);
-    loadMetrics.push_back(LoadBalancingComponent::LoadMetric(move(moveCostMetricName), moveCost));
+    loadMetrics.push_back(LoadBalancingComponent::LoadMetric(std::move(moveCostMetricName), moveCost));
 
-    error = failoverUnitProxySPtr->ReportLoad(move(loadMetrics));
+    error = failoverUnitProxySPtr->ReportLoad(std::move(loadMetrics));
     return ComUtility::OnPublicApiReturn(error);
 }
 
@@ -403,7 +402,7 @@ HRESULT ComStatefulServicePartition::CreateTransactionalReplicator(
         ktlloggerSharedSettings,
         *activationContext.GetRawPointer(),
         hasPersistedState_,
-        move(forReplicator),
+        std::move(forReplicator),
         factory,
         dataLossHandler,
         primaryReplicator,
@@ -453,7 +452,7 @@ HRESULT ComStatefulServicePartition::CreateTransactionalReplicatorInternal(
         ktlloggerSharedSettings,
         runtimeConfigurations,
         hasPersistedState_,
-        move(forReplicator),
+        std::move(forReplicator),
         factory,
         dataLossHandler,
         primaryReplicator,
@@ -493,7 +492,7 @@ HRESULT ComStatefulServicePartition::GetKtlSystem(
 void ComStatefulServicePartition::SetReadWriteStatus(ReadWriteStatusValue && value)
 {
     AcquireWriteLock grab(lock_);
-    readWriteStatus_ = move(value);
+    readWriteStatus_ = std::move(value);
 }
 
 void ComStatefulServicePartition::OnServiceOpened()

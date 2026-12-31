@@ -13,7 +13,6 @@ using namespace Common;
 using namespace Client;
 using namespace Transport;
 using namespace Reliability;
-using namespace std;
 using namespace Naming;
 
 StringLiteral const TraceComponent("CacheManager.UpdateCacheEntryAsyncOperation");

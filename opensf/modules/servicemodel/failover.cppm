@@ -37,6 +37,7 @@ module;
 #include "ServiceModel/reliability/failover/ScalingTriggerKind.h"
 
 export module opensf.servicemodel.failover;
+import std;
 
 template void Common::TraceEvent::AddEventField<std::uint64_t>(std::string &, std::string const &, size_t &);
 

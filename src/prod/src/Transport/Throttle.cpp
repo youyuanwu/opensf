@@ -23,13 +23,12 @@ import opensf.common.tracing;
 
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
 static StringLiteral const TraceThrottle("Throttle");
 static const StringLiteral MonitorTimerTag("PerfMonitor");
 static PerfMonitorEventSource const perfMonitorTrace;
 
-const size_t MaxSample = 120;
+const std::size_t MaxSample = 120;
 
 Throttle::SampleHistory::SampleHistory()
     : index1_(0)
@@ -39,9 +38,9 @@ Throttle::SampleHistory::SampleHistory()
 {
 }
 
-void Throttle::SampleHistory::Initialize(size_t samplesPerCycle)
+void Throttle::SampleHistory::Initialize(std::size_t samplesPerCycle)
 {
-    size_t capacity;
+    std::size_t capacity;
     if (samplesPerCycle > MaxSample)
     {
         capacity = MaxSample;
@@ -63,10 +62,10 @@ std::int64_t Throttle::SampleHistory::AddSample(std::int64_t sample)
     total2_ += sample;
     index2_++;
 
-    size_t count = (index1_ < boundaryIndex_ ? samplePerEntry_ : samplePerEntry_ + 1);
+    std::size_t count = (index1_ < boundaryIndex_ ? samplePerEntry_ : samplePerEntry_ + 1);
     if (index2_ >= count)
     {
-        size_t avg = total2_ / count;
+        std::size_t avg = total2_ / count;
         if (index1_ < data_.size())
         {
             total1_ -= data_[index1_];
@@ -138,8 +137,8 @@ void Throttle::EnableInternal()
     memoryThrottleUpperLimit_ = static_cast<std::int64_t>(config.MemoryThrottleUpperLimitInMB) * 1024 * 1024;
     memoryThrottleIncrementRatio_ = config.MemoryThrottleIncrementRatio;
 
-    shortMemoryHistory_.Initialize(static_cast<size_t>(config.MemoryThrottleInterval.get_Ticks() / sampleInterval.get_Ticks()));
-    longMemoryHistory_.Initialize(static_cast<size_t>(config.MemoryStableInterval.get_Ticks() / sampleInterval.get_Ticks()));
+    shortMemoryHistory_.Initialize(static_cast<std::size_t>(config.MemoryThrottleInterval.get_Ticks() / sampleInterval.get_Ticks()));
+    longMemoryHistory_.Initialize(static_cast<std::size_t>(config.MemoryStableInterval.get_Ticks() / sampleInterval.get_Ticks()));
 
     std::int32_t threadTestLimit = static_cast<std::int32_t>(config.ThreadTestLimit);
     if (threadTestLimit > 0)

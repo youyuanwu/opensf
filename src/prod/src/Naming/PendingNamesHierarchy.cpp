@@ -12,7 +12,6 @@ import opensf.naming.hierarchy;
 namespace Naming
 {
     using namespace Common;
-    using namespace std;
 
     PendingNamesHierarchy::PendingNamesHierarchy()
         : tentativeNames_()
@@ -49,8 +48,8 @@ namespace Naming
 
     void PendingNamesHierarchy::MarkParentAsTentative()
     {
-        tentativeNameStrings_.push_back(move(currentParentNameString_));
-        tentativeNames_.push_back(move(currentParentName_));
+        tentativeNameStrings_.push_back(std::move(currentParentNameString_));
+        tentativeNames_.push_back(std::move(currentParentName_));
         currentParentName_ = tentativeNames_.back().GetParentName();
         currentParentNameString_ = currentParentName_.ToString();
         isTentative_ = true;
@@ -59,8 +58,8 @@ namespace Naming
     bool PendingNamesHierarchy::CompleteNameAndTryMoveNext()
     {
         ASSERT_IF(tentativeNames_.empty(), "CompleteNameAndTryMoveNext: tentativeNames_ should not be empty");
-        currentParentName_ = move(tentativeNames_.back());
-        currentParentNameString_ = move(tentativeNameStrings_.back());
+        currentParentName_ = std::move(tentativeNames_.back());
+        currentParentNameString_ = std::move(tentativeNameStrings_.back());
 
         tentativeNames_.pop_back();
         tentativeNameStrings_.pop_back();

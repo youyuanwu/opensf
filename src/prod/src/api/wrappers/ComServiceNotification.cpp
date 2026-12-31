@@ -13,7 +13,6 @@ import opensf.servicemodel.failover;
 #include "api/definitions/IServiceNotification.h"
 #include "api/wrappers/ComServiceNotification.h"
     
-using namespace std;
 using namespace Common;
 using namespace Api;
 using namespace Reliability;

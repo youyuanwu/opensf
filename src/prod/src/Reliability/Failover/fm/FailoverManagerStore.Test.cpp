@@ -15,6 +15,7 @@
 #include "Common/Path.h"
 #include "InBuildFailoverUnit.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -24,7 +25,6 @@ using boost::ut::fatal;
 namespace FailoverManagerUnitTest
 {
     using namespace Common;
-    using namespace std;
     using namespace Federation;
     using namespace Reliability;
     using namespace Reliability::FailoverManagerComponent;
@@ -37,29 +37,29 @@ namespace FailoverManagerUnitTest
         ~FailoverManagerStoreTest() { expect(TestCleanup()) << fatal; }
         bool TestCleanup();
 
-        static wstring const testStoreType;
+        static std::wstring const testStoreType;
 
     public:
-        static wstring const FMStoreDirectoryPrefix;
-        static wstring const FMStoreFilenamePrefix;
-        static wstring const FMStoreFileExtension;
-        bool TestSetup(wstring storetype);
-        void BasicFailoverManagerStoreTest(const wstring StoreType);
-        shared_ptr<FailoverManagerStore> InitializeStore(
-            wstring ownerId,
+        static std::wstring const FMStoreDirectoryPrefix;
+        static std::wstring const FMStoreFilenamePrefix;
+        static std::wstring const FMStoreFileExtension;
+        bool TestSetup(std::wstring storetype);
+        void BasicFailoverManagerStoreTest(const std::wstring StoreType);
+        std::shared_ptr<FailoverManagerStore> InitializeStore(
+            std::wstring ownerId,
             bool shouldPass,
             bool existingStore,
             Common::Guid const & partitionId,
             ::FABRIC_REPLICA_ID replicaId,
             Common::ComponentRoot const & root,
-            const wstring storeType);
+            const std::wstring storeType);
 
         FailoverUnitUPtr CreateFailoverUnit(
             ConsistencyUnitDescription const& consistencyUnitDescription,
             ServiceInfoSPtr & serviceInfo,
             NodeInfoSPtr & node);
 
-        ServiceInfoSPtr CreateServiceInfo(wstring name, ServiceTypeSPtr const& serviceType);
+        ServiceInfoSPtr CreateServiceInfo(std::wstring name, ServiceTypeSPtr const& serviceType);
 
         NodeInfoSPtr CreateNodeInfo(std::int64_t low);
     };
@@ -85,30 +85,30 @@ namespace FailoverManagerUnitTest
     }
 #endif
 
-    wstring const FailoverManagerStoreTest::testStoreType(L"ESENT");
-    wstring const FailoverManagerStoreTest::FMStoreDirectoryPrefix(L"FMStoreTestFiles");
-    wstring const FailoverManagerStoreTest::FMStoreFilenamePrefix(L"FMStore");
-    wstring const FailoverManagerStoreTest::FMStoreFileExtension(L"edb");
+    std::wstring const FailoverManagerStoreTest::testStoreType(L"ESENT");
+    std::wstring const FailoverManagerStoreTest::FMStoreDirectoryPrefix(L"FMStoreTestFiles");
+    std::wstring const FailoverManagerStoreTest::FMStoreFilenamePrefix(L"FMStore");
+    std::wstring const FailoverManagerStoreTest::FMStoreFileExtension(L"edb");
 
-    wstring GetEseDirectory()
+    std::wstring GetEseDirectory()
     {
-        wstring directory;
+        std::wstring directory;
         StringWriter writer(directory);
         writer.Write(FailoverManagerStoreTest::FMStoreDirectoryPrefix);
         writer.Write(L"\\");
 
-        wstring rootPath;
+        std::wstring rootPath;
         Environment::GetEnvironmentVariable(
-            wstring(L"TEMP"),
+            std::wstring(L"TEMP"),
             rootPath,
             Environment::GetExecutablePath());
 
         return Path::Combine(rootPath, directory);
     }
 
-    wstring GetEseFilename()
+    std::wstring GetEseFilename()
     {
-        wstring filename;
+        std::wstring filename;
         StringWriter writer(filename);
 
         writer.Write(FailoverManagerStoreTest::FMStoreFilenamePrefix);
@@ -120,7 +120,7 @@ namespace FailoverManagerUnitTest
 
     void DeleteStoreFiles()
     {
-        wstring directory = GetEseDirectory();
+        std::wstring directory = GetEseDirectory();
 
         if (Directory::Exists(directory))
         {
@@ -156,12 +156,12 @@ namespace FailoverManagerUnitTest
         return failoverUnitPtr;
     }
 
-    ServiceInfoSPtr FailoverManagerStoreTest::CreateServiceInfo(wstring name, ServiceTypeSPtr const& serviceType)
+    ServiceInfoSPtr FailoverManagerStoreTest::CreateServiceInfo(std::wstring name, ServiceTypeSPtr const& serviceType)
     {
-        wstring placementConstraints = L"";
+        std::wstring placementConstraints = L"";
         int scaleoutCount = 0;
-        return make_shared<ServiceInfo>(
-            ServiceDescription(name, 0, 0, 10, 3, 2, true, true, TimeSpan::FromSeconds(60.0), TimeSpan::MaxValue, TimeSpan::FromSeconds(300.0), serviceType->Type, vector<ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, vector<ServiceLoadMetricDescription>(), 0, vector<::byte>()),
+        return std::make_shared<ServiceInfo>(
+            ServiceDescription(name, 0, 0, 10, 3, 2, true, true, TimeSpan::FromSeconds(60.0), TimeSpan::MaxValue, TimeSpan::FromSeconds(300.0), serviceType->Type, std::vector<ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, std::vector<ServiceLoadMetricDescription>(), 0, std::vector<::byte>()),
             serviceType,
             FABRIC_INVALID_SEQUENCE_NUMBER,
             false);
@@ -195,10 +195,10 @@ namespace FailoverManagerUnitTest
             defaultClientConnectionPort,
             0);
 
-        return make_shared<NodeInfo>(nodeInstance, move(nodeDescription), true);
+        return std::make_shared<NodeInfo>(nodeInstance, std::move(nodeDescription), true);
     }
 
-    bool FailoverManagerStoreTest::TestSetup(wstring storeType)
+    bool FailoverManagerStoreTest::TestSetup(std::wstring storeType)
     {
         FailoverConfig::GetConfig().Test_Reset();
 
@@ -215,14 +215,14 @@ namespace FailoverManagerUnitTest
     {
         return true;
     }
-    shared_ptr<FailoverManagerStore> FailoverManagerStoreTest::InitializeStore(
-        wstring ownerId,
+    std::shared_ptr<FailoverManagerStore> FailoverManagerStoreTest::InitializeStore(
+        std::wstring ownerId,
         bool shouldPass,
         bool existingStore,
         Common::Guid const & partitionId,
         ::FABRIC_REPLICA_ID replicaId,
         Common::ComponentRoot const & root,
-        const wstring storeType)
+        const std::wstring storeType)
     {
         (void)ownerId;
         (void)shouldPass;
@@ -237,7 +237,7 @@ namespace FailoverManagerUnitTest
                 root);
             ErrorCode error = replicatedStore->InitializeLocalStoreForUnittests(existingStore);
 
-            shared_ptr<FailoverManagerStore> store = make_shared<FailoverManagerStore>(move(replicatedStore));
+            std::shared_ptr<FailoverManagerStore> store = std::make_shared<FailoverManagerStore>(std::move(replicatedStore));
 
             if (shouldPass)
             {
@@ -253,15 +253,15 @@ namespace FailoverManagerUnitTest
 
         Common::Assert::CodingError("StoreType not found in properties");
     }
-    void FailoverManagerStoreTest::BasicFailoverManagerStoreTest(const wstring storeType)
+    void FailoverManagerStoreTest::BasicFailoverManagerStoreTest(const std::wstring storeType)
     {
         Config cfg;
 
-        wstring ownerId = L"TestOwner1";
-        shared_ptr<ComponentRoot> componentRoot = make_shared<ComponentRoot>();
+        std::wstring ownerId = L"TestOwner1";
+        std::shared_ptr<ComponentRoot> componentRoot = std::make_shared<ComponentRoot>();
         Common::Guid partitionId = Guid::NewGuid();
         ::FABRIC_REPLICA_ID replicaId = 0;
-        shared_ptr<FailoverManagerStore> storeSPtr = InitializeStore(ownerId, true, false, partitionId, replicaId, *componentRoot, storeType);
+        std::shared_ptr<FailoverManagerStore> storeSPtr = InitializeStore(ownerId, true, false, partitionId, replicaId, *componentRoot, storeType);
         std::vector<FailoverUnitUPtr> failoverUnits;
         std::vector<ServiceTypeSPtr> serviceTypes;
         std::vector<ServiceInfoSPtr> serviceInfos;
@@ -283,9 +283,9 @@ namespace FailoverManagerUnitTest
         //Add items
         ServiceModel::ApplicationIdentifier appId;
         ServiceModel::ApplicationIdentifier::FromString(L"TestApp_App0", appId);
-        ApplicationInfoSPtr applicationInfo = make_shared<ApplicationInfo>(appId, NamingUri(L"fabric:/TestApp"), 1);
-        ApplicationEntrySPtr applicationEntry = make_shared<CacheEntry<ApplicationInfo>>(move(applicationInfo));
-        ServiceTypeSPtr serviceType = make_shared<ServiceType>(ServiceModel::ServiceTypeIdentifier(ServiceModel::ServicePackageIdentifier(appId, L"TestPackage"), L"TestServiceType"), applicationEntry);
+        ApplicationInfoSPtr applicationInfo = std::make_shared<ApplicationInfo>(appId, NamingUri(L"fabric:/TestApp"), 1);
+        ApplicationEntrySPtr applicationEntry = std::make_shared<CacheEntry<ApplicationInfo>>(std::move(applicationInfo));
+        ServiceTypeSPtr serviceType = std::make_shared<ServiceType>(ServiceModel::ServiceTypeIdentifier(ServiceModel::ServicePackageIdentifier(appId, L"TestPackage"), L"TestServiceType"), applicationEntry);
         ServiceInfoSPtr serviceInfo = CreateServiceInfo(L"TestService", serviceType);
         NodeInfoSPtr nodeInfo = CreateNodeInfo(100);
         FailoverUnitUPtr failoverunit = CreateFailoverUnit(ConsistencyUnitDescription(), serviceInfo, nodeInfo);
@@ -308,7 +308,7 @@ namespace FailoverManagerUnitTest
         expect(1u == nodes.size()) << "GetNodes did not return 1 node" << fatal;
 
         // update the service info and node info which is required for verify consistency
-        serviceInfos[0] = make_shared<ServiceInfo>(serviceInfos[0]->ServiceDescription, serviceTypes[0], FABRIC_INVALID_SEQUENCE_NUMBER, false);
+        serviceInfos[0] = std::make_shared<ServiceInfo>(serviceInfos[0]->ServiceDescription, serviceTypes[0], FABRIC_INVALID_SEQUENCE_NUMBER, false);
         failoverUnits[0]->ServiceInfoObj = serviceInfos[0];
         failoverUnits[0]->ForEachReplica([&](Replica & replica)
         {
@@ -323,7 +323,7 @@ namespace FailoverManagerUnitTest
         expect(ErrorCodeValue::FMFailoverUnitNotFound == (storeSPtr->GetFailoverUnit(failoverunit->Id, deletedFailoverunit)).ReadValue()) << "GetFailoverUnit did not return FailoverUnitNotFound" << fatal;
 
         //Create new store
-        wstring newOwnerId = L"TestOwner2";
+        std::wstring newOwnerId = L"TestOwner2";
 
         Store::StoreConfig::GetConfig().OpenDatabaseRetryCount = 1;
         

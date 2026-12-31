@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -26,7 +25,7 @@ messageSender_(*parameters.PendingReplicaUploadState, parameters.RA->FMTransport
 bgmr_(
     parameters.DisplayName, 
     parameters.Target.IsFmm ? L"FMMessageRetry" : L"FmmMessageRetry", 
-    [this](wstring const & activityId, ReconfigurationAgent&, BackgroundWorkManagerWithRetry&) { OnBgmrRetry(activityId); },
+    [this](std::wstring const & activityId, ReconfigurationAgent&, BackgroundWorkManagerWithRetry&) { OnBgmrRetry(activityId); },
     *parameters.MinimumIntervalBetweenWork,
     *parameters.RetryInterval,
     *parameters.RA),
@@ -46,7 +45,7 @@ void FMMessageRetryComponent::Close()
     bgmr_.Close();
 }
 
-void FMMessageRetryComponent::OnBgmrRetry(wstring const & activityId)
+void FMMessageRetryComponent::OnBgmrRetry(std::wstring const & activityId)
 {
     AsyncOperation::CreateAndStart<FMMessageRetryAsyncOperation>(
         activityId,

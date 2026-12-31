@@ -14,7 +14,6 @@ import opensf.common.tracing;
 import opensf.clustermanager.rollout;
 
 using namespace Common;
-using namespace std;
 using namespace ServiceModel;
 using namespace Management::ClusterManager;
 
@@ -140,7 +139,7 @@ std::wstring const & ApplicationTypeContext::get_Type() const
 
 std::wstring ApplicationTypeContext::ConstructKey() const
 {
-    wstring temp;
+    std::wstring temp;
     StringWriter writer(temp);
     writer.Write("{0}{1}",
         this->GetTypeNameKeyPrefix(),
@@ -150,7 +149,7 @@ std::wstring ApplicationTypeContext::ConstructKey() const
 
 std::wstring ApplicationTypeContext::GetTypeNameKeyPrefix() const
 {
-    wstring temp;
+    std::wstring temp;
     StringWriter writer(temp);
     writer.Write("{0}{1}",
         typeName_,

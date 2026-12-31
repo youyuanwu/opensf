@@ -9,7 +9,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;

@@ -13,7 +13,6 @@ using namespace Common;
 using namespace Client;
 using namespace Transport;
 using namespace Reliability;
-using namespace std;
 using namespace Naming;
 using namespace ClientServerTransport;
 
@@ -34,7 +33,7 @@ LruClientCacheManager::PrefixResolveServiceAsyncOperation::PrefixResolveServiceA
         name, 
         request,
         previousRspMetadata,
-        move(activityHeader), 
+        std::move(activityHeader),
         timeout, 
         callback, 
         parent)
@@ -115,7 +114,7 @@ void LruClientCacheManager::PrefixResolveServiceAsyncOperation::OnPsdCacheMiss(A
             this->RequestData,
             bypassCache_));
 
-    this->SendRequest(LruClientCacheEntrySPtr(), move(request), thisSPtr);
+    this->SendRequest(LruClientCacheEntrySPtr(), std::move(request), thisSPtr);
 }
 
 void LruClientCacheManager::PrefixResolveServiceAsyncOperation::ProcessReply(
@@ -191,7 +190,7 @@ void LruClientCacheManager::PrefixResolveServiceAsyncOperation::ProcessReply(
             return;
         }
 
-        cacheEntry = make_shared<LruClientCacheEntry>(resolvedName, *body.Psd);
+        cacheEntry = std::make_shared<LruClientCacheEntry>(resolvedName, *body.Psd);
     }
 
     bool updatedCache = prefixCache_.TryPutOrGet(this->GetNameWithoutMembers(), cacheEntry);
@@ -206,7 +205,7 @@ void LruClientCacheManager::PrefixResolveServiceAsyncOperation::ProcessReply(
             cacheEntry->GetKey(),
             cacheEntry->Description);
 
-        error = this->ProcessRspReply(move(body), cacheEntry, thisSPtr);
+        error = this->ProcessRspReply(std::move(body), cacheEntry, thisSPtr);
 
         if (!error.IsSuccess())
         {

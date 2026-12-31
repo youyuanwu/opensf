@@ -4,14 +4,12 @@
 // ------------------------------------------------------------
 
 
-#include <memory>
 #include "Common/SizeEstimationMacros.h"
 
 import std;
 import opensf.common.serialization;
 import opensf.servicemodel.modelv2;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel::ModelV2;
 
@@ -44,7 +42,7 @@ bool ServicePropertiesBase::CanUpgrade(ServicePropertiesBase const & other) cons
     // We only check codePackage both in *this and other, to make sure they CanUpgrade()
     for (auto const & codePackage : codePackages_)
     {
-        auto findInOther = find_if(other.codePackages_.begin(), other.codePackages_.end(),
+        auto findInOther = std::find_if(other.codePackages_.begin(), other.codePackages_.end(),
             [&codePackage](ContainerCodePackageDescription const & c) { return c.Name == codePackage.Name; });
         if (findInOther != other.codePackages_.end() && !codePackage.CanUpgrade(*findInOther))
         {

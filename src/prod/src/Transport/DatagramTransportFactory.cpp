@@ -13,12 +13,11 @@ import opensf.transport.memory;
 
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
 IDatagramTransportSPtr DatagramTransportFactory::CreateTcp(
-    wstring const & address,
-    wstring const & id,
-    wstring const & owner)
+    std::wstring const & address,
+    std::wstring const & id,
+    std::wstring const & owner)
 {
     if (TransportConfig::GetConfig().InMemoryTransportEnabled)
     {
@@ -28,7 +27,7 @@ IDatagramTransportSPtr DatagramTransportFactory::CreateTcp(
     return TcpDatagramTransport::Create(address, id, owner);
 }
 
-IDatagramTransportSPtr DatagramTransportFactory::CreateTcpClient(wstring const & id, wstring const & owner)
+IDatagramTransportSPtr DatagramTransportFactory::CreateTcpClient(std::wstring const & id, std::wstring const & owner)
 {
     if (TransportConfig::GetConfig().InMemoryTransportEnabled)
     {
@@ -38,9 +37,9 @@ IDatagramTransportSPtr DatagramTransportFactory::CreateTcpClient(wstring const &
     return TcpDatagramTransport::CreateClient(id, owner);
 }
 
-IDatagramTransportSPtr DatagramTransportFactory::CreateMem(wstring const & name, wstring const & id)
+IDatagramTransportSPtr DatagramTransportFactory::CreateMem(std::wstring const & name, std::wstring const & id)
 {
-    wstring address;
+    std::wstring address;
     if (StringUtility::StartsWith(name, L"localhost"))
     {
         address = L"127.0.0.1" + name.substr(9);
@@ -57,5 +56,5 @@ IDatagramTransportSPtr DatagramTransportFactory::CreateUnreliable(
     ComponentRoot const & root,
     IDatagramTransportSPtr const & innerTransport)
 {
-    return make_shared<UnreliableTransport>(root, innerTransport);
+    return std::make_shared<UnreliableTransport>(root, innerTransport);
 }

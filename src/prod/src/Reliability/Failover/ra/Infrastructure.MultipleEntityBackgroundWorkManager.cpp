@@ -14,7 +14,6 @@ import opensf.failover.ra.agent;
 import opensf.failover.ra.infrastructure;
 import opensf.failover.ra.retry;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
@@ -28,7 +27,7 @@ MultipleEntityBackgroundWorkManager::MultipleEntityBackgroundWorkManager(Multipl
   bgmr_(
   parameters.Id, 
   parameters.Name,
-  [this] (wstring const & activityId, ReconfigurationAgent&, BackgroundWorkManagerWithRetry&)
+  [this] (std::wstring const & activityId, ReconfigurationAgent&, BackgroundWorkManagerWithRetry&)
   {
       this->BGMCallback_Internal(activityId);  
   },
@@ -59,16 +58,16 @@ void MultipleEntityBackgroundWorkManager::Request(StateMachineActionQueue & queu
     queue.Enqueue(std::make_unique<ProcessRequestStateMachineAction>(*this));
 }
 
-void MultipleEntityBackgroundWorkManager::Request(wstring const & activityId)
+void MultipleEntityBackgroundWorkManager::Request(std::wstring const & activityId)
 {
     bgmr_.Request(activityId);
 }
 
-void MultipleEntityBackgroundWorkManager::BGMCallback_Internal(wstring const & activityId)
+void MultipleEntityBackgroundWorkManager::BGMCallback_Internal(std::wstring const & activityId)
 {
     auto entities = set_.GetEntities();
     
-    MultipleEntityWorkSPtr multipleFTWork = make_shared<MultipleEntityWork>(
+    MultipleEntityWorkSPtr multipleFTWork = std::make_shared<MultipleEntityWork>(
         activityId, 
         [this] (MultipleEntityWork & work, ReconfigurationAgent& ra)
         {

@@ -10,7 +10,6 @@ import opensf.clustermanager.requests;
 #include "DeleteVolumeAsyncOperation.h"
 
 using namespace Common;
-using namespace std;
 using namespace ClientServerTransport;
 using namespace Management::ClusterManager;
 
@@ -25,7 +24,7 @@ AsyncOperationSPtr DeleteVolumeAsyncOperation::BeginAcceptRequest(
     {
         return this->Replica.VolMgr->BeginDeleteVolume(
             body.VolumeName,
-            move(clientRequest),
+            std::move(clientRequest),
             timeout,
             callback,
             root);
@@ -33,7 +32,7 @@ AsyncOperationSPtr DeleteVolumeAsyncOperation::BeginAcceptRequest(
     else
     {
         return this->Replica.RejectInvalidMessage(
-            move(clientRequest),
+            std::move(clientRequest),
             callback,
             root);
     }

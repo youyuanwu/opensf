@@ -16,7 +16,6 @@ import opensf.fabrictypes.internal;
 import opensf.servicemodel.query;
 
 using namespace ServiceModel;
-using namespace std;
 using namespace Common;
 
 StringLiteral const TraceComponent("ComposeDeploymentStatusQueryDescription");
@@ -29,19 +28,19 @@ ComposeDeploymentStatusQueryDescription::ComposeDeploymentStatusQueryDescription
 }
 
 ComposeDeploymentStatusQueryDescription::ComposeDeploymentStatusQueryDescription(
-    wstring && continuationToken,
+    std::wstring && continuationToken,
     std::int64_t maxResults)
     : deploymentNameFilter_()
-    , continuationToken_(move(continuationToken))
+    , continuationToken_(std::move(continuationToken))
     , maxResults_(maxResults)
 {
 }
 
 ComposeDeploymentStatusQueryDescription::ComposeDeploymentStatusQueryDescription(
-    wstring && deploymentNameFilter,
-    wstring && continuationToken)
-    : deploymentNameFilter_(move(deploymentNameFilter))
-    , continuationToken_(move(continuationToken))
+    std::wstring && deploymentNameFilter,
+    std::wstring && continuationToken)
+    : deploymentNameFilter_(std::move(deploymentNameFilter))
+    , continuationToken_(std::move(continuationToken))
     , maxResults_(0)
 {
 }

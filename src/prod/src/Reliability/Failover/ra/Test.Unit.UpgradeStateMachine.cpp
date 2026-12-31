@@ -8,13 +8,13 @@
 #include "Test.Utility.Upgrade.h"
 #include "Test.Utility.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
 using boost::ut::expect;
 using boost::ut::fatal;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
@@ -411,7 +411,7 @@ namespace ReliabilityUnitTest
 		UpgradeStateDescriptionUPtr && state1,
 		UpgradeStubBase::EnterStateFunctionPtr enterState)
 	{
-		return TestSetup(move(state1), nullptr, nullptr, enterState);
+		return TestSetup(std::move(state1), nullptr, nullptr, enterState);
 	}
 
 	UpgradeStateMachineSPtr TestUpgradeStateMachine::TestSetup(
@@ -420,11 +420,11 @@ namespace ReliabilityUnitTest
 		UpgradeStateDescriptionUPtr && state3,
 		UpgradeStubBase::EnterStateFunctionPtr enterState)
 	{
-		upgrade_ = new UpgradeStubBase(utContext_->RA, 1, move(state1), move(state2), move(state3));
+		upgrade_ = new UpgradeStubBase(utContext_->RA, 1, std::move(state1), std::move(state2), std::move(state3));
 
 		SetEnterStateFunctionPtr(enterState);
 
-		stateMachine_ = make_shared<UpgradeStateMachine>(IUpgradeUPtr(upgrade_), utContext_->RA);
+		stateMachine_ = std::make_shared<UpgradeStateMachine>(IUpgradeUPtr(upgrade_), utContext_->RA);
 		return stateMachine_;
 	}
 
@@ -433,13 +433,13 @@ namespace ReliabilityUnitTest
 		UpgradeStateDescriptionUPtr && state2,
 		UpgradeStateDescriptionUPtr && state3)
 	{
-		return TestSetup(move(state1), move(state2), move(state3), nullptr);
+		return TestSetup(std::move(state1), std::move(state2), std::move(state3), nullptr);
 	}
 
 	UpgradeStateMachineSPtr TestUpgradeStateMachine::TestSetup(
 		UpgradeStateDescriptionUPtr && state1)
 	{
-		return TestSetup(move(state1), nullptr);
+		return TestSetup(std::move(state1), nullptr);
 	}
 	
 	void TestUpgradeStateMachine::SetEnterStateFunctionPtr(
@@ -502,7 +502,7 @@ namespace ReliabilityUnitTest
 
 		OperationResult::Enum actual;
 		auto state = CreateState(UpgradeStateName::Test1, cancelBehaviorType);
-		UpgradeStateMachineSPtr sm = TestSetup(move(state), [&](UpgradeStateName::Enum, AsyncStateActionCompleteCallback)
+		UpgradeStateMachineSPtr sm = TestSetup(std::move(state), [&](UpgradeStateName::Enum, AsyncStateActionCompleteCallback)
 		{
 			actual = ExecuteOperation(*sm, operation);
 			return UpgradeStateName::Completed;
@@ -522,7 +522,7 @@ namespace ReliabilityUnitTest
 		bool expectCallback)
 	{
 		auto state = CreateState(UpgradeStateName::Test1, cancelBehaviorType);
-		UpgradeStateMachineSPtr stateMachine = TestSetup(move(state), nullptr, nullptr,
+		UpgradeStateMachineSPtr stateMachine = TestSetup(std::move(state), nullptr, nullptr,
 			[&](UpgradeStateName::Enum, AsyncStateActionCompleteCallback)
 		{
 			ExecuteOperation(*stateMachine, operation);
@@ -540,7 +540,7 @@ namespace ReliabilityUnitTest
 		UpgradeStateCancelBehaviorType::Enum cancelBehaviorType)
 	{
 		auto state = CreateState(UpgradeStateName::Test1, cancelBehaviorType);
-		UpgradeStateMachineSPtr stateMachine = TestSetup(move(state), nullptr, nullptr,
+		UpgradeStateMachineSPtr stateMachine = TestSetup(std::move(state), nullptr, nullptr,
 			[&](UpgradeStateName::Enum, AsyncStateActionCompleteCallback)
 		{
 			ExecuteOperation(*stateMachine, operation);
@@ -562,7 +562,7 @@ namespace ReliabilityUnitTest
 	{
 		AsyncStateActionCompleteCallback callback;
 		auto state = CreateState(UpgradeStateName::Test1, cancelBehaviorType);
-		UpgradeStateMachineSPtr stateMachine = TestSetup(move(state),
+		UpgradeStateMachineSPtr stateMachine = TestSetup(std::move(state),
 			[&](UpgradeStateName::Enum, AsyncStateActionCompleteCallback inner)
 		{
 			callback = inner;
@@ -588,7 +588,7 @@ namespace ReliabilityUnitTest
 	{
 		AsyncStateActionCompleteCallback callback;
 		auto state = CreateState(UpgradeStateName::Test1, cancelBehaviorType);
-		UpgradeStateMachineSPtr stateMachine = TestSetup(move(state),
+		UpgradeStateMachineSPtr stateMachine = TestSetup(std::move(state),
 			[&](UpgradeStateName::Enum, AsyncStateActionCompleteCallback inner)
 		{
 			callback = inner;
@@ -617,13 +617,13 @@ namespace ReliabilityUnitTest
 	{
 		const TimeSpan retryInterval = TimeSpan::FromMilliseconds(5000);
 
-		auto retryState = make_unique<UpgradeStateDescription>(
+		auto retryState = std::make_unique<UpgradeStateDescription>(
 			UpgradeStateName::Test1,
 			retryInterval,
 			UpgradeStateName::Completed,
 			cancelBehaviorType);
 
-		auto stateMachine = TestSetup(move(retryState));
+		auto stateMachine = TestSetup(std::move(retryState));
 		InvokeStart(*stateMachine);
 
 		// perform action
@@ -760,7 +760,7 @@ namespace ReliabilityUnitTest
 	{
 		auto state = CreateState(UpgradeStateName::Test1);
 
-		stateMachine_ = TestSetup(move(state),
+		stateMachine_ = TestSetup(std::move(state),
 			[](UpgradeStateName::Enum, AsyncStateActionCompleteCallback)
 		{
 			return UpgradeStateName::Completed;
@@ -879,13 +879,13 @@ namespace ReliabilityUnitTest
 
     void Cases::MultiStepSyncStateMachineStepExecution()
     {
-        vector<UpgradeStateName::Enum> steps;
+        std::vector<UpgradeStateName::Enum> steps;
 
         // Setup a single step sync state machine 
         auto state1 = CreateState(UpgradeStateName::Test1);
         auto state2 = CreateState(UpgradeStateName::Test2);
 
-        UpgradeStateMachineSPtr stateMachine = TestSetup(move(state1), move(state2), nullptr,
+        UpgradeStateMachineSPtr stateMachine = TestSetup(std::move(state1), std::move(state2), nullptr,
                                                             [&](UpgradeStateName::Enum state, AsyncStateActionCompleteCallback)
                                                             {
                                                                 steps.push_back(state);
@@ -916,14 +916,14 @@ namespace ReliabilityUnitTest
         // Test completes async callback to FabricUpgrade_UpgradeFailed
         // Which is also async and stores the callback
 
-        vector<UpgradeStateName::Enum> steps;
+        std::vector<UpgradeStateName::Enum> steps;
         AsyncStateActionCompleteCallback callback;
 
         auto state1 = CreateState(UpgradeStateName::Test1);
         auto state2 = CreateState(UpgradeStateName::Test2);
         auto state3 = CreateState(UpgradeStateName::FabricUpgrade_UpgradeFailed);
 
-        UpgradeStateMachineSPtr stateMachine = TestSetup(move(state1), move(state2), move(state3),
+        UpgradeStateMachineSPtr stateMachine = TestSetup(std::move(state1), std::move(state2), std::move(state3),
                                                             [&](UpgradeStateName::Enum state, AsyncStateActionCompleteCallback inner)
                                                             {
                                                                 steps.push_back(state);
@@ -965,7 +965,7 @@ namespace ReliabilityUnitTest
         auto state2 = CreateState(UpgradeStateName::Test2);
 
         UpgradeStateMachine* stateMachinePtr = nullptr;
-        UpgradeStateMachineSPtr stateMachine = TestSetup(move(state1), move(state2), nullptr,
+        UpgradeStateMachineSPtr stateMachine = TestSetup(std::move(state1), std::move(state2), nullptr,
                                                             [&](UpgradeStateName::Enum state, AsyncStateActionCompleteCallback inner)
                                                             {
                                                                 if (state == UpgradeStateName::Test1)
@@ -1014,7 +1014,7 @@ namespace ReliabilityUnitTest
         auto state2 = CreateState(UpgradeStateName::Test2);
 
         UpgradeStateMachine* stateMachinePtr = nullptr;
-        UpgradeStateMachineSPtr stateMachine = TestSetup(move(state1), move(state2), nullptr);
+        UpgradeStateMachineSPtr stateMachine = TestSetup(std::move(state1), std::move(state2), nullptr);
 
         upgrade_->AsyncOperationStateAsyncApi.SetCompleteAsynchronously();
 
@@ -1212,20 +1212,20 @@ namespace ReliabilityUnitTest
 
     void Cases::RollbackOrCancelReturnValueTests()
     {
-        vector<tuple<OperationName::Enum, UpgradeStateCancelBehaviorType::Enum, OperationResult::Enum>> tests;
+        std::vector<std::tuple<OperationName::Enum, UpgradeStateCancelBehaviorType::Enum, OperationResult::Enum>> tests;
 
-        tests.push_back(make_tuple(OperationName::Rollback, UpgradeStateCancelBehaviorType::CancellableWithImmediateRollback, OperationResult::Success));
-        tests.push_back(make_tuple(OperationName::Rollback, UpgradeStateCancelBehaviorType::NonCancellableWithDeferredRollback, OperationResult::Queued));
-        tests.push_back(make_tuple(OperationName::Rollback, UpgradeStateCancelBehaviorType::NonCancellableWithImmediateRollback, OperationResult::Success));
-        tests.push_back(make_tuple(OperationName::Rollback, UpgradeStateCancelBehaviorType::NonCancellableWithNoRollback, OperationResult::NotAllowed));
-        tests.push_back(make_tuple(OperationName::Cancel, UpgradeStateCancelBehaviorType::CancellableWithImmediateRollback, OperationResult::Success));
-        tests.push_back(make_tuple(OperationName::Cancel, UpgradeStateCancelBehaviorType::NonCancellableWithDeferredRollback, OperationResult::NotAllowed));
-        tests.push_back(make_tuple(OperationName::Cancel, UpgradeStateCancelBehaviorType::NonCancellableWithImmediateRollback, OperationResult::NotAllowed));
-        tests.push_back(make_tuple(OperationName::Cancel, UpgradeStateCancelBehaviorType::NonCancellableWithNoRollback, OperationResult::NotAllowed));
+        tests.push_back(std::make_tuple(OperationName::Rollback, UpgradeStateCancelBehaviorType::CancellableWithImmediateRollback, OperationResult::Success));
+        tests.push_back(std::make_tuple(OperationName::Rollback, UpgradeStateCancelBehaviorType::NonCancellableWithDeferredRollback, OperationResult::Queued));
+        tests.push_back(std::make_tuple(OperationName::Rollback, UpgradeStateCancelBehaviorType::NonCancellableWithImmediateRollback, OperationResult::Success));
+        tests.push_back(std::make_tuple(OperationName::Rollback, UpgradeStateCancelBehaviorType::NonCancellableWithNoRollback, OperationResult::NotAllowed));
+        tests.push_back(std::make_tuple(OperationName::Cancel, UpgradeStateCancelBehaviorType::CancellableWithImmediateRollback, OperationResult::Success));
+        tests.push_back(std::make_tuple(OperationName::Cancel, UpgradeStateCancelBehaviorType::NonCancellableWithDeferredRollback, OperationResult::NotAllowed));
+        tests.push_back(std::make_tuple(OperationName::Cancel, UpgradeStateCancelBehaviorType::NonCancellableWithImmediateRollback, OperationResult::NotAllowed));
+        tests.push_back(std::make_tuple(OperationName::Cancel, UpgradeStateCancelBehaviorType::NonCancellableWithNoRollback, OperationResult::NotAllowed));
 
         for (auto i : tests)
         {
-            ActionDuringExecutionReturnValueTestHelper(get<0>(i), get<1>(i), get<2>(i));
+            ActionDuringExecutionReturnValueTestHelper(std::get<0>(i), std::get<1>(i), std::get<2>(i));
         }
     }
 
@@ -1436,9 +1436,9 @@ namespace ReliabilityUnitTest
 
         auto state1 = CreateState(UpgradeStateName::Test2);
 
-        auto state2 = make_unique<UpgradeStateDescription>(UpgradeStateName::Test1, retryInterval, UpgradeStateName::Test2, UpgradeStateCancelBehaviorType::NonCancellableWithDeferredRollback);
+        auto state2 = std::make_unique<UpgradeStateDescription>(UpgradeStateName::Test1, retryInterval, UpgradeStateName::Test2, UpgradeStateCancelBehaviorType::NonCancellableWithDeferredRollback);
 
-        auto stateMachine = TestSetup(move(state2), move(state1), nullptr,
+        auto stateMachine = TestSetup(std::move(state2), std::move(state1), nullptr,
                                         [&](UpgradeStateName::Enum, AsyncStateActionCompleteCallback)
                                         {
                                             executionTS = Stopwatch::GetTimestamp();
@@ -1459,9 +1459,9 @@ namespace ReliabilityUnitTest
     {
         const TimeSpan retryInterval = TimeSpan::FromMilliseconds(5000);
 
-        auto retryState = make_unique<UpgradeStateDescription>(UpgradeStateName::Test1, retryInterval, UpgradeStateName::Completed, UpgradeStateCancelBehaviorType::NonCancellableWithDeferredRollback);
+        auto retryState = std::make_unique<UpgradeStateDescription>(UpgradeStateName::Test1, retryInterval, UpgradeStateName::Completed, UpgradeStateCancelBehaviorType::NonCancellableWithDeferredRollback);
 
-        auto stateMachine = TestSetup(move(retryState));
+        auto stateMachine = TestSetup(std::move(retryState));
         InvokeStart(*stateMachine);
 
         // perform action
@@ -1488,7 +1488,7 @@ namespace ReliabilityUnitTest
     {
         auto state = CreateState(UpgradeStateName::Test1);
 
-        stateMachine_ = TestSetup(move(state),
+        stateMachine_ = TestSetup(std::move(state),
                                     [](UpgradeStateName::Enum, AsyncStateActionCompleteCallback)
                                     {
                                         return UpgradeStateName::Completed;
@@ -1506,7 +1506,7 @@ namespace ReliabilityUnitTest
         bool executed = false;
         auto state = CreateState(UpgradeStateName::Test1);
 
-        stateMachine_ = TestSetup(move(state),
+        stateMachine_ = TestSetup(std::move(state),
                                     [](UpgradeStateName::Enum, AsyncStateActionCompleteCallback)
                                     {
                                         return UpgradeStateName::Completed;

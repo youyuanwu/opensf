@@ -17,7 +17,6 @@ import opensf.servicemodel.upgrades;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 using namespace Management::ClusterManager;
 
@@ -64,17 +63,17 @@ FabricUpgradeDescription::FabricUpgradeDescription(
 }
 
 FabricUpgradeDescription::FabricUpgradeDescription(FabricUpgradeDescription && other) 
-    : version_(move(other.version_))
-    , upgradeType_(move(other.upgradeType_))
-    , rollingUpgradeMode_(move(other.rollingUpgradeMode_))
-    , replicaSetCheckTimeout_(move(other.replicaSetCheckTimeout_))
-    , monitoringPolicy_(move(other.monitoringPolicy_))
-    , healthPolicy_(move(other.healthPolicy_))
-    , isHealthPolicyValid_(move(other.isHealthPolicyValid_))
-    , enableDeltaHealthEvaluation_(move(other.enableDeltaHealthEvaluation_))
-    , upgradeHealthPolicy_(move(other.upgradeHealthPolicy_))
-    , isUpgradeHealthPolicyValid_(move(other.isUpgradeHealthPolicyValid_))
-    , applicationHealthPolicies_(move(other.applicationHealthPolicies_))
+    : version_(std::move(other.version_))
+    , upgradeType_(std::move(other.upgradeType_))
+    , rollingUpgradeMode_(std::move(other.rollingUpgradeMode_))
+    , replicaSetCheckTimeout_(std::move(other.replicaSetCheckTimeout_))
+    , monitoringPolicy_(std::move(other.monitoringPolicy_))
+    , healthPolicy_(std::move(other.healthPolicy_))
+    , isHealthPolicyValid_(std::move(other.isHealthPolicyValid_))
+    , enableDeltaHealthEvaluation_(std::move(other.enableDeltaHealthEvaluation_))
+    , upgradeHealthPolicy_(std::move(other.upgradeHealthPolicy_))
+    , isUpgradeHealthPolicyValid_(std::move(other.isUpgradeHealthPolicyValid_))
+    , applicationHealthPolicies_(std::move(other.applicationHealthPolicies_))
 { 
 }
 
@@ -255,12 +254,12 @@ void FabricUpgradeDescription::ToWrapper(/* [out] */ ServiceModel::FabricUpgrade
 
             if (isHealthPolicyValid_)
             {
-                wrapper.HealthPolicy = make_shared<ClusterHealthPolicy>(healthPolicy_);
+                wrapper.HealthPolicy = std::make_shared<ClusterHealthPolicy>(healthPolicy_);
             }
 
             if (isUpgradeHealthPolicyValid_)
             {
-                wrapper.UpgradeHealthPolicy = make_shared<ClusterUpgradeHealthPolicy>(upgradeHealthPolicy_);
+                wrapper.UpgradeHealthPolicy = std::make_shared<ClusterUpgradeHealthPolicy>(upgradeHealthPolicy_);
             }
 
             wrapper.ApplicationHealthPolicies = applicationHealthPolicies_;
@@ -293,7 +292,7 @@ void FabricUpgradeDescription::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out
     wrapper.ToPublicApi(heap, publicDescription);
 }
 
-bool FabricUpgradeDescription::TryValidate(/* [out] */ wstring & validationErrorMessage) const
+bool FabricUpgradeDescription::TryValidate(/* [out] */ std::wstring & validationErrorMessage) const
 {
     if (applicationHealthPolicies_ && !applicationHealthPolicies_->TryValidate(validationErrorMessage))
     {
@@ -307,7 +306,7 @@ bool FabricUpgradeDescription::TryValidate(/* [out] */ wstring & validationError
 
 bool FabricUpgradeDescription::TryModify(
     FabricUpgradeUpdateDescription const & update,
-    /* [out] */ wstring & validationErrorMessage)
+    /* [out] */ std::wstring & validationErrorMessage)
 {
     return ModifyUpgradeHelper::TryModifyUpgrade(*this, update, validationErrorMessage);
 }
@@ -376,8 +375,8 @@ void FabricUpgradeDescription::WriteTo(TextWriter& w, FormatOptions const &) con
 
 ErrorCode FabricUpgradeDescription::TraceAndGetError(
     ErrorCodeValue::Enum errorValue,
-    wstring && message)
+    std::wstring && message)
 {
     Trace.WriteWarning(TraceComponent, "{0}", message);
-    return ErrorCode(errorValue, move(message));
+    return ErrorCode(errorValue, std::move(message));
 }

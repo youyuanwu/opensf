@@ -42,7 +42,6 @@ using namespace Management::UpgradeOrchestrationService;
 using namespace Management::CentralSecretService;
 using namespace Management::LocalSecretService;
 using namespace Management::GatewayResourceManager;
-using namespace std;
 using namespace Api;
 using namespace Client;
 using namespace DNS;
@@ -67,13 +66,13 @@ namespace Management
 
     public:
 
-        __declspec(property(get = get_SectionName)) wstring const& SectionName;
-        inline wstring const& get_SectionName() const { return sectionName_; }
+        __declspec(property(get = get_SectionName)) std::wstring const& SectionName;
+        inline std::wstring const& get_SectionName() const { return sectionName_; }
 
-        __declspec(property(get = get_PlacementConstraints)) wstring const& PlacementConstraints;
-        inline wstring const& get_PlacementConstraints() const { return placementConstraints_; }
+        __declspec(property(get = get_PlacementConstraints)) std::wstring const& PlacementConstraints;
+        inline std::wstring const& get_PlacementConstraints() const { return placementConstraints_; }
 
-        virtual bool TryReadFromConfig(wstring const& sectionName, StringMap const& configSection)
+        virtual bool TryReadFromConfig(std::wstring const& sectionName, StringMap const& configSection)
         {
             sectionName_ = sectionName;
 
@@ -87,8 +86,8 @@ namespace Management
         }
 
     private:
-        wstring sectionName_;
-        wstring placementConstraints_;
+        std::wstring sectionName_;
+        std::wstring placementConstraints_;
     };
 
     class ManagementSubsystem::InfrastructureServiceConfig : public ServiceConfigBase
@@ -101,8 +100,8 @@ namespace Management
         {
         }
 
-        __declspec(property(get = get_ServiceName)) wstring const& ServiceName;
-        inline wstring const& get_ServiceName() const { return serviceName_; }
+        __declspec(property(get = get_ServiceName)) std::wstring const& ServiceName;
+        inline std::wstring const& get_ServiceName() const { return serviceName_; }
 
         __declspec(property(get = get_TargetReplicaSetSize)) int TargetReplicaSetSize;
         inline int get_TargetReplicaSetSize() const { return targetReplicaSetSize_; }
@@ -110,7 +109,7 @@ namespace Management
         __declspec(property(get = get_MinReplicaSetSize)) int MinReplicaSetSize;
         inline int get_MinReplicaSetSize() const { return minReplicaSetSize_; }
 
-        bool TryReadFromConfig(wstring const& sectionName, StringMap const& configSection) override
+        bool TryReadFromConfig(std::wstring const& sectionName, StringMap const& configSection) override
         {
             if (!ServiceConfigBase::TryReadFromConfig(sectionName, configSection))
             {
@@ -119,7 +118,7 @@ namespace Management
 
             // Canonicalize casing of service name (given by config section name)
             auto separatorPos = sectionName.find(L'/');
-            if (separatorPos == wstring::npos)
+            if (separatorPos == std::wstring::npos)
             {
                 // Default instance
                 serviceName_ = *SystemServiceApplicationNameHelper::InternalInfrastructureServiceName;
@@ -127,7 +126,7 @@ namespace Management
             else if (separatorPos < sectionName.size() - 1)
             {
                 // Named instance
-                wstring instanceName = sectionName.substr(separatorPos + 1);
+                std::wstring instanceName = sectionName.substr(separatorPos + 1);
                 serviceName_ = *SystemServiceApplicationNameHelper::InternalInfrastructureServiceName + L"/" + instanceName;
             }
             else
@@ -152,7 +151,7 @@ namespace Management
         }
 
     private:
-        wstring serviceName_;
+        std::wstring serviceName_;
         int minReplicaSetSize_;
         int targetReplicaSetSize_;
     };
@@ -176,7 +175,7 @@ namespace Management
         __declspec(property(get = get_MinReplicaSetSize)) int MinReplicaSetSize;
         inline int get_MinReplicaSetSize() const { return minReplicaSetSize_; }
 
-        bool TryReadFromConfig(wstring const& sectionName, StringMap const& configSection) override
+        bool TryReadFromConfig(std::wstring const& sectionName, StringMap const& configSection) override
         {
             if (!ServiceConfigBase::TryReadFromConfig(sectionName, configSection))
             {
@@ -221,11 +220,11 @@ namespace Management
             Hosting2::IFabricActivatorClientSPtr const &,
             ServiceAdminClient &,
             ServiceResolver &,
-            wstring const & clientConnectionAddress,
+            std::wstring const & clientConnectionAddress,
             IClientFactoryPtr &&,
-            wstring const & clusterManagerReplicatorAddress,
-            wstring const & workingDir,
-            wstring const & nodeName,
+            std::wstring const & clusterManagerReplicatorAddress,
+            std::wstring const & workingDir,
+            std::wstring const & nodeName,
             Transport::SecuritySettings const& clusterSecuritySettings,
             ComponentRoot const & root);
 
@@ -356,7 +355,7 @@ namespace Management
         ErrorCode EndCreateSystemServiceInstance(AsyncOperationSPtr const &);
 
         AsyncOperationSPtr BeginDeleteSystemServiceInstance(
-            wstring const &,
+            std::wstring const &,
             TimeSpan const,
             AsyncCallback const &,
             AsyncOperationSPtr const &);
@@ -376,10 +375,10 @@ namespace Management
         Hosting2::IFabricActivatorClientSPtr fabricActivatorClient_;
         ServiceAdminClient & adminClient_;
         ServiceResolver & resolver_;
-        wstring clientConnectionAddress_;
-        wstring clusterManagerReplicatorAddress_;
-        wstring workingDir_;
-        wstring nodeName_;
+        std::wstring clientConnectionAddress_;
+        std::wstring clusterManagerReplicatorAddress_;
+        std::wstring workingDir_;
+        std::wstring nodeName_;
         Transport::SecuritySettings clusterSecuritySettings_;
 
         Api::IClientFactoryPtr clientFactoryPtr_;
@@ -453,7 +452,7 @@ namespace Management
             ServiceDescription versionedDescription(serviceDescription_);
             versionedDescription.Instance = DateTime::Now().Ticks;
 
-            vector<ConsistencyUnitDescription> cuDescriptions;
+            std::vector<ConsistencyUnitDescription> cuDescriptions;
             for (int ix = 0; ix < serviceDescription_.PartitionCount; ++ix)
             {
                 cuDescriptions.push_back(ConsistencyUnitDescription(ConsistencyUnitId()));
@@ -862,7 +861,7 @@ namespace Management
                 ServiceQueryDescription(
                     NamingUri(SystemServiceApplicationNameHelper::SystemServiceApplicationAuthority),
                     NamingUri(NamingUri::RootNamingUri),
-                    wstring(), /*serviceTypeNameFilter*/
+                    std::wstring(), /*serviceTypeNameFilter*/
                     QueryPagingDescription()), /*pagingDescription*/
                 ManagementConfig::GetConfig().MaxCommunicationTimeout,
                 [this](AsyncOperationSPtr const& operation) { this->OnGetSystemServiceComplete(operation, false); },
@@ -877,7 +876,7 @@ namespace Management
             AsyncOperationSPtr const & thisSPtr = operation->Parent;
 
             PagingStatusUPtr pagingStatus;
-            vector<ServiceQueryResult> serviceList;
+            std::vector<ServiceQueryResult> serviceList;
             ErrorCode error = queryClient_->EndGetServiceList(
                 operation,
                 serviceList,
@@ -893,14 +892,14 @@ namespace Management
                 return;
             }
 
-            vector<wstring> serviceNamesFromConfig;
+            std::vector<std::wstring> serviceNamesFromConfig;
             for (auto const & description : serviceDescriptions_)
             {
                 serviceNamesFromConfig.push_back(description.Name);
             }
 
-            vector<wstring> serviceNamesFromQuery;
-            vector<wstring> internalNamesFromQuery;
+            std::vector<std::wstring> serviceNamesFromQuery;
+            std::vector<std::wstring> internalNamesFromQuery;
             for (auto const & item : serviceList)
             {
                 auto serviceName = item.ServiceName.ToString();
@@ -922,7 +921,7 @@ namespace Management
                 auto const & serviceName = serviceNamesFromQuery[ix];
                 auto const & internalName = internalNamesFromQuery[ix];
 
-                if (find(serviceNamesFromConfig.begin(), serviceNamesFromConfig.end(), internalName) == serviceNamesFromConfig.end())
+                if (std::find(serviceNamesFromConfig.begin(), serviceNamesFromConfig.end(), internalName) == serviceNamesFromConfig.end())
                 {
                     if (SystemServiceApplicationNameHelper::IsSystemServiceDeletable(internalName))
                     {
@@ -941,7 +940,7 @@ namespace Management
 
             for (auto const & serviceDescription : serviceDescriptions_)
             {
-                if (find(internalNamesFromQuery.begin(), internalNamesFromQuery.end(), serviceDescription.Name) == internalNamesFromQuery.end())
+                if (std::find(internalNamesFromQuery.begin(), internalNamesFromQuery.end(), serviceDescription.Name) == internalNamesFromQuery.end())
                 {
                     instancesToCreate_.push_back(serviceDescription);
                 }
@@ -1049,8 +1048,8 @@ namespace Management
             this->CreateServiceInstance(thisSPtr);
         }
 
-        __declspec(property(get = get_CurrentInstanceToDelete)) wstring const & CurrentInstanceToDelete;
-        wstring const & get_CurrentInstanceToDelete() const
+        __declspec(property(get = get_CurrentInstanceToDelete)) std::wstring const & CurrentInstanceToDelete;
+        std::wstring const & get_CurrentInstanceToDelete() const
         {
             return instancesToDelete_[instanceDeleteIndex_];
         }
@@ -1182,9 +1181,9 @@ namespace Management
         TimerSPtr retryTimerSPtr_;
         TimerSPtr retryTimerSPtr2_;
         ExclusiveLock timerLock_;
-        vector<ServiceDescription> serviceDescriptions_;
-        vector<ServiceDescription> instancesToCreate_;
-        vector<wstring> instancesToDelete_;
+        std::vector<ServiceDescription> serviceDescriptions_;
+        std::vector<ServiceDescription> instancesToCreate_;
+        std::vector<std::wstring> instancesToDelete_;
         int instanceCreateIndex_;
         int instanceDeleteIndex_;
 
@@ -1205,11 +1204,11 @@ namespace Management
         Hosting2::IFabricActivatorClientSPtr const & fabricActivatorClient,
         ServiceAdminClient & adminClient,
         ServiceResolver & resolver,
-        wstring const & clientConnectionAddress,
+        std::wstring const & clientConnectionAddress,
         IClientFactoryPtr &&clientFactory,
-        wstring const & clusterManagerReplicatorAddress,
-        wstring const & workingDir,
-        wstring const & nodeName,
+        std::wstring const & clusterManagerReplicatorAddress,
+        std::wstring const & workingDir,
+        std::wstring const & nodeName,
         Transport::SecuritySettings const& clusterSecuritySettings,
         ComponentRoot const & root)
         : RootedObject(root)
@@ -1223,7 +1222,7 @@ namespace Management
         , workingDir_(workingDir)
         , nodeName_(nodeName)
         , clusterSecuritySettings_(clusterSecuritySettings)
-        , clientFactoryPtr_(move(clientFactory))
+        , clientFactoryPtr_(std::move(clientFactory))
         , clusterManagerFactoryCPtr_()
         , serviceFactoryLock_()
     {
@@ -1231,7 +1230,7 @@ namespace Management
 
     bool ManagementSubsystem::Impl::get_IsISEnabled() const
     {
-        vector<ServiceDescription> serviceDescriptions;
+        std::vector<ServiceDescription> serviceDescriptions;
         ManagementSubsystem::LoadSystemServiceDescriptions(
             serviceDescriptions,
             SystemServiceApplicationNameHelper::InternalInfrastructureServiceName);
@@ -1240,12 +1239,12 @@ namespace Management
 
     bool ManagementSubsystem::Impl::get_IsTVSEnabled() const
     {
-        vector<ServiceDescription> dstsDescriptions;
+        std::vector<ServiceDescription> dstsDescriptions;
         ManagementSubsystem::LoadSystemServiceDescriptions(
             dstsDescriptions,
             SystemServiceApplicationNameHelper::InternalDSTSTokenValidationServiceName);
 
-        vector<ServiceDescription> tvsDescriptions;
+        std::vector<ServiceDescription> tvsDescriptions;
         ManagementSubsystem::LoadSystemServiceDescriptions(
             tvsDescriptions,
             SystemServiceApplicationNameHelper::InternalTokenValidationServiceName);
@@ -1256,14 +1255,14 @@ namespace Management
     bool ManagementSubsystem::Impl::get_IsImageStoreServiceEnabled() const
     {
         return (this->IsCMEnabled
-            && (StringUtility::StartsWith<wstring>(ManagementConfig::GetConfig().ImageStoreConnectionString.GetPlaintext(), *Management::ImageStore::Constants::NativeImageStoreSchemaTag)
+            && (StringUtility::StartsWith<std::wstring>(ManagementConfig::GetConfig().ImageStoreConnectionString.GetPlaintext(), *Management::ImageStore::Constants::NativeImageStoreSchemaTag)
                 || Management::ImageStore::ImageStoreServiceConfig::GetConfig().Enabled)
             && ImageStoreServiceConfig::GetConfig().TargetReplicaSetSize > 0);
     }
 
     bool ManagementSubsystem::Impl::get_IsUpgradeServiceEnabled() const
     {
-        vector<ServiceDescription> serviceDescriptions;
+        std::vector<ServiceDescription> serviceDescriptions;
         ManagementSubsystem::LoadSystemServiceDescriptions(
             serviceDescriptions,
             SystemServiceApplicationNameHelper::InternalUpgradeServiceName);
@@ -1272,7 +1271,7 @@ namespace Management
 
     bool ManagementSubsystem::Impl::get_IsDnsServiceEnabled() const
     {
-        vector<ServiceDescription> dnsServiceDescriptions;
+        std::vector<ServiceDescription> dnsServiceDescriptions;
         ManagementSubsystem::LoadSystemServiceDescriptions(
             dnsServiceDescriptions,
             SystemServiceApplicationNameHelper::InternalDnsServiceName);
@@ -1282,7 +1281,7 @@ namespace Management
 
     bool ManagementSubsystem::Impl::get_IsLocalSecretServiceEnabled() const
     {
-        vector<ServiceDescription> serviceDescriptions;
+        std::vector<ServiceDescription> serviceDescriptions;
         ManagementSubsystem::LoadSystemServiceDescriptions(
             serviceDescriptions,
             SystemServiceApplicationNameHelper::InternalLocalSecretServiceName);
@@ -1303,7 +1302,7 @@ namespace Management
 
     bool ManagementSubsystem::Impl::get_IsGatewayResourceManagerEnabled() const
     {
-        vector<ServiceDescription> serviceDescriptions;
+        std::vector<ServiceDescription> serviceDescriptions;
         ManagementSubsystem::LoadSystemServiceDescriptions(
             serviceDescriptions,
             SystemServiceApplicationNameHelper::InternalGatewayResourceManagerName);
@@ -1350,7 +1349,7 @@ namespace Management
             auto serviceDescriptionWithInstance = serviceDescription;
             serviceDescriptionWithInstance.Instance = DateTime::Now().Ticks;
 
-            vector<ConsistencyUnitDescription> cuDescriptions;
+            std::vector<ConsistencyUnitDescription> cuDescriptions;
             for (int ix = 0; ix < serviceDescription.PartitionCount; ++ix)
             {
                 cuDescriptions.push_back(ConsistencyUnitDescription(ConsistencyUnitId::CreateReserved(reservedIdRange, ix)));
@@ -1582,7 +1581,7 @@ namespace Management
     }
 
     AsyncOperationSPtr ManagementSubsystem::Impl::BeginDeleteSystemServiceInstance(
-        wstring const & serviceName,
+        std::wstring const & serviceName,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -1620,7 +1619,7 @@ namespace Management
 
         if (this->IsCMEnabled)
         {
-            wstring imageBuilderPath = workingDir_;
+            std::wstring imageBuilderPath = workingDir_;
             if (ManagementConfig::GetConfig().EnableDeploymentAtDataRoot)
             {
                 error = FabricEnvironment::GetFabricDataRoot(imageBuilderPath);
@@ -1638,7 +1637,7 @@ namespace Management
                     imageBuilderPath = deploymentDir;
                 }
             }
-            auto factorySPtr = shared_ptr<ClusterManager::ClusterManagerFactory>(new ClusterManagerFactory(
+            auto factorySPtr = std::shared_ptr<ClusterManager::ClusterManagerFactory>(new ClusterManagerFactory(
                 federation_,
                 resolver_,
                 clientConnectionAddress_,
@@ -1735,22 +1734,22 @@ namespace Management
         Hosting2::IFabricActivatorClientSPtr const & fabricActivatorClient,
         ServiceAdminClient & adminClient,
         ServiceResolver & resolver,
-        wstring const & clientConnectionAddress,
+        std::wstring const & clientConnectionAddress,
         IClientFactoryPtr &&clientFactory,
-        wstring const & clusterManagerReplicatorAddress,
-        wstring const & workingDir,
-        wstring const & nodeName,
+        std::wstring const & clusterManagerReplicatorAddress,
+        std::wstring const & workingDir,
+        std::wstring const & nodeName,
         Transport::SecuritySettings const& clusterSecuritySettings,
         ComponentRoot const & root)
         : RootedObject(root)
-        , impl_(make_unique<Impl>(
+        , impl_(std::make_unique<Impl>(
             federation,
             runtime,
             fabricActivatorClient,
             adminClient,
             resolver,
             clientConnectionAddress,
-            move(clientFactory),
+            std::move(clientFactory),
             clusterManagerReplicatorAddress,
             workingDir,
             nodeName,
@@ -1845,10 +1844,10 @@ namespace Management
         TimeSpan replicaRestartWaitDuration,
         TimeSpan quorumLossWaitDuration,
         TimeSpan standByReplicaKeepDuration,
-        wstring const& placementConstraints)
+        std::wstring const& placementConstraints)
     {
         // ensure this service is isolated to other services
-        vector<Reliability::ServiceLoadMetricDescription> serviceMetricDescriptions;
+        std::vector<Reliability::ServiceLoadMetricDescription> serviceMetricDescriptions;
         serviceMetricDescriptions.push_back(Reliability::ServiceLoadMetricDescription(
             ClusterManager::Constants::ClusterManagerServicePrimaryCountName,
             FABRIC_SERVICE_LOAD_METRIC_WEIGHT_HIGH,
@@ -1873,12 +1872,12 @@ namespace Management
             quorumLossWaitDuration,
             standByReplicaKeepDuration,
             *ServiceTypeIdentifier::ClusterManagerServiceTypeId,
-            vector<Reliability::ServiceCorrelationDescription>(),
+            std::vector<Reliability::ServiceCorrelationDescription>(),
             placementConstraints, // placement constraints
             0, // scaleout count
-            move(serviceMetricDescriptions),
+            std::move(serviceMetricDescriptions),
             FABRIC_MOVE_COST_LOW,
-            vector<byte>());
+            std::vector<byte>());
     }
 
     //
@@ -1903,7 +1902,7 @@ namespace Management
 
     ServiceDescription ManagementSubsystem::CreateRepairManagerServiceDescription()
     {
-        vector<Reliability::ServiceLoadMetricDescription> serviceMetricDescriptions;
+        std::vector<Reliability::ServiceLoadMetricDescription> serviceMetricDescriptions;
         serviceMetricDescriptions.push_back(Reliability::ServiceLoadMetricDescription(
             RepairManager::Constants::RepairManagerServicePrimaryCountName,
             FABRIC_SERVICE_LOAD_METRIC_WEIGHT_HIGH,
@@ -1930,12 +1929,12 @@ namespace Management
             config.QuorumLossWaitDuration,
             config.StandByReplicaKeepDuration,
             *ServiceTypeIdentifier::RepairManagerServiceTypeId,
-            vector<Reliability::ServiceCorrelationDescription>(),
+            std::vector<Reliability::ServiceCorrelationDescription>(),
             config.PlacementConstraints,
             0, // scaleout count
-            move(serviceMetricDescriptions),
+            std::move(serviceMetricDescriptions),
             FABRIC_MOVE_COST_LOW,
-            vector<byte>(),
+            std::vector<byte>(),
             SystemServiceApplicationNameHelper::SystemServiceApplicationName);
     }
 
@@ -1961,7 +1960,7 @@ namespace Management
 
     ServiceDescription ManagementSubsystem::CreateImageStoreServiceDescription()
     {
-        vector<Reliability::ServiceLoadMetricDescription> serviceMetricDescriptions;
+        std::vector<Reliability::ServiceLoadMetricDescription> serviceMetricDescriptions;
         serviceMetricDescriptions.push_back(Reliability::ServiceLoadMetricDescription(
             FileStoreService::Constants::FileStoreServicePrimaryCountName,
             FABRIC_SERVICE_LOAD_METRIC_WEIGHT_HIGH,
@@ -1973,7 +1972,7 @@ namespace Management
             1,
             1));
 
-        vector<Reliability::ServiceCorrelationDescription> serviceCorrelationDescList;
+        std::vector<Reliability::ServiceCorrelationDescription> serviceCorrelationDescList;
         if (ImageStoreServiceConfig::GetConfig().EnableClusterManagerAffinity)
         {
             // Co-locate CM and FileStoreService primaries to optimize application package transfers
@@ -2000,9 +1999,9 @@ namespace Management
             serviceCorrelationDescList,
             ImageStoreServiceConfig::GetConfig().PlacementConstraints, // placement constraints
             0, // scaleout count
-            move(serviceMetricDescriptions),
+            std::move(serviceMetricDescriptions),
             FABRIC_MOVE_COST_LOW,
-            vector<byte>(),
+            std::vector<byte>(),
             SystemServiceApplicationNameHelper::SystemServiceApplicationName);
     }
 
@@ -2026,14 +2025,14 @@ namespace Management
         return impl_->EndInitializeSystemServices(asyncOperation);
     }
 
-    void ManagementSubsystem::LoadAllSystemServiceDescriptions(vector<ServiceDescription> & descriptions)
+    void ManagementSubsystem::LoadAllSystemServiceDescriptions(std::vector<ServiceDescription> & descriptions)
     {
         LoadSystemServiceDescriptions(descriptions, L"");
     }
 
     void ManagementSubsystem::LoadSystemServiceDescriptions(
-        vector<ServiceDescription> & descriptions,
-        wstring const & nameFilter)
+        std::vector<ServiceDescription> & descriptions,
+        std::wstring const & nameFilter)
     {
         StringCollection sectionNames;
         ManagementConfig::GetConfig().GetSections(sectionNames);
@@ -2096,7 +2095,7 @@ namespace Management
         }
     }
 
-    void ManagementSubsystem::AddInfrastructureServiceDescription(wstring const & serviceName, /* [in] */ vector<ServiceDescription> & descriptions)
+    void ManagementSubsystem::AddInfrastructureServiceDescription(std::wstring const & serviceName, /* [in] */ std::vector<ServiceDescription> & descriptions)
     {
         StringMap configSection;
         ManagementConfig::GetConfig().GetKeyValues(serviceName, configSection);
@@ -2125,7 +2124,7 @@ namespace Management
         }
 
         // ensure this service is isolated to other services
-        vector<Reliability::ServiceLoadMetricDescription> serviceMetricDescriptions;
+        std::vector<Reliability::ServiceLoadMetricDescription> serviceMetricDescriptions;
         serviceMetricDescriptions.push_back(Reliability::ServiceLoadMetricDescription(
             ServiceModel::Constants::InfrastructureServicePrimaryCountName,
             FABRIC_SERVICE_LOAD_METRIC_WEIGHT_HIGH,
@@ -2140,7 +2139,7 @@ namespace Management
         // Provide the config section name for this service instance as initialization data to the service,
         // so that the managed service code can read additional settings from the same section later.
         const byte *configSectionNameBuffer = reinterpret_cast<const byte *>(serviceConfig.SectionName.c_str());
-        vector<byte> configSectionNameSerialized(
+        std::vector<byte> configSectionNameSerialized(
             configSectionNameBuffer,
             configSectionNameBuffer + serviceConfig.SectionName.size() * sizeof(wchar_t));
 
@@ -2161,16 +2160,16 @@ namespace Management
                     ApplicationIdentifier::FabricSystemAppId->ToString(),
                     SystemServiceApplicationNameHelper::InfrastructureServicePackageName),
                 SystemServiceApplicationNameHelper::InfrastructureServiceType),
-            vector<Reliability::ServiceCorrelationDescription>(),
+            std::vector<Reliability::ServiceCorrelationDescription>(),
             serviceConfig.PlacementConstraints, // placement constraints
             0, // scaleout count
-            move(serviceMetricDescriptions),
+            std::move(serviceMetricDescriptions),
             FABRIC_MOVE_COST_LOW,
-            move(configSectionNameSerialized),
+            std::move(configSectionNameSerialized),
             SystemServiceApplicationNameHelper::SystemServiceApplicationName));
     }
 
-    void ManagementSubsystem::AddTokenValidationServiceDescription(wstring const & serviceName, /* [in] */ vector<ServiceDescription> & descriptions)
+    void ManagementSubsystem::AddTokenValidationServiceDescription(std::wstring const & serviceName, /* [in] */ std::vector<ServiceDescription> & descriptions)
     {
         StringMap configSection;
         ManagementConfig::GetConfig().GetKeyValues(serviceName, configSection);
@@ -2189,7 +2188,7 @@ namespace Management
         // Provide the config section name for this service instance as initialization data to the service,
         // so that the managed service code can read additional settings from the same section later.
         const byte *configSectionNameBuffer = reinterpret_cast<const byte *>(serviceName.c_str());
-        vector<byte> configSectionNameSerialized(
+        std::vector<byte> configSectionNameSerialized(
             configSectionNameBuffer,
             configSectionNameBuffer + serviceName.size() * sizeof(wchar_t));
 
@@ -2210,16 +2209,16 @@ namespace Management
                     ApplicationIdentifier::FabricSystemAppId->ToString(),
                     SystemServiceApplicationNameHelper::TokenValidationServicePackageName),
                 SystemServiceApplicationNameHelper::TokenValidationServiceType),
-            vector<Reliability::ServiceCorrelationDescription>(),
+            std::vector<Reliability::ServiceCorrelationDescription>(),
             serviceConfig.PlacementConstraints,
             0, // scaleout count
-            vector<Reliability::ServiceLoadMetricDescription>(),
+            std::vector<Reliability::ServiceLoadMetricDescription>(),
             FABRIC_MOVE_COST_LOW,
             configSectionNameSerialized,
             SystemServiceApplicationNameHelper::SystemServiceApplicationName));
     }
 
-    void ManagementSubsystem::AddDnsServiceDescription(wstring const & serviceName, /* [in] */ vector<ServiceDescription> & descriptions)
+    void ManagementSubsystem::AddDnsServiceDescription(std::wstring const & serviceName, /* [in] */ std::vector<ServiceDescription> & descriptions)
     {
         StringMap configSection;
         ManagementConfig::GetConfig().GetKeyValues(serviceName, configSection);
@@ -2236,7 +2235,7 @@ namespace Management
         // Provide the config section name for this service instance as initialization data to the service,
         // so that the managed service code can read additional settings from the same section later.
         const byte *configSectionNameBuffer = reinterpret_cast<const byte *>(serviceName.c_str());
-        vector<byte> configSectionNameSerialized(
+        std::vector<byte> configSectionNameSerialized(
             configSectionNameBuffer,
             configSectionNameBuffer + serviceName.size() * sizeof(wchar_t));
 
@@ -2257,16 +2256,16 @@ namespace Management
                     ApplicationIdentifier::FabricSystemAppId->ToString(),
                     SystemServiceApplicationNameHelper::DnsServicePackageName),
                 SystemServiceApplicationNameHelper::DnsServiceType),
-            vector<Reliability::ServiceCorrelationDescription>(),
+            std::vector<Reliability::ServiceCorrelationDescription>(),
             config.PlacementConstraints,
             0, // scaleout count
-            vector<Reliability::ServiceLoadMetricDescription>(),
+            std::vector<Reliability::ServiceLoadMetricDescription>(),
             FABRIC_MOVE_COST_LOW,
             configSectionNameSerialized,
             SystemServiceApplicationNameHelper::SystemServiceApplicationName));
     }
 
-    void ManagementSubsystem::AddResourceMonitorServiceDescription(wstring const & serviceName, /* [in] */ vector<ServiceDescription> & descriptions)
+    void ManagementSubsystem::AddResourceMonitorServiceDescription(std::wstring const & serviceName, /* [in] */ std::vector<ServiceDescription> & descriptions)
     {
         StringMap configSection;
         ManagementConfig::GetConfig().GetKeyValues(serviceName, configSection);
@@ -2283,7 +2282,7 @@ namespace Management
         // Provide the config section name for this service instance as initialization data to the service,
         // so that the managed service code can read additional settings from the same section later.
         const byte *configSectionNameBuffer = reinterpret_cast<const byte *>(serviceName.c_str());
-        vector<byte> configSectionNameSerialized(
+        std::vector<byte> configSectionNameSerialized(
             configSectionNameBuffer,
             configSectionNameBuffer + serviceName.size() * sizeof(wchar_t));
 
@@ -2304,16 +2303,16 @@ namespace Management
                     ApplicationIdentifier::FabricSystemAppId->ToString(),
                     SystemServiceApplicationNameHelper::ResourceMonitorServicePackageName),
                 SystemServiceApplicationNameHelper::ResourceMonitorServiceType),
-            vector<Reliability::ServiceCorrelationDescription>(),
+            std::vector<Reliability::ServiceCorrelationDescription>(),
             L"",
             0, // scaleout count
-            vector<Reliability::ServiceLoadMetricDescription>(),
+            std::vector<Reliability::ServiceLoadMetricDescription>(),
             FABRIC_MOVE_COST_LOW,
             configSectionNameSerialized,
             SystemServiceApplicationNameHelper::SystemServiceApplicationName));
     }
 
-    void ManagementSubsystem::AddLocalSecretServiceDescription(wstring const & serviceName, /* [in] */ vector<ServiceDescription> & descriptions)
+    void ManagementSubsystem::AddLocalSecretServiceDescription(std::wstring const & serviceName, /* [in] */ std::vector<ServiceDescription> & descriptions)
     {
         StringMap configSection;
         ManagementConfig::GetConfig().GetKeyValues(serviceName, configSection);
@@ -2325,7 +2324,7 @@ namespace Management
         // Provide the config section name for this service instance as initialization data to the service,
         // so that the managed service code can read additional settings from the same section later.
         const byte *configSectionNameBuffer = reinterpret_cast<const byte *>(serviceName.c_str());
-        vector<byte> configSectionNameSerialized(
+        std::vector<byte> configSectionNameSerialized(
             configSectionNameBuffer,
             configSectionNameBuffer + serviceName.size() * sizeof(wchar_t));
 
@@ -2346,16 +2345,16 @@ namespace Management
                     ApplicationIdentifier::FabricSystemAppId->ToString(),
                     SystemServiceApplicationNameHelper::LocalSecretServicePackageName),
                 SystemServiceApplicationNameHelper::LocalSecretServiceType),
-            vector<Reliability::ServiceCorrelationDescription>(),
+            std::vector<Reliability::ServiceCorrelationDescription>(),
             config.PlacementConstraints,
             0, // scaleout count
-            vector<Reliability::ServiceLoadMetricDescription>(),
+            std::vector<Reliability::ServiceLoadMetricDescription>(),
             FABRIC_MOVE_COST_LOW,
             configSectionNameSerialized,
             SystemServiceApplicationNameHelper::SystemServiceApplicationName));
     }
 
-    void ManagementSubsystem::AddGatewayResourceManagerServiceDescription(wstring const & serviceName, /* [in] */ vector<ServiceDescription> & descriptions)
+    void ManagementSubsystem::AddGatewayResourceManagerServiceDescription(std::wstring const & serviceName, /* [in] */ std::vector<ServiceDescription> & descriptions)
     {
         GatewayResourceManagerConfig const & serviceConfig = GatewayResourceManagerConfig::GetConfig();
         if ((serviceConfig.MinReplicaSetSize <= 0) || (serviceConfig.MinReplicaSetSize > serviceConfig.TargetReplicaSetSize))
@@ -2371,7 +2370,7 @@ namespace Management
         }
 
         // ensure this service is isolated to other services
-        vector<Reliability::ServiceLoadMetricDescription> serviceMetricDescriptions;
+        std::vector<Reliability::ServiceLoadMetricDescription> serviceMetricDescriptions;
         serviceMetricDescriptions.push_back(Reliability::ServiceLoadMetricDescription(
             GatewayResourceManager::Constants::GatewayResourceManagerPrimaryCountName,
             FABRIC_SERVICE_LOAD_METRIC_WEIGHT_HIGH,
@@ -2386,7 +2385,7 @@ namespace Management
         // Provide the config section name for this service instance as initialization data to the service,
         // so that the managed service code can read additional settings from the same section later.
         const byte *configSectionNameBuffer = reinterpret_cast<const byte *>(serviceName.c_str());
-        vector<byte> configSectionNameSerialized(
+        std::vector<byte> configSectionNameSerialized(
             configSectionNameBuffer,
             configSectionNameBuffer + serviceName.size() * sizeof(wchar_t));
 
@@ -2407,21 +2406,21 @@ namespace Management
                     ApplicationIdentifier::FabricSystemAppId->ToString(),
                     SystemServiceApplicationNameHelper::GatewayResourceManagerPackageName),
                 SystemServiceApplicationNameHelper::GatewayResourceManagerType),
-            vector<Reliability::ServiceCorrelationDescription>(),
+            std::vector<Reliability::ServiceCorrelationDescription>(),
             serviceConfig.PlacementConstraints, // placement constraints
             0, // scaleout count
-            move(serviceMetricDescriptions),
+            std::move(serviceMetricDescriptions),
             FABRIC_MOVE_COST_LOW,
-            move(configSectionNameSerialized),
+            std::move(configSectionNameSerialized),
             SystemServiceApplicationNameHelper::SystemServiceApplicationName));
     }
 
-    ServiceDescription ManagementSubsystem::CreateUpgradeServiceDescription(wstring const & serviceName)
+    ServiceDescription ManagementSubsystem::CreateUpgradeServiceDescription(std::wstring const & serviceName)
     {
         // Provide the config section name for this service instance as initialization data to the service,
         // so that the managed service code can read additional settings from the same section later.
         const byte *configSectionNameBuffer = reinterpret_cast<const byte *>(serviceName.c_str());
-        vector<byte> configSectionNameSerialized(
+        std::vector<byte> configSectionNameSerialized(
             configSectionNameBuffer,
             configSectionNameBuffer + serviceName.size() * sizeof(wchar_t));
 
@@ -2442,10 +2441,10 @@ namespace Management
                     ApplicationIdentifier::FabricSystemAppId->ToString(),
                     SystemServiceApplicationNameHelper::UpgradeServicePackageName),
                 SystemServiceApplicationNameHelper::UpgradeServiceType),
-            vector<Reliability::ServiceCorrelationDescription>(),
+            std::vector<Reliability::ServiceCorrelationDescription>(),
             UpgradeServiceConfig::GetConfig().PlacementConstraints, // placement constraints
             0, // scaleout count
-            vector<Reliability::ServiceLoadMetricDescription>(),
+            std::vector<Reliability::ServiceLoadMetricDescription>(),
             FABRIC_MOVE_COST_LOW,
             configSectionNameSerialized,
             SystemServiceApplicationNameHelper::SystemServiceApplicationName);
@@ -2468,12 +2467,12 @@ namespace Management
             ServiceModelConfig::GetConfig().QuorumLossWaitDuration,
             ServiceModelConfig::GetConfig().SystemStandByReplicaKeepDuration,
             *ServiceTypeIdentifier::BackupRestoreServiceTypeId,
-            vector<Reliability::ServiceCorrelationDescription>(),
+            std::vector<Reliability::ServiceCorrelationDescription>(),
             config.PlacementConstraints, // placement constraints
             0, // scaleout count
-            vector<Reliability::ServiceLoadMetricDescription>(),
+            std::vector<Reliability::ServiceLoadMetricDescription>(),
             FABRIC_MOVE_COST_LOW,
-            vector<byte>(),
+            std::vector<byte>(),
             SystemServiceApplicationNameHelper::SystemServiceApplicationName);
     }
 
@@ -2511,7 +2510,7 @@ namespace Management
 
     ServiceDescription ManagementSubsystem::CreateFaultAnalysisServiceDescription()
     {
-        vector<Reliability::ServiceLoadMetricDescription> serviceMetricDescriptions;
+        std::vector<Reliability::ServiceLoadMetricDescription> serviceMetricDescriptions;
         serviceMetricDescriptions.push_back(Reliability::ServiceLoadMetricDescription(
             FaultAnalysisService::Constants::FaultAnalysisServicePrimaryCountName,
             FABRIC_SERVICE_LOAD_METRIC_WEIGHT_HIGH,
@@ -2538,12 +2537,12 @@ namespace Management
             config.QuorumLossWaitDuration,
             config.StandByReplicaKeepDuration,
             *ServiceTypeIdentifier::FaultAnalysisServiceTypeId,
-            vector<Reliability::ServiceCorrelationDescription>(),
+            std::vector<Reliability::ServiceCorrelationDescription>(),
             config.PlacementConstraints,
             0, // scaleout count
-            move(serviceMetricDescriptions),
+            std::move(serviceMetricDescriptions),
             FABRIC_MOVE_COST_LOW,
-            vector<byte>(),
+            std::vector<byte>(),
             SystemServiceApplicationNameHelper::SystemServiceApplicationName);
     }
 
@@ -2565,7 +2564,7 @@ namespace Management
 
     ServiceDescription ManagementSubsystem::CreateCentralSecretServiceDescription()
     {
-        vector<Reliability::ServiceLoadMetricDescription> serviceMetricDescriptions;
+        std::vector<Reliability::ServiceLoadMetricDescription> serviceMetricDescriptions;
         serviceMetricDescriptions.push_back(Reliability::ServiceLoadMetricDescription(
             CentralSecretService::Constants::CentralSecretServicePrimaryCountName,
             FABRIC_SERVICE_LOAD_METRIC_WEIGHT_HIGH,
@@ -2592,12 +2591,12 @@ namespace Management
             config.QuorumLossWaitDuration,
             config.StandByReplicaKeepDuration,
             *ServiceTypeIdentifier::CentralSecretServiceTypeId,
-            vector<Reliability::ServiceCorrelationDescription>(),
+            std::vector<Reliability::ServiceCorrelationDescription>(),
             config.PlacementConstraints,
             0, // scaleout count
-            move(serviceMetricDescriptions),
+            std::move(serviceMetricDescriptions),
             FABRIC_MOVE_COST_LOW,
-            vector<byte>(),
+            std::vector<byte>(),
             SystemServiceApplicationNameHelper::SystemServiceApplicationName);
     }
 
@@ -2619,7 +2618,7 @@ namespace Management
 
     ServiceDescription ManagementSubsystem::CreateUpgradeOrchestrationServiceDescription()
     {
-        vector<Reliability::ServiceLoadMetricDescription> serviceMetricDescriptions;
+        std::vector<Reliability::ServiceLoadMetricDescription> serviceMetricDescriptions;
         serviceMetricDescriptions.push_back(Reliability::ServiceLoadMetricDescription(
             UpgradeOrchestrationService::Constants::UpgradeOrchestrationServicePrimaryCountName,
             FABRIC_SERVICE_LOAD_METRIC_WEIGHT_HIGH,
@@ -2646,12 +2645,12 @@ namespace Management
             config.QuorumLossWaitDuration,
             config.StandByReplicaKeepDuration,
             *ServiceTypeIdentifier::UpgradeOrchestrationServiceTypeId,
-            vector<Reliability::ServiceCorrelationDescription>(),
+            std::vector<Reliability::ServiceCorrelationDescription>(),
             config.PlacementConstraints,
             0, // scaleout count
-            move(serviceMetricDescriptions),
+            std::move(serviceMetricDescriptions),
             FABRIC_MOVE_COST_LOW,
-            vector<byte>(),
+            std::vector<byte>(),
             SystemServiceApplicationNameHelper::SystemServiceApplicationName);
     }
 
@@ -2673,7 +2672,7 @@ namespace Management
 
     ServiceDescription ManagementSubsystem::CreateEventStoreServiceDescription()
     {
-        wstring serviceName = *SystemServiceApplicationNameHelper::InternalEventStoreServiceName;
+        std::wstring serviceName = *SystemServiceApplicationNameHelper::InternalEventStoreServiceName;
         EventStoreServiceConfig serviceConfig;
 
         StringMap configSection;
@@ -2700,12 +2699,12 @@ namespace Management
             ServiceModelConfig::GetConfig().QuorumLossWaitDuration,
             ServiceModelConfig::GetConfig().SystemStandByReplicaKeepDuration,
             *ServiceTypeIdentifier::EventStoreServiceTypeId,
-            vector<Reliability::ServiceCorrelationDescription>(),
+            std::vector<Reliability::ServiceCorrelationDescription>(),
             serviceConfig.PlacementConstraints, // placement constraints
             0, // scaleout count
-            vector<Reliability::ServiceLoadMetricDescription>(),
+            std::vector<Reliability::ServiceLoadMetricDescription>(),
             FABRIC_MOVE_COST_LOW,
-            vector<byte>(),
+            std::vector<byte>(),
             SystemServiceApplicationNameHelper::SystemServiceApplicationName);
     }
 

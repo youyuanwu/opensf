@@ -21,7 +21,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Federation;
@@ -146,7 +145,7 @@ void JoinLockInfo::GenerateActions(JoiningPhase::Enum phase, StateMachineActionC
     {
         lastSent_ = now;
         retryCount_++;
-        actions.Add(make_unique<SendMessageAction>(move(message), partner_));
+        actions.Add(std::make_unique<SendMessageAction>(std::move(message), partner_));
     }
 }
 
@@ -155,7 +154,7 @@ void JoinLockInfo::Release(StateMachineActionCollection & actions)
     if (isPhaseCompleted_)
     {
         MessageUPtr message = FederationMessage::GetLockRelease().CreateMessage(LockIdBody(lock_.Id));
-        actions.Add(make_unique<SendMessageAction>(move(message), partner_));
+        actions.Add(std::make_unique<SendMessageAction>(std::move(message), partner_));
     }
 }
 
@@ -251,7 +250,7 @@ void JoinManager::SendNeighborhoodQuery()
         site_.Table.AddGlobalTimeExchangeHeader(*message, nullptr);
 
         auto operation = site_.BeginRouteRequest(
-            move(message),
+            std::move(message),
             site_.Id,
             0,
             false,
@@ -496,7 +495,7 @@ void JoinManager::LockGrantHandler(/* [in] */ Message & message, OneWayReceiverC
     if (!acquired && !lock.IsRenew)
     {
         MessageUPtr msg = FederationMessage::GetLockRelease().CreateMessage(LockIdBody(lock.Id));
-        actions.Add(make_unique<SendMessageAction>(move(msg), oneWayReceiverContext.From));
+        actions.Add(std::make_unique<SendMessageAction>(std::move(msg), oneWayReceiverContext.From));
     }
 
     actions.Execute(site_);
@@ -525,7 +524,7 @@ void JoinManager::LockDenyHandler(/* [in] */ Message & message,  OneWayReceiverC
         oneWayReceiverContext.From->Id, owner.Instance);
 
     StateMachineActionCollection actions;
-    vector<JoinLockTransfer> locks;
+    std::vector<JoinLockTransfer> locks;
 
     int count = 0;
     {
@@ -657,9 +656,9 @@ void JoinManager::LockTransferRequestHandler(/* [in] */ Message & message, OneWa
         return;
     }
 
-    vector<JoinLockTransfer> request = body.TakeTransfers();
+    std::vector<JoinLockTransfer> request = body.TakeTransfers();
 
-    vector<JoinLockTransfer> response;
+    std::vector<JoinLockTransfer> response;
 
     {
         AcquireExclusiveLock grab(stateLock_);
@@ -684,7 +683,7 @@ void JoinManager::LockTransferReplyHandler(/* [in] */ Message & message, OneWayR
         return;
     }
 
-    vector<JoinLockTransfer> transfers = body.TakeTransfers();
+    std::vector<JoinLockTransfer> transfers = body.TakeTransfers();
 
     if (transfers.size() == 0)
     {
@@ -692,7 +691,7 @@ void JoinManager::LockTransferReplyHandler(/* [in] */ Message & message, OneWayR
         return;
     }
 
-    vector<bool> acquired;
+    std::vector<bool> acquired;
     bool completed = false;
     StateMachineActionCollection actions;
     {
@@ -718,7 +717,7 @@ void JoinManager::LockTransferReplyHandler(/* [in] */ Message & message, OneWayR
 
     actions.Execute(site_);
 
-    for (size_t i = 0; i < transfers.size(); i++)
+    for (std::size_t i = 0; i < transfers.size(); i++)
     {
         PartnerNodeSPtr partner = site_.Table.Get(transfers[i].Origin);
         if (partner)
@@ -802,14 +801,14 @@ void JoinManager::StartLeaseEstablish()
     }
 
     FederationConfig & config = FederationConfig::GetConfig();
-    timeout = min(timeout, config.JoinLockDuration);
-    timeout = min(timeout, config.TokenAcquireTimeout);
+    timeout = std::min(timeout, config.JoinLockDuration);
+    timeout = std::min(timeout, config.TokenAcquireTimeout);
 
     insertStartTime_ = Stopwatch::Now();
     site_.Table.SetTokenAcquireDeadline(insertStartTime_ + config.TokenAcquireTimeout);
     site_.ChangePhase(NodePhase::Inserting);
 
-    vector<PartnerNodeSPtr> hood;
+    std::vector<PartnerNodeSPtr> hood;
     {
         AcquireExclusiveLock grab(stateLock_);
 
@@ -837,7 +836,7 @@ void JoinManager::StartLeaseEstablish()
             partner->LeaseAgentAddress,
             partner->LeaseAgentInstanceId,
             leaseTimeoutType,
-            min(timeout, leaseTimeout + TimeSpan::FromSeconds(5)),
+            std::min(timeout, leaseTimeout + TimeSpan::FromSeconds(5)),
             [root, this, thisInstance, remoteInstance] (AsyncOperationSPtr const & operation) 
             { Threadpool::Post([root, this, thisInstance, remoteInstance, operation] { this->LeaseEstablishHandler(operation, thisInstance, remoteInstance); }); },
             site_.CreateAsyncOperationRoot());
@@ -918,13 +917,13 @@ JoinLockInfo* JoinManager::GetLock(NodeInstance const & nodeInstance)
 
 void JoinManager::RemoveLock(NodeId nodeId)
 {
-    auto end = remove_if(entries_.begin(), entries_.end(), [nodeId](JoinLockInfoUPtr const & x) { return (x->Id == nodeId); });
+    auto end = std::remove_if(entries_.begin(), entries_.end(), [nodeId](JoinLockInfoUPtr const & x) { return (x->Id == nodeId); });
     entries_.erase(end, entries_.end());
 }
 
 void JoinManager::UpdateNeighborhood(StateMachineActionCollection & actions)
 {
-    vector<PartnerNodeSPtr> hood;
+    std::vector<PartnerNodeSPtr> hood;
     site_.Table.GetExtendedHood(hood);
 
     for (PartnerNodeSPtr const & partner : hood)
@@ -935,12 +934,12 @@ void JoinManager::UpdateNeighborhood(StateMachineActionCollection & actions)
             if (lock->Instance < partner->Instance)
             {
                 RemoveLock(partner->Id);
-                entries_.push_back(make_unique<JoinLockInfo>(partner, phase_ == JoiningPhase::Locking));
+                entries_.push_back(std::make_unique<JoinLockInfo>(partner, phase_ == JoiningPhase::Locking));
             }
         }
         else
         {
-            entries_.push_back(make_unique<JoinLockInfo>(partner, phase_ == JoiningPhase::Locking));
+            entries_.push_back(std::make_unique<JoinLockInfo>(partner, phase_ == JoiningPhase::Locking));
             WriteInfo(TraceEntry, site_.IdString, "adding entry for {0}", partner->Instance);
         }
     }
@@ -948,7 +947,7 @@ void JoinManager::UpdateNeighborhood(StateMachineActionCollection & actions)
     for (auto it = entries_.begin(); it != entries_.end(); )
     {
         NodeId id = (*it)->Id;
-        auto partner = find_if(
+        auto partner = std::find_if(
             hood.begin(),
             hood.end(),
             [id] (PartnerNodeSPtr const & value) {return value->Id == id ;} );
@@ -965,10 +964,10 @@ void JoinManager::UpdateNeighborhood(StateMachineActionCollection & actions)
     }
 }
 
-void JoinManager::ProcessTransferReuqest(vector<JoinLockTransfer> const & request, NodeId requestorId, vector<JoinLockTransfer> & response)
+void JoinManager::ProcessTransferReuqest(std::vector<JoinLockTransfer> const & request, NodeId requestorId, std::vector<JoinLockTransfer> & response)
 {
     int remoteLocksCount = 0, localLocksCount = 0;
-    vector<JoinLockInfo*> transfers;
+    std::vector<JoinLockInfo*> transfers;
 
     for (JoinLockTransfer const & transfer : request)
     {
@@ -997,7 +996,7 @@ void JoinManager::ProcessTransferReuqest(vector<JoinLockTransfer> const & reques
         else
         {
             NodeInstance instance = (*it)->Instance;
-            auto it1 = find_if(
+            auto it1 = std::find_if(
                 request.begin(),
                 request.end(),
                 [instance] (JoinLockTransfer const & lock) { return instance == lock.Origin && lock.IsHeld; });
@@ -1033,7 +1032,7 @@ bool JoinManager::IsRangeCovered()
         return false;
     }
 
-    sort(entries_.begin(), entries_.end(), [] (JoinLockInfoUPtr const & left, JoinLockInfoUPtr const & right) { return left->Id < right->Id; } );
+    std::sort(entries_.begin(), entries_.end(), [] (JoinLockInfoUPtr const & left, JoinLockInfoUPtr const & right) { return left->Id < right->Id; } );
 
     bool isFull = (count == FederationConfig::GetConfig().NeighborhoodSize * 2);
     if (isFull)
@@ -1041,9 +1040,9 @@ bool JoinManager::IsRangeCovered()
         int index = count / 2;
         while (site_.Id.SuccDist(entries_[index]->Id) > site_.Id.SuccDist(entries_[index - 1]->Id))
         {
-            JoinLockInfoUPtr temp = move(entries_[0]);
+            JoinLockInfoUPtr temp = std::move(entries_[0]);
             entries_.erase(entries_.begin());
-            entries_.push_back(move(temp));
+            entries_.push_back(std::move(temp));
         }
     }
 
@@ -1222,7 +1221,7 @@ void JoinManager::RunStateMachine()
     FederationConfig & config = FederationConfig::GetConfig();
     if (phase_ == JoiningPhase::UnLocking)
     {
-        bool restart = (Stopwatch::Now() > insertStartTime_ + min(config.JoinLockDuration, config.TokenAcquireTimeout));
+        bool restart = (Stopwatch::Now() > insertStartTime_ + std::min(config.JoinLockDuration, config.TokenAcquireTimeout));
         {
             AcquireExclusiveLock grab(stateLock_);
             if (!restart)

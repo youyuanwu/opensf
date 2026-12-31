@@ -16,7 +16,6 @@ import opensf.fabrictypes;
 import opensf.servicemodel.events;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -136,9 +135,9 @@ void HealthEvent::WriteTo(/* [in] */ TextWriter& writer, FormatOptions const &) 
     }
 }
 
-wstring HealthEvent::ToString() const
+std::wstring HealthEvent::ToString() const
 {
-    wstring result;
+    std::wstring result;
     StringWriter(result).Write(*this);
     return result;
 }

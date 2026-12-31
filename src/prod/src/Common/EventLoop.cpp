@@ -27,7 +27,6 @@ import opensf.common.tracing;
 import opensf.os.error;
 
 using namespace Common;
-using namespace std;
 
 namespace
 {
@@ -44,7 +43,7 @@ EventLoopPool* EventLoopPool::GetDefault()
     return defaultPool.get();
 }
 
-EventLoopPool::EventLoopPool(wstring const & tag, unsigned int concurrency)
+EventLoopPool::EventLoopPool(std::wstring const & tag, unsigned int concurrency)
     : id_(tag.empty()? wformatString("{0}", TextTraceThis) : wformatString("{0}.{1}", tag, TextTraceThis))
     , assignmentIndex_(0)
 {
@@ -66,7 +65,7 @@ EventLoopPool::EventLoopPool(wstring const & tag, unsigned int concurrency)
     pool_.reserve(concurrency);
     for(unsigned int i = 0; i < concurrency; ++i)
     {
-        pool_.emplace_back(make_unique<EventLoop>());
+        pool_.emplace_back(std::make_unique<EventLoop>());
     }
 }
 
@@ -253,11 +252,11 @@ void EventLoop::Cleanup()
 
 EventLoop::FdContext* EventLoop::RegisterFd(int fd, unsigned int events, bool dispatchEventAsync, Callback const & cb)
 {
-    auto ctx = make_shared<FdContext>(fd, events, cb, dispatchEventAsync);
+    auto ctx = std::make_shared<FdContext>(fd, events, cb, dispatchEventAsync);
     {
         AcquireWriteLock grab(lock_);
 
-        auto inserted = fdMap_.emplace(make_pair(fd, ctx));
+        auto inserted = fdMap_.emplace(std::make_pair(fd, ctx));
         fdMapSize_ = fdMap_.size();
         Invariant(inserted.second);
     
@@ -297,7 +296,7 @@ void EventLoop::UnregisterFd(FdContext* fdc, bool waitForCallback)
     WriteInfo(TraceLoop, id_, "UnregisterFd({0}), waitForCallback={1}", *fdc, waitForCallback);
     fdc->Close(waitForCallback);
 
-    shared_ptr<FdContext> ctx;
+    std::shared_ptr<FdContext> ctx;
     {
         AcquireWriteLock grab(lock_);
 
@@ -314,7 +313,7 @@ void EventLoop::UnregisterFd(FdContext* fdc, bool waitForCallback)
             return;
         }
 
-        ctx = move(iter->second);
+        ctx = std::move(iter->second);
         fdMap_.erase(iter);
         fdMapSize_ = fdMap_.size();
 
@@ -326,7 +325,7 @@ void EventLoop::UnregisterFd(FdContext* fdc, bool waitForCallback)
     //is accessed without locking for reporting efficiency.
     TimerQueue::GetDefault().Enqueue(
         "EventLoop.Cleanup",
-        [ctx = move(ctx)] {},
+        [ctx = std::move(ctx)] {},
         CommonConfig::GetConfig().EventLoopCleanupDelay);
 }
 

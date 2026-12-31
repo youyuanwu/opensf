@@ -108,7 +108,7 @@ HRESULT ComTransactionalReplicatorFactory::CreateReplicator(
         replicatorSettings,
         *runtimeFolders,
         hasPersistedState,
-        move(healthClient),
+        std::move(healthClient),
         factory,
         userDataLossHandler,
         transactionalReplicatorSettings,
@@ -148,7 +148,7 @@ HRESULT ComTransactionalReplicatorFactory::CreateReplicator(
         replicatorSettings,
         *runtimeFolders,
         hasPersistedState,
-        move(healthClient),
+        std::move(healthClient),
         factory,
         userDataLossHandler,
         transactionalReplicatorSettings,
@@ -216,7 +216,7 @@ HRESULT ComTransactionalReplicatorFactory::CreateReplicatorPrivate(
     }
 
     comTxnReplicatorFactoryInternalSettings = TRInternalSettings::Create(
-        move(comTxnReplicatorFactoryInputSettings),
+        std::move(comTxnReplicatorFactoryInputSettings),
         std::make_shared<TransactionalReplicatorConfig>());
 
 
@@ -236,7 +236,7 @@ HRESULT ComTransactionalReplicatorFactory::CreateReplicatorPrivate(
     }
 
     comTxnReplicatorFactorySLInternalSettings = SLInternalSettings::Create(
-        move(comTxnReplicatorFactorySLInputSettings));
+        std::move(comTxnReplicatorFactorySLInputSettings));
 
     ITransactionalReplicator::SPtr transactionalReplicator;
 
@@ -247,10 +247,10 @@ HRESULT ComTransactionalReplicatorFactory::CreateReplicatorPrivate(
         replicatorSettings,
         runtimeFolders,
         hasPersistedState,
-        move(healthClient),
+        std::move(healthClient),
         *factory,
-        move(comTxnReplicatorFactoryInternalSettings),
-        move(comTxnReplicatorFactorySLInternalSettings),
+        std::move(comTxnReplicatorFactoryInternalSettings),
+        std::move(comTxnReplicatorFactorySLInternalSettings),
         *logManager_,
         *userDataLossHandler,
         ktlSystem_->PagedAllocator(),

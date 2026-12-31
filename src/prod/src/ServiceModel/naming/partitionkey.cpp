@@ -16,7 +16,6 @@ import opensf.servicemodel.naming;
 namespace Naming
 {
     using namespace Common;
-    using namespace std;
 
     INITIALIZE_SIZE_ESTIMATION(PartitionKey)
 
@@ -96,14 +95,14 @@ namespace Naming
             }
         case FABRIC_PARTITION_KEY_TYPE::FABRIC_PARTITION_KEY_TYPE_STRING:
             {
-                wstring pk(reinterpret_cast<wchar_t const *>(partitionKey));
+                std::wstring pk(reinterpret_cast<wchar_t const *>(partitionKey));
                 if (pk.empty())
                 {
                     return ErrorCode(ErrorCodeValue::InvalidArgument);
                 }
 
                 keyType_ = FABRIC_PARTITION_KEY_TYPE::FABRIC_PARTITION_KEY_TYPE_STRING;
-                stringKey_ = move(pk);
+                stringKey_ = std::move(pk);
                 return ErrorCode(ErrorCodeValue::Success);
             }
         default:
@@ -133,10 +132,10 @@ namespace Naming
         }
     }
 
-    string PartitionKey::AddField(Common::TraceEvent &traceEvent, string const& name)
+    std::string PartitionKey::AddField(Common::TraceEvent &traceEvent, std::string const& name)
     {
-        traceEvent.AddField<wstring>(name);
-        return string();
+        traceEvent.AddField<std::wstring>(name);
+        return std::string();
     }
 
     void PartitionKey::FillEventData(TraceEventContext & context) const
@@ -148,13 +147,13 @@ namespace Naming
             break;
         case FABRIC_PARTITION_KEY_TYPE::FABRIC_PARTITION_KEY_TYPE_NONE:
             {
-                wstring data = wformatString("NONE(all={0})", isWholeService_);
+                std::wstring data = wformatString("NONE(all={0})", isWholeService_);
                 context.WriteCopy(data);
                 break;
             }
         case FABRIC_PARTITION_KEY_TYPE::FABRIC_PARTITION_KEY_TYPE_INT64:
             {
-                wstring data = wformatString("{0}", intKey_);
+                std::wstring data = wformatString("{0}", intKey_);
                 context.WriteCopy(data);
                 break;
             }
@@ -163,7 +162,7 @@ namespace Naming
             break;
         default:
             {
-                wstring data = wformatString("Unknown value {0}", static_cast<int>(keyType_));
+                std::wstring data = wformatString("Unknown value {0}", static_cast<int>(keyType_));
                 context.WriteCopy(data);
                 break;
             }

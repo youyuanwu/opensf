@@ -7,21 +7,20 @@
 
 import std;
 
-using namespace std;
 using namespace ClientTest;
 using namespace Common;
 using namespace Api;
 
 TestClientFactory::TestClientFactory(/* [in] */ FabricNodeConfigSPtr config)
 {
-    clientSPtr_ = make_shared<MockFabricClientImpl>(config);
+    clientSPtr_ = std::make_shared<MockFabricClientImpl>(config);
 }
 
 ErrorCode TestClientFactory::CreateLocalClientFactory(
     /* [in] */ FabricNodeConfigSPtr const& config,
     /* [out] */ IClientFactoryPtr &clientFactorPtr)
 {
-    shared_ptr<TestClientFactory> clientFactorySPtr(new TestClientFactory(move(config)));
+    std::shared_ptr<TestClientFactory> clientFactorySPtr(new TestClientFactory(std::move(config)));
 
     clientFactorPtr = RootedObjectPointer<IClientFactory>(clientFactorySPtr.get(), clientFactorySPtr->CreateComponentRoot());
 

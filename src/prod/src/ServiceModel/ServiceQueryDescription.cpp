@@ -16,7 +16,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -33,12 +32,12 @@ ServiceQueryDescription::ServiceQueryDescription()
 ServiceQueryDescription::ServiceQueryDescription(
     NamingUri && applicationName,
     NamingUri && serviceNameFilter,
-    wstring && serviceTypeNameFilter,
+    std::wstring && serviceTypeNameFilter,
     QueryPagingDescription && queryPagingDescription)
-    : applicationName_(move(applicationName))
-    , serviceNameFilter_(move(serviceNameFilter))
-    , serviceTypeNameFilter_(move(serviceTypeNameFilter))
-    , queryPagingDescription_(make_unique<QueryPagingDescription>(move(queryPagingDescription)))
+    : applicationName_(std::move(applicationName))
+    , serviceNameFilter_(std::move(serviceNameFilter))
+    , serviceTypeNameFilter_(std::move(serviceTypeNameFilter))
+    , queryPagingDescription_(std::make_unique<QueryPagingDescription>(std::move(queryPagingDescription)))
 {
 }
 
@@ -70,7 +69,7 @@ ErrorCode ServiceQueryDescription::FromPublicApi(FABRIC_SERVICE_QUERY_DESCRIPTIO
     if (svcQueryDesc.Reserved != nullptr)
     {
         QueryPagingDescription pagingDescription;
-        wstring continuationToken;
+        std::wstring continuationToken;
 
         auto svcQueryDescEx1 = static_cast<FABRIC_SERVICE_QUERY_DESCRIPTION_EX1 *>(svcQueryDesc.Reserved);
 
@@ -78,7 +77,7 @@ ErrorCode ServiceQueryDescription::FromPublicApi(FABRIC_SERVICE_QUERY_DESCRIPTIO
 
         if (!continuationToken.empty())
         {
-            pagingDescription.ContinuationToken = move(continuationToken);
+            pagingDescription.ContinuationToken = std::move(continuationToken);
         }
 
         if (svcQueryDescEx1->Reserved != nullptr)
@@ -102,7 +101,7 @@ ErrorCode ServiceQueryDescription::FromPublicApi(FABRIC_SERVICE_QUERY_DESCRIPTIO
             }
         }
 
-        queryPagingDescription_ = make_unique<QueryPagingDescription>(move(pagingDescription));
+        queryPagingDescription_ = std::make_unique<QueryPagingDescription>(std::move(pagingDescription));
     }
 
     return ErrorCodeValue::Success;

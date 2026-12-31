@@ -15,7 +15,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -39,7 +38,7 @@ DeltaNodesCheckHealthEvaluation::DeltaNodesCheckHealthEvaluation(
     std::uint32_t totalCount,
     unsigned char maxPercentDeltaUnhealthyNodes,
     std::vector<HealthEvaluation> && unhealthyEvaluations)
-    : HealthEvaluationWithChildrenBase(FABRIC_HEALTH_EVALUATION_KIND_DELTA_NODES_CHECK, aggregatedHealthState, move(unhealthyEvaluations))
+    : HealthEvaluationWithChildrenBase(FABRIC_HEALTH_EVALUATION_KIND_DELTA_NODES_CHECK, aggregatedHealthState, std::move(unhealthyEvaluations))
     , baselineErrorCount_(baselineErrorCount)
     , baselineTotalCount_(baselineTotalCount)
     , totalCount_(totalCount)
@@ -119,7 +118,7 @@ ErrorCode DeltaNodesCheckHealthEvaluation::ToPublicApi(
 
 void DeltaNodesCheckHealthEvaluation::SetDescription()
 {
-    size_t currentUnhealthyCount = unhealthyEvaluations_.size();
+    std::size_t currentUnhealthyCount = unhealthyEvaluations_.size();
     description_ = wformatString(
         HMResource::GetResources().HealthEvaluationUnhealthyDeltaNodesCheck,
         GetUnhealthyPercent(currentUnhealthyCount, totalCount_),

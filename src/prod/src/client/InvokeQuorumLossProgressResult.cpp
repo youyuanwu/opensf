@@ -11,17 +11,16 @@ import opensf.servicemodel.faultanalysis;
 #include "api/definitions/IInvokeQuorumLossProgressResult.h"
 #include "InvokeQuorumLossProgressResult.h"
 
-using namespace std;
 using namespace Management::FaultAnalysisService;
 using namespace Client;
 
 InvokeQuorumLossProgressResult::InvokeQuorumLossProgressResult(
-    shared_ptr<InvokeQuorumLossProgress> && progress)
-    : invokeQuorumLossProgress_(move(progress))
+    std::shared_ptr<InvokeQuorumLossProgress> && progress)
+    : invokeQuorumLossProgress_(std::move(progress))
 {
 }
 
-shared_ptr<InvokeQuorumLossProgress> const & InvokeQuorumLossProgressResult::GetProgress()
+std::shared_ptr<InvokeQuorumLossProgress> const & InvokeQuorumLossProgressResult::GetProgress()
 {
     return invokeQuorumLossProgress_;
 }

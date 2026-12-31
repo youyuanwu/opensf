@@ -10,7 +10,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Naming;
@@ -32,7 +31,7 @@ class ProcessInfrastructureTaskContextAsyncOperation::ProcessNodesAsyncOperation
 public:
     ProcessNodesAsyncOperationBase(
         /* [in] */ ProcessInfrastructureTaskContextAsyncOperation & owner,
-        vector<NodeTaskDescription> const & tasks,
+        std::vector<NodeTaskDescription> const & tasks,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -43,7 +42,7 @@ public:
     }
 
 protected:
-    ErrorCode GetNodeId(wstring &nodeName, /* [out] */ NodeId & nodeId)
+    ErrorCode GetNodeId(std::wstring &nodeName, /* [out] */ NodeId & nodeId)
     {
         if (NodeId::TryParse(nodeName, nodeId))
         {
@@ -68,9 +67,9 @@ protected:
         return ErrorCodeValue::Success;
     }
 
-    ErrorCode CreateDeactivateNodesRequest(/* [out] */ map<NodeId, NodeDeactivationIntent::Enum> & request)
+    ErrorCode CreateDeactivateNodesRequest(/* [out] */ std::map<NodeId, NodeDeactivationIntent::Enum> & request)
     {
-        map<NodeId, NodeDeactivationIntent::Enum> nodesMap;
+        std::map<NodeId, NodeDeactivationIntent::Enum> nodesMap;
 
         for (auto const & task : tasks_)
         {
@@ -101,7 +100,7 @@ protected:
             }
 
             NodeId nodeId;
-            wstring nodeName = task.NodeName;
+            std::wstring nodeName = task.NodeName;
             auto error = this->GetNodeId(nodeName, nodeId);
 
             if (!error.IsSuccess())
@@ -109,17 +108,17 @@ protected:
                 return error;
             }
 
-            nodesMap.insert(pair<NodeId, NodeDeactivationIntent::Enum>(nodeId, fmIntent));
+            nodesMap.insert(std::pair<NodeId, NodeDeactivationIntent::Enum>(nodeId, fmIntent));
 
         } // for each NodeTask
 
-        request = move(nodesMap);
+        request = std::move(nodesMap);
 
         return ErrorCodeValue::Success;
     }
 
     ProcessInfrastructureTaskContextAsyncOperation & owner_;
-    vector<NodeTaskDescription> const & tasks_;
+    std::vector<NodeTaskDescription> const & tasks_;
 };
 
 class ProcessInfrastructureTaskContextAsyncOperation::PreProcessNodesAsyncOperation : public ProcessNodesAsyncOperationBase
@@ -127,7 +126,7 @@ class ProcessInfrastructureTaskContextAsyncOperation::PreProcessNodesAsyncOperat
 public:
     PreProcessNodesAsyncOperation(
         /* [in] */ ProcessInfrastructureTaskContextAsyncOperation & owner,
-        vector<NodeTaskDescription> const & tasks,
+        std::vector<NodeTaskDescription> const & tasks,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -170,7 +169,7 @@ private:
 
     void SendDeactivationRequest(AsyncOperationSPtr const & thisSPtr)
     {
-        map<NodeId, NodeDeactivationIntent::Enum> request;
+        std::map<NodeId, NodeDeactivationIntent::Enum> request;
 
         auto error = this->CreateDeactivateNodesRequest(request);
 
@@ -181,7 +180,7 @@ private:
             // status.
             //
             auto operation = owner_.Client.BeginDeactivateNodesBatch(
-                move(request),
+                std::move(request),
                 owner_.context_.Description.TaskId,
                 owner_.ActivityId,
                 this->RemainingTime,
@@ -259,7 +258,7 @@ class ProcessInfrastructureTaskContextAsyncOperation::PostProcessNodesAsyncOpera
 public:
     PostProcessNodesAsyncOperation(
         /* [in] */ ProcessInfrastructureTaskContextAsyncOperation & owner,
-        vector<NodeTaskDescription> const & tasks,
+        std::vector<NodeTaskDescription> const & tasks,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -292,7 +291,7 @@ protected:
         }
         else
         {
-            map<wstring, NodeId> removedNodesMap;
+            std::map<std::wstring, NodeId> removedNodesMap;
 
             for (auto it = tasks_.begin(); it != tasks_.end(); ++it)
             {
@@ -302,7 +301,7 @@ protected:
                 }
 
                 NodeId nodeId;
-                wstring nodeName = it->NodeName;
+                std::wstring nodeName = it->NodeName;
                 auto error = this->GetNodeId(nodeName, nodeId);
 
                 if (!error.IsSuccess())
@@ -311,7 +310,7 @@ protected:
                     return;
                 }
 
-                removedNodesMap.insert(pair<wstring, NodeId>(nodeName, nodeId));
+                removedNodesMap.insert(std::pair<std::wstring, NodeId>(nodeName, nodeId));
             }
 
             if (removedNodesMap.empty())
@@ -419,7 +418,7 @@ public:
         /* [in] */ ProcessInfrastructureTaskContextAsyncOperation & owner,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
-        : ProcessNodesAsyncOperationBase(owner, vector<NodeTaskDescription>(), TimeSpan::MaxValue, callback, parent)
+        : ProcessNodesAsyncOperationBase(owner, std::vector<NodeTaskDescription>(), TimeSpan::MaxValue, callback, parent)
         , healthCheckPerformed_(false)
     {
     }
@@ -478,7 +477,7 @@ private:
         if (error.IsSuccess())
         {
             auto operation = StoreTransaction::BeginCommit(
-                move(storeTx),
+                std::move(storeTx),
                 owner_.context_,
                 [this, updateStopwatch] (AsyncOperationSPtr const & operation) { this->OnCommitComplete(updateStopwatch, operation, false); },
                 thisSPtr);
@@ -549,13 +548,13 @@ private:
                 return;
             }
 
-            vector<HealthEvaluation> unhealthyEvaluations;
+            std::vector<HealthEvaluation> unhealthyEvaluations;
             // TODO: 4240470: pass in correct baseline and upgrade domain list
             HealthManager::ClusterUpgradeStateSnapshot baseline;
-            vector<wstring> applicationsWithoutAppType;
+            std::vector<std::wstring> applicationsWithoutAppType;
             error = healthAggregator->IsClusterHealthy(
                 owner_.ActivityId,
-                vector<wstring>(),
+                std::vector<std::wstring>(),
                 baseline,
                 isHealthy,
                 unhealthyEvaluations,
@@ -973,7 +972,7 @@ void ProcessInfrastructureTaskContextAsyncOperation::OnPreAcked(AsyncOperationSP
 
         if (error.IsSuccess())
         {
-            this->Commit(thisSPtr, move(storeTx));
+            this->Commit(thisSPtr, std::move(storeTx));
         }
         else
         {
@@ -1088,7 +1087,7 @@ void ProcessInfrastructureTaskContextAsyncOperation::OnPostAcked(AsyncOperationS
 
         if (error.IsSuccess())
         {
-            this->Commit(thisSPtr, move(storeTx));
+            this->Commit(thisSPtr, std::move(storeTx));
         }
         else
         {
@@ -1105,7 +1104,7 @@ void ProcessInfrastructureTaskContextAsyncOperation::UpdateContext(AsyncOperatio
 
     if (error.IsSuccess())
     {
-        this->Commit(thisSPtr, move(storeTx));
+        this->Commit(thisSPtr, std::move(storeTx));
     }
     else
     {
@@ -1116,7 +1115,7 @@ void ProcessInfrastructureTaskContextAsyncOperation::UpdateContext(AsyncOperatio
 void ProcessInfrastructureTaskContextAsyncOperation::Commit(AsyncOperationSPtr const & thisSPtr, StoreTransaction && storeTx)
 {
     auto operation = StoreTransaction::BeginCommit(
-        move(storeTx),
+        std::move(storeTx),
         context_,
         [this] (AsyncOperationSPtr const & operation) { this->OnCommitComplete(operation, false); },
         thisSPtr);

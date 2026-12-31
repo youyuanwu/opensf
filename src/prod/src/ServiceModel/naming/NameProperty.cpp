@@ -10,7 +10,6 @@ import opensf.common.serialization;
 import opensf.servicemodel.naming;
 
 using namespace Common;
-using namespace std;
 
 namespace Naming
 {
@@ -18,7 +17,7 @@ namespace Naming
     INITIALIZE_TEMPLATED_SIZE_ESTIMATION(NamePropertyStoreData)
     
     template<>
-    size_t NamePropertyResult::EstimateSerializedSize(size_t uriLength, size_t propertyNameLength, size_t byteCount)
+    std::size_t NamePropertyResult::EstimateSerializedSize(std::size_t uriLength, std::size_t propertyNameLength, std::size_t byteCount)
     {
         return
             (uriLength * sizeof(wchar_t) * 2) +

@@ -6,6 +6,7 @@
 #include "Common/ErrorCode.h"
 #include "OperationManagerTypes.h"
 
+import std;
 import boost.ut;
 import opensf.common.formatting;
 import opensf.failover.ra.testing;
@@ -13,7 +14,6 @@ import opensf.failover.ra.testing;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 
@@ -48,7 +48,7 @@ namespace
 
         MonitoringParameters parameters;
         
-        return make_shared<ApiCallDescription>(data, parameters);
+        return std::make_shared<ApiCallDescription>(data, parameters);
     }
 }
 
@@ -109,7 +109,7 @@ protected:
         TryCompleteAsyncOp();
 
         auto op = AsyncOperation::CreateAndStart<DummyAsyncOperation>([](AsyncOperationSPtr const &) {}, AsyncOperationSPtr());
-        lastAsyncOp_ = dynamic_pointer_cast<DummyAsyncOperation>(op);
+        lastAsyncOp_ = std::dynamic_pointer_cast<DummyAsyncOperation>(op);
 
         return opMgr_.TryContinueOperation(operation, lastAsyncOp_);
     }
@@ -126,7 +126,7 @@ protected:
         TryCompleteAsyncOp();
 
         auto op = AsyncOperation::CreateAndStart<DummyAsyncOperation>([](AsyncOperationSPtr const &) {}, AsyncOperationSPtr());
-        lastAsyncOp_ = dynamic_pointer_cast<DummyAsyncOperation>(op);
+        lastAsyncOp_ = std::dynamic_pointer_cast<DummyAsyncOperation>(op);
 
         return opMgr_.TryContinueMultiInstanceOperation(operation, storage_, lastAsyncOp_);
     }
@@ -202,7 +202,7 @@ protected:
     }
 
     ExecutingOperation storage_;
-    shared_ptr<DummyAsyncOperation> lastAsyncOp_;
+    std::shared_ptr<DummyAsyncOperation> lastAsyncOp_;
     ApiCallDescriptionSPtr lastApiCallDescription_;
     MyOperationManager opMgr_;
 };

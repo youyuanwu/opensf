@@ -12,7 +12,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Management::FileStoreService;
 using namespace Transport;
 
@@ -26,8 +25,8 @@ UploadChunkContentRequest::UploadChunkContentRequest()
 UploadChunkContentRequest::UploadChunkContentRequest(
     Transport::MessageUPtr && chunkContentMessage,
     Management::FileStoreService::UploadChunkContentDescription && uploadChunkContentDescription)
-    : uploadChunkContentDescription_(move(uploadChunkContentDescription))
-    , chunkContentMessage_(move(chunkContentMessage))
+    : uploadChunkContentDescription_(std::move(uploadChunkContentDescription))
+    , chunkContentMessage_(std::move(chunkContentMessage))
     , chunkContent_()
 {
 }

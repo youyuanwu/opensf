@@ -19,8 +19,6 @@ import opensf.common.tracing;
 using boost::ut::expect;
 using boost::ut::fatal;
 
-using namespace std;
-
 using namespace Common;
 using namespace Transport;
 using namespace Reliability;
@@ -76,14 +74,14 @@ public:
     __declspec(property(get=get_Instance)) Federation::NodeInstance Instance;
     Federation::NodeInstance get_Instance() const { return nodeInstance_; };
 
-    wstring const & GetListenAddress() const { return receiver_->ListenAddress(); }
+    std::wstring const & GetListenAddress() const { return receiver_->ListenAddress(); }
     USHORT GetEntreeServiceProxyPort() const { return entreeServiceProxyListenAddress_; }
     USHORT GetEntreeServicePort() const { return entreeServiceListenAddress_; }
 
     IDatagramTransportSPtr const & GetReceiver() const { return receiver_; }
     DemuxerUPtr const & GetDemuxer() const { return demuxer_; }
     RequestReplySPtr const & GetRequestReply() const { return requestReply_; }
-    unique_ptr<ProxyToEntreeServiceIpcChannel> const & GetProxyIpcClient() const { return proxyIpcClient_; }
+    std::unique_ptr<ProxyToEntreeServiceIpcChannel> const & GetProxyIpcClient() const { return proxyIpcClient_; }
     EntreeServiceTransportSPtr const & GetEntreeServiceTransport() const { return entreeServiceTransport_; }
 
     void Open()
@@ -99,7 +97,7 @@ public:
         receiver_->SetKeepAliveTimeout(TimeSpan::FromSeconds(2));
         receiver_->DisableSecureSessionExpiration();
 
-        demuxer_ = make_unique<Demuxer>(*this, receiver_);
+        demuxer_ = std::make_unique<Demuxer>(*this, receiver_);
 
         auto error = demuxer_->Open();
         VERIFY(error.IsSuccess(), "MockTransportRoot demuxer open: {0}", error);
@@ -107,11 +105,11 @@ public:
         error = receiver_->Start();
         VERIFY(error.IsSuccess(), "MockTransportRoot receiver open: {0}", error);
 
-        requestReply_ = make_shared<RequestReply>(*this, receiver_);
+        requestReply_ = std::make_shared<RequestReply>(*this, receiver_);
         requestReply_->Open();
         demuxer_->SetReplyHandler(*requestReply_);
 
-        entreeServiceTransport_ = make_shared<EntreeServiceTransport>(
+        entreeServiceTransport_ = std::make_shared<EntreeServiceTransport>(
             *this, 
             wformatString("127.0.0.1:{0}", entreeServiceListenAddress_), 
             nodeInstance_,
@@ -122,12 +120,12 @@ public:
         error = entreeServiceTransport_->Open();
         VERIFY(error.IsSuccess(), "EntreeServiceTransport open: {0}", error);
 
-        proxyIpcClient_ = make_unique<ProxyToEntreeServiceIpcChannel>(
+        proxyIpcClient_ = std::make_unique<ProxyToEntreeServiceIpcChannel>(
             *this, 
             nodeInstance_.ToString(), 
             entreeServiceTransport_->TransportListenAddress);
 
-        auto waiter = make_shared<AsyncOperationWaiter>();
+        auto waiter = std::make_shared<AsyncOperationWaiter>();
         auto op = proxyIpcClient_->BeginOpen(
             TimeSpan::FromSeconds(30),
             [this, waiter](AsyncOperationSPtr const &)
@@ -143,7 +141,7 @@ public:
 
     virtual void Close()
     {
-        auto waiter = make_shared<AsyncOperationWaiter>();
+        auto waiter = std::make_shared<AsyncOperationWaiter>();
         auto op = proxyIpcClient_->BeginClose(
             TimeSpan::FromSeconds(30),
             [this, waiter](AsyncOperationSPtr const &)
@@ -176,7 +174,7 @@ private:
     IDatagramTransportSPtr receiver_;
     DemuxerUPtr demuxer_;
     RequestReplySPtr requestReply_;
-    unique_ptr<ProxyToEntreeServiceIpcChannel> proxyIpcClient_;
+    std::unique_ptr<ProxyToEntreeServiceIpcChannel> proxyIpcClient_;
     EntreeServiceTransportSPtr entreeServiceTransport_;
     GatewayEventSource eventSource_;
 };
@@ -196,7 +194,7 @@ public:
         USHORT port = 0;
         TestPortHelper::GetPorts(2, port);
 
-        transportRoot_ = make_shared<MockTransportRoot>(nodeId, port);
+        transportRoot_ = std::make_shared<MockTransportRoot>(nodeId, port);
     }
 
     __declspec(property(get=get_Id)) Federation::NodeId Id;
@@ -205,11 +203,11 @@ public:
     __declspec(property(get=get_Instance)) Federation::NodeInstance Instance;
     Federation::NodeInstance get_Instance() const { return transportRoot_->Instance; };
 
-    wstring const & GetListenAddress() const { return transportRoot_->GetListenAddress(); }
+    std::wstring const & GetListenAddress() const { return transportRoot_->GetListenAddress(); }
     USHORT GetEntreeServiceProxyPort() const { return transportRoot_->GetEntreeServiceProxyPort(); }
     USHORT GetEntreeServicePort() const { return transportRoot_->GetEntreeServicePort(); }
 
-    shared_ptr<MockTransportRoot> const & GetTransportRoot() const { return transportRoot_; }
+    std::shared_ptr<MockTransportRoot> const & GetTransportRoot() const { return transportRoot_; }
 
     void CloseAndReOpen()
     {
@@ -237,18 +235,18 @@ public:
             // synchronization buffering so that some testcases can accurately count
             // the expected number of notifications.
             //
-            wstring delayNotificationsSpec = wformatString("* * ServiceNotificationRequest 1.0 {0}", (double)delay.TotalMilliseconds() / 1000);
+            std::wstring delayNotificationsSpec = wformatString("* * ServiceNotificationRequest 1.0 {0}", (double)delay.TotalMilliseconds() / 1000);
             UnreliableTransportConfig::GetConfig().AddSpecification(DelayNotificationsSpecName, delayNotificationsSpec);
         }
 
         // All transport components defer lifetime responsibilities to
         // their component root
         //
-        auto recreatedTransportRoot = make_shared<MockTransportRoot>(
+        auto recreatedTransportRoot = std::make_shared<MockTransportRoot>(
             this->Id.IdValue.Low,
             this->GetTransportRoot()->GetEntreeServiceProxyPort());
 
-        transportRoot_ = move(recreatedTransportRoot);
+        transportRoot_ = std::move(recreatedTransportRoot);
 
         this->Open();
     }
@@ -272,10 +270,10 @@ protected:
 
 private:
 
-    shared_ptr<MockTransportRoot> transportRoot_;
+    std::shared_ptr<MockTransportRoot> transportRoot_;
 };
 
-GlobalWString MockGatewayBase::DelayNotificationsSpecName = make_global<wstring>(L"DelayNotifications");
+GlobalWString MockGatewayBase::DelayNotificationsSpecName = make_global<std::wstring>(L"DelayNotifications");
 
 // This class wraps the duplex request reply client connection
 //
@@ -291,7 +289,7 @@ public:
         gatewayAddresses_.push_back(mockGateway.GetListenAddress());
     }
 
-    MockClientBase(vector<shared_ptr<MockGatewayBase>> const & mockGateways)
+    MockClientBase(std::vector<std::shared_ptr<MockGatewayBase>> const & mockGateways)
         : sender_()
         , requestReply_()
         , demuxer_()
@@ -306,16 +304,16 @@ public:
 protected:
 
     IDatagramTransportSPtr const & GetClientTransport() { return sender_; }
-    shared_ptr<DuplexRequestReply> const & GetDuplexRequestReply() { return requestReply_; }
-    vector<wstring> const & GetGatewayAddresses() { return gatewayAddresses_; }
+    std::shared_ptr<DuplexRequestReply> const & GetDuplexRequestReply() { return requestReply_; }
+    std::vector<std::wstring> const & GetGatewayAddresses() { return gatewayAddresses_; }
 
     virtual void Open()
     {
         auto transport = DatagramTransportFactory::CreateTcpClient();
         sender_ = DatagramTransportFactory::CreateUnreliable(*this, transport);
-        requestReply_ = make_shared<DuplexRequestReply>(*this, sender_);
+        requestReply_ = std::make_shared<DuplexRequestReply>(*this, sender_);
         requestReply_->Open();
-        demuxer_ = make_shared<Demuxer>(*this, sender_);
+        demuxer_ = std::make_shared<Demuxer>(*this, sender_);
         demuxer_->SetReplyHandler(*requestReply_);
 
         auto error = demuxer_->Open();
@@ -340,7 +338,7 @@ private:
     DuplexRequestReplySPtr requestReply_;
     DemuxerSPtr demuxer_;
 
-    vector<wstring> gatewayAddresses_;
+    std::vector<std::wstring> gatewayAddresses_;
 };
 
 const GatewayEventSource Events;
@@ -351,8 +349,8 @@ class MockNotificationManagerRoot : public ComponentRoot
 {
 public:
     MockNotificationManagerRoot(
-        shared_ptr<MockTransportRoot> const & transportRoot,
-        shared_ptr<MockServiceTableEntryCache> const & cache)
+        std::shared_ptr<MockTransportRoot> const & transportRoot,
+        std::shared_ptr<MockServiceTableEntryCache> const & cache)
         : transportRoot_(transportRoot)
         , cache_(cache)
         , notificationManager_()
@@ -366,7 +364,7 @@ public:
         return this->GetNotificationManagerUnderLock()->CreateGatewayDescription(); 
     }
 
-    size_t GetTotalPendingTransportMessageCount(wstring const & clientId) const
+    std::size_t GetTotalPendingTransportMessageCount(std::wstring const & clientId) const
     {
         return notificationManagerProxy_->GetTotalPendingTransportMessageCount(clientId);
     }
@@ -388,7 +386,7 @@ public:
             {
                 return AsyncOperation::CreateAndStart<ProcessIpcRequestAsyncOperation>(
                     *this,
-                    move(message),
+                    std::move(message),
                     timeout,
                     callback,
                     parent);
@@ -402,7 +400,7 @@ public:
             Actor::NamingGateway,
             [this, selfRoot](MessageUPtr & msg, ReceiverContextUPtr & receiverContext)
             {
-                this->ProcessMessage(msg, move(receiverContext));
+                this->ProcessMessage(msg, std::move(receiverContext));
             },
             false);
     }
@@ -433,7 +431,7 @@ private:
             AsyncOperationSPtr const &parent)
             : TimedAsyncOperation(timeout, callback, parent)
             , owner_(owner)
-            , request_(move(message))
+            , request_(std::move(message))
             , reply_()
         {
         }
@@ -443,7 +441,7 @@ private:
             auto casted = AsyncOperation::End<ProcessIpcRequestAsyncOperation>(operation);
             if (casted->Error.IsSuccess())
             {
-                reply = move(casted->reply_);
+                reply = std::move(casted->reply_);
             }
             return casted->Error;
         }
@@ -475,7 +473,7 @@ private:
             AsyncOperationSPtr const &parent)
             : AsyncOperation(callback, parent)
             , owner_(owner)
-            , message_(move(message))
+            , message_(std::move(message))
             , sender_(sender)
             , timeout_(timeout)
         {
@@ -486,7 +484,7 @@ private:
             auto casted = AsyncOperation::End<ProcessRequestAsyncOperation>(operation);
             if (casted->Error.IsSuccess())
             {
-                reply = move(casted->reply_);
+                reply = std::move(casted->reply_);
             }
 
             return casted->Error;
@@ -506,7 +504,7 @@ private:
             else
             {
                 auto operation = owner_.notificationManagerProxy_->BeginProcessRequest(
-                    move(message_), 
+                    std::move(message_),
                     sender_, 
                     timeout_, 
                     [this](AsyncOperationSPtr const &operation) { this->OnProcessRequestComplete(operation, false); },
@@ -545,7 +543,7 @@ private:
     {
         return AsyncOperation::CreateAndStart<ProcessRequestAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             sender,
             timeout,
             callback,
@@ -564,7 +562,7 @@ private:
         auto id = msg->MessageId;
         ManualResetEvent waitForCompletion;
         auto operation = this->BeginProcessRequest(
-            move(msg), 
+            std::move(msg),
             context->ReplyTarget, 
             TimeSpan::MaxValue,
             [&waitForCompletion](AsyncOperationSPtr const&)
@@ -575,7 +573,7 @@ private:
 
         waitForCompletion.WaitOne();
 
-        this->OnProcessMessageComplete(operation, id, move(context));
+        this->OnProcessMessageComplete(operation, id, std::move(context));
     }
 
     void OnProcessMessageComplete(AsyncOperationSPtr const &thisSPtr, MessageId id, ReceiverContextUPtr &&context)
@@ -584,14 +582,14 @@ private:
         auto error = this->EndProcessRequest(thisSPtr, reply);
         if (!error.IsSuccess())
         {
-            reply = NamingMessage::GetClientOperationFailure(id, move(error));
+            reply = NamingMessage::GetClientOperationFailure(id, std::move(error));
         }
-        context->Reply(move(reply));
+        context->Reply(std::move(reply));
     }
 
 private:
 
-    shared_ptr<ServiceNotificationManager> GetNotificationManagerUnderLock() const
+    std::shared_ptr<ServiceNotificationManager> GetNotificationManagerUnderLock() const
     {
         AcquireReadLock lock(notificationManagerLock_);
 
@@ -600,14 +598,14 @@ private:
 
     void CreateNotificationManagers()
     {
-        notificationManager_ = make_shared<ServiceNotificationManager>(
+        notificationManager_ = std::make_shared<ServiceNotificationManager>(
             transportRoot_->Instance,
             wformatString("node:{0}", transportRoot_->Instance),
             *cache_, 
             Events,
             *this);
 
-        notificationManagerProxy_ = make_shared<ServiceNotificationManagerProxy>(
+        notificationManagerProxy_ = std::make_shared<ServiceNotificationManagerProxy>(
             *this,
             transportRoot_->Instance,
             transportRoot_->GetRequestReply(),
@@ -615,11 +613,11 @@ private:
             transportRoot_->GetReceiver());
     }
 
-    shared_ptr<MockTransportRoot> transportRoot_;
-    shared_ptr<MockServiceTableEntryCache> cache_;
+    std::shared_ptr<MockTransportRoot> transportRoot_;
+    std::shared_ptr<MockServiceTableEntryCache> cache_;
 
-    shared_ptr<ServiceNotificationManager> notificationManager_;
-    shared_ptr<ServiceNotificationManagerProxy> notificationManagerProxy_;
+    std::shared_ptr<ServiceNotificationManager> notificationManager_;
+    std::shared_ptr<ServiceNotificationManagerProxy> notificationManagerProxy_;
     mutable RwLock notificationManagerLock_;
 };
 
@@ -630,14 +628,14 @@ class MockNotificationGateway : public MockGatewayBase
 public:
     MockNotificationGateway(std::uint64_t nodeId)
         : MockGatewayBase(nodeId) 
-        , cache_(make_shared<MockServiceTableEntryCache>())
+        , cache_(std::make_shared<MockServiceTableEntryCache>())
         , notificationManagerRoot_()
     {
     }
 
     MockNotificationGateway(std::uint64_t nodeId, std::uint64_t generation)
         : MockGatewayBase(nodeId) 
-        , cache_(make_shared<MockServiceTableEntryCache>(generation))
+        , cache_(std::make_shared<MockServiceTableEntryCache>(generation))
         , notificationManagerRoot_()
     {
     }
@@ -649,7 +647,7 @@ public:
         return notificationManagerRoot_->GetGatewayDescription(); 
     }
 
-    size_t GetTotalPendingTransportMessageCount(wstring const & clientId) const
+    std::size_t GetTotalPendingTransportMessageCount(std::wstring const & clientId) const
     {
         return notificationManagerRoot_->GetTotalPendingTransportMessageCount(clientId);
     }
@@ -661,7 +659,7 @@ public:
         // The cache is not cleared on re-open in order to simulate
         // client disconnections
         //
-        notificationManagerRoot_ = make_shared<MockNotificationManagerRoot>(
+        notificationManagerRoot_ = std::make_shared<MockNotificationManagerRoot>(
             this->GetTransportRoot(),
             cache_);
 
@@ -707,13 +705,13 @@ public:
         }
     }
 
-    void VerifyEmptyPartitionsCount(size_t expected)
+    void VerifyEmptyPartitionsCount(std::size_t expected)
     {
         auto actual = cache_->GetEmptyPartitionsCount();
         VERIFY(expected == actual, "Empty partitions count: expected={0} actual={1}", expected, actual);
     }
 
-    void VerifyAllPartitionsCount(size_t expected)
+    void VerifyAllPartitionsCount(std::size_t expected)
     {
         auto actual = cache_->GetAllPartitionsCount();
         VERIFY(expected == actual, "All partitions count: expected={0} actual={1}", expected, actual);
@@ -721,8 +719,8 @@ public:
 
 private:
 
-    shared_ptr<MockServiceTableEntryCache> cache_;
-    shared_ptr<MockNotificationManagerRoot> notificationManagerRoot_;
+    std::shared_ptr<MockServiceTableEntryCache> cache_;
+    std::shared_ptr<MockNotificationManagerRoot> notificationManagerRoot_;
 };
 
 class MockClientCache : public INotificationClientCache
@@ -750,7 +748,7 @@ public:
 
     ErrorCode EndUpdateCacheEntries(
         AsyncOperationSPtr const & operation,
-        /* [out] */ vector<ServiceNotificationResultSPtr> & results)
+        /* [out] */ std::vector<ServiceNotificationResultSPtr> & results)
     {
         return MockUpdateCacheEntriesAsyncOperation::End(operation, results);
     }
@@ -774,7 +772,7 @@ public:
         {
             for (auto const & steNotification : stesNotifications_)
             {
-                results_.push_back(make_shared<ServiceNotificationResult>(
+                results_.push_back(std::make_shared<ServiceNotificationResult>(
                     steNotification->GetPartition(), 
                     generation_));
             }
@@ -784,13 +782,13 @@ public:
 
         static ErrorCode End(
             AsyncOperationSPtr const & operation,
-            /* [out] */ vector<ServiceNotificationResultSPtr> & results)
+            /* [out] */ std::vector<ServiceNotificationResultSPtr> & results)
         {
             auto casted = AsyncOperation::End<MockUpdateCacheEntriesAsyncOperation>(operation);
 
             if (casted->Error.IsSuccess())
             {
-                results = move(casted->results_);
+                results = std::move(casted->results_);
             }
 
             return casted->Error;
@@ -798,8 +796,8 @@ public:
 
     private:
         GenerationNumber generation_;
-        vector<ServiceTableEntryNotificationSPtr> stesNotifications_;
-        vector<ServiceNotificationResultSPtr> results_;
+        std::vector<ServiceTableEntryNotificationSPtr> stesNotifications_;
+        std::vector<ServiceNotificationResultSPtr> results_;
     };
 
     void EnableDeadlock() 
@@ -822,7 +820,7 @@ private:
 class MockClientSettings : public INotificationClientSettings
 {
 public:
-    MockClientSettings(unique_ptr<FabricClientInternalSettings> && settings) : settings_(move(settings)) { }
+    MockClientSettings(std::unique_ptr<FabricClientInternalSettings> && settings) : settings_(std::move(settings)) { }
 
     virtual FabricClientInternalSettings * operator -> () const
     {
@@ -830,7 +828,7 @@ public:
     }
 
 private:
-    unique_ptr<FabricClientInternalSettings> settings_;
+    std::unique_ptr<FabricClientInternalSettings> settings_;
 };
 
 class MockNotificationClient : public MockClientBase
@@ -841,7 +839,7 @@ private:
 
 public:
     MockNotificationClient(
-        wstring const & clientId,
+        std::wstring const & clientId,
         MockGatewayBase const & gateway,
         INamingMessageProcessorSPtr const &namingMessageProcessor = INamingMessageProcessorSPtr())
         : MockClientBase(gateway) 
@@ -864,8 +862,8 @@ public:
     }
 
     MockNotificationClient(
-        wstring const & clientId,
-        vector<shared_ptr<MockGatewayBase>> const & gateways) 
+        std::wstring const & clientId,
+        std::vector<std::shared_ptr<MockGatewayBase>> const & gateways)
         : MockClientBase(gateways)
         , clientId_(clientId)
         , namingMessageProcessor_()
@@ -885,13 +883,13 @@ public:
     { 
     }
 
-    wstring const & GetClientId() const { return clientId_; }
+    std::wstring const & GetClientId() const { return clientId_; }
 
     virtual void Open()
     {
         MockClientBase::Open();
 
-        vector<wstring> addresses = this->GetGatewayAddresses();
+        std::vector<std::wstring> addresses = this->GetGatewayAddresses();
 
         // Only ConnectionInitializationTimeoutInSeconds  is relevant
         FabricClientSettings settings1(
@@ -907,10 +905,10 @@ public:
 
         // if namingmessageprocessor is not null, this ignores the addresses and 
         // creates the passthrough transport.
-        clientConnection_ = make_unique<ClientConnectionManager>(
+        clientConnection_ = std::make_unique<ClientConnectionManager>(
             clientId_,
-            make_unique<MockClientSettings>(make_unique<FabricClientInternalSettings>(clientId_, move(settings1))),
-            move(addresses),
+            std::make_unique<MockClientSettings>(std::make_unique<FabricClientInternalSettings>(clientId_, std::move(settings1))),
+            std::move(addresses),
             namingMessageProcessor_,
             *this);
 
@@ -925,7 +923,7 @@ public:
             {
                 this->OnDisconnected(id, st, g, err);
             },
-            [this, selfRoot](ClientConnectionManager::HandlerId, shared_ptr<ClaimsRetrievalMetadata> const &, /* [out] */ wstring &)
+            [this, selfRoot](ClientConnectionManager::HandlerId, std::shared_ptr<ClaimsRetrievalMetadata> const &, /* [out] */ std::wstring &)
             {
                 return ErrorCodeValue::NotImplemented;
             });
@@ -942,12 +940,12 @@ public:
         settings2.SetNotificationGatewayConnectionTimeoutInSeconds(10);
         settings2.SetNotificationCacheUpdateTimeoutInSeconds(10);
 
-        innerClient_ = make_unique<ServiceNotificationClient>(
+        innerClient_ = std::make_unique<ServiceNotificationClient>(
             clientId_, 
-            make_unique<MockClientSettings>(make_unique<FabricClientInternalSettings>(clientId_, move(settings2))),
+            std::make_unique<MockClientSettings>(std::make_unique<FabricClientInternalSettings>(clientId_, std::move(settings2))),
             *clientConnection_,
             clientCache_,
-            [this](vector<ServiceNotificationResultSPtr> const & notificationResults) -> ErrorCode
+            [this](std::vector<ServiceNotificationResultSPtr> const & notificationResults) -> ErrorCode
             {
                 return this->OnNotificationReceived(notificationResults);
             },
@@ -1003,7 +1001,7 @@ public: // Test Functions
         this->WaitForConnection();
     }
 
-    static void WaitForDisconnection(vector<shared_ptr<MockNotificationClient>> const & clients)
+    static void WaitForDisconnection(std::vector<std::shared_ptr<MockNotificationClient>> const & clients)
     {
         for (auto const & client : clients)
         {
@@ -1011,7 +1009,7 @@ public: // Test Functions
         }
     }
 
-    void VerifyConnection(shared_ptr<MockNotificationGateway> const & gateway)
+    void VerifyConnection(std::shared_ptr<MockNotificationGateway> const & gateway)
     {
         VERIFY(
             innerClient_->CurrentGateway == gateway->GetGatewayDescription(),
@@ -1020,7 +1018,7 @@ public: // Test Functions
             gateway->GetGatewayDescription());
     }
 
-    void ReOpenCurrentGateway(vector<shared_ptr<MockNotificationGateway>> const & gateways)
+    void ReOpenCurrentGateway(std::vector<std::shared_ptr<MockNotificationGateway>> const & gateways)
     {
         for (auto const & gateway : gateways)
         {
@@ -1049,29 +1047,29 @@ public: // Test Functions
         }
     }
 
-    void RegisterExactFilter(wstring const & name)
+    void RegisterExactFilter(std::wstring const & name)
     {
         this->RegisterFilter(name, ServiceNotificationFilterFlags::None);
     }
 
-    void RegisterPrefixFilter(wstring const & name)
+    void RegisterPrefixFilter(std::wstring const & name)
     {
         this->RegisterFilter(name, ServiceNotificationFilterFlags::NamePrefix);
     }
 
-    void RegisterPrimaryOnlyExactFilter(wstring const & name)
+    void RegisterPrimaryOnlyExactFilter(std::wstring const & name)
     {
         this->RegisterFilter(name, ServiceNotificationFilterFlags::PrimaryOnly);
     }
 
-    void RegisterPrimaryOnlyPrefixFilter(wstring const & name)
+    void RegisterPrimaryOnlyPrefixFilter(std::wstring const & name)
     {
         this->RegisterFilter(name, ServiceNotificationFilterFlags::NamePrefix | ServiceNotificationFilterFlags::PrimaryOnly);
     }
 
-    void RegisterFilter(wstring const & name, ServiceNotificationFilterFlags const & flags)
+    void RegisterFilter(std::wstring const & name, ServiceNotificationFilterFlags const & flags)
     {
-        auto filter = make_shared<ServiceNotificationFilter>(
+        auto filter = std::make_shared<ServiceNotificationFilter>(
             NamingUri(name), 
             flags);
 
@@ -1094,7 +1092,7 @@ public: // Test Functions
         VERIFY(error.IsSuccess(), "{0}: End-RegisterFilter: filterId={1} error={2}", clientId_, filterId, error);
     }
 
-    void UnregisterFilter(wstring const & name)
+    void UnregisterFilter(std::wstring const & name)
     {
         bool filterFound = false;
         std::uint64_t filterId = 0;
@@ -1129,7 +1127,7 @@ public: // Test Functions
         VERIFY(error.IsSuccess(), "{0}: End-UnregisterFilter: filterId={1} error={2}", clientId_, filterId, error);
     }
 
-    void SetExpectedNotificationCount(size_t count)
+    void SetExpectedNotificationCount(std::size_t count)
     {
         if (!expectedCountsSet_)
         {
@@ -1143,7 +1141,7 @@ public: // Test Functions
         }
     }
 
-    void VerifyNotifications(vector<ServiceTableEntrySPtr> const & stesToVerify)
+    void VerifyNotifications(std::vector<ServiceTableEntrySPtr> const & stesToVerify)
     {
         if (notificationCount_.load() > 0)
         {
@@ -1155,13 +1153,13 @@ public: // Test Functions
             std::this_thread::sleep_for(std::chrono::seconds(1));
         }
 
-        map<std::int64_t, ServiceTableEntrySPtr> expectedNotifications;
+        std::map<std::int64_t, ServiceTableEntrySPtr> expectedNotifications;
         for (auto const & it : stesToVerify)
         {
             expectedNotifications[it->Version] = it;
         }
 
-        map<std::int64_t, ServiceTableEntrySPtr> actualNotifications;
+        std::map<std::int64_t, ServiceTableEntrySPtr> actualNotifications;
         {
             AcquireReadLock lock(lastNotificationsLock_);
 
@@ -1253,14 +1251,14 @@ private:
         disconnectionEvent_.Set();
     }
 
-    ErrorCode OnNotificationReceived(vector<ServiceNotificationResultSPtr> const & notificationResults)
+    ErrorCode OnNotificationReceived(std::vector<ServiceNotificationResultSPtr> const & notificationResults)
     {
         {
             AcquireWriteLock lock(lastNotificationsLock_);
 
             for (auto const & notification : notificationResults)
             {
-                lastNotifications_.push_back(make_shared<ServiceTableEntry>(notification->Partition));
+                lastNotifications_.push_back(std::make_shared<ServiceTableEntry>(notification->Partition));
             }
         }
 
@@ -1280,15 +1278,15 @@ private:
         return ErrorCodeValue::Success;
     }
 
-    wstring clientId_;
-    unique_ptr<ClientConnectionManager> clientConnection_;
+    std::wstring clientId_;
+    std::unique_ptr<ClientConnectionManager> clientConnection_;
     MockClientCache clientCache_;
-    unique_ptr<ServiceNotificationClient> innerClient_;
+    std::unique_ptr<ServiceNotificationClient> innerClient_;
 
     ManualResetEvent notificationEvent_;
     Common::atomic_long notificationCount_;
     bool expectedCountsSet_;
-    vector<ServiceTableEntrySPtr> lastNotifications_;
+    std::vector<ServiceTableEntrySPtr> lastNotifications_;
     RwLock lastNotificationsLock_;
 
     ClientConnectionManager::HandlerId connectionHandlersId_;
@@ -1314,7 +1312,7 @@ public:
         , defaultEndpoint_()
     { }
 
-    UpdateGenerator(wstring const & defaultEndpoint) 
+    UpdateGenerator(std::wstring const & defaultEndpoint)
         : updates_()
         , matchesByClientName_() 
         , nextVersion_(0)
@@ -1327,26 +1325,26 @@ public:
     { }
 
 
-    void SetPrimaryLocation(wstring const & name, wstring const & location)
+    void SetPrimaryLocation(std::wstring const & name, std::wstring const & location)
     {
         this->SetIsStateful(name);
 
         primaryLocationsByName_[name] = location;
     }
     
-    void SetSecondaryLocationPrefix(wstring const & name, wstring const & location)
+    void SetSecondaryLocationPrefix(std::wstring const & name, std::wstring const & location)
     {
         secondaryLocationPrefixesByName_[name] = location;
     }
 
-    std::int64_t AddUpdateMatch(wstring const & name, shared_ptr<MockNotificationClient> const & client)
+    std::int64_t AddUpdateMatch(std::wstring const & name, std::shared_ptr<MockNotificationClient> const & client)
     {
-        vector<shared_ptr<MockNotificationClient>> clients;
+        std::vector<std::shared_ptr<MockNotificationClient>> clients;
         clients.push_back(client);
         return this->AddUpdateMatch(name, clients);
     }
 
-    std::int64_t AddUpdateMatch(wstring const & name, vector<shared_ptr<MockNotificationClient>> const & clients)
+    std::int64_t AddUpdateMatch(std::wstring const & name, std::vector<std::shared_ptr<MockNotificationClient>> const & clients)
     {
         auto nextVersion = nextVersion_;
         
@@ -1358,21 +1356,21 @@ public:
     }
 
     void AddUpdateMatch(
-        wstring const & name, 
-        shared_ptr<MockNotificationClient> const & client,
+        std::wstring const & name,
+        std::shared_ptr<MockNotificationClient> const & client,
         std::int64_t version)
     {
-        vector<shared_ptr<MockNotificationClient>> clients;
+        std::vector<std::shared_ptr<MockNotificationClient>> clients;
         clients.push_back(client);
         this->AddUpdateMatch(this->CreateServiceTableEntry(wformatString("fabric:/{0}", name), version), clients);
     }
 
     void AddUpdateMatchForMissedDelete(
-        wstring const & name, 
-        shared_ptr<MockNotificationClient> const & client,
+        std::wstring const & name,
+        std::shared_ptr<MockNotificationClient> const & client,
         std::int64_t versionToMatch)
     {
-        vector<shared_ptr<MockNotificationClient>> clients;
+        std::vector<std::shared_ptr<MockNotificationClient>> clients;
         clients.push_back(client);
         this->AddUpdateMatchForMissedDelete(
             name, 
@@ -1381,8 +1379,8 @@ public:
     }
 
     void AddUpdateMatchForMissedDelete(
-        wstring const & name, 
-        vector<shared_ptr<MockNotificationClient>> const & clients,
+        std::wstring const & name,
+        std::vector<std::shared_ptr<MockNotificationClient>> const & clients,
         std::int64_t versionToMatch)
     {
         this->AddUpdateMatch(
@@ -1391,24 +1389,24 @@ public:
             versionToMatch);
     }
 
-    void AddUpdateNoMatch(wstring const & name)
+    void AddUpdateNoMatch(std::wstring const & name)
     {
         this->AddUpdateNoMatch(name, -1);
     }
     
-    void AddUpdateNoMatch(wstring const & name, std::int64_t version)
+    void AddUpdateNoMatch(std::wstring const & name, std::int64_t version)
     {
         this->AddUpdateNoMatch(this->CreateServiceTableEntry(wformatString("fabric:/{0}", name), version));
     }
 
-    void AddInvalid(wstring const & name)
+    void AddInvalid(std::wstring const & name)
     {
         this->AddUpdateNoMatch(this->CreateServiceTableEntry(name));
     }
 
     void DispatchUpdatesAndVerify(
-        vector<shared_ptr<MockNotificationGateway>> const & gateways,
-        vector<shared_ptr<MockNotificationClient>> const & clients)
+        std::vector<std::shared_ptr<MockNotificationGateway>> const & gateways,
+        std::vector<std::shared_ptr<MockNotificationClient>> const & clients)
     {
         this->SetExpectedNotificationCounts(clients);
 
@@ -1428,18 +1426,18 @@ public:
     }
 
     void DispatchUpdatesAndVerify(
-        shared_ptr<MockNotificationGateway> const & gateway,
-        shared_ptr<MockNotificationClient> const & client)
+        std::shared_ptr<MockNotificationGateway> const & gateway,
+        std::shared_ptr<MockNotificationClient> const & client)
     {
-        vector<shared_ptr<MockNotificationClient>> clients;
+        std::vector<std::shared_ptr<MockNotificationClient>> clients;
         clients.push_back(client);
 
         this->DispatchUpdatesAndVerify(gateway, clients);
     }
 
     void DispatchUpdatesAndVerify(
-        shared_ptr<MockNotificationGateway> const & gateway,
-        vector<shared_ptr<MockNotificationClient>> const & clients)
+        std::shared_ptr<MockNotificationGateway> const & gateway,
+        std::vector<std::shared_ptr<MockNotificationClient>> const & clients)
     {
         this->SetExpectedNotificationCounts(clients);
 
@@ -1449,7 +1447,7 @@ public:
     }
 
     void DispatchUpdatesNoVerify(
-        shared_ptr<MockNotificationGateway> const & gateway)
+        std::shared_ptr<MockNotificationGateway> const & gateway)
     {
         this->DispatchUpdates(gateway);
 
@@ -1457,24 +1455,24 @@ public:
     }
 
     void DispatchUpdatesNoClear(
-        shared_ptr<MockNotificationGateway> const & gateway)
+        std::shared_ptr<MockNotificationGateway> const & gateway)
     {
         this->DispatchUpdates(gateway);
     }
 
     void DispatchUpdatesReOpenAndVerify(
-        shared_ptr<MockNotificationGateway> const & gateway,
-        shared_ptr<MockNotificationClient> const & client)
+        std::shared_ptr<MockNotificationGateway> const & gateway,
+        std::shared_ptr<MockNotificationClient> const & client)
     {
-        vector<shared_ptr<MockNotificationClient>> clients;
+        std::vector<std::shared_ptr<MockNotificationClient>> clients;
         clients.push_back(client);
 
         this->DispatchUpdatesReOpenAndVerify(gateway, clients);
     }
 
     void DispatchUpdatesReOpenAndVerify(
-        shared_ptr<MockNotificationGateway> const & gateway,
-        vector<shared_ptr<MockNotificationClient>> const & clients)
+        std::shared_ptr<MockNotificationGateway> const & gateway,
+        std::vector<std::shared_ptr<MockNotificationClient>> const & clients)
     {
         this->SetExpectedNotificationCounts(clients);
 
@@ -1486,18 +1484,18 @@ public:
     }
 
     void DispatchUpdatesReOpenWithDelayAndVerify(
-        shared_ptr<MockNotificationGateway> const & gateway,
-        shared_ptr<MockNotificationClient> const & client)
+        std::shared_ptr<MockNotificationGateway> const & gateway,
+        std::shared_ptr<MockNotificationClient> const & client)
     {
-        vector<shared_ptr<MockNotificationClient>> clients;
+        std::vector<std::shared_ptr<MockNotificationClient>> clients;
         clients.push_back(client);
 
         this->DispatchUpdatesReOpenWithDelayAndVerify(gateway, clients);
     }
 
     void DispatchUpdatesReOpenWithDelayAndVerify(
-        shared_ptr<MockNotificationGateway> const & gateway,
-        vector<shared_ptr<MockNotificationClient>> const & clients)
+        std::shared_ptr<MockNotificationGateway> const & gateway,
+        std::vector<std::shared_ptr<MockNotificationClient>> const & clients)
     {
         this->SetExpectedNotificationCounts(clients);
 
@@ -1509,18 +1507,18 @@ public:
     }
 
     void Verify(
-        shared_ptr<MockNotificationGateway> const & gateway,
-        shared_ptr<MockNotificationClient> const & client)
+        std::shared_ptr<MockNotificationGateway> const & gateway,
+        std::shared_ptr<MockNotificationClient> const & client)
     {
-        vector<shared_ptr<MockNotificationClient>> clients;
+        std::vector<std::shared_ptr<MockNotificationClient>> clients;
         clients.push_back(client);
 
         this->Verify(gateway, clients);
     }
 
     void Verify(
-        shared_ptr<MockNotificationGateway> const & gateway,
-        vector<shared_ptr<MockNotificationClient>> const & clients)
+        std::shared_ptr<MockNotificationGateway> const & gateway,
+        std::vector<std::shared_ptr<MockNotificationClient>> const & clients)
     {
         this->VerifyClientNotifications(clients);
 
@@ -1529,7 +1527,7 @@ public:
         this->Clear();
     }
 
-    void VerifyClientNotifications(vector<shared_ptr<MockNotificationClient>> const & clients)
+    void VerifyClientNotifications(std::vector<std::shared_ptr<MockNotificationClient>> const & clients)
     {
         Trace.WriteInfo(
             TraceComponent, 
@@ -1542,12 +1540,12 @@ public:
         }
     }
 
-    vector<ServiceTableEntrySPtr> const & GetAllUpdates() const
+    std::vector<ServiceTableEntrySPtr> const & GetAllUpdates() const
     {
         return updates_;
     }
 
-    shared_ptr<vector<ServiceTableEntrySPtr>> GetMatchingUpdates(wstring const & clientName) const
+    std::shared_ptr<std::vector<ServiceTableEntrySPtr>> GetMatchingUpdates(std::wstring const & clientName) const
     {
         auto findIt = matchesByClientName_.find(clientName);
         if (findIt != matchesByClientName_.end())
@@ -1555,10 +1553,10 @@ public:
             return findIt->second;
         }
 
-        return make_shared<vector<ServiceTableEntrySPtr>>();
+        return std::make_shared<std::vector<ServiceTableEntrySPtr>>();
     }
 
-    ConsistencyUnitId GetCuid(wstring const & name)
+    ConsistencyUnitId GetCuid(std::wstring const & name)
     {
         auto findIt = cuidsByName_.find(name);
         if (findIt != cuidsByName_.end())
@@ -1568,12 +1566,12 @@ public:
         else
         {
             ConsistencyUnitId cuid;
-            cuidsByName_.insert(make_pair(name, cuid));
+            cuidsByName_.insert(std::make_pair(name, cuid));
             return cuid;
         }
     }
 
-    ConsistencyUnitId SetNewCuid(wstring const & name)
+    ConsistencyUnitId SetNewCuid(std::wstring const & name)
     {
         ConsistencyUnitId cuid;
         this->SetCuid(name, cuid);
@@ -1581,7 +1579,7 @@ public:
         return cuid;
     }
 
-    void SetCuid(wstring const & name, ConsistencyUnitId const & cuid)
+    void SetCuid(std::wstring const & name, ConsistencyUnitId const & cuid)
     {
         auto findIt = cuidsByName_.find(name);
         if (findIt != cuidsByName_.end())
@@ -1590,12 +1588,12 @@ public:
         }
         else
         {
-            cuidsByName_.insert(make_pair(name, cuid));
+            cuidsByName_.insert(std::make_pair(name, cuid));
         }
     }
 
 private:
-    void SetExpectedNotificationCounts(vector<shared_ptr<MockNotificationClient>> const & clients)
+    void SetExpectedNotificationCounts(std::vector<std::shared_ptr<MockNotificationClient>> const & clients)
     {
         for (auto const & client : clients)
         {
@@ -1611,7 +1609,7 @@ private:
     }
 
     void DispatchUpdates(
-        shared_ptr<MockNotificationGateway> const & gateway)
+        std::shared_ptr<MockNotificationGateway> const & gateway)
     {
         Trace.WriteInfo(
             TraceComponent, 
@@ -1629,7 +1627,7 @@ private:
 
     void AddUpdateMatch(
         ServiceTableEntrySPtr const & ste, 
-        vector<shared_ptr<MockNotificationClient>> const & clients,
+        std::vector<std::shared_ptr<MockNotificationClient>> const & clients,
         std::int64_t versionToMatch = -1)
     {
         updates_.push_back(ste);
@@ -1638,12 +1636,12 @@ private:
         {
             auto const & clientName = client->GetClientId();
 
-            shared_ptr<vector<ServiceTableEntrySPtr>> matches;
+            std::shared_ptr<std::vector<ServiceTableEntrySPtr>> matches;
 
             auto findIt = matchesByClientName_.find(clientName);
             if (findIt == matchesByClientName_.end())
             {
-                matches = make_shared<vector<ServiceTableEntrySPtr>>();
+                matches = std::make_shared<std::vector<ServiceTableEntrySPtr>>();
                 matchesByClientName_[clientName] = matches;
             }
             else
@@ -1659,14 +1657,14 @@ private:
                 // details about the deleted partition. Only the CUID and
                 // service name will be known.
                 //
-                steToMatch = make_shared<ServiceTableEntry>(
+                steToMatch = std::make_shared<ServiceTableEntry>(
                     ste->ConsistencyUnitId,
                     ste->ServiceName,
                     ServiceReplicaSet(
                         false, // isStateful
                         false, // isPrimaryLocationValid
                         L"", // primaryLocation
-                        vector<wstring>(), // locations
+                        std::vector<std::wstring>(), // locations
                         versionToMatch));
             }
 
@@ -1679,7 +1677,7 @@ private:
         updates_.push_back(ste);
     }
 
-    ServiceTableEntrySPtr CreateServiceTableEntry(wstring const & uri, std::int64_t version = -1)
+    ServiceTableEntrySPtr CreateServiceTableEntry(std::wstring const & uri, std::int64_t version = -1)
     {
         if (version < 0)
         {
@@ -1687,7 +1685,7 @@ private:
         }
 
         auto name = uri;
-        StringUtility::Replace<wstring>(name, L"fabric:/", L"");
+        StringUtility::Replace<std::wstring>(name, L"fabric:/", L"");
 
         auto isStateful = this->GetIsStateful(name);
         auto primaryLocation = this->GetPrimaryLocation(name);
@@ -1697,7 +1695,7 @@ private:
             secondaryPrefix,
             version);
 
-        vector<wstring> locations;
+        std::vector<std::wstring> locations;
         if (isStateful && !secondaryLocation.empty())
         {
             locations.push_back(secondaryLocation);
@@ -1711,29 +1709,29 @@ private:
         ServiceReplicaSet replicaSet(
             isStateful,
             !primaryLocation.empty(), // is primary location valid
-            move(primaryLocation),
-            move(locations),
+            std::move(primaryLocation),
+            std::move(locations),
             version);
 
         versions_.Add(VersionRange(version, version + 1));
 
-        return make_shared<ServiceTableEntry>(
+        return std::make_shared<ServiceTableEntry>(
             this->GetCuid(name),
             uri,
-            move(replicaSet));
+            std::move(replicaSet));
     }
 
-    bool GetIsStateful(wstring const & name)
+    bool GetIsStateful(std::wstring const & name)
     {
         return (statefulServiceNames_.find(name) != statefulServiceNames_.end());
     }
 
-    void SetIsStateful(wstring const & name)
+    void SetIsStateful(std::wstring const & name)
     {
         statefulServiceNames_.insert(name);
     }
 
-    wstring GetPrimaryLocation(wstring const & name)
+    std::wstring GetPrimaryLocation(std::wstring const & name)
     {
         auto findIt = primaryLocationsByName_.find(name);
         if (findIt != primaryLocationsByName_.end())
@@ -1744,7 +1742,7 @@ private:
         return L"";
     }
 
-    wstring GetSecondaryLocationPrefix(wstring const & name)
+    std::wstring GetSecondaryLocationPrefix(std::wstring const & name)
     {
         auto findIt = secondaryLocationPrefixesByName_.find(name);
         if (findIt != secondaryLocationPrefixesByName_.end())
@@ -1755,18 +1753,18 @@ private:
         return L"";
     }
 
-    vector<ServiceTableEntrySPtr> updates_;
-    map<wstring, shared_ptr<vector<ServiceTableEntrySPtr>>> matchesByClientName_;
+    std::vector<ServiceTableEntrySPtr> updates_;
+    std::map<std::wstring, std::shared_ptr<std::vector<ServiceTableEntrySPtr>>> matchesByClientName_;
     std::int64_t nextVersion_;
     int iteration_;
     VersionRangeCollection versions_;
 
-    set<wstring> statefulServiceNames_;
-    map<wstring, wstring> primaryLocationsByName_;
-    map<wstring, wstring> secondaryLocationPrefixesByName_;
-    map<wstring, ConsistencyUnitId> cuidsByName_;
+    std::set<std::wstring> statefulServiceNames_;
+    std::map<std::wstring, std::wstring> primaryLocationsByName_;
+    std::map<std::wstring, std::wstring> secondaryLocationPrefixesByName_;
+    std::map<std::wstring, ConsistencyUnitId> cuidsByName_;
 
-    wstring defaultEndpoint_;
+    std::wstring defaultEndpoint_;
 };
 
 //
@@ -1796,10 +1794,10 @@ struct Cases : ServiceNotificationManagerTest
 
 void Cases::ExactFiltersBasicTest()
 {
-    auto gateway = make_shared<MockNotificationGateway>(11);
+    auto gateway = std::make_shared<MockNotificationGateway>(11);
     gateway->Open();
 
-    auto client = make_shared<MockNotificationClient>(L"ExactFiltersBasicTest-Client", *gateway);
+    auto client = std::make_shared<MockNotificationClient>(L"ExactFiltersBasicTest-Client", *gateway);
     client->Open();
 
     UpdateGenerator generator(wformatString("default-endpoint-{0}", DateTime::Now().Ticks));
@@ -1896,10 +1894,10 @@ void Cases::ExactFiltersBasicTest()
 
 void Cases::PrefixFiltersBasicTest()
 {
-    auto gateway = make_shared<MockNotificationGateway>(22);
+    auto gateway = std::make_shared<MockNotificationGateway>(22);
     gateway->Open();
 
-    auto client = make_shared<MockNotificationClient>(L"PrefixFiltersBasicTest-Client", *gateway);
+    auto client = std::make_shared<MockNotificationClient>(L"PrefixFiltersBasicTest-Client", *gateway);
     client->Open();
 
     UpdateGenerator generator(wformatString("default-endpoint-{0}", DateTime::Now().Ticks));
@@ -2001,10 +1999,10 @@ void Cases::PrefixFiltersBasicTest()
 
 void Cases::MixedFiltersBasicTest()
 {
-    auto gateway = make_shared<MockNotificationGateway>(33);
+    auto gateway = std::make_shared<MockNotificationGateway>(33);
     gateway->Open();
 
-    auto client = make_shared<MockNotificationClient>(L"MixedFiltersBasicTest-Client", *gateway);
+    auto client = std::make_shared<MockNotificationClient>(L"MixedFiltersBasicTest-Client", *gateway);
     client->Open();
 
     UpdateGenerator generator(wformatString("default-endpoint-{0}", DateTime::Now().Ticks));
@@ -2073,10 +2071,10 @@ void Cases::MixedFiltersBasicTest()
 
 void Cases::RootUriTest()
 {
-    auto gateway = make_shared<MockNotificationGateway>(44);
+    auto gateway = std::make_shared<MockNotificationGateway>(44);
     gateway->Open();
 
-    auto client = make_shared<MockNotificationClient>(L"RootUriTest-Client", *gateway);
+    auto client = std::make_shared<MockNotificationClient>(L"RootUriTest-Client", *gateway);
     client->Open();
 
     UpdateGenerator generator(wformatString("default-endpoint-{0}", DateTime::Now().Ticks));
@@ -2119,10 +2117,10 @@ void Cases::RootUriTest()
 
 void Cases::UnregisterFiltersTest()
 {
-    auto gateway = make_shared<MockNotificationGateway>(45);
+    auto gateway = std::make_shared<MockNotificationGateway>(45);
     gateway->Open();
 
-    auto client1 = make_shared<MockNotificationClient>(L"UnregisterFiltersTest-Client1", *gateway);
+    auto client1 = std::make_shared<MockNotificationClient>(L"UnregisterFiltersTest-Client1", *gateway);
     client1->Open();
 
     UpdateGenerator generator(wformatString("default-endpoint-{0}", DateTime::Now().Ticks));
@@ -2134,10 +2132,10 @@ void Cases::UnregisterFiltersTest()
     generator.AddUpdateMatch(L"b1/x", client1);
     generator.DispatchUpdatesAndVerify(gateway, client1);
 
-    auto client2 = make_shared<MockNotificationClient>(L"UnregisterFiltersTest-Client2", *gateway);
+    auto client2 = std::make_shared<MockNotificationClient>(L"UnregisterFiltersTest-Client2", *gateway);
     client2->Open();
 
-    vector<shared_ptr<MockNotificationClient>> allClients;
+    std::vector<std::shared_ptr<MockNotificationClient>> allClients;
     allClients.push_back(client1);
     allClients.push_back(client2);
 
@@ -2244,16 +2242,16 @@ void Cases::UnregisterFiltersTest()
 
 void Cases::MultiClientTest()
 {
-    auto gateway = make_shared<MockNotificationGateway>(55);
+    auto gateway = std::make_shared<MockNotificationGateway>(55);
     gateway->Open();
 
-    auto client1 = make_shared<MockNotificationClient>(L"MultiClientTest-Client1", *gateway);
+    auto client1 = std::make_shared<MockNotificationClient>(L"MultiClientTest-Client1", *gateway);
     client1->Open();
 
-    auto client2 = make_shared<MockNotificationClient>(L"MultiClientTest-Client2", *gateway);
+    auto client2 = std::make_shared<MockNotificationClient>(L"MultiClientTest-Client2", *gateway);
     client2->Open();
 
-    vector<shared_ptr<MockNotificationClient>> allClients;
+    std::vector<std::shared_ptr<MockNotificationClient>> allClients;
     allClients.push_back(client1);
     allClients.push_back(client2);
 
@@ -2306,7 +2304,7 @@ void Cases::MultiClientTest()
     generator.AddUpdateNoMatch(L"cy/x");
     generator.DispatchUpdatesAndVerify(gateway, allClients);
 
-    auto client3 = make_shared<MockNotificationClient>(L"MultiClientTest-Client3", *gateway);
+    auto client3 = std::make_shared<MockNotificationClient>(L"MultiClientTest-Client3", *gateway);
     client3->Open();
 
     allClients.push_back(client3);
@@ -2354,9 +2352,9 @@ void Cases::MultiClientTest()
     generator.AddUpdateNoMatch(L"cy/x");
     generator.DispatchUpdatesAndVerify(gateway, allClients);
 
-    vector<shared_ptr<MockNotificationClient>> clients12;
-    vector<shared_ptr<MockNotificationClient>> clients13;
-    vector<shared_ptr<MockNotificationClient>> clients23;
+    std::vector<std::shared_ptr<MockNotificationClient>> clients12;
+    std::vector<std::shared_ptr<MockNotificationClient>> clients13;
+    std::vector<std::shared_ptr<MockNotificationClient>> clients23;
 
     clients12.push_back(client1);
     clients12.push_back(client2);
@@ -2440,10 +2438,10 @@ void Cases::MultiClientTest()
 
 void Cases::PrimaryOnlyFiltersTest()
 {
-    auto gateway = make_shared<MockNotificationGateway>(66);
+    auto gateway = std::make_shared<MockNotificationGateway>(66);
     gateway->Open();
 
-    auto client = make_shared<MockNotificationClient>(L"PrimaryOnlyFiltersTest-Client", *gateway);
+    auto client = std::make_shared<MockNotificationClient>(L"PrimaryOnlyFiltersTest-Client", *gateway);
     client->Open();
 
     UpdateGenerator generator;
@@ -2721,16 +2719,16 @@ void Cases::PrimaryOnlyFiltersTest()
 
 void Cases::PrimaryOnlyFiltersMultiClientTest()
 {
-    auto gateway = make_shared<MockNotificationGateway>(77);
+    auto gateway = std::make_shared<MockNotificationGateway>(77);
     gateway->Open();
 
-    auto client1 = make_shared<MockNotificationClient>(L"PrimaryOnlyFiltersMultiClientTest-Client1", *gateway);
+    auto client1 = std::make_shared<MockNotificationClient>(L"PrimaryOnlyFiltersMultiClientTest-Client1", *gateway);
     client1->Open();
 
-    auto client2 = make_shared<MockNotificationClient>(L"PrimaryOnlyFiltersMultiClientTest-Client2", *gateway);
+    auto client2 = std::make_shared<MockNotificationClient>(L"PrimaryOnlyFiltersMultiClientTest-Client2", *gateway);
     client2->Open();
 
-    vector<shared_ptr<MockNotificationClient>> allClients;
+    std::vector<std::shared_ptr<MockNotificationClient>> allClients;
     allClients.push_back(client1);
     allClients.push_back(client2);
 
@@ -3270,10 +3268,10 @@ void Cases::PagingTest()
 {
     ServiceModelConfig::GetConfig().MaxMessageSize = 400;
 
-    auto gateway = make_shared<MockNotificationGateway>(88);
+    auto gateway = std::make_shared<MockNotificationGateway>(88);
     gateway->Open();
 
-    auto client = make_shared<MockNotificationClient>(L"PagingTest-Client", *gateway);
+    auto client = std::make_shared<MockNotificationClient>(L"PagingTest-Client", *gateway);
     client->Open();
 
     UpdateGenerator generator(wformatString("default-endpoint-{0}", DateTime::Now().Ticks));
@@ -3365,16 +3363,16 @@ void Cases::PagingTest()
 
 void Cases::ForceDisconnectClientTest()
 {
-    auto gateway = make_shared<MockNotificationGateway>(99);
+    auto gateway = std::make_shared<MockNotificationGateway>(99);
     gateway->Open();
 
-    auto client = make_shared<MockNotificationClient>(L"ForceDisconnectClientTest-Client", *gateway);
+    auto client = std::make_shared<MockNotificationClient>(L"ForceDisconnectClientTest-Client", *gateway);
     client->Open();
 
     UpdateGenerator generator(wformatString("default-endpoint-{0}", DateTime::Now().Ticks));
 
-    wstring dropNotificationsSpecName(L"DropNotifications");
-    wstring dropNotificationsSpec(L"* * ServiceNotificationRequest");
+    std::wstring dropNotificationsSpecName(L"DropNotifications");
+    std::wstring dropNotificationsSpec(L"* * ServiceNotificationRequest");
     UnreliableTransportConfig::GetConfig().AddSpecification(dropNotificationsSpecName, dropNotificationsSpec);
 
     ServiceModelConfig::GetConfig().ServiceNotificationTimeout = TimeSpan::FromSeconds(2);
@@ -3412,29 +3410,29 @@ void Cases::MultiGatewayTest()
 {
     auto generation = DateTime::Now().Ticks;
 
-    auto gateway1 = make_shared<MockNotificationGateway>(1010, generation);
+    auto gateway1 = std::make_shared<MockNotificationGateway>(1010, generation);
     gateway1->Open();
 
-    auto gateway2 = make_shared<MockNotificationGateway>(1011, generation);
+    auto gateway2 = std::make_shared<MockNotificationGateway>(1011, generation);
     gateway2->Open();
 
-    auto gateway3 = make_shared<MockNotificationGateway>(1012, generation);
+    auto gateway3 = std::make_shared<MockNotificationGateway>(1012, generation);
     gateway3->Open();
 
-    vector<shared_ptr<MockGatewayBase>> allGateways;
+    std::vector<std::shared_ptr<MockGatewayBase>> allGateways;
     allGateways.push_back(gateway1);
     allGateways.push_back(gateway2);
     allGateways.push_back(gateway3);
 
-    vector<shared_ptr<MockNotificationGateway>> allNotificationGateways;
+    std::vector<std::shared_ptr<MockNotificationGateway>> allNotificationGateways;
     allNotificationGateways.push_back(gateway1);
     allNotificationGateways.push_back(gateway2);
     allNotificationGateways.push_back(gateway3);
 
-    auto client1 = make_shared<MockNotificationClient>(L"MultiGatewayTest-Client1", allGateways);
+    auto client1 = std::make_shared<MockNotificationClient>(L"MultiGatewayTest-Client1", allGateways);
     client1->Open();
 
-    vector<shared_ptr<MockNotificationClient>> allClients;
+    std::vector<std::shared_ptr<MockNotificationClient>> allClients;
     allClients.push_back(client1);
 
     UpdateGenerator generator(wformatString("default-endpoint-{0}", DateTime::Now().Ticks));
@@ -3450,8 +3448,8 @@ void Cases::MultiGatewayTest()
         generator.DispatchUpdatesAndVerify(allNotificationGateways, allClients);
     }
 
-    auto client2 = make_shared<MockNotificationClient>(L"MultiGatewayTest-Client2", allGateways);
-    auto client3 = make_shared<MockNotificationClient>(L"MultiGatewayTest-Client3", allGateways);
+    auto client2 = std::make_shared<MockNotificationClient>(L"MultiGatewayTest-Client2", allGateways);
+    auto client3 = std::make_shared<MockNotificationClient>(L"MultiGatewayTest-Client3", allGateways);
 
     client2->Open();
     client3->Open();
@@ -3494,16 +3492,16 @@ void Cases::MultiGatewayTest()
 
 void Cases::DelayedNotificationsTest()
 {
-    auto gateway = make_shared<MockNotificationGateway>(1111);
+    auto gateway = std::make_shared<MockNotificationGateway>(1111);
     gateway->Open();
 
-    auto client = make_shared<MockNotificationClient>(L"DelayedNotificationsTest-Client", *gateway);
+    auto client = std::make_shared<MockNotificationClient>(L"DelayedNotificationsTest-Client", *gateway);
     client->Open();
 
     UpdateGenerator generator(wformatString("default-endpoint-{0}", DateTime::Now().Ticks));
 
-    wstring dropNotificationsSpecName(L"DropNotifications");
-    wstring dropNotificationsSpec(L"* * ServiceNotificationRequest 1.0 1 4");
+    std::wstring dropNotificationsSpecName(L"DropNotifications");
+    std::wstring dropNotificationsSpec(L"* * ServiceNotificationRequest 1.0 1 4");
     UnreliableTransportConfig::GetConfig().AddSpecification(dropNotificationsSpecName, dropNotificationsSpec);
 
     ServiceModelConfig::GetConfig().ServiceNotificationTimeout = TimeSpan::FromMilliseconds(2500);
@@ -3522,7 +3520,7 @@ void Cases::DelayedNotificationsTest()
 
     for (auto ix=0; ix<notificationCount; ++ix)
     {
-        wstring name = wformatString("a/child-{0}", ix);
+        std::wstring name = wformatString("a/child-{0}", ix);
 
         generator.SetPrimaryLocation(name, L"primary_address_0");
         generator.SetSecondaryLocationPrefix(name, L"secondary_address");
@@ -3542,7 +3540,7 @@ void Cases::DelayedNotificationsTest()
 
     for (auto ix=0; ix<notificationCount; ++ix)
     {
-        wstring name = wformatString("a/child-{0}", ix);
+        std::wstring name = wformatString("a/child-{0}", ix);
 
         generator.SetPrimaryLocation(name, L"primary_address_1");
         generator.SetSecondaryLocationPrefix(name, L"secondary_address");
@@ -3560,10 +3558,10 @@ void Cases::DelayedNotificationsTest()
 
 void Cases::MultiPartitionTest()
 {
-    auto gateway = make_shared<MockNotificationGateway>(1212);
+    auto gateway = std::make_shared<MockNotificationGateway>(1212);
     gateway->Open();
 
-    auto client = make_shared<MockNotificationClient>(L"MultiPartitionTest-Client", *gateway);
+    auto client = std::make_shared<MockNotificationClient>(L"MultiPartitionTest-Client", *gateway);
     client->Open();
 
     UpdateGenerator generator(wformatString("default-endpoint-{0}", DateTime::Now().Ticks));
@@ -3728,10 +3726,10 @@ void Cases::EmptyPartitionTrimTest()
 {
     ServiceModelConfig::GetConfig().MaxIndexedEmptyPartitions = 5;
 
-    auto gateway = make_shared<MockNotificationGateway>(1313);
+    auto gateway = std::make_shared<MockNotificationGateway>(1313);
     gateway->Open();
 
-    auto client = make_shared<MockNotificationClient>(L"EmptyPartitionTrimTest-Client", *gateway);
+    auto client = std::make_shared<MockNotificationClient>(L"EmptyPartitionTrimTest-Client", *gateway);
     client->Open();
 
     UpdateGenerator generator;
@@ -3944,10 +3942,10 @@ void Cases::DeleteNotificationTest()
 {
     ServiceModelConfig::GetConfig().MaxIndexedEmptyPartitions = 5;
 
-    auto gateway = make_shared<MockNotificationGateway>(1414);
+    auto gateway = std::make_shared<MockNotificationGateway>(1414);
     gateway->Open();
 
-    auto client = make_shared<MockNotificationClient>(L"DeleteNotificationTest-Client", *gateway);
+    auto client = std::make_shared<MockNotificationClient>(L"DeleteNotificationTest-Client", *gateway);
     client->Open();
 
     UpdateGenerator generator;
@@ -4023,7 +4021,7 @@ static const boost::ut::suite<"ServiceNotificationManagerTestSuite"> tests = []
 
 void ServiceNotificationManagerTest::DeadlockedClientTest()
 {
-    wstring clientId(L"DeadlockedClientTest-Client");
+    std::wstring clientId(L"DeadlockedClientTest-Client");
 
     // Flood the underlying transport with retries - this should not overwhelm outgoing
     // transport buffers with semantically duplicate messages. Once the client's
@@ -4034,10 +4032,10 @@ void ServiceNotificationManagerTest::DeadlockedClientTest()
     ServiceModelConfig::GetConfig().ServiceNotificationTimeout = TimeSpan::FromMilliseconds(3);
     ServiceModelConfig::GetConfig().MaxOutstandingNotificationsPerClient = 5;
 
-    auto gateway = make_shared<MockNotificationGateway>(999);
+    auto gateway = std::make_shared<MockNotificationGateway>(999);
     gateway->Open();
 
-    auto client = make_shared<MockNotificationClient>(clientId, *gateway);
+    auto client = std::make_shared<MockNotificationClient>(clientId, *gateway);
     client->Open();
 
     UpdateGenerator generator(wformatString("default-endpoint-{0}", DateTime::Now().Ticks));

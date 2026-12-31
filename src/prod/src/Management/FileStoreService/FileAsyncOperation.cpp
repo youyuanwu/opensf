@@ -9,7 +9,6 @@ import std;
 import opensf.win32.errors;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Store;
 using namespace Management::FileStoreService;
@@ -20,7 +19,7 @@ StringLiteral const RetryTimerTag("FileAsyncOperation.RetryTimer");
 FileAsyncOperation::FileAsyncOperation(
     /* [in] */ RequestManager & requestManager,
     bool useSimpleTx,
-    wstring const & storeRelativePath,    
+    std::wstring const & storeRelativePath,
     bool useTwoPhaseCommit,
     Common::ActivityId const & activityId,    
     TimeSpan const & timeout,
@@ -119,7 +118,7 @@ void FileAsyncOperation::OnCommitToIntermediateStateCompleted(AsyncOperationSPtr
     }
     else
     {
-        this->TryComplete(operation->Parent, move(error));
+        this->TryComplete(operation->Parent, std::move(error));
     }
 }
 
@@ -257,11 +256,11 @@ void FileAsyncOperation::OnCommitToCommittedStateCompleted(AsyncOperationSPtr co
 
     if (error.IsSuccess())
     {
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
     else
     {
-        this->Rollback(thisSPtr, move(error));
+        this->Rollback(thisSPtr, std::move(error));
     }
 }
 
@@ -317,10 +316,10 @@ void FileAsyncOperation::OnCommitToRolledbackStateCompleted(AsyncOperationSPtr c
         error.Overwrite(originalError);
     }
 
-    TryComplete(operation->Parent, move(error));
+    TryComplete(operation->Parent, std::move(error));
 }    
 
-ErrorCode FileAsyncOperation::TryScheduleRetry(AsyncOperationSPtr const & thisSPtr, function<void(AsyncOperationSPtr const &)> const & callback)
+ErrorCode FileAsyncOperation::TryScheduleRetry(AsyncOperationSPtr const & thisSPtr, std::function<void(AsyncOperationSPtr const &)> const & callback)
 {
     TimeSpan delay = FileStoreServiceConfig::GetConfig().FileOperationBackoffInterval;
     if (delay > timeoutHelper_.GetRemainingTime())

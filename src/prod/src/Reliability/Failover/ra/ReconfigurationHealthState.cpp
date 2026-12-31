@@ -12,8 +12,6 @@ import opensf.common.formatting;
 import opensf.failover.ra.health;
 import opensf.failover.ra.infrastructure;
 
-using namespace std;
-
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
 using namespace Health;

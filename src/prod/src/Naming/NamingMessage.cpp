@@ -10,7 +10,6 @@ import opensf.common.tracing;
 
 using namespace Common;
 using namespace Transport;
-using namespace std;
 
 namespace Naming
 {

@@ -15,6 +15,8 @@
 #include "ktl.h"
 #include "KAsyncService.h"
 
+import std;
+
 //*** Utility class used for internal Open and Close operations
 class KAsyncServiceBase::OpenCloseContext : public KAsyncContextBase
 {

@@ -29,19 +29,17 @@ using boost::ut::fatal;
 
 Common::StringLiteral const TraceType("ErrorCodeTest");
 
-using namespace std;
-
 namespace Common
 {
     struct LoopbackStream : public ByteStream<LoopbackStream>
     {
-        void WriteBytes(void const * buf, size_t size) 
+        void WriteBytes(void const * buf, std::size_t size)
         {
             Trace.WriteInfo(TraceType, "writing {0} bytes", size); 
             byte const * begin = reinterpret_cast<byte const*>(buf);
             q_.insert(q_.end(), begin, begin + size);
         }
-        void ReadBytes(void * buf, size_t size) 
+        void ReadBytes(void * buf, std::size_t size)
         {
             Trace.WriteInfo(TraceType, "reading {0} bytes", size); 
             byte * begin = reinterpret_cast<byte*>(buf);
@@ -185,14 +183,14 @@ namespace Common
 
                     std::this_thread::sleep_for(std::chrono::milliseconds(rand.Next(minSleep, maxSleep)));
 
-                    wstring outData1 = ErrorCode::GetThreadErrorMessage();
+                    std::wstring outData1 = ErrorCode::GetThreadErrorMessage();
 
                     expect(outData1 == inData) << Common::formatString("{0}", wformatString("[{0}] read '{1}'", index, outData1).c_str()) << fatal;
                 }
 
                 std::this_thread::sleep_for(std::chrono::milliseconds(rand.Next(minSleep, maxSleep)));
 
-                wstring outData2 = ErrorCode::GetThreadErrorMessage();
+                std::wstring outData2 = ErrorCode::GetThreadErrorMessage();
 
                 expect(outData2.empty()) << Common::formatString("{0}", wformatString("[{0}] read '{1}'", index, outData2).c_str()) << fatal;
 
@@ -207,7 +205,7 @@ namespace Common
 
         // test copy
         {
-            wstring msg(L"my error message 1");
+            std::wstring msg(L"my error message 1");
             ErrorCode error1(ErrorCodeValue::OperationFailed, wformatString(msg));
 
             ErrorCode error2(error1);
@@ -229,23 +227,23 @@ namespace Common
 
         // test move
         {
-            wstring msg(L"my error message 2");
+            std::wstring msg(L"my error message 2");
             ErrorCode error1(ErrorCodeValue::OperationFailed, wformatString(msg));
 
-            ErrorCode error2(move(error1));
+            ErrorCode error2(std::move(error1));
             expect(error1.Message != error2.Message) << Common::formatString("{0}", wformatString("{0} != {1}", error1.Message, error2.Message).c_str()) << fatal;
             expect(error1.Message.empty()) << fatal;
             expect(error2.Message == msg) << fatal;
             expect(error2.IsError(ErrorCodeValue::OperationFailed)) << fatal;
 
-            ErrorCode error3 = move(error2);
+            ErrorCode error3 = std::move(error2);
             expect(error2.Message != error3.Message) << Common::formatString("{0}", wformatString("{0} != {1}", error2.Message, error3.Message).c_str()) << fatal;
             expect(error2.Message.empty()) << fatal;
             expect(error3.Message == msg) << fatal;
             expect(error3.IsError(ErrorCodeValue::OperationFailed)) << fatal;
 
             ErrorCode error4;
-            error4.Overwrite(move(error3));
+            error4.Overwrite(std::move(error3));
             expect(error3.Message != error4.Message) << Common::formatString("{0}", wformatString("{0} != {1}", error3.Message, error4.Message).c_str()) << fatal;
             expect(error3.Message.empty()) << fatal;
             expect(error4.Message == msg) << fatal;

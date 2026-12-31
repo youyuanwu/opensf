@@ -15,7 +15,6 @@ import opensf.fabrictypes;
 import opensf.common.formatting;
 import opensf.loadbalancing.loads;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::LoadBalancingComponent;
@@ -61,7 +60,7 @@ ReplicaDescription::ReplicaDescription(ReplicaDescription && other)
     isInTransition_(other.isInTransition_),
     makesFuInTransition_(other.makesFuInTransition_),
     flags_(other.flags_),
-    verifyReplicaLoad_(move(other.verifyReplicaLoad_))
+    verifyReplicaLoad_(std::move(other.verifyReplicaLoad_))
 {
 }
 
@@ -76,7 +75,7 @@ ReplicaDescription & ReplicaDescription::operator = (ReplicaDescription && other
         isInTransition_ = other.isInTransition_;
         makesFuInTransition_ = other.makesFuInTransition_;
         flags_ = other.flags_;
-        verifyReplicaLoad_ = move(other.verifyReplicaLoad_);
+        verifyReplicaLoad_ = std::move(other.verifyReplicaLoad_);
     }
 
     return *this;

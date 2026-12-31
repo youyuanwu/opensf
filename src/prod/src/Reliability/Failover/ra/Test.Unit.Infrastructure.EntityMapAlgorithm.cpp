@@ -7,6 +7,7 @@
 #include "Test.Infrastructure.TestEntity.h"
 #include "Test.Infrastructure.Utility.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -18,7 +19,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::Infrastructure::ReliabilityUnitTest;
@@ -83,7 +83,7 @@ bool TestEntityMapAlgorithm::TestSetup()
 {    
     utContext_ = InfrastructureTestUtility::CreateUnitTestContextWithTestEntityMap();
     entityMap_ = &utContext_->ContextMap.Get<TestEntityMap>(TestContextMap::TestEntityMapKey);
-    infrastructureUtility_ = make_unique<InfrastructureTestUtility>(*utContext_);
+    infrastructureUtility_ = std::make_unique<InfrastructureTestUtility>(*utContext_);
     GetClock().SetManualMode();
     return true;
 }

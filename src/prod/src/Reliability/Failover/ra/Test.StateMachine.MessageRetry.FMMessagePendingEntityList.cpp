@@ -5,6 +5,7 @@
 
 #include "Test.Utility.ScenarioTypes.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -17,7 +18,6 @@ using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
 using namespace MessageRetry;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -50,8 +50,8 @@ namespace
         int ThrottleValue;        
     };
     
-    wstring const FT1(L"SP1");
-    wstring const FT2(L"SP2");
+    std::wstring const FT1(L"SP1");
+    std::wstring const FT2(L"SP2");
 }
 
 class TestFMMessagePendingEntityList : public StateMachineTestBase
@@ -68,9 +68,9 @@ protected:
         start_ = Test.UTContext.Clock.SetManualMode();
     }
 
-    void AddPendingEntities(initializer_list<wstring> names)
+    void AddPendingEntities(std::initializer_list<std::wstring> names)
     {
-        wstring const initial = L"O None 000/000/411 1:1 1 I [N/N/P SB D N F 1:1]";
+        std::wstring const initial = L"O None 000/000/411 1:1 1 I [N/N/P SB D N F 1:1]";
 
         for (auto const & it : names)
         {
@@ -89,12 +89,12 @@ protected:
         Test.UTContext.Clock.AdvanceTimeBySeconds(seconds);
     }
 
-    void VerifyEnumeratedEntitiesSize(size_t expected)
+    void VerifyEnumeratedEntitiesSize(std::size_t expected)
     {
         Verify::AreEqual(expected, result_.Count, L"size");
     }
 
-    void VerifyEnumeratedEntities(initializer_list<wstring> shortNames)
+    void VerifyEnumeratedEntities(std::initializer_list<std::wstring> shortNames)
     {
         Verify::AreEqual(result_.Count, result_.Messages.size(), L"Enumeration result count");
 
@@ -114,7 +114,7 @@ protected:
         throttle_.ThrottleValue = count;
     }
 
-    void InvokeOnRetry(wstring const & shortName)
+    void InvokeOnRetry(std::wstring const & shortName)
     {
         auto & ft = Test.GetFT(shortName);
 

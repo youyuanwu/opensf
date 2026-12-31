@@ -8,15 +8,14 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace FabricTypeHost;
 
 StringLiteral const TraceType("FabricTypeHost.StatelessServiceInstance");
 
 ComStatelessServiceInstance::ComStatelessServiceInstance(
-    wstring const & serviceName,
-    wstring const & serviceTypeName,
+    std::wstring const & serviceName,
+    std::wstring const & serviceTypeName,
     Guid const & partitionId,
     ::FABRIC_INSTANCE_ID instanceId) :
     IFabricStatelessServiceInstance(),
@@ -49,7 +48,7 @@ HRESULT ComStatelessServiceInstance::BeginOpen(
     HRESULT hr = operation->Initialize(S_OK, ComponentRootSPtr(), callback);
 
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
         
 HRESULT ComStatelessServiceInstance::EndOpen( 
@@ -81,7 +80,7 @@ HRESULT ComStatelessServiceInstance::BeginClose(
     HRESULT hr = operation->Initialize(S_OK, ComponentRootSPtr(), callback);
 
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
         
 HRESULT ComStatelessServiceInstance::EndClose( 
@@ -124,8 +123,8 @@ HRESULT ComStatelessServiceInstance::SetupEndpointAddresses()
     {
         const auto & endpoint = endpoints->Items[i];
         
-        wstring uriScheme;
-        wstring pathSuffix;
+        std::wstring uriScheme;
+        std::wstring pathSuffix;
 
 		if (endpoint.Reserved == nullptr)
 		{
@@ -144,7 +143,7 @@ HRESULT ComStatelessServiceInstance::SetupEndpointAddresses()
 		}
 
 		auto endpointEx2Ptr = (FABRIC_ENDPOINT_RESOURCE_DESCRIPTION_EX2*)endpointEx1Ptr->Reserved;		
-		wstring ipAddressOrFqdn = endpointEx2Ptr->IpAddressOrFqdn;
+		std::wstring ipAddressOrFqdn = endpointEx2Ptr->IpAddressOrFqdn;
 		
 		if (ipAddressOrFqdn.empty())
 		{
@@ -152,7 +151,7 @@ HRESULT ComStatelessServiceInstance::SetupEndpointAddresses()
 			ASSERT_IF(true, "IpAddressOrFqdn is empty for endpoint resource={0}", endpoint.Name);
 		}
 		
-		wstring listenerAddress;
+		std::wstring listenerAddress;
         if (!uriScheme.empty())
         {
             listenerAddress = wformatString("{0}://{1}:{2}/{3}", uriScheme, ipAddressOrFqdn, endpoint.Port, pathSuffix);
@@ -169,7 +168,7 @@ HRESULT ComStatelessServiceInstance::SetupEndpointAddresses()
 			endpoint.Name, 
 			listenerAddress);
 
-        endpointsDescription.Endpoints.insert(make_pair(endpoint.Name, listenerAddress));
+        endpointsDescription.Endpoints.insert(std::make_pair(endpoint.Name, listenerAddress));
     }
 
     auto error = JsonHelper::Serialize<EndpointsDescription>(endpointsDescription, endpoints_);

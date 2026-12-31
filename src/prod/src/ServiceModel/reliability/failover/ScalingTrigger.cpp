@@ -14,7 +14,6 @@ import opensf.common.serialization;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.failover;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 
@@ -92,9 +91,9 @@ Serialization::IFabricSerializable * ScalingTrigger::FabricSerializerActivator(
     switch (kind)
     {
     case ScalingTriggerKind::AveragePartitionLoad:
-        return make_shared<AveragePartitionLoadScalingTrigger>();
+        return std::make_shared<AveragePartitionLoadScalingTrigger>();
     case ScalingTriggerKind::AverageServiceLoad:
-        return make_shared<AverageServiceLoadScalingTrigger>();
+        return std::make_shared<AverageServiceLoadScalingTrigger>();
     default:
         return nullptr;
     }

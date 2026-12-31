@@ -14,7 +14,6 @@ import opensf.common.tracing;
 
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
 namespace
 {
@@ -45,11 +44,11 @@ namespace
         TraceSortedVector(*v);
     }
 
-    void MergeSortedVector(vector<SecurityCredentialsSPtr>* s1, vector<SecurityCredentialsSPtr> const & s2)
+    void MergeSortedVector(std::vector<SecurityCredentialsSPtr>* s1, std::vector<SecurityCredentialsSPtr> const & s2)
     {
         if (!s1) return;
 
-        vector<SecurityCredentialsSPtr> merged;
+        std::vector<SecurityCredentialsSPtr> merged;
         std::merge(
             s1->begin(),
             s1->end(),
@@ -63,9 +62,9 @@ namespace
     }
 }
 
-std::wstring SecurityCredentials::VectorsToString(vector<SecurityCredentialsSPtr> const & v)
+std::wstring SecurityCredentials::VectorsToString(std::vector<SecurityCredentialsSPtr> const & v)
 {
-    wstring s;
+    std::wstring s;
     StringWriter sw(s);
     for (auto const & e : v)
     {
@@ -118,11 +117,11 @@ SecurityCredentials::SecurityCredentials()
 }
 
 ErrorCode SecurityCredentials::AcquireWin(
-    wstring const & securityPrincipal,
+    std::wstring const & securityPrincipal,
     SecurityProvider::Enum securityProvider,
     bool outboundOnly,
     void * authenticationData,
-    vector<SecurityCredentialsSPtr> & credentialsList)
+    std::vector<SecurityCredentialsSPtr> & credentialsList)
 {
     credentialsList.clear();
 
@@ -163,7 +162,7 @@ ErrorCode SecurityCredentials::AcquireWin(
     auto err = LocalTimeStampToDateTime(expiration, credentials->expiration_);
     if (err.IsSuccess())
     {
-        credentialsList.emplace_back(move(credentials));
+        credentialsList.emplace_back(std::move(credentials));
     }
 
     return err;
@@ -297,25 +296,25 @@ ErrorCode SecurityCredentials::AcquireSsl(
         "certificate credential {0} loaded successfully",
         credentials->x509CertThumbprint_);
 
-    credentials->x509PubKey_ = make_unique<X509PubKey>(pCertContext);
+    credentials->x509PubKey_ = std::make_unique<X509PubKey>(pCertContext);
     SecurityCredentials::WriteInfo(TraceType, "local X509 public key: {0}", *(credentials->x509PubKey_));
 
     return error;
 }
 
-ErrorCode SecurityCredentials::AcquireAnonymousSslClient(vector<SecurityCredentialsSPtr> & credentials)
+ErrorCode SecurityCredentials::AcquireAnonymousSslClient(std::vector<SecurityCredentialsSPtr> & credentials)
 {
     SecurityCredentialsSPtr cred;
     auto err = AcquireSsl(nullptr, SECPKG_CRED_OUTBOUND, cred);
     if (err.IsSuccess())
     {
-        credentials.emplace_back(move(cred));
+        credentials.emplace_back(std::move(cred));
     }
 
     return err;
 }
 
-bool SecurityCredentials::SortedVectorsEqual(vector<SecurityCredentialsSPtr> const & a, vector<SecurityCredentialsSPtr> const & b)
+bool SecurityCredentials::SortedVectorsEqual(std::vector<SecurityCredentialsSPtr> const & a, std::vector<SecurityCredentialsSPtr> const & b)
 {
     return std::equal(
         a.cbegin(),
@@ -327,8 +326,8 @@ bool SecurityCredentials::SortedVectorsEqual(vector<SecurityCredentialsSPtr> con
 
 ErrorCode SecurityCredentials::AcquireSsl(
     CertContextUPtr const & certContext,
-    vector<SecurityCredentialsSPtr> * credentials,
-    vector<SecurityCredentialsSPtr> * svrCredentials)
+    std::vector<SecurityCredentialsSPtr> * credentials,
+    std::vector<SecurityCredentialsSPtr> * svrCredentials)
 {
     Thumbprint thumbprint;
     auto error = thumbprint.Initialize(certContext.get());
@@ -340,7 +339,7 @@ ErrorCode SecurityCredentials::AcquireSsl(
         error = AcquireSsl(certContext, SECPKG_CRED_OUTBOUND, cred);
         if (!error.IsSuccess()) { return error; }
         cred->x509CertThumbprint_ = thumbprint;
-        credentials->emplace_back(move(cred));
+        credentials->emplace_back(std::move(cred));
     }
 
     if (svrCredentials)
@@ -349,7 +348,7 @@ ErrorCode SecurityCredentials::AcquireSsl(
         error = AcquireSsl(certContext, SECPKG_CRED_INBOUND, cred);
         if (!error.IsSuccess()) { return error; }
         cred->x509CertThumbprint_ = thumbprint;
-        svrCredentials->emplace_back(move(cred));
+        svrCredentials->emplace_back(std::move(cred));
     }
 
     return error;
@@ -357,10 +356,10 @@ ErrorCode SecurityCredentials::AcquireSsl(
 
 ErrorCode SecurityCredentials::AcquireSsl(
     X509StoreLocation::Enum certStoreLocation,
-    wstring const & certStoreName,
-    shared_ptr<X509FindValue> const & findValue,
-    vector<SecurityCredentialsSPtr> * credentials,
-    vector<SecurityCredentialsSPtr> * svrCredentials)
+    std::wstring const & certStoreName,
+    std::shared_ptr<X509FindValue> const & findValue,
+    std::vector<SecurityCredentialsSPtr> * credentials,
+    std::vector<SecurityCredentialsSPtr> * svrCredentials)
 {
     Invariant(credentials || svrCredentials);
     if (credentials) credentials->clear();
@@ -391,7 +390,7 @@ ErrorCode SecurityCredentials::AcquireSsl(
                 SecurityCredentialsSPtr cred;
                 error = AcquireSsl(cert, SECPKG_CRED_OUTBOUND, cred);
                 if (!error.IsSuccess()) continue;
-                credentials->emplace_back(move(cred));
+                credentials->emplace_back(std::move(cred));
             }
 
             if (svrCredentials)
@@ -399,7 +398,7 @@ ErrorCode SecurityCredentials::AcquireSsl(
                 SecurityCredentialsSPtr cred;
                 error = AcquireSsl(cert, SECPKG_CRED_INBOUND, cred);
                 if (!error.IsSuccess()) continue;
-                svrCredentials->emplace_back(move(cred));
+                svrCredentials->emplace_back(std::move(cred));
             }
 #endif
         }
@@ -432,8 +431,8 @@ ErrorCode SecurityCredentials::AcquireSsl(
             svrCredentials);
     }
 
-    vector<SecurityCredentialsSPtr> credentials2;
-    vector<SecurityCredentialsSPtr> svrCredentials2;
+    std::vector<SecurityCredentialsSPtr> credentials2;
+    std::vector<SecurityCredentialsSPtr> svrCredentials2;
     auto secondaryLoaded = AcquireSsl(
         certStoreLocation,
         certStoreName,

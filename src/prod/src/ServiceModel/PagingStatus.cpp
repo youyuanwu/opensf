@@ -16,7 +16,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Federation;
@@ -28,13 +27,13 @@ PagingStatus::PagingStatus()
 {
 }
 
-PagingStatus::PagingStatus(wstring && continuationToken)
-    : continuationToken_(move(continuationToken))
+PagingStatus::PagingStatus(std::wstring && continuationToken)
+    : continuationToken_(std::move(continuationToken))
 {
 }
 
 PagingStatus::PagingStatus(PagingStatus && other)
-    : continuationToken_(move(other.continuationToken_))
+    : continuationToken_(std::move(other.continuationToken_))
 {
 }
 
@@ -42,7 +41,7 @@ PagingStatus & PagingStatus::operator =(PagingStatus && other)
 {
     if (this != &other)
     {
-        continuationToken_ = move(other.continuationToken_);
+        continuationToken_ = std::move(other.continuationToken_);
     }
 
     return *this;
@@ -76,9 +75,9 @@ ErrorCode PagingStatus::FromPublicApi(FABRIC_PAGING_STATUS const & publicPagingS
 //
 
 // This will return an error if the continuation token is empty (same as other specializations of this template's base template)
-template <> ErrorCode PagingStatus::GetContinuationTokenData<wstring>(
+template <> ErrorCode PagingStatus::GetContinuationTokenData<std::wstring>(
     std::wstring const & continuationToken,
-    /* [in][out] */ wstring & data)
+    /* [in][out] */ std::wstring & data)
 {
     if (continuationToken.empty())
     {

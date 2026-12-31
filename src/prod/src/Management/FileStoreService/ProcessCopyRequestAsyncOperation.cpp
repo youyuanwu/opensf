@@ -9,7 +9,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Transport;
@@ -25,7 +24,7 @@ ProcessCopyRequestAsyncOperation::ProcessCopyRequestAsyncOperation(
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
-    : ProcessRequestAsyncOperation(requestManager, copyRequest.DestinationStoreRelativePath, OperationKind::Copy, move(receiverContext), activityId, timeout, callback, parent)
+    : ProcessRequestAsyncOperation(requestManager, copyRequest.DestinationStoreRelativePath, OperationKind::Copy, std::move(receiverContext), activityId, timeout, callback, parent)
     , sourceStoreRelativePath_(copyRequest.SourceStoreRelativePath)
     , sourceFileVersion_(copyRequest.SourceFileVersion)
     , shouldOverwrite_(copyRequest.ShouldOverwrite)

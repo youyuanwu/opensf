@@ -14,7 +14,6 @@ import opensf.servicemodel.chaos;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 using namespace Management::FaultAnalysisService;
 
@@ -33,8 +32,8 @@ ChaosReportFilter::ChaosReportFilter(ChaosReportFilter const & other)
 }
 
 ChaosReportFilter::ChaosReportFilter(ChaosReportFilter && other)
-: startTimeUtc_(move(other.startTimeUtc_))
-, endTimeUtc_(move(other.endTimeUtc_))
+: startTimeUtc_(std::move(other.startTimeUtc_))
+, endTimeUtc_(std::move(other.endTimeUtc_))
 {
 }
 

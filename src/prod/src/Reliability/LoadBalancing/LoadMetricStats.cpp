@@ -14,7 +14,6 @@ import opensf.common.formatting;
 import opensf.loadbalancing.config;
 import opensf.loadbalancing.loads;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -23,7 +22,7 @@ LoadMetricStats::LoadMetricStats()
 }
 
 LoadMetricStats::LoadMetricStats(std::wstring && name, unsigned int value, StopwatchTime timestamp)
-    : name_(move(name)), 
+    : name_(std::move(name)),
     lastReportValue_(value), 
     lastReportTime_(timestamp),
     count_(1),
@@ -33,7 +32,7 @@ LoadMetricStats::LoadMetricStats(std::wstring && name, unsigned int value, Stopw
 }
 
 LoadMetricStats::LoadMetricStats(LoadMetricStats && other)
-    : name_(move(other.name_)), 
+    : name_(std::move(other.name_)),
     lastReportValue_(other.lastReportValue_), 
     lastReportTime_(other.lastReportTime_),
     count_(other.count_),
@@ -56,7 +55,7 @@ LoadMetricStats & LoadMetricStats::operator = (LoadMetricStats const & other)
 {
     if (this != &other)
     {
-        name_ = move(other.name_);
+        name_ = std::move(other.name_);
         lastReportValue_ = other.lastReportValue_;
         lastReportTime_ = other.lastReportTime_;
         count_ = other.count_;
@@ -71,7 +70,7 @@ LoadMetricStats & LoadMetricStats::operator = (LoadMetricStats && other)
 {
     if (this != &other) 
     {
-        name_ = move(other.name_);
+        name_ = std::move(other.name_);
         lastReportValue_ = other.lastReportValue_;
         lastReportTime_ = other.lastReportTime_;
         count_ = other.count_;

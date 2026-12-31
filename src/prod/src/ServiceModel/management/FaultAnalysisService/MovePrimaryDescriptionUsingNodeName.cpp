@@ -15,7 +15,6 @@ import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::FaultAnalysisService;
 
@@ -38,10 +37,10 @@ MovePrimaryDescriptionUsingNodeName::MovePrimaryDescriptionUsingNodeName(MovePri
 }
 
 MovePrimaryDescriptionUsingNodeName::MovePrimaryDescriptionUsingNodeName(MovePrimaryDescriptionUsingNodeName && other)
-: newPrimaryNodeName_(move(other.newPrimaryNodeName_))
-, serviceName_(move(other.serviceName_))
-, partitionId_(move(other.partitionId_))
-, ignoreConstraints_(move(other.ignoreConstraints_))
+: newPrimaryNodeName_(std::move(other.newPrimaryNodeName_))
+, serviceName_(std::move(other.serviceName_))
+, partitionId_(std::move(other.partitionId_))
+, ignoreConstraints_(std::move(other.ignoreConstraints_))
 {
 }
 

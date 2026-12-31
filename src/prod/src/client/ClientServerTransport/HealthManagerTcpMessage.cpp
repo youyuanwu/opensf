@@ -11,11 +11,10 @@ import opensf.servicemodel.health;
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace ClientServerTransport;
 
-GlobalWString HealthManagerTcpMessage::ReportHealthAction = make_global<wstring>(L"ReportHealth");
-GlobalWString HealthManagerTcpMessage::GetSequenceStreamProgressAction = make_global<wstring>(L"GetSequenceStreamProgress");
+GlobalWString HealthManagerTcpMessage::ReportHealthAction = make_global<std::wstring>(L"ReportHealth");
+GlobalWString HealthManagerTcpMessage::GetSequenceStreamProgressAction = make_global<std::wstring>(L"GetSequenceStreamProgress");
 
 const Transport::Actor::Enum HealthManagerTcpMessage::actor_ = Transport::Actor::HM;

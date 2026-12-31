@@ -5,6 +5,7 @@
 
 #include "StoreTestTypes.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 

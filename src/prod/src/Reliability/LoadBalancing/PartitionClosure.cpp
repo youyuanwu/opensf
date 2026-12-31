@@ -9,7 +9,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -38,27 +37,27 @@ PartitionClosureType::Enum PartitionClosureType::FromPLBSchedulerAction(PLBSched
 }
 
 PartitionClosure::PartitionClosure(
-    vector<Service const*> && services,
-    vector<FailoverUnit const*> && partitions,
-    vector<Application const*> && applications,
-    set<Common::Guid> && partialClosureFailoverUnits,
-    vector<ServicePackage const*> && servicePackages,
+    std::vector<Service const*> && services,
+    std::vector<FailoverUnit const*> && partitions,
+    std::vector<Application const*> && applications,
+    std::set<Common::Guid> && partialClosureFailoverUnits,
+    std::vector<ServicePackage const*> && servicePackages,
     PartitionClosureType::Enum closureType)
-    : services_(move(services)),
-    partitions_(move(partitions)),
-    applications_(move(applications)),
-    partialClosureFailoverUnits_(move(partialClosureFailoverUnits)),
-    servicePackages_(move(servicePackages)),
+    : services_(std::move(services)),
+    partitions_(std::move(partitions)),
+    applications_(std::move(applications)),
+    partialClosureFailoverUnits_(std::move(partialClosureFailoverUnits)),
+    servicePackages_(std::move(servicePackages)),
     type_(closureType)
 {
 }
 
 PartitionClosure::PartitionClosure(PartitionClosure && other)
-    : services_(move(other.services_)),
-    partitions_(move(other.partitions_)),
-    applications_(move(other.applications_)),
-    partialClosureFailoverUnits_(move(other.partialClosureFailoverUnits_)),
-    servicePackages_(move(other.servicePackages_)),
-    type_(move(type_))
+    : services_(std::move(other.services_)),
+    partitions_(std::move(other.partitions_)),
+    applications_(std::move(other.applications_)),
+    partialClosureFailoverUnits_(std::move(other.partialClosureFailoverUnits_)),
+    servicePackages_(std::move(other.servicePackages_)),
+    type_(std::move(type_))
 {
 }

@@ -14,7 +14,6 @@ import std;
 import opensf.win32.errors;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Reliability;
@@ -38,7 +37,7 @@ public:
         AsyncOperationSPtr const & parent)
         : TimedAsyncOperation(timeout, callback, parent)
         , owner_(notificationManager)
-        , request_(move(message))
+        , request_(std::move(message))
         , target_(target)
     {
     }
@@ -56,7 +55,7 @@ public:
         auto casted = AsyncOperation::End<NotificationAsyncOperationBase>(operation);
         if (casted->Error.IsSuccess())
         {
-            reply = move(casted->reply_);
+            reply = std::move(casted->reply_);
         }
 
         return casted->Error;
@@ -83,7 +82,7 @@ public:
         TimeSpan const &timeout,
         AsyncCallback const &callback, 
         AsyncOperationSPtr const & parent)
-        : NotificationAsyncOperationBase(owner, move(message), target, timeout, callback, parent)
+        : NotificationAsyncOperationBase(owner, std::move(message), target, timeout, callback, parent)
     {
     }
 
@@ -119,7 +118,7 @@ public:
         request_->Headers.Replace(clientId_);
 
         auto op = owner_.proxyToEntreeServiceTransport_.BeginSendToEntreeService(
-            move(request_),
+            std::move(request_),
             RemainingTime,
             [this](AsyncOperationSPtr const &operation)
             {
@@ -162,7 +161,7 @@ public:
         TimeSpan const &timeout,
         AsyncCallback const &callback, 
         AsyncOperationSPtr const & parent)
-        : NotificationAsyncOperationBase(owner, move(message), target, timeout, callback, parent)
+        : NotificationAsyncOperationBase(owner, std::move(message), target, timeout, callback, parent)
     {
     }
 
@@ -191,7 +190,7 @@ public:
         }
 
         auto op = owner_.proxyToEntreeServiceTransport_.BeginSendToEntreeService(
-            move(request_),
+            std::move(request_),
             RemainingTime,
             [this](AsyncOperationSPtr const &operation)
             {
@@ -233,7 +232,7 @@ public:
         TimeSpan const &timeout,
         AsyncCallback const &callback, 
         AsyncOperationSPtr const & parent)
-        : NotificationAsyncOperationBase(owner, move(message), target, timeout, callback, parent)
+        : NotificationAsyncOperationBase(owner, std::move(message), target, timeout, callback, parent)
     {
     }
 
@@ -262,7 +261,7 @@ public:
         }
 
         auto op = owner_.proxyToEntreeServiceTransport_.BeginSendToEntreeService(
-            move(request_),
+            std::move(request_),
             RemainingTime,
             [this](AsyncOperationSPtr const &operation)
             {
@@ -304,7 +303,7 @@ public:
         TimeSpan const &timeout,
         AsyncCallback const &callback, 
         AsyncOperationSPtr const & parent)
-        : NotificationAsyncOperationBase(owner, move(message), target, timeout, callback, parent)
+        : NotificationAsyncOperationBase(owner, std::move(message), target, timeout, callback, parent)
     {
     }
 
@@ -335,7 +334,7 @@ public:
         }
 
         auto op = owner_.proxyToEntreeServiceTransport_.BeginSendToEntreeService(
-            move(request_),
+            std::move(request_),
             RemainingTime,
             [this](AsyncOperationSPtr const &operation)
             {
@@ -378,7 +377,7 @@ public:
         AsyncOperationSPtr const & parent)
         : TimedAsyncOperation(timeout, callback, parent)
         , owner_(owner)
-        , request_(move(message))
+        , request_(std::move(message))
     {
     }
 
@@ -387,7 +386,7 @@ public:
         auto casted = AsyncOperation::End<ProcessNotificationAsyncOperation>(operation);
         if (casted->Error.IsSuccess())
         {
-            reply = move(casted->reply_);
+            reply = std::move(casted->reply_);
         }
 
         return casted->Error;
@@ -443,7 +442,7 @@ public:
                     clientRegn_);
             }
 
-            reply_ = move(NamingMessage::GetOperationSuccess());
+            reply_ = std::move(NamingMessage::GetOperationSuccess());
             TryComplete(thisSPtr, ErrorCodeValue::Success);
             return;
         }
@@ -482,7 +481,7 @@ public:
             request_->Headers.Replace(MessageIdHeader(forwardedMessageId));
 
             auto op = owner_.requestReply_->BeginNotification(
-                move(request_),
+                std::move(request_),
                 sendTarget,
                 RemainingTime,
                 [this](AsyncOperationSPtr const &operation)
@@ -623,7 +622,7 @@ AsyncOperationSPtr ServiceNotificationManagerProxy::BeginProcessRequest(
     {
         return AsyncOperation::CreateAndStart<NotificationClientConnectAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             target,
             timeout,
             callback,
@@ -633,7 +632,7 @@ AsyncOperationSPtr ServiceNotificationManagerProxy::BeginProcessRequest(
     {
         return AsyncOperation::CreateAndStart<NotificationClientSyncAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             target,
             timeout,
             callback,
@@ -643,7 +642,7 @@ AsyncOperationSPtr ServiceNotificationManagerProxy::BeginProcessRequest(
     {
         return AsyncOperation::CreateAndStart<NotificationFilterRegistrationAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             target,
             timeout,
             callback,
@@ -653,7 +652,7 @@ AsyncOperationSPtr ServiceNotificationManagerProxy::BeginProcessRequest(
     {
         return AsyncOperation::CreateAndStart<NotificationFilterUnregistrationAsyncOperation>(
             *this,
-            move(message),
+            std::move(message),
             target,
             timeout,
             callback,
@@ -762,7 +761,7 @@ void ServiceNotificationManagerProxy::NotifyClientDisconnection(ClientIdentityHe
         clientRegn.TargetId);
 
     auto op = proxyToEntreeServiceTransport_.BeginSendToEntreeService(
-        move(message),
+        std::move(message),
         ServiceModelConfig::GetConfig().ServiceNotificationTimeout,
         [this](AsyncOperationSPtr const &operation)
         {
@@ -793,7 +792,7 @@ AsyncOperationSPtr ServiceNotificationManagerProxy::BeginProcessNotification(
 {
     return AsyncOperation::CreateAndStart<ProcessNotificationAsyncOperation>(
         *this,
-        move(message),
+        std::move(message),
         timeout,
         callback,
         parent);
@@ -811,12 +810,12 @@ bool ServiceNotificationManagerProxy::TryAddOrUpdateClientRegistration(
     ClientIdentityHeader &&clientRegn)
 {
     AcquireWriteLock writeLock(lock_);
-    auto result = sendTargetToClientRegistrationMap_.insert(make_pair(target->Id(), clientRegn));
+    auto result = sendTargetToClientRegistrationMap_.insert(std::make_pair(target->Id(), clientRegn));
     
     // Update the reverse map if needed
     if (result.second)
     {
-        clientRegistrationToSendTargetMap_.insert(make_pair(move(clientRegn), target));
+        clientRegistrationToSendTargetMap_.insert(std::make_pair(std::move(clientRegn), target));
     }
 
     if (!target->TryEnableDuplicateDetection())
@@ -833,7 +832,7 @@ bool ServiceNotificationManagerProxy::TryAddOrUpdateClientRegistration(
 
 bool ServiceNotificationManagerProxy::TryGetClientRegistration(
     Transport::ISendTarget::SPtr const &target, 
-    wstring const &clientId,
+    std::wstring const &clientId,
     /* [out] */ ClientIdentityHeader &clientRegn)
 {
     AcquireReadLock readLock(lock_);
@@ -894,10 +893,10 @@ bool ServiceNotificationManagerProxy::TryRemoveClientRegistration(
     return false;
 }
 
-size_t ServiceNotificationManagerProxy::GetTotalPendingTransportMessageCount(wstring const & clientId) const
+std::size_t ServiceNotificationManagerProxy::GetTotalPendingTransportMessageCount(std::wstring const & clientId) const
 {
     AcquireReadLock readLock(lock_);
-    size_t total = 0;
+    std::size_t total = 0;
     for (auto const & it : clientRegistrationToSendTargetMap_)
     {
         if(it.first.FriendlyName == clientId)

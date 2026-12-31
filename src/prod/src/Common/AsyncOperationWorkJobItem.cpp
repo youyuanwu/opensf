@@ -10,7 +10,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 
 AsyncOperationWorkJobItem::AsyncOperationWorkJobItem()
@@ -50,11 +49,11 @@ AsyncOperationWorkJobItem::~AsyncOperationWorkJobItem()
 }
 
 AsyncOperationWorkJobItem::AsyncOperationWorkJobItem(AsyncOperationWorkJobItem && other)
-    : AsyncWorkJobItem(move(other))
-    , beginCallback_(move(other.beginCallback_))
-    , endCallback_(move(other.endCallback_))
-    , startTimeoutCallback_(move(other.startTimeoutCallback_))
-    , operation_(move(other.operation_))
+    : AsyncWorkJobItem(std::move(other))
+    , beginCallback_(std::move(other.beginCallback_))
+    , endCallback_(std::move(other.endCallback_))
+    , startTimeoutCallback_(std::move(other.startTimeoutCallback_))
+    , operation_(std::move(other.operation_))
 {
 }
 
@@ -62,13 +61,13 @@ AsyncOperationWorkJobItem & AsyncOperationWorkJobItem::operator=(AsyncOperationW
 {
     if (this != &other)
     {
-        beginCallback_ = move(other.beginCallback_);
-        endCallback_ = move(other.endCallback_);
-        startTimeoutCallback_ = move(other.startTimeoutCallback_);
-        operation_ = move(other.operation_);
+        beginCallback_ = std::move(other.beginCallback_);
+        endCallback_ = std::move(other.endCallback_);
+        startTimeoutCallback_ = std::move(other.startTimeoutCallback_);
+        operation_ = std::move(other.operation_);
     }
 
-    __super::operator=(move(other));
+    __super::operator=(std::move(other));
     return *this;
 }
 
@@ -90,7 +89,7 @@ void AsyncOperationWorkJobItem::StartWork(
 
     ASSERT_IFNOT(inner, "{0}: beginCallback_: operation not set, sequence number {0}", this->SequenceNumber);
     completedSync = inner->CompletedSynchronously;
-    operation_ = move(inner);
+    operation_ = std::move(inner);
     beginCallback_ = nullptr;
 }
 

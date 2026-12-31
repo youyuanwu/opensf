@@ -9,7 +9,6 @@ import opensf.common.formatting;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Management::HealthManager;
@@ -45,11 +44,11 @@ HealthReportResult::HealthReportResult(
 }
 
 HealthReportResult::HealthReportResult(HealthReportResult && other)
-    : kind_(move(other.kind_))
+    : kind_(std::move(other.kind_))
     , entityPropertyId_(other.entityPropertyId_)
     , sourceId_(other.sourceId_)
-    , sequenceNumber_(move(other.sequenceNumber_))
-    , error_(move(other.error_))
+    , sequenceNumber_(std::move(other.sequenceNumber_))
+    , error_(std::move(other.error_))
 {
 }
 
@@ -57,11 +56,11 @@ HealthReportResult & HealthReportResult::operator = (HealthReportResult && other
 {
     if (this != &other)
     {
-        kind_ = move(other.kind_);
-        entityPropertyId_ = move(other.entityPropertyId_);
-        sourceId_ = move(other.sourceId_);
-        sequenceNumber_ = move(other.sequenceNumber_);
-        error_ = move(other.error_);
+        kind_ = std::move(other.kind_);
+        entityPropertyId_ = std::move(other.entityPropertyId_);
+        sourceId_ = std::move(other.sourceId_);
+        sequenceNumber_ = std::move(other.sequenceNumber_);
+        error_ = std::move(other.error_);
     }
 
     return *this;

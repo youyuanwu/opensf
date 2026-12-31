@@ -6,11 +6,10 @@
 import std;
 import opensf.servicemodel.modelv2;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
-wstring ReplicaResourceQueryResult::CreateContinuationToken() const
+std::wstring ReplicaResourceQueryResult::CreateContinuationToken() const
 {
     return replicaName_;
 }

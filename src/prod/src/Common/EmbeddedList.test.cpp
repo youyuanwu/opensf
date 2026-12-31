@@ -8,6 +8,7 @@
 #include "Common/Config.h"
 #include "Common/StringLiteral.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -16,7 +17,6 @@ using boost::ut::fatal;
 
 namespace Common
 {
-    using namespace std;
 
     StringLiteral const TraceComponent("EmbeddedListTest");
 
@@ -25,7 +25,7 @@ namespace Common
     protected:
         typedef EmbeddedList<int> List;
         typedef EmbeddedListEntry<int> ListEntry;
-        typedef shared_ptr<ListEntry> ListEntrySPtr;
+        typedef std::shared_ptr<ListEntry> ListEntrySPtr;
 
         EmbeddedListTest() { expect(TestcaseSetup()) << fatal; }
         bool TestcaseSetup();
@@ -37,8 +37,8 @@ namespace Common
         void VerifyTail(List const &, ListEntrySPtr const &);
         void UpdateHead(List &, int value);
         void UpdateHead(List &, ListEntrySPtr const &);
-        void UpdateHeadAndTrim(List &, int value, size_t limit);
-        void UpdateHeadAndTrim(List &, ListEntrySPtr const &, size_t limit);
+        void UpdateHeadAndTrim(List &, int value, std::size_t limit);
+        void UpdateHeadAndTrim(List &, ListEntrySPtr const &, std::size_t limit);
         void Remove(List &, ListEntrySPtr const &);
     };
 
@@ -486,17 +486,17 @@ namespace Common
     }
     void EmbeddedListTest::UpdateHead(List & list, int value)
     {
-        list.UpdateHeadAndTrim(make_shared<ListEntry>(make_shared<int>(value)), 0);
+        list.UpdateHeadAndTrim(std::make_shared<ListEntry>(std::make_shared<int>(value)), 0);
     }
     void EmbeddedListTest::UpdateHead(List & list, EmbeddedListTest::ListEntrySPtr const & entry)
     {
         list.UpdateHeadAndTrim(entry, 0);
     }
-    void EmbeddedListTest::UpdateHeadAndTrim(List & list, int value, size_t limit)
+    void EmbeddedListTest::UpdateHeadAndTrim(List & list, int value, std::size_t limit)
     {
-        list.UpdateHeadAndTrim(make_shared<ListEntry>(make_shared<int>(value)), limit);
+        list.UpdateHeadAndTrim(std::make_shared<ListEntry>(std::make_shared<int>(value)), limit);
     }
-    void EmbeddedListTest::UpdateHeadAndTrim(List & list, ListEntrySPtr const & entry, size_t limit)
+    void EmbeddedListTest::UpdateHeadAndTrim(List & list, ListEntrySPtr const & entry, std::size_t limit)
     {
         list.UpdateHeadAndTrim(entry, limit);
     }

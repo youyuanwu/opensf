@@ -1,10 +1,8 @@
-#include <array>
 #include <cstring>
-#include <memory>
-#include <string>
 #include "Common/ComProxyXmlLiteReader.h"
 #include "Common/ComProxyXmlLiteWriter.h"
 
+import std;
 import boost.ut;
 
 extern template class boost::ut::reporter_junit<boost::ut::printer>;

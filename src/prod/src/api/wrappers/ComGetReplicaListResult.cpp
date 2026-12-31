@@ -11,14 +11,13 @@ import opensf.servicemodel.queryresults;
 
 #include "api/wrappers/ComGetReplicaListResult.h"
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
 namespace Api
 {
     ComGetReplicaListResult::ComGetReplicaListResult(
-        vector<ServiceReplicaQueryResult> && replicaList,
+        std::vector<ServiceReplicaQueryResult> && replicaList,
         ServiceModel::PagingStatusUPtr && pagingStatus)
         : replicaList_()
         , pagingStatus_()
@@ -30,7 +29,7 @@ namespace Api
             FABRIC_SERVICE_REPLICA_QUERY_RESULT_ITEM,
             FABRIC_SERVICE_REPLICA_QUERY_RESULT_LIST>(
                 heap_, 
-                move(replicaList), 
+                std::move(replicaList),
                 *replicaList_);
         
         if (pagingStatus)

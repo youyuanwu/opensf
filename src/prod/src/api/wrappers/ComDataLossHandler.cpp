@@ -12,7 +12,6 @@ import std;
 import opensf.fabrictypes;
 import opensf.api.store;
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 
@@ -90,7 +89,7 @@ private:
         HRESULT hr = owner_.QueryInterface(IID_IUnknown, rootCPtr.VoidInitializationAddress());
         if (FAILED(hr)) { return hr; }
 
-        result = make_shared<ComComponentRoot<IUnknown>>(move(rootCPtr));
+        result = std::make_shared<ComComponentRoot<IUnknown>>(std::move(rootCPtr));
 
         return S_OK;
     }
@@ -129,7 +128,7 @@ HRESULT ComDataLossHandler::BeginOnDataLoss(
     auto hr = operation->Initialize(callback);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 HRESULT ComDataLossHandler::EndOnDataLoss(

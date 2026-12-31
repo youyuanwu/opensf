@@ -8,7 +8,6 @@ import opensf.failover.fm.manager;
 import opensf.failover.fm.nodes;
 import opensf.failover.fm.state;
 
-using namespace std;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
 
@@ -17,7 +16,7 @@ StatelessCheckTask::StatelessCheckTask(FailoverManager const& fm, INodeCache con
 {
 }
 
-void StatelessCheckTask::CheckFailoverUnit(LockedFailoverUnitPtr & lockedFailoverUnit, vector<StateMachineActionUPtr> &)
+void StatelessCheckTask::CheckFailoverUnit(LockedFailoverUnitPtr & lockedFailoverUnit, std::vector<StateMachineActionUPtr> &)
 {
     FailoverUnit & failoverUnit = *lockedFailoverUnit;
 
@@ -59,7 +58,7 @@ void StatelessCheckTask::CheckFailoverUnit(LockedFailoverUnitPtr & lockedFailove
         }
     }
 
-    existingCount += max(inBuildCount, movingCount);
+    existingCount += std::max(inBuildCount, movingCount);
     int desiredCount = failoverUnit.TargetReplicaSetSize;
 
     if (existingCount == desiredCount ||

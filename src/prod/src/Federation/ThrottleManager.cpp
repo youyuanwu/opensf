@@ -9,7 +9,6 @@
 import std;
 
 using namespace Common;
-using namespace std;
 using namespace Federation;
 
 ThrottleManager::ThrottleManager(int threshold, TimeSpan delayLowerBound, TimeSpan delayUpperBound)
@@ -34,7 +33,7 @@ void ThrottleManager::Add()
         }
         else
         {
-            delay_ = min(TimeSpan::FromTicks(delay_.Ticks * 3 / 2), delayUpperBound_);
+            delay_ = std::min(TimeSpan::FromTicks(delay_.Ticks * 3 / 2), delayUpperBound_);
         }
     }
 
@@ -48,7 +47,7 @@ void ThrottleManager::Add()
         continuousCount_++;
         if (continuousCount_ >= threshold_)
         {
-            delay_ = min(TimeSpan::FromTicks(delayLowerBound_.Ticks * 3 / 2), delayUpperBound_);
+            delay_ = std::min(TimeSpan::FromTicks(delayLowerBound_.Ticks * 3 / 2), delayUpperBound_);
         }
     }
 

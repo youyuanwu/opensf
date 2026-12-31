@@ -10,7 +10,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Federation;
@@ -39,7 +38,7 @@ public:
 
         if (casted->ReplyMessage)
         {
-            reply = move(casted->ReplyMessage);
+            reply = std::move(casted->ReplyMessage);
         }
         return error;
     }
@@ -86,7 +85,7 @@ public:
         {
             querySpecSPtr_ = QuerySpecificationStore::Get().GetSpecification(queryName_, queryArgs_);
         }
-        parallelQuerySpecification_ = static_pointer_cast<ParallelQuerySpecification>(querySpecSPtr_);
+        parallelQuerySpecification_ = std::static_pointer_cast<ParallelQuerySpecification>(querySpecSPtr_);
 
         if (!parallelQuerySpecification_)
         {
@@ -131,7 +130,7 @@ public:
                 queryArgs_);
 
             QuerySpecificationSPtr currentQuerySpecification = parallelQuerySpecification_->ParallelQuerySpecifications[index];
-            wstring queryAddress;
+            std::wstring queryAddress;
             auto queryGenerationError = currentQuerySpecification->GenerateAddress(
                 activityHeader_.ActivityId,
                 currentQueryArg,
@@ -203,7 +202,7 @@ public:
             return;
         }
 
-        CompleteIfLastInnerOperation(operation->Parent, querySpecification, move(queryResult));
+        CompleteIfLastInnerOperation(operation->Parent, querySpecification, std::move(queryResult));
     }
 
     // As the operations are happening in parallel, multiple of these can result in error
@@ -233,7 +232,7 @@ public:
 
         { // lock
             AcquireExclusiveLock lock(lock_);
-            resultMap_.insert(make_pair(querySpecification, move(queryResult)));
+            resultMap_.insert(std::make_pair(querySpecification, std::move(queryResult)));
         } // endlock
 
         if (--pendingInnerQueryCount_ == 0)
@@ -299,7 +298,7 @@ public:
             "ActivityId should be available in the message");
 
         auto querySpecification = QuerySpecificationStore::Get().GetSpecification(queryName_, queryArgs_);
-        sequentialQuerySpecification_ = static_pointer_cast<SequentialQuerySpecification>(querySpecification);
+        sequentialQuerySpecification_ = std::static_pointer_cast<SequentialQuerySpecification>(querySpecification);
 
         if (!sequentialQuerySpecification_)
         {
@@ -354,7 +353,7 @@ public:
             static_cast<std::int64_t>(innerQueriesProgressCount_),
             currentQuerySpecSptr->QueryName);
 
-        wstring queryAddress;
+        std::wstring queryAddress;
         error = currentQuerySpecSptr->GenerateAddress(activityHeader_.ActivityId, queryArgs, queryAddress);
 
         // We assume that the sequential query specification should include all the arguments required for inner queries.
@@ -403,7 +402,7 @@ public:
         {
             if (result->GetBody<ServiceModel::QueryResult>(queryResult))
             {
-                queryResults_[processedQuerySpecification->QueryName] = move(queryResult);
+                queryResults_[processedQuerySpecification->QueryName] = std::move(queryResult);
                 ExecuteNextQuery(operation->Parent, processedQuerySpecification);
             }
             else
@@ -478,8 +477,8 @@ public:
 
         ActivityId activityId;
         QueryRequestMessageBodyInternal messageBody;
-        wstring addressSegment = L"";
-        wstring addressSegmentMetadata = L"";
+        std::wstring addressSegment = L"";
+        std::wstring addressSegmentMetadata = L"";
 
         auto parseResult = QueryMessageUtility::ParseQueryMessage(
             requestMessage_,
@@ -660,8 +659,8 @@ class QueryMessageHandler::ForwardQuerySynchronousCallerAsyncOperation
 public:
     ForwardQuerySynchronousCallerAsyncOperation(
         ForwardQueryFunction const & forwardQueryFunction,
-        wstring const & childAddressSegment,
-        wstring const & childAddressSegmentMetadata,
+        std::wstring const & childAddressSegment,
+        std::wstring const & childAddressSegmentMetadata,
         MessageUPtr & message,
         TimeSpan timeout,
         AsyncCallback const & callback,
@@ -693,14 +692,14 @@ protected:
 
 private:
     ForwardQueryFunction forwardQueryFunction_;
-    wstring childAddressSegment_;
-    wstring childAddressSegmentMetadata_;
+    std::wstring childAddressSegment_;
+    std::wstring childAddressSegmentMetadata_;
     MessageUPtr & message_;
 };
 
 QueryMessageHandler::QueryMessageHandler(
     ComponentRoot const & root,
-    wstring const & addressSegment)
+    std::wstring const & addressSegment)
     : RootedObject(root)
     , addressSegment_(addressSegment)
     , beginProcessQueryFunction_(nullptr)
@@ -805,7 +804,7 @@ ErrorCode QueryMessageHandler::EndProcessSequentialQuery(
 
 MessageUPtr QueryMessageHandler::ProcessQueryMessage(Message & requestMessage)
 {
-    auto operationWaiter = make_shared<AsyncOperationWaiter>();
+    auto operationWaiter = std::make_shared<AsyncOperationWaiter>();
     MessageUPtr replyMessage;
     auto operation = BeginProcessQueryMessage(
         requestMessage,
@@ -842,7 +841,7 @@ ErrorCode QueryMessageHandler::RegisterQueryHandler(BeginProcessQueryFunction co
 ErrorCode QueryMessageHandler::RegisterQueryForwardHandler(ForwardQueryFunction const & forwardQuery)
 {
     return RegisterQueryForwardHandler(
-        [forwardQuery, this] (wstring const & childAddressSegment, wstring const & childAddressSegmentMetadata, MessageUPtr & message, TimeSpan timeout, AsyncCallback const & callback, AsyncOperationSPtr const & parent)
+        [forwardQuery, this] (std::wstring const & childAddressSegment, std::wstring const & childAddressSegmentMetadata, MessageUPtr & message, TimeSpan timeout, AsyncCallback const & callback, AsyncOperationSPtr const & parent)
             { return BeginForwardMessageSynchronousCaller(forwardQuery, childAddressSegment, childAddressSegmentMetadata, message, timeout, callback, parent); },
         [this](AsyncOperationSPtr const & asyncOperation, /* [out] */ MessageUPtr & reply)
             { return EndForwardMessageSynchronousCaller(asyncOperation, reply); });
@@ -889,8 +888,8 @@ ErrorCode QueryMessageHandler::EndProcessQuerySynchronousCaller(
 
  AsyncOperationSPtr QueryMessageHandler::BeginForwardMessageSynchronousCaller(
     ForwardQueryFunction const & forwardQueryFunction,
-    wstring const & childAddressSegment,
-    wstring const & childAddressSegmentMetadata,
+    std::wstring const & childAddressSegment,
+    std::wstring const & childAddressSegmentMetadata,
     MessageUPtr & message,
     TimeSpan timeout,
     AsyncCallback const & callback,

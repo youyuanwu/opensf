@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <memory>
 #include "Common/SizeEstimationMacros.h"
 
 import std;
@@ -11,7 +10,6 @@ import opensf.common.error;
 import opensf.common.serialization;
 import opensf.servicemodel.modelv2;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel::ModelV2;
 
@@ -80,7 +78,7 @@ AutoScalingMechanismSPtr AutoScalingMechanism::CreateSPtr(AutoScalingMechanismKi
     switch (kind)
     {
     case AutoScalingMechanismKind::AddRemoveReplica:
-        return make_shared<AddRemoveReplicaScalingMechanism>();
+        return std::make_shared<AddRemoveReplicaScalingMechanism>();
     default:
         return nullptr;
     }

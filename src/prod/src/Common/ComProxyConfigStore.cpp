@@ -19,7 +19,6 @@ import std;
 import opensf.common.formatting;
 
 using namespace Common;
-using namespace std;
 
 RwLock SingletonDefaultStoreLock;
 ConfigStoreSPtr SingletonDefaultStore(nullptr);
@@ -65,7 +64,7 @@ public:
             if (owner)
             {
                 auto comProxyConfigStore = static_cast<ComProxyConfigStore*>(owner.get());
-                if (comProxyConfigStore->DispatchUpdate(wstring(section), wstring(key)))
+                if (comProxyConfigStore->DispatchUpdate(std::wstring(section), std::wstring(key)))
                 {
                     *isProcessed = true;
                 }
@@ -95,7 +94,7 @@ public:
             if (owner)
             {
                 auto comProxyConfigStore = static_cast<ComProxyConfigStore*>(owner.get());
-                if (comProxyConfigStore->DispatchCheckUpdate(wstring(section), wstring(key), wstring(value), (isEncrypted == true)))
+                if (comProxyConfigStore->DispatchCheckUpdate(std::wstring(section), std::wstring(key), std::wstring(value), (isEncrypted == true)))
                 {
                     *canUpdate = true;
                 }
@@ -136,9 +135,9 @@ void ComProxyConfigStore::SetIgnoreUpdateFailures(bool value)
     this->store_->set_IgnoreUpdateFailures(value);
 }
 
-wstring ComProxyConfigStore::ReadString(
-    wstring const & section,
-    wstring const & key,
+std::wstring ComProxyConfigStore::ReadString(
+    std::wstring const & section,
+    std::wstring const & key,
     /* [out] */ bool & isEncrypted) const
 {
     HRESULT hr;
@@ -150,7 +149,7 @@ wstring ComProxyConfigStore::ReadString(
     if (SUCCEEDED(hr))
     {
         isEncrypted = isEncryptedValue;
-        return wstring(result->get_String());
+        return std::wstring(result->get_String());
     }
 
     Assert::CodingError(
@@ -162,7 +161,7 @@ wstring ComProxyConfigStore::ReadString(
        
 void ComProxyConfigStore::GetSections(
     StringCollection & sectionNames, 
-    wstring const & partialName) const
+    std::wstring const & partialName) const
 {
     HRESULT hr;
     ComPointer<IFabricStringListResult> result;
@@ -177,7 +176,7 @@ void ComProxyConfigStore::GetSections(
         {
             for(ULONG i = 0; i < itemCount; i++)
             {
-                sectionNames.push_back(wstring(items[i]));
+                sectionNames.push_back(std::wstring(items[i]));
             }
             
             return;
@@ -191,9 +190,9 @@ void ComProxyConfigStore::GetSections(
 }
 
 void ComProxyConfigStore::GetKeys(
-    wstring const & section,
+    std::wstring const & section,
     StringCollection & keyNames, 
-    wstring const & partialName) const
+    std::wstring const & partialName) const
 {
     HRESULT hr;
     ComPointer<IFabricStringListResult> result;
@@ -208,7 +207,7 @@ void ComProxyConfigStore::GetKeys(
         {
             for(ULONG i = 0; i < itemCount; i++)
             {
-                keyNames.push_back(wstring(items[i]));
+                keyNames.push_back(std::wstring(items[i]));
             }
 
             return;
@@ -261,13 +260,13 @@ ConfigStoreSPtr ComProxyConfigStore::Create(GetConfigStoreImpl const & getConfig
         Assert::CodingError("::FabricGetConfigStore failed with HRESULT={0}", hr);
     }
 
-    auto proxyStore = make_shared<ComProxyConfigStore>(storeCPtr);
+    auto proxyStore = std::make_shared<ComProxyConfigStore>(storeCPtr);
     (static_cast<ComProxyConfigStore::ComConfigStoreUpdateHandler*>(updateHandler.GetRawPointer()))->set_Owner(proxyStore);
 
     return proxyStore;
 }
 
-ErrorCode ComProxyConfigStore::FabricGetConfigStoreEnvironmentVariable(/* [out] */ wstring & envVarName, /* [out] */ wstring & envVarValue)
+ErrorCode ComProxyConfigStore::FabricGetConfigStoreEnvironmentVariable(/* [out] */ std::wstring & envVarName, /* [out] */ std::wstring & envVarValue)
 {
     ComPointer<IFabricStringResult> envVarNameResult;
     ComPointer<IFabricStringResult> envVarValueResult;
@@ -277,17 +276,17 @@ ErrorCode ComProxyConfigStore::FabricGetConfigStoreEnvironmentVariable(/* [out] 
         envVarValueResult.InitializationAddress());
     if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
 
-    envVarName = wstring(envVarNameResult->get_String());
-    envVarValue = wstring(envVarValueResult->get_String());
+    envVarName = std::wstring(envVarNameResult->get_String());
+    envVarValue = std::wstring(envVarValueResult->get_String());
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-bool ComProxyConfigStore::DispatchUpdate(wstring const & section, wstring const & key)
+bool ComProxyConfigStore::DispatchUpdate(std::wstring const & section, std::wstring const & key)
 {
     return ConfigStore::OnUpdate(section, key);
 }
 
-bool ComProxyConfigStore::DispatchCheckUpdate(wstring const & section, wstring const & key, wstring const & value, bool isEncrypted)
+bool ComProxyConfigStore::DispatchCheckUpdate(std::wstring const & section, std::wstring const & key, std::wstring const & value, bool isEncrypted)
 {
     return ConfigStore::CheckUpdate(section, key, value, isEncrypted);
 }

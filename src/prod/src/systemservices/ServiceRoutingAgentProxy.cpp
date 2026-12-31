@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Federation;
@@ -70,7 +69,7 @@ ErrorCode ServiceRoutingAgentProxy::Impl::Open()
         Actor::ServiceRoutingAgent, 
         [this, root] (MessageUPtr & message, IpcReceiverContextUPtr & receiverContext)
         {
-            this->ProcessIpcRequest(move(message), move(receiverContext));
+            this->ProcessIpcRequest(std::move(message), std::move(receiverContext));
         },
         false);
 
@@ -168,7 +167,7 @@ AsyncOperationSPtr ServiceRoutingAgentProxy::Impl::BeginSendRequest(
     //
     request->Headers.Compact();
 
-    return ipcClient_.BeginRequest(move(request), timeout, callback, root);
+    return ipcClient_.BeginRequest(std::move(request), timeout, callback, root);
 }
 
 ErrorCode ServiceRoutingAgentProxy::Impl::EndSendRequest(AsyncOperationSPtr const & operation, /* [out] */ MessageUPtr & result)
@@ -191,13 +190,13 @@ ErrorCode ServiceRoutingAgentProxy::Impl::EndSendRequest(AsyncOperationSPtr cons
 
 void ServiceRoutingAgentProxy::Impl::SendIpcReply(MessageUPtr && reply, IpcReceiverContext const & receiverContext)
 {
-    receiverContext.Reply(move(reply));
+    receiverContext.Reply(std::move(reply));
 }
 
 void ServiceRoutingAgentProxy::Impl::OnIpcFailure(ErrorCode const & error, IpcReceiverContext const & receiverContext, ActivityId const & activityId)
 {
     auto reply = ServiceRoutingAgentMessage::CreateIpcFailureMessage(IpcFailureBody(error), activityId);
-    this->SendIpcReply(move(reply), receiverContext);
+    this->SendIpcReply(std::move(reply), receiverContext);
 }
 
 // *** Public ServiceRoutingAgentProxy
@@ -206,7 +205,7 @@ ServiceRoutingAgentProxy::ServiceRoutingAgentProxy(
     Federation::NodeInstance const & nodeInstance,
     /* [in] */ IpcClient & ipcClient,
     ComponentRoot const & root)
-    : implUPtr_(make_unique<Impl>(
+    : implUPtr_(std::make_unique<Impl>(
         nodeInstance,
         ipcClient,
         root))
@@ -220,7 +219,7 @@ ServiceRoutingAgentProxyUPtr ServiceRoutingAgentProxy::Create(
     /* [in] */ IpcClient & ipcClient,
     ComponentRoot const & root)
 {
-    return unique_ptr<ServiceRoutingAgentProxy>(new ServiceRoutingAgentProxy(nodeInstance, ipcClient, root));
+    return std::unique_ptr<ServiceRoutingAgentProxy>(new ServiceRoutingAgentProxy(nodeInstance, ipcClient, root));
 }
 
 ServiceRoutingAgentProxySPtr ServiceRoutingAgentProxy::CreateShared(
@@ -228,7 +227,7 @@ ServiceRoutingAgentProxySPtr ServiceRoutingAgentProxy::CreateShared(
     /* [in] */ IpcClient & ipcClient,
     ComponentRoot const & root)
 {
-    return shared_ptr<ServiceRoutingAgentProxy>(new ServiceRoutingAgentProxy(nodeInstance, ipcClient, root));
+    return std::shared_ptr<ServiceRoutingAgentProxy>(new ServiceRoutingAgentProxy(nodeInstance, ipcClient, root));
 }
 
 Federation::NodeInstance const & ServiceRoutingAgentProxy::get_NodeInstance() const
@@ -271,7 +270,7 @@ AsyncOperationSPtr ServiceRoutingAgentProxy::BeginSendRequest(
     AsyncCallback const & callback, 
     AsyncOperationSPtr const & root)
 {
-    return implUPtr_->BeginSendRequest(move(request), timeout, callback, root);
+    return implUPtr_->BeginSendRequest(std::move(request), timeout, callback, root);
 }
 
 ErrorCode ServiceRoutingAgentProxy::EndSendRequest(AsyncOperationSPtr const & operation, /* [out] */ MessageUPtr & reply)
@@ -283,7 +282,7 @@ void ServiceRoutingAgentProxy::SendIpcReply(MessageUPtr && message, IpcReceiverC
 {
     ThrowIfCreatedOrOpening();
 
-    implUPtr_->SendIpcReply(move(message), receiverContext);
+    implUPtr_->SendIpcReply(std::move(message), receiverContext);
 }
 
 void ServiceRoutingAgentProxy::OnIpcFailure(ErrorCode const & error, IpcReceiverContext const & receiverContext)

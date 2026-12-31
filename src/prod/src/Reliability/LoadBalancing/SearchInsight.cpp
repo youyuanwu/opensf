@@ -14,7 +14,6 @@ import opensf.common.formatting;
 import opensf.loadbalancing.descriptions;
 import opensf.loadbalancing.entries;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -28,9 +27,9 @@ SearchInsight::SearchInsight()
 
 SearchInsight::SearchInsight(SearchInsight && other)
     : hasInsight_(other.hasInsight_),
-    singleReplicaUpgradeInfo_(move(other.singleReplicaUpgradeInfo_)),
-    singleReplicaTargetNode_(move(other.singleReplicaTargetNode_)),
-    singleReplicaNonCreatedMoves_(move(other.singleReplicaNonCreatedMoves_))
+    singleReplicaUpgradeInfo_(std::move(other.singleReplicaUpgradeInfo_)),
+    singleReplicaTargetNode_(std::move(other.singleReplicaTargetNode_)),
+    singleReplicaNonCreatedMoves_(std::move(other.singleReplicaNonCreatedMoves_))
 {
 }
 
@@ -55,9 +54,9 @@ SearchInsight& SearchInsight::operator= (SearchInsight && other)
     if (this != &other)
     {
         hasInsight_ = other.hasInsight_;
-        singleReplicaUpgradeInfo_ = move(other.singleReplicaUpgradeInfo_);
-        singleReplicaTargetNode_ = move(other.singleReplicaTargetNode_),
-        singleReplicaNonCreatedMoves_ = move(other.singleReplicaNonCreatedMoves_);
+        singleReplicaUpgradeInfo_ = std::move(other.singleReplicaUpgradeInfo_);
+        singleReplicaTargetNode_ = std::move(other.singleReplicaTargetNode_),
+        singleReplicaNonCreatedMoves_ = std::move(other.singleReplicaNonCreatedMoves_);
     }
 
     return *this;

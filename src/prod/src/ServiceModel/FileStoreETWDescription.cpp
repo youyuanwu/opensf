@@ -9,7 +9,6 @@ import opensf.common.formatting;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -28,7 +27,7 @@ FileStoreETWDescription::FileStoreETWDescription(
 
 FileStoreETWDescription::FileStoreETWDescription(FileStoreETWDescription && other) 
     : FileStoreDescription((FileStoreDescription &&)other),
-    LevelFilter(move(other.LevelFilter))
+    LevelFilter(std::move(other.LevelFilter))
 {
 }
 
@@ -47,7 +46,7 @@ FileStoreETWDescription const & FileStoreETWDescription::operator = (FileStoreET
     if (this != &other)
     {
         FileStoreDescription::operator=((FileStoreDescription &&) other);
-        this->LevelFilter = move(other.LevelFilter);
+        this->LevelFilter = std::move(other.LevelFilter);
     }
     return *this;
 }

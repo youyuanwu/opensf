@@ -15,7 +15,6 @@ import opensf.common.formatting;
 import opensf.healthmanager.ids;
 
 using namespace Common;
-using namespace std;
 using namespace Management::HealthManager;
 
 DeployedApplicationHealthId::DeployedApplicationHealthId()
@@ -35,7 +34,7 @@ DeployedApplicationHealthId::DeployedApplicationHealthId(
 DeployedApplicationHealthId::DeployedApplicationHealthId(
     std::wstring && applicationName,
     NodeHealthId const & nodeId)
-    : applicationName_(move(applicationName))
+    : applicationName_(std::move(applicationName))
     , nodeId_(nodeId)
 {
 }
@@ -58,8 +57,8 @@ DeployedApplicationHealthId & DeployedApplicationHealthId::operator = (DeployedA
 }
 
 DeployedApplicationHealthId::DeployedApplicationHealthId(DeployedApplicationHealthId && other)
-    : applicationName_(move(other.applicationName_)) 
-    , nodeId_(move(other.nodeId_))
+    : applicationName_(std::move(other.applicationName_))
+    , nodeId_(std::move(other.nodeId_))
 {
 }
 
@@ -67,8 +66,8 @@ DeployedApplicationHealthId & DeployedApplicationHealthId::operator = (DeployedA
 {
     if (this != &other)
     {
-        applicationName_ = move(other.applicationName_);
-        nodeId_ = move(other.nodeId_);
+        applicationName_ = std::move(other.applicationName_);
+        nodeId_ = std::move(other.nodeId_);
      }
 
     return *this;
@@ -118,11 +117,11 @@ std::wstring DeployedApplicationHealthId::ToString() const
 // Test hooks
 bool DeployedApplicationHealthId::TryParse(
     std::wstring const & entityIdStr,
-    /* [in][out] */ wstring & applicationName,
+    /* [in][out] */ std::wstring & applicationName,
     /* [in][out] */ NodeHealthId & nodeId)
 {
-    std::vector<wstring> tokens;
-    StringUtility::Split<wstring>(entityIdStr, tokens, Constants::TokenDelimeter);
+    std::vector<std::wstring> tokens;
+    StringUtility::Split<std::wstring>(entityIdStr, tokens, Constants::TokenDelimeter);
     if (tokens.size() != 2)
     {
         return false;

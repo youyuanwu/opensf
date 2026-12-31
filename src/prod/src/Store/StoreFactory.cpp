@@ -22,7 +22,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -105,7 +104,7 @@ namespace Store
         settings.StoreName = parameters.FileName;
         settings.AssertOnFatalError = parameters.AssertOnFatalError;
 
-        store = make_shared<EseLocalStore>(
+        store = std::make_shared<EseLocalStore>(
             parameters.DirectoryPath,
             settings,
             EseLocalStore::LOCAL_STORE_FLAG_NONE);
@@ -116,8 +115,8 @@ namespace Store
 
     void StoreFactory::CreateTSLocalStore(StoreFactoryParameters const & parameters, /* [out] */ ILocalStoreSPtr & store)
     {
-        store = make_shared<TSLocalStore>(
-            make_unique<TSReplicatedStoreSettings>(parameters.DirectoryPath),
+        store = std::make_shared<TSLocalStore>(
+            std::make_unique<TSReplicatedStoreSettings>(parameters.DirectoryPath),
             parameters.KtlLogger);
     }
 
@@ -153,7 +152,7 @@ namespace Store
                 auto msg = wformatString(StringResource::Get ( IDS_RA_STORE_ESE_MIGRATION_BLOCKED ), sharedLogFilePath);
                 Trace.WriteWarning(TraceComponent, "{0}", msg);
 
-                return ErrorCode(ErrorCodeValue::OperationFailed, move(msg));
+                return ErrorCode(ErrorCodeValue::OperationFailed, std::move(msg));
             }
         }
 
@@ -190,7 +189,7 @@ namespace Store
                 auto msg = wformatString(StringResource::Get ( IDS_RA_STORE_TSTORE_MIGRATION_BLOCKED ), edbFilePath);
                 Trace.WriteWarning(TraceComponent, "{0}", msg);
 
-                error = ErrorCode(ErrorCodeValue::OperationFailed, move(msg));
+                error = ErrorCode(ErrorCodeValue::OperationFailed, std::move(msg));
             }
         }
 
@@ -209,15 +208,15 @@ namespace Store
 
         return HealthReport::CreateSystemHealthReport(
             SystemHealthReportCode::RA_StoreProviderHealthy,
-            move(entity),
+            std::move(entity),
             wformatString(StringResource::Get( IDS_RA_STORE_PROVIDER_HEALTHY ), providerKind),
-            move(attributes));
+            std::move(attributes));
     }
 
     HealthReport StoreFactory::CreateUnhealthyReport(
         StoreFactoryParameters const & parameters,
         ProviderKind::Enum providerKind,
-        wstring const & details)
+        std::wstring const & details)
     {
         EntityHealthInformationSPtr entity;
         AttributeList attributes;
@@ -226,9 +225,9 @@ namespace Store
 
         return HealthReport::CreateSystemHealthReport(
             SystemHealthReportCode::RA_StoreProviderUnhealthy,
-            move(entity),
+            std::move(entity),
             wformatString(StringResource::Get( IDS_RA_STORE_PROVIDER_UNHEALTHY ), providerKind, details),
-            move(attributes));
+            std::move(attributes));
     }
 
     void StoreFactory::CreateHealthReportAttributes(

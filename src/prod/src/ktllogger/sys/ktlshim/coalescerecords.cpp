@@ -10,8 +10,8 @@
 #define VERBOSE 1
 
 #include "KtlLogShimKernel.h"
-#include <chrono>
-#include <thread>
+
+import std;
 
 //
 // CoalesceRecords

@@ -8,6 +8,7 @@ module;
 #include "Hosting2/ServicePackageEnvironmentContext.h"
 
 export module opensf.hosting.endpoints;
+import std;
 
 export namespace Common
 {

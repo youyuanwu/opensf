@@ -11,17 +11,16 @@ import opensf.servicemodel.faultanalysis;
 #include "api/definitions/IRestartPartitionProgressResult.h"
 #include "RestartPartitionProgressResult.h"
 
-using namespace std;
 using namespace Management::FaultAnalysisService;
 using namespace Client;
 
 RestartPartitionProgressResult::RestartPartitionProgressResult(
-    shared_ptr<RestartPartitionProgress> && progress)
-    : restartPartitionProgress_(move(progress))
+    std::shared_ptr<RestartPartitionProgress> && progress)
+    : restartPartitionProgress_(std::move(progress))
 {
 }
 
-shared_ptr<RestartPartitionProgress> const & RestartPartitionProgressResult::GetProgress()
+std::shared_ptr<RestartPartitionProgress> const & RestartPartitionProgressResult::GetProgress()
 {
     return restartPartitionProgress_;
 }

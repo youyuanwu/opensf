@@ -13,7 +13,6 @@ import opensf.fabrictypes;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 
 namespace Store
 {
@@ -23,7 +22,7 @@ namespace Store
 
     ReplicatedStore::SimpleTransactionGroup::SimpleTransactionGroup(
         /* [in] */ Store::ReplicatedStore & store,
-        shared_ptr<TransactionReplicator> const & txReplicator,
+        std::shared_ptr<TransactionReplicator> const & txReplicator,
         /* [in] */ TransactionSPtr && innerTransaction,
         IReplicatedStoreTxEventHandlerWPtr const & txEventHandler,
         Common::ActivityId const & activityId,
@@ -33,7 +32,7 @@ namespace Store
         , storeRoot_(store.Root.CreateComponentRoot())
         , replicatedStore_(store)
         , txReplicatorSPtr_(txReplicator)
-        , innerTransactionSPtr_(move(innerTransaction))
+        , innerTransactionSPtr_(std::move(innerTransaction))
         , txEventHandler_(txEventHandler)
         , commitBatchingSizeLimit_(commitBatchingSizeLimit)
         , creationError_(ErrorCodeValue::Success)
@@ -84,9 +83,9 @@ namespace Store
             return nullptr;
         }
 
-        auto txSPtr = make_shared<SimpleTransaction>(*this, txReplicatorSPtr_, activityId);
+        auto txSPtr = std::make_shared<SimpleTransaction>(*this, txReplicatorSPtr_, activityId);
 
-        auto result = commitMap_.insert(pair<Common::ActivityId, AsyncOperationSPtr>(txSPtr->ActivityId, nullptr));
+        auto result = commitMap_.insert(std::pair<Common::ActivityId, AsyncOperationSPtr>(txSPtr->ActivityId, nullptr));
         ASSERT_IFNOT(result.second, "activityId already exists");
 
         WriteNoise(
@@ -181,9 +180,9 @@ namespace Store
 
     void ReplicatedStore::SimpleTransactionGroup::BeginCommit()
     {
-        size_t replicationSize = 0;
-        size_t committedTxCount = 0;
-        size_t commitAsyncOperationsSize = 0;
+        std::size_t replicationSize = 0;
+        std::size_t committedTxCount = 0;
+        std::size_t commitAsyncOperationsSize = 0;
 
         {
             AcquireReadLock grab(lock_);
@@ -248,7 +247,7 @@ namespace Store
 
     void ReplicatedStore::SimpleTransactionGroup::PostCompletions(ErrorCode const & error, ::FABRIC_SEQUENCE_NUMBER operationLSN)
     {
-        auto snap = make_shared<CommittedOperationMap>();
+        auto snap = std::make_shared<CommittedOperationMap>();
         {
             AcquireWriteLock grab(lock_);
 
@@ -313,7 +312,7 @@ namespace Store
         {
             AcquireWriteLock lock(transactionLock_);
 
-            toDestruct = move(innerTransactionSPtr_);
+            toDestruct = std::move(innerTransactionSPtr_);
         }
     }
  
@@ -346,11 +345,11 @@ namespace Store
                 typeKeyPair.second,
                 activityId);
 
-            replicationMap_.insert(make_pair(move(typeKeyPair), move(activityId)));
+            replicationMap_.insert(std::make_pair(std::move(typeKeyPair), std::move(activityId)));
     
             replicationSize_ += operation.Size;
 
-            replicationOperations_.push_back(move(operation));
+            replicationOperations_.push_back(std::move(operation));
 
             return ErrorCodeValue::Success;
         }
@@ -421,13 +420,13 @@ namespace Store
         return !(rolledback_ || closed_ || this->IsBatchLimitExceeded());
     }
     
-    vector<ReplicationOperation> && ReplicatedStore::SimpleTransactionGroup::MoveReplicationOperations()
+    std::vector<ReplicationOperation> && ReplicatedStore::SimpleTransactionGroup::MoveReplicationOperations()
     {
         // transactionLock_ is needed here to protect the replicationOperations_ member which can
         // also be accessed during Verify* in the Insert/Update/Delete calls on the replicated store
 
         AcquireExclusiveLock lock(transactionLock_);
 
-        return move(replicationOperations_);
+        return std::move(replicationOperations_);
     }
 }

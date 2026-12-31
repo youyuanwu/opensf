@@ -9,7 +9,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Data::Interop;
-using namespace std;
 using namespace ktl;
 using namespace Data::Utilities;
 using namespace TxnReplicator;
@@ -17,7 +16,7 @@ using namespace Data::StateManager;
 using namespace Data::TStore;
 
 Common::StringLiteral const TraceComponent = "CompatRDStateProvider";
-const wstring CompatRDStateProvider::RelativePathForDataStore(L"dataStore");
+const std::wstring CompatRDStateProvider::RelativePathForDataStore(L"dataStore");
 
 ktl::StatusCode CompatRDStateProvider::Create(
     /* [in] */ FactoryArguments const & factoryArguments,
@@ -168,7 +167,7 @@ Awaitable<void> CompatRDStateProvider::CompleteCheckpointAsync(/* [in] */ Cancel
 
 void CompatRDStateProvider::TraceAndThrowOnFailure(
     /* [in] */ ktl::StatusCode status,
-    /* [in] */ wstring const & traceInfo) const
+    /* [in] */ std::wstring const & traceInfo) const
 {
     if (!ktl::status::succeeded(status))
     {

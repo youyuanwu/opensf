@@ -3,9 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <iostream>
 #include "Common/ConfigEntry.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
@@ -20,7 +20,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -34,8 +33,8 @@ protected:
     ~TestStateMachine_GetLSN() { expect(TestCleanup()) << fatal; }
     bool TestCleanup();
 
-    void GetLsnClosedTestCase(wstring const & initial, wstring const & finalExpected, wstring const & replyExpected);
-    void AddFT(wstring const & state)
+    void GetLsnClosedTestCase(std::wstring const & initial, std::wstring const & finalExpected, std::wstring const & replyExpected);
+    void AddFT(std::wstring const & state)
     {
         GetScenarioTest().AddFT(L"SP1", state);
     }
@@ -45,12 +44,12 @@ protected:
         return holder_->ScenarioTestObj;
     }
 
-    ScenarioTest & RunTest(wstring const & initial);
+    ScenarioTest & RunTest(std::wstring const & initial);
 
     ScenarioTest & RunTestAndVerify(
-        wstring const & initial,
-        function<void(ScenarioTest &)> func,
-        wstring const & expected);
+        std::wstring const & initial,
+        std::function<void(ScenarioTest &)> func,
+        std::wstring const & expected);
 
     ScenarioTestHolderUPtr holder_;
     ScenarioTestUPtr scenarioTest_;
@@ -69,7 +68,7 @@ bool TestStateMachine_GetLSN::TestCleanup()
     return scenarioTest_->Cleanup();
 }
 
-ScenarioTest & TestStateMachine_GetLSN::RunTest(wstring const & initial)
+ScenarioTest & TestStateMachine_GetLSN::RunTest(std::wstring const & initial)
 {
     auto & scenarioTest = holder_->Recreate();
 
@@ -78,7 +77,7 @@ ScenarioTest & TestStateMachine_GetLSN::RunTest(wstring const & initial)
     return scenarioTest;
 }
 
-ScenarioTest & TestStateMachine_GetLSN::RunTestAndVerify(wstring const & initial, function<void(ScenarioTest&)> func, wstring const & expected)
+ScenarioTest & TestStateMachine_GetLSN::RunTestAndVerify(std::wstring const & initial, std::function<void(ScenarioTest&)> func, std::wstring const & expected)
 {
     auto & scenarioTest = RunTest(initial);
 
@@ -89,7 +88,7 @@ ScenarioTest & TestStateMachine_GetLSN::RunTestAndVerify(wstring const & initial
     return scenarioTest;
 }
 
-void TestStateMachine_GetLSN::GetLsnClosedTestCase(wstring const & initial, wstring const & finalExpected, wstring const & replyExpected)
+void TestStateMachine_GetLSN::GetLsnClosedTestCase(std::wstring const & initial, std::wstring const & finalExpected, std::wstring const & replyExpected)
 {
     auto ftShortName = L"SP1";
 

@@ -10,7 +10,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Api;
 using namespace Common;
 using namespace Transport;
@@ -90,9 +89,9 @@ public:
         FileSender & owner,
         Guid const & operationId,
         ISendTarget::SPtr const & sendTarget,
-        wstring const & serviceName,
-        wstring const & sourceFullPath,
-        wstring const & storeRelativePath,
+        std::wstring const & serviceName,
+        std::wstring const & sourceFullPath,
+        std::wstring const & storeRelativePath,
         bool shouldOverwrite,
         IFileStoreServiceClientProgressEventHandlerPtr && progressHandler,
         TimeSpan const timeout,
@@ -107,7 +106,7 @@ public:
         sourceFullPath_(sourceFullPath),
         storeRelativePath_(storeRelativePath),
         shouldOverwrite_(shouldOverwrite),
-        progressHandler_(move(progressHandler)),
+        progressHandler_(std::move(progressHandler)),
         completedOrCanceled_(false),
         fileSize_(0)
     {
@@ -159,7 +158,7 @@ protected:
         TimedAsyncOperation::OnStart(thisSPtr);
 
         bool success = owner_.jobQueue_->Enqueue(
-            make_unique<FileJobItem>([thisSPtr, this]() { this->StartProcessing(thisSPtr); }));
+            std::make_unique<FileJobItem>([thisSPtr, this]() { this->StartProcessing(thisSPtr); }));
         if (!success)
         {
             WriteWarning(
@@ -246,7 +245,7 @@ private:
         }
 
         fileSize_ = file.size();
-        size_t maxAllowedBytes = Utility::GetMessageContentThreshold();
+        std::size_t maxAllowedBytes = Utility::GetMessageContentThreshold();
         std::int64_t remainingBytesToSend = fileSize_;
         std::uint64_t sequenceNumber = 0;
 
@@ -262,7 +261,7 @@ private:
             Win32ULong bytesRead;
 
             int bufferSize = static_cast<int>(maxAllowedBytes);
-            if (remainingBytesToSend <= numeric_limits<int>::max())
+            if (remainingBytesToSend <= std::numeric_limits<int>::max())
             {
                 int remainingBytes = static_cast<int>(remainingBytesToSend);
                 if (bufferSize > remainingBytes)
@@ -271,7 +270,7 @@ private:
                 }
             }
 
-            shared_ptr<ByteBuffer> buffer = make_shared<ByteBuffer>(bufferSize);
+            std::shared_ptr<ByteBuffer> buffer = std::make_shared<ByteBuffer>(bufferSize);
             error = file.TryRead2(buffer->data(), bufferSize, bytesRead);
             if (!error.IsSuccess())
             {
@@ -321,7 +320,7 @@ private:
         operationCompleted_.WaitOne();
     }
 
-    ErrorCode UploadBytes(shared_ptr<ByteBuffer> const & buffer, std::uint64_t const sequenceNumber, bool const isLast)
+    ErrorCode UploadBytes(std::shared_ptr<ByteBuffer> const & buffer, std::uint64_t const sequenceNumber, bool const isLast)
     {
         ErrorCode error;
         do
@@ -345,7 +344,7 @@ private:
             error = owner_.SendMessage(sendTarget_, currentGateway_, fileContentMessage, RemainingTime);
             if (!error.IsSuccess() && IsRetryable(error))
             {
-                auto interval = min<std::int64_t>(ClientConfig::GetConfig().RetryBackoffInterval.TotalMilliseconds(), this->RemainingTime.TotalMilliseconds());
+                auto interval = std::min<std::int64_t>(ClientConfig::GetConfig().RetryBackoffInterval.TotalMilliseconds(), this->RemainingTime.TotalMilliseconds());
 
                 WriteWarning(
                     TraceComponent,
@@ -395,15 +394,15 @@ private:
     }
 
 private:
-    wstring const serviceName_;
-    wstring const sourceFullPath_;
-    wstring const storeRelativePath_;
+    std::wstring const serviceName_;
+    std::wstring const sourceFullPath_;
+    std::wstring const storeRelativePath_;
     bool const shouldOverwrite_;
     IFileStoreServiceClientProgressEventHandlerPtr progressHandler_;
     Guid const operationId_;
 
     ISendTarget::SPtr sendTarget_;
-    unique_ptr<GatewayDescription> currentGateway_;
+    std::unique_ptr<GatewayDescription> currentGateway_;
 
     ExclusiveLock lock_;
     ManualResetEvent operationCompleted_;
@@ -503,7 +502,7 @@ public:
                     operationId_,
                     sendChunkBasedAsyncOperation_->sourceFullPath_,
                     error);
-                this->TryComplete(thisSPtr, move(error));
+                this->TryComplete(thisSPtr, std::move(error));
                 return;
             }
 
@@ -521,12 +520,12 @@ public:
                     error
                 );
 
-                this->TryComplete(thisSPtr, move(error));
+                this->TryComplete(thisSPtr, std::move(error));
                 return;
             }
 
             bool success = sendChunkBasedAsyncOperation_->fileChunkJobQueue_->Enqueue(
-                make_unique<FileChunkJobItem>([thisSPtr, this]() { 
+                std::make_unique<FileChunkJobItem>([thisSPtr, this]() {
                         initialEnqueueSucceeded_ = true;
                         this->StartFileChunkProcessing(thisSPtr); 
                     }));
@@ -590,7 +589,7 @@ public:
                 TimerSPtr timer;
                 {
                     AcquireExclusiveLock lock(resendChunkTimerlock_);
-                    timer = move(resendChunkTimer_);
+                    timer = std::move(resendChunkTimer_);
                 }
 
                 if (timer)
@@ -622,7 +621,7 @@ public:
             }
         }
 
-        ErrorCode ReadFileChunk(int bufferSize, shared_ptr<ByteBuffer> buffer)
+        ErrorCode ReadFileChunk(int bufferSize, std::shared_ptr<ByteBuffer> buffer)
         {
             Win32ULong bytesRead = 0;
 
@@ -679,7 +678,7 @@ public:
 
             int bufferSize = sendChunkBasedAsyncOperation_->GetChunkSize(sequenceNumber_);
 
-            fileChunkBuffer_ = make_shared<ByteBuffer>(bufferSize);
+            fileChunkBuffer_ = std::make_shared<ByteBuffer>(bufferSize);
             auto error = ReadFileChunk(bufferSize, fileChunkBuffer_);
             if (!error.IsSuccess() && !operationCompletedOrCanceled_.load())
             {
@@ -690,7 +689,7 @@ public:
                     operationId_,
                     error,
                     sequenceNumber_);
-                this->TryComplete(thisSPtr, move(error));
+                this->TryComplete(thisSPtr, std::move(error));
                 return;
             }
 
@@ -771,7 +770,7 @@ public:
                 sendChunkBasedAsyncOperation_->storeRelativePath_,
                 sequenceNumber_);
 
-            TryComplete(thisSPtr, move(error));
+            TryComplete(thisSPtr, std::move(error));
         }
 
         void AddRequiredHeaders(ClientServerRequestMessage & message, std::uint64_t const bufferSize)
@@ -805,10 +804,10 @@ public:
         Common::TimeSpan GetDelayInterval()
         {
             auto delayInterval = ClientConfig::GetConfig().FileChunkRetryInterval.TotalMilliseconds() + Common::ThreadRandom::Next(1000) - 500;
-            return Common::TimeSpan::FromMilliseconds(static_cast<double>(min<std::int64_t>(delayInterval, this->RemainingTime.TotalMilliseconds())));
+            return Common::TimeSpan::FromMilliseconds(static_cast<double>(std::min<std::int64_t>(delayInterval, this->RemainingTime.TotalMilliseconds())));
         }
 
-        typedef function<void(AsyncOperationSPtr const &)> RetryCallback;
+        typedef std::function<void(AsyncOperationSPtr const &)> RetryCallback;
 
         ErrorCode TryScheduleRetry(AsyncOperationSPtr const & thisSPtr, RetryCallback const & callback)
         {
@@ -859,7 +858,7 @@ public:
 
     private:
         Guid const operationId_;
-        unique_ptr<GatewayDescription> currentGateway_;
+        std::unique_ptr<GatewayDescription> currentGateway_;
         FileSender & owner_;
         std::uint64_t sequenceNumber_;
         std::uint64_t startPosition_;
@@ -870,7 +869,7 @@ public:
         SendChunkBasedAsyncOperation *sendChunkBasedAsyncOperation_; // This doesn't allocate/own memory
         TimerSPtr resendChunkTimer_; // Resend timer for chunk that was unable to send due to Transport queue full
         ExclusiveLock resendChunkTimerlock_; // lock for the resend timer
-        shared_ptr<ByteBuffer> fileChunkBuffer_; // file content
+        std::shared_ptr<ByteBuffer> fileChunkBuffer_; // file content
         Common::atomic_long retryCount_;
         bool cleanupDone_; // protected by lock_
         ExclusiveLock lock_;
@@ -880,9 +879,9 @@ public:
         FileSender & owner,
         Guid const & operationId,
         ISendTarget::SPtr const & sendTarget,
-        wstring const & serviceName,
-        wstring const & sourceFullPath,
-        wstring const & storeRelativePath,
+        std::wstring const & serviceName,
+        std::wstring const & sourceFullPath,
+        std::wstring const & storeRelativePath,
         bool shouldOverwrite,
         bool retryAttempt,
         IFileStoreServiceClientProgressEventHandlerPtr && progressHandler,
@@ -899,7 +898,7 @@ public:
         storeRelativePath_(storeRelativePath),
         shouldOverwrite_(shouldOverwrite),
         retryAttempt_(retryAttempt),
-        progressHandler_(move(progressHandler)),
+        progressHandler_(std::move(progressHandler)),
         completedOrCanceled_(false),
         fileSize_(0),
         fileChunkJobQueue_(),
@@ -959,7 +958,7 @@ public:
         }
 
         // Check if the reply is for create file upload message
-        if (sequenceNumber == numeric_limits<std::uint64_t>::max())
+        if (sequenceNumber == std::numeric_limits<std::uint64_t>::max())
         {
             // Update Chunk size based on cluster's allowed size
             maxAllowedChunkSize_ = maxAllowedSize == 0 ? Utility::GetMessageContentThreshold() : maxAllowedSize;
@@ -968,7 +967,7 @@ public:
             if (gotfileCreateOperationResponse_.compare_exchange_strong(expected, true))
             {
                 fileCreateOperationCompleted_.Set();
-                fileCreateOperationError_.Overwrite(move(errorCode));
+                fileCreateOperationError_.Overwrite(std::move(errorCode));
                 return;
             }
             else
@@ -1021,7 +1020,7 @@ public:
 
             // cancel existing send operation
             CancelFileChunkSendOperations();
-            TryComplete(operation, move(errorCode));
+            TryComplete(operation, std::move(errorCode));
             return;
         }
 
@@ -1073,7 +1072,7 @@ public:
                 operationId_,
                 storeRelativePath_);
 
-            TryComplete(operation, move(errorCode));
+            TryComplete(operation, std::move(errorCode));
             return;
         }
     }
@@ -1095,7 +1094,7 @@ protected:
         TimedAsyncOperation::OnStart(thisSPtr);
 
         std::wstring queueName = wformatString("{0}-{1}", L"FileChunksSenderJobQueue", operationId_);
-        fileChunkJobQueue_ = make_unique<FileChunkJobQueue<FileSender>>(
+        fileChunkJobQueue_ = std::make_unique<FileChunkJobQueue<FileSender>>(
             queueName,
             owner_,
             false /* forceEnqueue */,
@@ -1108,7 +1107,7 @@ protected:
         }
 
         bool success = owner_.jobQueue_->Enqueue(
-            make_unique<FileJobItem>([thisSPtr, this]() { this->StartProcessing(thisSPtr); }));
+            std::make_unique<FileJobItem>([thisSPtr, this]() { this->StartProcessing(thisSPtr); }));
         if (!success)
         {
             WriteWarning(
@@ -1136,7 +1135,7 @@ protected:
         TimerSPtr timer;
         {
             AcquireExclusiveLock lock(timerlock_);
-            timer = move(timer_);
+            timer = std::move(timer_);
         }
         if (timer)
         {
@@ -1223,7 +1222,7 @@ private:
             completedOrCanceled_.store(true);
             for (auto const &entry : pendingFileChunkSendMap_)
             {
-                cancelChunksOperations.emplace_back(move(entry.second));
+                cancelChunksOperations.emplace_back(std::move(entry.second));
             }
         }
         for (auto const &op : cancelChunksOperations)
@@ -1336,7 +1335,7 @@ private:
                 bytesSent);
 
             CancelFileChunkSendOperations();
-            this->TryComplete(operation->Parent, move(error));
+            this->TryComplete(operation->Parent, std::move(error));
             return;
         }
         else
@@ -1364,7 +1363,7 @@ private:
                 {
                     if (timer_) 
                     { 
-                        timer = move(timer_);
+                        timer = std::move(timer_);
                     }
 
                     auto thisSPtr = operation->Parent;
@@ -1446,7 +1445,7 @@ private:
             }
             else if (IsRetryable(error))
             {
-                auto interval = min<std::int64_t>(ClientConfig::GetConfig().FileChunkRetryInterval.TotalMilliseconds(), this->RemainingTime.TotalMilliseconds());
+                auto interval = std::min<std::int64_t>(ClientConfig::GetConfig().FileChunkRetryInterval.TotalMilliseconds(), this->RemainingTime.TotalMilliseconds());
                 if (interval <= 0) return ErrorCodeValue::Timeout;
 
                 WriteWarning(
@@ -1617,7 +1616,7 @@ private:
 
         if (!error.IsSuccess())
         {
-            TryComplete(thisSPtr, move(error));
+            TryComplete(thisSPtr, std::move(error));
             return;
         }
 
@@ -1636,7 +1635,7 @@ private:
                 operationId_,
                 sourceFullPath_,
                 error);
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
             return;
         }
 
@@ -1652,7 +1651,7 @@ private:
                 storeRelativePath_,
                 error);
 
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
             return;
         }
         else
@@ -1667,7 +1666,7 @@ private:
                     operationId_,
                     storeRelativePath_);
 
-                this->TryComplete(thisSPtr, move(fileCreateOperationError_));
+                this->TryComplete(thisSPtr, std::move(fileCreateOperationError_));
                 return;
             }
         }
@@ -1727,7 +1726,7 @@ private:
     /// Once all the chunks are sent, timer is canceled. This operation is repeated if file chunks are to be resent(chunks which hasn't received ack from cluster) again.
     bool CheckAndSendNextFileChunkBatch(AsyncOperationSPtr const & thisSPtr)
     {
-        vector<std::uint64_t> sequenceIdsToBeResent;
+        std::vector<std::uint64_t> sequenceIdsToBeResent;
         std::uint64_t startIndex, endIndex;
         bool createFileChunkBatchTimer = false;
         {
@@ -1807,7 +1806,7 @@ private:
         {
             if (fileChunkBatchTimer_)
             {
-                timer = move(fileChunkBatchTimer_);
+                timer = std::move(fileChunkBatchTimer_);
             }
 
             fileChunkBatchTimer_ = Timer::Create(
@@ -1838,7 +1837,7 @@ private:
         {
             if (fileChunkBatchTimer_)
             {
-                timer = move(fileChunkBatchTimer_);
+                timer = std::move(fileChunkBatchTimer_);
             }
         }
 
@@ -1890,16 +1889,16 @@ private:
     }
 
 private:
-    wstring const serviceName_;
-    wstring const sourceFullPath_;
-    wstring const storeRelativePath_;
+    std::wstring const serviceName_;
+    std::wstring const sourceFullPath_;
+    std::wstring const storeRelativePath_;
     bool const shouldOverwrite_;
     bool const retryAttempt_;
     IFileStoreServiceClientProgressEventHandlerPtr progressHandler_;
     Guid const operationId_;
 
     ISendTarget::SPtr sendTarget_;
-    unique_ptr<GatewayDescription> currentGateway_;
+    std::unique_ptr<GatewayDescription> currentGateway_;
     FileSender & owner_;
     File file_;
     std::int64_t fileSize_;
@@ -1935,7 +1934,7 @@ private:
 FileSender::FileSender(
     ClientConnectionManagerSPtr const & connection,
     bool const includeClientVersionHeaderInMessage,
-    wstring const & traceId,
+    std::wstring const & traceId,
     ComponentRoot const & root,
     bool const useChunkBasedUpload)
     : RootedObject(root)
@@ -1953,7 +1952,7 @@ FileSender::FileSender(
 FileSender::FileSender(
     ClientServerTransportSPtr const & transport,
     bool const includeClientVersionHeaderInMessage,
-    wstring const & traceId,
+    std::wstring const & traceId,
     ComponentRoot const & root,
     bool const useChunkBasedUpload)
     : RootedObject(root)
@@ -1968,29 +1967,29 @@ FileSender::FileSender(
 {
 }
 
-unique_ptr<FileSender> FileSender::CreateOnClient(
+std::unique_ptr<FileSender> FileSender::CreateOnClient(
     ClientConnectionManagerSPtr const & connection, 
     bool const includeClientVersionHeaderInMessage,
     std::wstring const & traceId,
     Common::ComponentRoot const & root,
     bool const useChunkBasedUpload)
 {
-    return unique_ptr<FileSender>(new FileSender(connection, includeClientVersionHeaderInMessage, traceId, root, useChunkBasedUpload));
+    return std::unique_ptr<FileSender>(new FileSender(connection, includeClientVersionHeaderInMessage, traceId, root, useChunkBasedUpload));
 }
 
-unique_ptr<FileSender> FileSender::CreateOnGateway(
+std::unique_ptr<FileSender> FileSender::CreateOnGateway(
     ClientServerTransportSPtr const & transport,
     bool const includeClientVersionHeaderInMessage,
     std::wstring const & traceId,
     Common::ComponentRoot const & root,
     bool const useChunkBasedUpload)
 {
-    return unique_ptr<FileSender>(new FileSender(transport, includeClientVersionHeaderInMessage, traceId, root, useChunkBasedUpload));
+    return std::unique_ptr<FileSender>(new FileSender(transport, includeClientVersionHeaderInMessage, traceId, root, useChunkBasedUpload));
 }
 
 ErrorCode FileSender::OnOpen()
 {
-    jobQueue_ = make_unique<CommonJobQueue<FileSender>>(
+    jobQueue_ = std::make_unique<CommonJobQueue<FileSender>>(
         L"FileSenderJobQueue",
         *this,
         false /* forceEnqueue */,
@@ -2200,7 +2199,7 @@ Common::AsyncOperationSPtr FileSender::BeginSendFileToGateway(
             storeRelativePath,
             shouldOverwrite,
             retryAttempt,
-            move(progressHandler),
+            std::move(progressHandler),
             timeout,
             callback,
             parent);
@@ -2226,7 +2225,7 @@ Common::AsyncOperationSPtr FileSender::BeginSendFileToGateway(
             sourceFullPath,
             storeRelativePath,
             shouldOverwrite,
-            move(progressHandler),
+            std::move(progressHandler),
             timeout,
             callback,
             parent);
@@ -2324,14 +2323,14 @@ bool FileSender::SwitchToSingleFileUploadProtocol(bool value)
 }
 
 
-ErrorCode FileSender::SendMessage(ISendTarget::SPtr const &sendTarget, unique_ptr<GatewayDescription> &currentGateway, ClientServerRequestMessageUPtr & message, TimeSpan timeout)
+ErrorCode FileSender::SendMessage(ISendTarget::SPtr const &sendTarget, std::unique_ptr<GatewayDescription> &currentGateway, ClientServerRequestMessageUPtr & message, TimeSpan timeout)
 {
     ErrorCode error(ErrorCodeValue::OperationFailed);
     if (sendTarget)
     {
         if (transport_)
         {
-            error = transport_->SendOneWay(sendTarget, move(message), timeout);
+            error = transport_->SendOneWay(sendTarget, std::move(message), timeout);
         }
         else
         {
@@ -2345,11 +2344,11 @@ ErrorCode FileSender::SendMessage(ISendTarget::SPtr const &sendTarget, unique_pt
     {
         if (connection_)
         {
-            error = connection_->SendOneWayToGateway(move(message), currentGateway, timeout);
+            error = connection_->SendOneWayToGateway(std::move(message), currentGateway, timeout);
         }
         else
         {
-            wstring traceMessage = wformatString("BeginSendFileToGateway cannot be called from gateway");
+            std::wstring traceMessage = wformatString("BeginSendFileToGateway cannot be called from gateway");
             WriteError(TraceComponent, traceId_, "{0}", traceMessage);
             Assert::TestAssert("{0}", traceMessage);
             return ErrorCodeValue::OperationFailed;

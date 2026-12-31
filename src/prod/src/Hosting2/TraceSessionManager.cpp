@@ -16,7 +16,6 @@ import opensf.common.error;
 import opensf.common.tracing;
 import opensf.hosting.config;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 

@@ -6,6 +6,7 @@
 #include "Test.Utility.ContextTypes.h"
 #include "Test.Utility.ReaderTypes.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -17,7 +18,6 @@ using namespace Reliability::ReconfigurationAgentComponent;
 using namespace ReliabilityUnitTest;
 using namespace Infrastructure;
 using namespace Common;
-using namespace std;
 
 class TestLocalFailoverUnitMap
 {
@@ -32,9 +32,9 @@ protected:
         LocalFailoverUnitMapEntrySPtr FMEntry;
         LocalFailoverUnitMapEntrySPtr OtherFTEntry;
 
-        vector<EntityEntryBase*> CreateExpectation(bool fmEntry, bool otherEntry) const
+        std::vector<EntityEntryBase*> CreateExpectation(bool fmEntry, bool otherEntry) const
         {
-            vector<EntityEntryBase*> rv;
+            std::vector<EntityEntryBase*> rv;
 
             if (fmEntry)
             {
@@ -84,7 +84,7 @@ protected:
 
     static FailoverUnitId GetFTId();
     static FailoverUnitId GetFTId(std::wstring const & ftShortName);
-    static wstring GetFTShortName();
+    static std::wstring GetFTShortName();
         
     UnitTestContextUPtr utContext_;
 };
@@ -119,9 +119,9 @@ TestLocalFailoverUnitMap::AddEntriesResult TestLocalFailoverUnitMap::AddEntries(
 }
 
 template<typename T>
-vector<T*> ConvertVectorOfSharedPtrToVectorOfPtr(vector<std::shared_ptr<T>> const & result)
+std::vector<T*> ConvertVectorOfSharedPtrToVectorOfPtr(std::vector<std::shared_ptr<T>> const & result)
 {
-    vector<T*> rv;
+    std::vector<T*> rv;
 
     for (auto const & it : result)
     {
@@ -145,7 +145,7 @@ void TestLocalFailoverUnitMap::ExecuteGetAllAndVerifyResult(bool excludeFM, bool
 
 void TestLocalFailoverUnitMap::ExecuteGetFMEntriesAndVerifyResult(bool expected, AddEntriesResult const & addEntryResult)
 {
-    vector<EntityEntryBase*> expectedEntities = addEntryResult.CreateExpectation(expected, false);
+    std::vector<EntityEntryBase*> expectedEntities = addEntryResult.CreateExpectation(expected, false);
 
     auto result = utContext_->LFUM.GetFMFailoverUnitEntries();
     auto casted = ConvertVectorOfSharedPtrToVectorOfPtr(result);
@@ -163,7 +163,7 @@ FailoverUnitId TestLocalFailoverUnitMap::GetFTId(std::wstring const & shortName)
     return StateManagement::Default::GetInstance().LookupFTContext(shortName).FUID;
 }
     
-wstring TestLocalFailoverUnitMap::GetFTShortName()
+std::wstring TestLocalFailoverUnitMap::GetFTShortName()
 {
     return L"SP1";
 }
@@ -175,7 +175,7 @@ LocalFailoverUnitMapEntrySPtr TestLocalFailoverUnitMap::GetOrCreate(bool createF
 
 LocalFailoverUnitMapEntrySPtr TestLocalFailoverUnitMap::GetOrCreate(bool createFlag, std::wstring const & ftShortName)
 {
-    return dynamic_pointer_cast<LocalFailoverUnitMapEntry>(utContext_->LFUM.GetOrCreateEntityMapEntry(GetFTId(ftShortName), createFlag));
+    return std::dynamic_pointer_cast<LocalFailoverUnitMapEntry>(utContext_->LFUM.GetOrCreateEntityMapEntry(GetFTId(ftShortName), createFlag));
 }
 
 namespace Unit

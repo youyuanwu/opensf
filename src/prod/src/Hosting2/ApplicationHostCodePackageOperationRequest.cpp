@@ -10,7 +10,6 @@ import opensf.common.tracing;
 import opensf.hosting.registration;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -51,7 +50,7 @@ ApplicationHostCodePackageOperationRequest::ApplicationHostCodePackageOperationR
     ApplicationHostCodePackageOperationType::Enum operationType,
     ApplicationHostContext const & appHostContext,
     CodePackageContext const & codePackageContext,
-    vector<wstring> const & codePackageNames,
+    std::vector<std::wstring> const & codePackageNames,
     EnvironmentMap const & environment,
     std::int64_t timeoutTicks)
     : operationType_(operationType)

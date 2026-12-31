@@ -12,7 +12,6 @@ using namespace Common;
 using namespace Federation;
 using namespace Transport;
 using namespace Store;
-using namespace std;
 using namespace ClientServerTransport;
 using namespace Management::HealthManager;
 
@@ -32,8 +31,8 @@ ProcessReportRequestAsyncOperation::ProcessReportRequestAsyncOperation(
         entityManager,
         partitionedReplicaId,
         activityId,
-        move(request),
-        move(requestContext),
+        std::move(request),
+        std::move(requestContext),
         TimeoutWithoutSendBuffer(timeout),
         callback,
         parent)
@@ -120,8 +119,8 @@ void ProcessReportRequestAsyncOperation::HandleRequest(Common::AsyncOperationSPt
     auto requests = messageBody.MoveEntries();
     auto sequenceStreamsInfo = messageBody.MoveSequenceStreamInfo();
 
-    vector<SequenceStreamRequestContext> ssContexts;
-    map<SequenceStreamId, ErrorCodeValue::Enum> rejectedSequences;
+    std::vector<SequenceStreamRequestContext> ssContexts;
+    std::map<SequenceStreamId, ErrorCodeValue::Enum> rejectedSequences;
 
     for (auto it = sequenceStreamsInfo.begin(); it != sequenceStreamsInfo.end(); ++it)
     {
@@ -138,11 +137,11 @@ void ProcessReportRequestAsyncOperation::HandleRequest(Common::AsyncOperationSPt
                         Store::ReplicaActivityId(this->ReplicaActivityId.PartitionedReplicaId, currentNestedActivityId_),
                         thisSPtr,
                         *this,
-                        move(*it)));
+                        std::move(*it)));
             }
             else
             {
-                sequenceStreams_.push_back(SequenceStreamWithPendingCountPair(move(*it), pendingCount));
+                sequenceStreams_.push_back(SequenceStreamWithPendingCountPair(std::move(*it), pendingCount));
             }
         }
         else
@@ -160,7 +159,7 @@ void ProcessReportRequestAsyncOperation::HandleRequest(Common::AsyncOperationSPt
     // Create request contexts and pass them to the cache manager.
     // If any of the requests are accepted, wait for them to be processed.
     // The context will keep track of this async operation and notify it with the result of the processing.
-    vector<ReportRequestContext> contexts;
+    std::vector<ReportRequestContext> contexts;
     std::uint64_t reportIndex = 0;
     this->EntityManager.HealthManagerCounters->OnHealthReportsReceived(requests.size());
 
@@ -210,7 +209,7 @@ void ProcessReportRequestAsyncOperation::HandleRequest(Common::AsyncOperationSPt
                         thisSPtr,
                         *this,
                         reportIndex,
-                        move(report),
+                        std::move(report),
                         fromLsn,
                         upToLsn));
                 }
@@ -230,7 +229,7 @@ void ProcessReportRequestAsyncOperation::HandleRequest(Common::AsyncOperationSPt
         // if a very small timeout is provided.
         { // lock
             AcquireExclusiveLock lock(lock_);
-            reportResults_.push_back(move(result));
+            reportResults_.push_back(std::move(result));
         } // endlock
 
         ++reportIndex;
@@ -253,10 +252,10 @@ void ProcessReportRequestAsyncOperation::HandleRequest(Common::AsyncOperationSPt
 
     for (auto && ssContext : ssContexts)
     {
-        this->EntityManager.AddSequenceStreamContext(move(ssContext));
+        this->EntityManager.AddSequenceStreamContext(std::move(ssContext));
     }
 
-    this->EntityManager.AddReports(move(contexts));
+    this->EntityManager.AddReports(std::move(contexts));
     CheckIfAllRequestsProcessed(thisSPtr, initialCount);
 }
 
@@ -270,7 +269,7 @@ void ProcessReportRequestAsyncOperation::OnReportProcessed(
     // Both reports and ss (sequence stream) are counted towards the max number of allowed reports
     this->EntityManager.OnContextCompleted(context);
 
-    std::uint64_t remainingCount = numeric_limits<std::uint64_t>::max();
+    std::uint64_t remainingCount = std::numeric_limits<std::uint64_t>::max();
     if (error.IsSuccess())
     {
         HMEvents::Trace->Complete_ProcessReport(
@@ -300,8 +299,8 @@ void ProcessReportRequestAsyncOperation::OnReportProcessed(
             this->OriginalTimeout);
     }
 
-    size_t requestId = static_cast<size_t>(context.RequestId);
-    unique_ptr<SequenceStreamRequestContext> ssContext;
+    std::size_t requestId = static_cast<std::size_t>(context.RequestId);
+    std::unique_ptr<SequenceStreamRequestContext> ssContext;
 
     { // lock
         AcquireExclusiveLock lock(lock_);
@@ -321,11 +320,11 @@ void ProcessReportRequestAsyncOperation::OnReportProcessed(
                     {
                         // Schedule context to persist the new source sequence stream
                         currentNestedActivityId_.IncrementIndex();
-                        ssContext = make_unique<SequenceStreamRequestContext>(
+                        ssContext = std::make_unique<SequenceStreamRequestContext>(
                             Store::ReplicaActivityId(this->ReplicaActivityId.PartitionedReplicaId, currentNestedActivityId_),
                             thisSPtr,
                             *this,
-                            move(it->first));
+                            std::move(it->first));
 
                         // Increment number of requests that need to complete in order
                         // to consider the work for this async operation done.
@@ -333,7 +332,7 @@ void ProcessReportRequestAsyncOperation::OnReportProcessed(
                         ++requestCount_;
 
                         // swap "it" with last element and remove it from vector
-                        swap(*it, sequenceStreams_.back());
+                        std::swap(*it, sequenceStreams_.back());
                         sequenceStreams_.pop_back();
                     }
 
@@ -357,7 +356,7 @@ void ProcessReportRequestAsyncOperation::OnReportProcessed(
 
     if (ssContext)
     {
-        this->EntityManager.AddSequenceStreamContext(move(*ssContext));
+        this->EntityManager.AddSequenceStreamContext(std::move(*ssContext));
     }
 
     CheckIfAllRequestsProcessed(thisSPtr, remainingCount);
@@ -373,7 +372,7 @@ void ProcessReportRequestAsyncOperation::OnSequenceStreamProcessed(
     // Both reports and ss are counted towards the max number of allowed reports
     this->EntityManager.OnContextCompleted(context);
 
-    std::uint64_t remainingCount = numeric_limits<std::uint64_t>::max();
+    std::uint64_t remainingCount = std::numeric_limits<std::uint64_t>::max();
 
     { // lock
         // Add the ACK to reply message, so reporting component knows that the sequence stream has been updated
@@ -417,7 +416,7 @@ void ProcessReportRequestAsyncOperation::CheckIfAllRequestsProcessed(
             // Since TryStartComplete allowed this thread access, it won't allow the timeout callback to be executed in parallel.
             this->SetReply(
                 HealthManagerMessage::GetClientOperationSuccess(
-                    ReportHealthReplyMessageBody(move(reportResults_), move(sequenceStreamResults_)),
+                    ReportHealthReplyMessageBody(std::move(reportResults_), std::move(sequenceStreamResults_)),
                     this->ActivityId));
             this->FinishComplete(thisSPtr, ErrorCode(ErrorCodeValue::Success));
         }

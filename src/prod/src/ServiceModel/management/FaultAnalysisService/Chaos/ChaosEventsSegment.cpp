@@ -17,7 +17,6 @@ import opensf.servicemodel.chaos;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 using namespace Management::FaultAnalysisService;
 
@@ -30,8 +29,8 @@ ChaosEventsSegment::ChaosEventsSegment()
 }
 
 ChaosEventsSegment::ChaosEventsSegment(ChaosReport && other)
-    : continuationToken_(move(other.ContinuationToken))
-    , history_(move(other.History))
+    : continuationToken_(std::move(other.ContinuationToken))
+    , history_(std::move(other.History))
 {
 }
 

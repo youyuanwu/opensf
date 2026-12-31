@@ -10,6 +10,7 @@
 #include "Common/StringLiteral.h"
 #include "Common/TimeSpan.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 

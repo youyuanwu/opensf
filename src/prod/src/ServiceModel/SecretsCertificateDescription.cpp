@@ -12,7 +12,6 @@ import opensf.common.strings;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -35,11 +34,11 @@ SecretsCertificateDescription::SecretsCertificateDescription(SecretsCertificateD
 }
 
 SecretsCertificateDescription::SecretsCertificateDescription(SecretsCertificateDescription && other) :
-    X509StoreName(move(other.X509StoreName)),
-    X509FindValue(move(other.X509FindValue)),
-    X509FindType(move(other.X509FindType)),
-	X509FindValueSecondary(move(other.X509FindValueSecondary)),
-    Name(move(other.Name))
+    X509StoreName(std::move(other.X509StoreName)),
+    X509FindValue(std::move(other.X509FindValue)),
+    X509FindType(std::move(other.X509FindType)),
+	X509FindValueSecondary(std::move(other.X509FindValueSecondary)),
+    Name(std::move(other.Name))
 {
 }
 
@@ -61,11 +60,11 @@ SecretsCertificateDescription const & SecretsCertificateDescription::operator = 
 {
     if (this != & other)
     {
-        this->X509StoreName = move(other.X509StoreName);
-        this->X509FindValue = move(other.X509FindValue);
-        this->X509FindType = move(other.X509FindType);
-        this->Name = move(other.Name);
-		this->X509FindValueSecondary = move(other.X509FindValueSecondary);
+        this->X509StoreName = std::move(other.X509StoreName);
+        this->X509FindValue = std::move(other.X509FindValue);
+        this->X509FindType = std::move(other.X509FindType);
+        this->Name = std::move(other.Name);
+		this->X509FindValueSecondary = std::move(other.X509FindValueSecondary);
     }
 
     return *this;

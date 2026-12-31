@@ -15,7 +15,6 @@ import std;
 import opensf.common.formatting;
 import opensf.failover.ra.storage;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -57,7 +56,7 @@ ErrorCode InMemoryKeyValueStoreState::PerformOperation(
             return ErrorCodeValue::StoreWriteConflict;
         }
 
-        state_.insert(make_pair(rowId, move(bytes)));
+        state_.insert(std::make_pair(rowId, std::move(bytes)));
         break;
 
     case OperationType::Update:
@@ -66,7 +65,7 @@ ErrorCode InMemoryKeyValueStoreState::PerformOperation(
             return ErrorCodeValue::StoreRecordNotFound;
         }
         
-        it->second = move(bytes);
+        it->second = std::move(bytes);
         break;
 
     case OperationType::Delete:

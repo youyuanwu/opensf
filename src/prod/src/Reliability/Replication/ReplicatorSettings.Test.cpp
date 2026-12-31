@@ -13,6 +13,7 @@
 #include "ComTestStateProvider.h"
 #include "ComProxyTestReplicator.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -22,7 +23,6 @@ using boost::ut::fatal;
 namespace ReplicationUnitTest
 {
     using namespace Common;
-    using namespace std;
     using namespace Reliability::ReplicationComponent;
     
 
@@ -42,7 +42,7 @@ namespace ReplicationUnitTest
 
         static ComponentRoot const & GetRoot();
 
-        static wstring NextAddress()
+        static std::wstring NextAddress()
         {
             std::uint16_t port = 0;
             TestPortHelper::GetPorts(1, port);
@@ -73,7 +73,7 @@ namespace ReplicationUnitTest
                 new ComTestStateProvider(0, -1, TestReplicatorSettings::GetRoot()),
                 settings,
                 true,
-                move(temp),
+                std::move(temp),
                 replicator.InitializationAddress());
 
             expect(expectedHr == hr) << "Create replicator" << fatal;
@@ -104,7 +104,7 @@ namespace ReplicationUnitTest
             reSettingsEx4_.Reserved = nullptr;
         }
 
-        void UpdateConfig(wstring name, wstring newvalue, ConfigSettings & settings, shared_ptr<ConfigSettingsConfigStore> & store)
+        void UpdateConfig(std::wstring name, std::wstring newvalue, ConfigSettings & settings, std::shared_ptr<ConfigSettingsConfigStore> & store)
         {
             ConfigSection section;
             section.Name = L"Replication";
@@ -134,8 +134,8 @@ namespace ReplicationUnitTest
             // Do not compare flags values intentionally in the 2 structures
             if ((flags & FABRIC_REPLICATOR_ADDRESS) != 0)
             {
-                wstring actualStr(actual->ReplicatorAddress);
-                wstring expectedStr(expected->ReplicatorAddress);
+                std::wstring actualStr(actual->ReplicatorAddress);
+                std::wstring expectedStr(expected->ReplicatorAddress);
                 expect(expectedStr == actualStr) << "ReplicatorAddress" << fatal;
                 // The address is specified
             }
@@ -282,14 +282,14 @@ namespace ReplicationUnitTest
             {
                 if ((flags & FABRIC_REPLICATOR_LISTEN_ADDRESS) != 0)
                 {
-                    wstring actualStr(actualEx4->ReplicatorListenAddress);
-                    wstring expectedStr(expectedEx4->ReplicatorListenAddress);
+                    std::wstring actualStr(actualEx4->ReplicatorListenAddress);
+                    std::wstring expectedStr(expectedEx4->ReplicatorListenAddress);
                     expect(expectedStr == actualStr) << "ReplicatorListenAddress" << fatal;
                 }
                 if ((flags & FABRIC_REPLICATOR_PUBLISH_ADDRESS) != 0)
                 {
-                    wstring actualStr(actualEx4->ReplicatorPublishAddress);
-                    wstring expectedStr(expectedEx4->ReplicatorPublishAddress);
+                    std::wstring actualStr(actualEx4->ReplicatorPublishAddress);
+                    std::wstring expectedStr(expectedEx4->ReplicatorPublishAddress);
                     expect(expectedStr == actualStr) << "ReplicatorPublishAddress" << fatal;
                 }
             }
@@ -681,7 +681,7 @@ namespace ReplicationUnitTest
     void Cases::TestDynamicUpdates()
     {
         ConfigSettings settings;
-        auto configStore = make_shared<ConfigSettingsConfigStore>(settings);
+        auto configStore = std::make_shared<ConfigSettingsConfigStore>(settings);
         Config::SetConfigStore(configStore);
 
         ComReplicatorFactory factory(TestReplicatorSettings::GetRoot());
@@ -842,7 +842,7 @@ namespace ReplicationUnitTest
 
     ComponentRoot const & TestReplicatorSettings::GetRoot()
     {
-        static shared_ptr<DummyRoot> root = make_shared<DummyRoot>();
+        static std::shared_ptr<DummyRoot> root = std::make_shared<DummyRoot>();
         return *root;
     }
 

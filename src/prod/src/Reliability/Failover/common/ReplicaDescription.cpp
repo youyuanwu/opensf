@@ -18,7 +18,6 @@ import opensf.common.formatting;
 import opensf.failover.events;
 import opensf.failover.requests;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 
@@ -47,8 +46,8 @@ ReplicaDescription::ReplicaDescription(
     bool isUp,
     FABRIC_SEQUENCE_NUMBER lastAcknowledgedLSN,
     FABRIC_SEQUENCE_NUMBER firstAcknowledgedLSN,
-    wstring const & serviceLocation,
-    wstring const & replicationEndpoint,
+    std::wstring const & serviceLocation,
+    std::wstring const & replicationEndpoint,
     ServiceModel::ServicePackageVersionInstance const & version)
     : federationNodeInstance_(federationNodeInstance),
       replicaId_(replicaId),
@@ -79,8 +78,8 @@ ReplicaDescription & ReplicaDescription::operator = (ReplicaDescription && other
         isUp_ = other.isUp_;
         lastAcknowledgedLSN_ = other.lastAcknowledgedLSN_;
         firstAcknowledgedLSN_ = other.firstAcknowledgedLSN_;
-        serviceLocation_ = move(other.serviceLocation_);
-        replicationEndpoint_ = move(other.replicationEndpoint_);
+        serviceLocation_ = std::move(other.serviceLocation_);
+        replicationEndpoint_ = std::move(other.replicationEndpoint_);
         packageVersionInstance_ = other.packageVersionInstance_;
     }
 
@@ -97,8 +96,8 @@ ReplicaDescription::ReplicaDescription(ReplicaDescription && other)
       isUp_(other.isUp_),
       lastAcknowledgedLSN_(other.lastAcknowledgedLSN_),
       firstAcknowledgedLSN_(other.firstAcknowledgedLSN_),
-      serviceLocation_(move(other.serviceLocation_)),
-      replicationEndpoint_(move(other.replicationEndpoint_)),
+      serviceLocation_(std::move(other.serviceLocation_)),
+      replicationEndpoint_(std::move(other.replicationEndpoint_)),
       packageVersionInstance_(other.packageVersionInstance_)
 {
 }
@@ -174,7 +173,7 @@ void ReplicaDescription::WriteTo(TextWriter& w, FormatOptions const& option) con
 
 void ReplicaDescription::WriteToEtw(std::uint16_t contextSequenceId) const
 {
-    wstring states = wformatString("{0}/{1} {2} {3}",
+    std::wstring states = wformatString("{0}/{1} {2} {3}",
         previousConfigurationRole_,
         currentConfigurationRole_,
         state_,

@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <cstddef>
+#include <deque>
+
 namespace Reliability
 {
     namespace LoadBalancingComponent
@@ -14,31 +17,31 @@ namespace Reliability
             DENY_COPY_ASSIGNMENT(TimedCounter);
 
         public:
-            TimedCounter(Common::TimeSpan interval, size_t windowCount);
+            TimedCounter(Common::TimeSpan interval, std::size_t windowCount);
             TimedCounter(TimedCounter const & other);
             TimedCounter(TimedCounter && other);
 
             void Reset();
 
-            void Record(size_t count, Common::StopwatchTime now);
+            void Record(std::size_t count, Common::StopwatchTime now);
 
             void Refresh(Common::StopwatchTime now);
 
-            size_t GetCount() const;
+            std::size_t GetCount() const;
 
             void Merge(TimedCounter & other, Common::StopwatchTime now);
 
         private:
             void AdjustWindows(Common::StopwatchTime now);
 
-            size_t windowCount_;
+            std::size_t windowCount_;
             Common::StopwatchTime startTime_;
             Common::StopwatchTime lastOperationTime_;
 
             Common::TimeSpan intervalPerWindow_;
-            std::deque<size_t> counts_;
+            std::deque<std::size_t> counts_;
 
-            size_t totalCount_;
+            std::size_t totalCount_;
         };
     }
 }

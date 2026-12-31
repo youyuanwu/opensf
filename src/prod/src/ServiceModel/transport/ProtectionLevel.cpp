@@ -12,7 +12,6 @@ import opensf.common.strings;
 import opensf.fabrictypes;
 import opensf.servicemodel.security;
 
-using namespace std;
 using namespace Common;
 
 namespace Transport
@@ -53,7 +52,7 @@ namespace Transport
             }
         }
 
-        Common::ErrorCode Parse(wstring const & inputString, Enum & result)
+        Common::ErrorCode Parse(std::wstring const & inputString, Enum & result)
         {
             if (StringUtility::AreEqualCaseInsensitive(inputString, L"None"))
             {

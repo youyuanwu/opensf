@@ -9,26 +9,25 @@
 
 import std;
 
-using namespace std;
 using namespace Api;
 using namespace Common;
 using namespace Communication::TcpServiceCommunication;
 
 IServiceCommunicationClientFactoryPtr ServiceCommunicationClientFactory::Create()
 {
-    shared_ptr<ServiceCommunicationClientFactory> factorySPtr(new ServiceCommunicationClientFactory());
+    std::shared_ptr<ServiceCommunicationClientFactory> factorySPtr(new ServiceCommunicationClientFactory());
     return RootedObjectPointer<IServiceCommunicationClientFactory>(factorySPtr.get(), factorySPtr->CreateComponentRoot());
 }
 
 ErrorCode ServiceCommunicationClientFactory::CreateServiceCommunicationClient(
-    wstring const & address,
+    std::wstring const & address,
     ServiceCommunicationTransportSettingsUPtr const & setting,
     IServiceCommunicationMessageHandlerPtr const & notificationHandler,
     IServiceConnectionEventHandlerPtr const & connectionEventHandler,
     /* [out] */ IServiceCommunicationClientPtr & result,
     bool explicitConnect)
 {
-    auto clientSptr = make_shared<ServiceCommunicationClient>(setting,
+    auto clientSptr = std::make_shared<ServiceCommunicationClient>(setting,
                                                               address,
                                                               notificationHandler,
                                                               connectionEventHandler,

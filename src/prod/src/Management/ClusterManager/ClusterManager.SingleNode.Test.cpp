@@ -22,13 +22,12 @@ using boost::ut::fatal;
 
 #define VERIFY( condition, ...) \
     { \
-    wstring tmp; \
+    std::wstring tmp; \
     StringWriter writer(tmp); \
     writer.Write(__VA_ARGS__); \
     expect(condition) << Common::formatString("{0}", tmp.c_str()) << fatal; \
     } \
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ServiceModel;
@@ -52,55 +51,55 @@ protected:
         NamingUri const & appName,
         /* [out] */ ServiceModelApplicationId &,
         /* [out] */ ServiceModelVersion & expectedAppTypeVersion,
-        /* [out] */ vector<StoreDataServicePackage> &,
-        /* [out] */ vector<StoreDataServiceTemplate> &,
-        /* [out] */ vector<PartitionedServiceDescriptor> &);
+        /* [out] */ std::vector<StoreDataServicePackage> &,
+        /* [out] */ std::vector<StoreDataServiceTemplate> &,
+        /* [out] */ std::vector<PartitionedServiceDescriptor> &);
 
     void ImageBuilderProxyTestHelper(
         NamingUri const & appName,
         ServiceModelApplicationId const &,
-        wstring const & baseDirectory,
-        wstring const & srcAppManifest,
-        wstring const & srcServiceManifest,
+        std::wstring const & baseDirectory,
+        std::wstring const & srcAppManifest,
+        std::wstring const & srcServiceManifest,
         ServiceModelVersion const & expectedAppTypeVersion,
-        vector<StoreDataServicePackage> const &,
-        vector<StoreDataServiceTemplate> const &,
-        vector<PartitionedServiceDescriptor> const &);
+        std::vector<StoreDataServicePackage> const &,
+        std::vector<StoreDataServiceTemplate> const &,
+        std::vector<PartitionedServiceDescriptor> const &);
 
     Common::ErrorCode ImageBuilderProxyTestHelper(
         NamingUri const & appName,
         ServiceModelApplicationId const &,
-        wstring const & baseDirectory,
-        wstring const & srcAppManifest,
-        wstring const & srcServiceManifest,
-        map<wstring, wstring> const & appParams,
+        std::wstring const & baseDirectory,
+        std::wstring const & srcAppManifest,
+        std::wstring const & srcServiceManifest,
+        std::map<std::wstring, std::wstring> const & appParams,
         bool expectError,
         ServiceModelVersion const & expectedAppTypeVersion,
-        vector<StoreDataServicePackage> const &,
-        vector<StoreDataServiceTemplate> const &,
-        vector<PartitionedServiceDescriptor> const &);
+        std::vector<StoreDataServicePackage> const &,
+        std::vector<StoreDataServiceTemplate> const &,
+        std::vector<PartitionedServiceDescriptor> const &);
 
     void ImageBuilderProxyForSfpkgTestHelper(
         NamingUri const & appName,
         ServiceModelApplicationId const &,
         ServiceModelVersion const & expectedAppTypeVersion,
-        vector<StoreDataServicePackage> const &,
-        vector<StoreDataServiceTemplate> const &,
-        vector<PartitionedServiceDescriptor> const &);
+        std::vector<StoreDataServicePackage> const &,
+        std::vector<StoreDataServiceTemplate> const &,
+        std::vector<PartitionedServiceDescriptor> const &);
 
     void CheckManifests(
-        vector<ServiceModelServiceManifestDescription> const & manifests,
-        vector<StoreDataServicePackage> const & expectedPackages);
+        std::vector<ServiceModelServiceManifestDescription> const & manifests,
+        std::vector<StoreDataServicePackage> const & expectedPackages);
 
     void CheckDigestedApplication(
         DigestedApplicationDescription const & appDescription,
-        vector<StoreDataServicePackage> const & expectedPackages,
-        vector<StoreDataServiceTemplate> const & expectedTemplates,
-        vector<PartitionedServiceDescriptor> const & expectedDefaultServices);
+        std::vector<StoreDataServicePackage> const & expectedPackages,
+        std::vector<StoreDataServiceTemplate> const & expectedTemplates,
+        std::vector<PartitionedServiceDescriptor> const & expectedDefaultServices);
 
-    void DeleteDirectory(wstring const & directory);
-    void ResetDirectory(wstring const & directory);
-    void CopyFile(wstring const & src, wstring const & dest);
+    void DeleteDirectory(std::wstring const & directory);
+    void ResetDirectory(std::wstring const & directory);
+    void CopyFile(std::wstring const & src, std::wstring const & dest);
 
     void ApplicationUpgradeDescriptionUnitTestHelper(bool validHealthPolicy);
     void ApplicationUpgradeDescriptionWrapperUnitTestHelper(bool validHealthPolicy);
@@ -113,25 +112,25 @@ protected:
 
     template <class TUpdateDescription>
     void VerifyJsonSerialization(
-        shared_ptr<TUpdateDescription> const &);
+        std::shared_ptr<TUpdateDescription> const &);
 
     static void VerifyClusterHealthPolicy(FABRIC_CLUSTER_HEALTH_POLICY const & publicPolicy, ClusterHealthPolicy const & internalPolicy);
     static void VerifyApplicationHealthPoliciesEqual(ApplicationHealthPolicyMapSPtr const & l, ApplicationHealthPolicyMapSPtr const & r);
 
     template <class TPublicUpdateDescription, class TPublicHealthPolicy, class TInternalUpdateDescription>
-    shared_ptr<TInternalUpdateDescription> CreateUpdateDescriptionFromPublic(
+    std::shared_ptr<TInternalUpdateDescription> CreateUpdateDescriptionFromPublic(
         LPCWSTR name,
         DWORD flags,
         /* [in] */ Random &,
-        /* [in][out] */ map<DWORD, int> & expectedValues,
+        /* [in][out] */ std::map<DWORD, int> & expectedValues,
         ErrorCodeValue::Enum const expectedError = ErrorCodeValue::Success);
 
     template <class TUpdateDescription>
     void VerifyUpdateDescription(
-        wstring const & name,
+        std::wstring const & name,
         DWORD flags,
-        shared_ptr<TUpdateDescription> const &,
-        map<DWORD, int> const & expectedValues);
+        std::shared_ptr<TUpdateDescription> const &,
+        std::map<DWORD, int> const & expectedValues);
 };
 
 // Test manifest and package reference counting during unprovision
@@ -169,14 +168,14 @@ void Cases::ImageBuilderProxyWithNewLineArguments()
     Trace.WriteInfo(TestSource, "*** ImageBuilderProxyWithNewLineArguments");
     NamingUri appName(L"proxy_test_invalid_arg");
 
-    wstring ApplicationManifestSourceFile(L"ClusterManager.SingleNode.Test.ApplicationManifest1.xml");
-    wstring ServiceManifestSourceFile(L"ClusterManager.SingleNode.Test.ServiceManifest.xml");
+    std::wstring ApplicationManifestSourceFile(L"ClusterManager.SingleNode.Test.ApplicationManifest1.xml");
+    std::wstring ServiceManifestSourceFile(L"ClusterManager.SingleNode.Test.ServiceManifest.xml");
 
     ServiceModelApplicationId appId;
     ServiceModelVersion expectedAppTypeVersion;
-    vector<StoreDataServicePackage> expectedPackages;
-    vector<StoreDataServiceTemplate> expectedTemplates;
-    vector<PartitionedServiceDescriptor> expectedDefaultServices;
+    std::vector<StoreDataServicePackage> expectedPackages;
+    std::vector<StoreDataServiceTemplate> expectedTemplates;
+    std::vector<PartitionedServiceDescriptor> expectedDefaultServices;
 
     SetupImageBuilderProxyTestHelper(
         appName,
@@ -186,7 +185,7 @@ void Cases::ImageBuilderProxyWithNewLineArguments()
         expectedTemplates,
         expectedDefaultServices);
 
-    map<wstring, wstring> appParams;
+    std::map<std::wstring, std::wstring> appParams;
     appParams[L"Key1"] = L"value1";
     appParams[L"Key2"] = L"value2\r\nwith\r\nwhitespaces\r\nwhich\r\nis\r\ninvalid";
 
@@ -234,9 +233,9 @@ void Cases::ImageBuilderProxyWithSfpkgs()
 
     ServiceModelApplicationId appId;
     ServiceModelVersion expectedAppTypeVersion;
-    vector<StoreDataServicePackage> expectedPackages;
-    vector<StoreDataServiceTemplate> expectedTemplates;
-    vector<PartitionedServiceDescriptor> expectedDefaultServices;
+    std::vector<StoreDataServicePackage> expectedPackages;
+    std::vector<StoreDataServiceTemplate> expectedTemplates;
+    std::vector<PartitionedServiceDescriptor> expectedDefaultServices;
 
     SetupImageBuilderProxyTestHelper(
         appName,
@@ -269,7 +268,7 @@ void Cases::ServiceModelServiceNameExCompatibilityUnitTest()
         ServiceModelServiceNameEx nameEx(namingUri, L"my.dns.name");
         ServiceModelServiceNameEx nameEx1(nameEx);
         VERIFY(nameEx1.Name == serviceName, "Failed to verify ServiceModelServiceNameEx copy");
-        ServiceModelServiceNameEx nameEx2(move(nameEx));
+        ServiceModelServiceNameEx nameEx2(std::move(nameEx));
         VERIFY(nameEx.Name.empty() && nameEx.DnsName.empty(), "Failed to verify ServiceModelServiceNameEx move");
     }
     // Serialize ServiceModelServiceName, deserialize ServiceModelServiceNameEx
@@ -325,10 +324,10 @@ void Cases::ServiceModelServiceNameExCompatibilityUnitTest()
 
         {
             ServiceModelServiceNameEx nameEx1(namingUri1, L"my.dns.name");
-            auto findIter = find(vectorNamesEx.begin(), vectorNamesEx.end(), nameEx1);
+            auto findIter = std::find(vectorNamesEx.begin(), vectorNamesEx.end(), nameEx1);
             if (findIter == vectorNamesEx.end())
             {
-                vectorNamesEx.push_back(move(nameEx1));
+                vectorNamesEx.push_back(std::move(nameEx1));
             }
             else
             {
@@ -337,10 +336,10 @@ void Cases::ServiceModelServiceNameExCompatibilityUnitTest()
         }
         {
             ServiceModelServiceNameEx nameEx2(namingUri2, L"my.dns.name");
-            auto findIter = find(vectorNamesEx.begin(), vectorNamesEx.end(), nameEx2);
+            auto findIter = std::find(vectorNamesEx.begin(), vectorNamesEx.end(), nameEx2);
             if (findIter == vectorNamesEx.end())
             {
-                vectorNamesEx.push_back(move(nameEx2));
+                vectorNamesEx.push_back(std::move(nameEx2));
             }
             else
             {
@@ -349,7 +348,7 @@ void Cases::ServiceModelServiceNameExCompatibilityUnitTest()
         }
         {
             ServiceModelServiceNameEx nameEx2(namingUri2, L"my.dns.name");
-            auto findIter = find(vectorNamesEx.begin(), vectorNamesEx.end(), nameEx2);
+            auto findIter = std::find(vectorNamesEx.begin(), vectorNamesEx.end(), nameEx2);
             if (findIter == vectorNamesEx.end())
             {
                 VERIFY(false, "Faield to find ServiceModelServiceNameEx in the vector");
@@ -460,15 +459,15 @@ void Cases::UnprovisionCleanup()
     ServiceModelTypeName TestAppTypeName7(L"TestAppTypeName");
     ServiceModelVersion TestAppTypeVersion7(L"TestAppTypeVersion7");
 
-    auto imageBuilder = make_unique<TestImageBuilder>();
+    auto imageBuilder = std::make_unique<TestImageBuilder>();
 
-    vector<ServiceModelServiceManifestDescription> manifests1;
-    vector<ServiceModelServiceManifestDescription> manifests2;
-    vector<ServiceModelServiceManifestDescription> manifests3;
-    vector<ServiceModelServiceManifestDescription> manifests4;
-    vector<ServiceModelServiceManifestDescription> manifests5;
-    vector<ServiceModelServiceManifestDescription> manifests6;
-    vector<ServiceModelServiceManifestDescription> manifests7;
+    std::vector<ServiceModelServiceManifestDescription> manifests1;
+    std::vector<ServiceModelServiceManifestDescription> manifests2;
+    std::vector<ServiceModelServiceManifestDescription> manifests3;
+    std::vector<ServiceModelServiceManifestDescription> manifests4;
+    std::vector<ServiceModelServiceManifestDescription> manifests5;
+    std::vector<ServiceModelServiceManifestDescription> manifests6;
+    std::vector<ServiceModelServiceManifestDescription> manifests7;
 
     // un-shared service manifest and packages
     ServiceModelServiceManifestDescription manifest(L"manifestA", L"versionA");
@@ -569,13 +568,13 @@ void Cases::UnprovisionCleanup()
     manifests7.push_back(manifest);
 
     // mock image store
-    imageBuilder->SetServiceManifests(TestAppTypeName, TestAppTypeVersion, move(manifests1));
-    imageBuilder->SetServiceManifests(TestAppTypeName2, TestAppTypeVersion2, move(manifests2));
-    imageBuilder->SetServiceManifests(TestAppTypeName3, TestAppTypeVersion3, move(manifests3));
-    imageBuilder->SetServiceManifests(TestAppTypeName4, TestAppTypeVersion4, move(manifests4));
-    imageBuilder->SetServiceManifests(TestAppTypeName5, TestAppTypeVersion5, move(manifests5));
-    imageBuilder->SetServiceManifests(TestAppTypeName6, TestAppTypeVersion6, move(manifests6));
-    imageBuilder->SetServiceManifests(TestAppTypeName7, TestAppTypeVersion7, move(manifests7));
+    imageBuilder->SetServiceManifests(TestAppTypeName, TestAppTypeVersion, std::move(manifests1));
+    imageBuilder->SetServiceManifests(TestAppTypeName2, TestAppTypeVersion2, std::move(manifests2));
+    imageBuilder->SetServiceManifests(TestAppTypeName3, TestAppTypeVersion3, std::move(manifests3));
+    imageBuilder->SetServiceManifests(TestAppTypeName4, TestAppTypeVersion4, std::move(manifests4));
+    imageBuilder->SetServiceManifests(TestAppTypeName5, TestAppTypeVersion5, std::move(manifests5));
+    imageBuilder->SetServiceManifests(TestAppTypeName6, TestAppTypeVersion6, std::move(manifests6));
+    imageBuilder->SetServiceManifests(TestAppTypeName7, TestAppTypeVersion7, std::move(manifests7));
 
     // mock provision
     imageBuilder->MockProvision(TestBuildPath, TestAppTypeName, TestAppTypeVersion);
@@ -704,14 +703,14 @@ void Cases::ImageBuilderProxy1()
 {
     NamingUri appName(L"proxy_test_1");
 
-    wstring ApplicationManifestSourceFile(L"ClusterManager.SingleNode.Test.ApplicationManifest1.xml");
-    wstring ServiceManifestSourceFile(L"ClusterManager.SingleNode.Test.ServiceManifest.xml");
+    std::wstring ApplicationManifestSourceFile(L"ClusterManager.SingleNode.Test.ApplicationManifest1.xml");
+    std::wstring ServiceManifestSourceFile(L"ClusterManager.SingleNode.Test.ServiceManifest.xml");
 
     ServiceModelApplicationId appId;
     ServiceModelVersion expectedAppTypeVersion;
-    vector<StoreDataServicePackage> expectedPackages;
-    vector<StoreDataServiceTemplate> expectedTemplates;
-    vector<PartitionedServiceDescriptor> expectedDefaultServices;
+    std::vector<StoreDataServicePackage> expectedPackages;
+    std::vector<StoreDataServiceTemplate> expectedTemplates;
+    std::vector<PartitionedServiceDescriptor> expectedDefaultServices;
 
     SetupImageBuilderProxyTestHelper(
         appName,
@@ -741,16 +740,16 @@ void Cases::ImageBuilderProxy2()
     NamingUri appName(L"proxy_test_2");
     ServiceModelApplicationId appId(L"TestApplicationType_App0");
 
-    wstring ApplicationManifestSourceFile(L"ClusterManager.SingleNode.Test.ApplicationManifest2.xml");
-    wstring ServiceManifestSourceFile(L"ClusterManager.SingleNode.Test.ServiceManifest.xml");
+    std::wstring ApplicationManifestSourceFile(L"ClusterManager.SingleNode.Test.ApplicationManifest2.xml");
+    std::wstring ServiceManifestSourceFile(L"ClusterManager.SingleNode.Test.ServiceManifest.xml");
 
     ServiceModelVersion expectedAppTypeVersion(L"InitialAppTypeVersion");
 
     // expected values are found in the source XML files
 
-    vector<StoreDataServicePackage> expectedPackages;
-    vector<StoreDataServiceTemplate> expectedTemplates;
-    vector<PartitionedServiceDescriptor> expectedDefaultServices;
+    std::vector<StoreDataServicePackage> expectedPackages;
+    std::vector<StoreDataServiceTemplate> expectedTemplates;
+    std::vector<PartitionedServiceDescriptor> expectedDefaultServices;
 
     expectedPackages.push_back(StoreDataServicePackage(
         appId,
@@ -795,16 +794,16 @@ void Cases::ImageBuilderProxy3()
     NamingUri appName(L"proxy_test_3");
     ServiceModelApplicationId appId(L"TestApplicationType_App0");
 
-    wstring ApplicationManifestSourceFile(L"ClusterManager.SingleNode.Test.ApplicationManifest2.xml");
-    wstring ServiceManifestSourceFile(L"ClusterManager.SingleNode.Test.ServiceManifest.xml");
+    std::wstring ApplicationManifestSourceFile(L"ClusterManager.SingleNode.Test.ApplicationManifest2.xml");
+    std::wstring ServiceManifestSourceFile(L"ClusterManager.SingleNode.Test.ServiceManifest.xml");
 
     ServiceModelVersion expectedAppTypeVersion(L"InitialAppTypeVersion");
 
     // expected values are found in the source XML files
 
-    vector<StoreDataServicePackage> expectedPackages;
-    vector<StoreDataServiceTemplate> expectedTemplates;
-    vector<PartitionedServiceDescriptor> expectedDefaultServices;
+    std::vector<StoreDataServicePackage> expectedPackages;
+    std::vector<StoreDataServiceTemplate> expectedTemplates;
+    std::vector<PartitionedServiceDescriptor> expectedDefaultServices;
 
     expectedPackages.push_back(StoreDataServicePackage(
         appId,
@@ -830,19 +829,19 @@ void Cases::ImageBuilderProxy3()
         ServiceModelVersion(ServicePackageVersion().ToString()),
         ServiceModel::ServiceTypeDescription()));
 
-    wstring srcDirectory = Directory::GetCurrentDirectory();
-	wstring bins;
+    std::wstring srcDirectory = Directory::GetCurrentDirectory();
+	std::wstring bins;
     if (Environment::GetEnvironmentVariableW(L"_NTTREE", bins, Common::NOTHROW()))
     {
         srcDirectory = Path::Combine(bins, L"FabricUnitTests");
     }
 	// RunCITs will end up setting current directory to FabricUnitTests\log
-	else if (StringUtility::EndsWith<wstring>(srcDirectory, L"log"))
+	else if (StringUtility::EndsWith<std::wstring>(srcDirectory, L"log"))
     {
         srcDirectory = Path::Combine(srcDirectory, L"..\\");
     }
 
-    wstring baseDirectory = Path::Combine(Directory::GetCurrentDirectory(), L"Base Directory With Spaces");
+    std::wstring baseDirectory = Path::Combine(Directory::GetCurrentDirectory(), L"Base Directory With Spaces");
     ResetDirectory(baseDirectory);
 
     CopyFile(
@@ -900,16 +899,16 @@ void Cases::ImageBuilderProxy4()
     NamingUri appName(L"proxy_test_4");
     ServiceModelApplicationId appId(L"TestApplicationType_App0");
 
-    wstring ApplicationManifestSourceFile(L"ClusterManager.SingleNode.Test.ApplicationManifest3.xml");
-    wstring ServiceManifestSourceFile(L"ClusterManager.SingleNode.Test.ServiceManifestWithServiceGroup.xml");
+    std::wstring ApplicationManifestSourceFile(L"ClusterManager.SingleNode.Test.ApplicationManifest3.xml");
+    std::wstring ServiceManifestSourceFile(L"ClusterManager.SingleNode.Test.ServiceManifestWithServiceGroup.xml");
 
     ServiceModelVersion expectedAppTypeVersion(L"1.0");
 
     // expected values are found in the source XML files
 
-    vector<StoreDataServicePackage> expectedPackages;
-    vector<StoreDataServiceTemplate> expectedTemplates;
-    vector<PartitionedServiceDescriptor> expectedDefaultServices;
+    std::vector<StoreDataServicePackage> expectedPackages;
+    std::vector<StoreDataServiceTemplate> expectedTemplates;
+    std::vector<PartitionedServiceDescriptor> expectedDefaultServices;
 
     expectedPackages.push_back(StoreDataServicePackage(
         appId,
@@ -927,7 +926,7 @@ void Cases::ImageBuilderProxy4()
         ServiceModelVersion(ServicePackageVersion().ToString()),
         ServiceModel::ServiceTypeDescription()));
 
-    wstring serviceGroupTypeName1(L"TestServiceGroupType1");
+    std::wstring serviceGroupTypeName1(L"TestServiceGroupType1");
     expectedPackages.push_back(StoreDataServicePackage(
         appId,
         appName,
@@ -936,7 +935,7 @@ void Cases::ImageBuilderProxy4()
         ServiceModelVersion(ServicePackageVersion().ToString()),
         ServiceModel::ServiceTypeDescription()));
 
-    wstring serviceGroupTypeName2(L"TestServiceGroupType2");
+    std::wstring serviceGroupTypeName2(L"TestServiceGroupType2");
     expectedPackages.push_back(StoreDataServicePackage(
         appId,
         appName,
@@ -959,12 +958,12 @@ void Cases::ImageBuilderProxy4()
         TimeSpan::MinValue, // quorum loss wait duration
         TimeSpan::MinValue, // stand by replica keep duration
         ServiceTypeIdentifier(ServicePackageIdentifier(), serviceGroupTypeName1Template.Value),
-        vector<Reliability::ServiceCorrelationDescription>(),
+        std::vector<Reliability::ServiceCorrelationDescription>(),
         L"", // placement
         0,
-        vector<Reliability::ServiceLoadMetricDescription>(),
+        std::vector<Reliability::ServiceLoadMetricDescription>(),
         0,
-        vector<::byte>(),
+        std::vector<::byte>(),
         appName.ToString());
     serviceDescription.IsServiceGroup = true;
     CServiceGroupDescription cServiceGroupDescription;
@@ -974,7 +973,7 @@ void Cases::ImageBuilderProxy4()
     cServiceGroupDescription.ServiceGroupMemberData[0].ServiceType = L"MemberType1";
     cServiceGroupDescription.ServiceGroupMemberData[1].ServiceName = L"";
     cServiceGroupDescription.ServiceGroupMemberData[1].ServiceName = L"MemberType2";
-    vector<::byte> serializedInitializationData;
+    std::vector<::byte> serializedInitializationData;
     Common::FabricSerializer::Serialize(&cServiceGroupDescription, serializedInitializationData);
     serviceDescription.put_InitializationData(std::move(serializedInitializationData));
     {
@@ -989,12 +988,12 @@ void Cases::ImageBuilderProxy4()
             appId,
             appName,
             serviceGroupTypeName1Template,
-            move(psd)));
+            std::move(psd)));
     }
 
-    wstring serviceName1(L"DefaultServiceGroup1");
+    std::wstring serviceName1(L"DefaultServiceGroup1");
 
-    vector<Reliability::ServiceLoadMetricDescription> metrics1;
+    std::vector<Reliability::ServiceLoadMetricDescription> metrics1;
     metrics1.push_back(
         Reliability::ServiceLoadMetricDescription(
         L"M1",
@@ -1021,20 +1020,20 @@ void Cases::ImageBuilderProxy4()
         TimeSpan::MinValue, // quorum loss wait duration
         TimeSpan::MinValue, // stand by replica keep duration
         ServiceTypeIdentifier(ServicePackageIdentifier(), serviceGroupTypeName1),
-        vector<Reliability::ServiceCorrelationDescription>(),
+        std::vector<Reliability::ServiceCorrelationDescription>(),
         L"", // placement
         0, // scaleout count
         metrics1,
         400 + 2, // default move cost (sum of member move cost)
-        vector<::byte>(),
+        std::vector<::byte>(),
         appName.ToString()),
         defaultServiceGroup1).IsSuccess()) << fatal;
     defaultServiceGroup1.IsServiceGroup = true;
-    expectedDefaultServices.push_back(move(defaultServiceGroup1));
+    expectedDefaultServices.push_back(std::move(defaultServiceGroup1));
 
-    wstring serviceName2(L"DefaultServiceGroup2");
+    std::wstring serviceName2(L"DefaultServiceGroup2");
 
-    vector<Reliability::ServiceLoadMetricDescription> metrics2;
+    std::vector<Reliability::ServiceLoadMetricDescription> metrics2;
     metrics2.push_back(
         Reliability::ServiceLoadMetricDescription(
         L"M1",
@@ -1056,16 +1055,16 @@ void Cases::ImageBuilderProxy4()
         TimeSpan::MinValue, // quorum loss wait duration
         TimeSpan::MinValue, // stand by replica keep duration
         ServiceTypeIdentifier(ServicePackageIdentifier(), serviceGroupTypeName2),
-        vector<Reliability::ServiceCorrelationDescription>(),
+        std::vector<Reliability::ServiceCorrelationDescription>(),
         L"", // placement
         0, // scale out count
         metrics2,
         11, // default move cost (specified on service)
-        vector<::byte>(),
+        std::vector<::byte>(),
         appName.ToString()),
         defaultServiceGroup2).IsSuccess()) << fatal;
     defaultServiceGroup2.IsServiceGroup = true;
-    expectedDefaultServices.push_back(move(defaultServiceGroup2));
+    expectedDefaultServices.push_back(std::move(defaultServiceGroup2));
 
     ImageBuilderProxyTestHelper(
         appName,
@@ -1086,16 +1085,16 @@ void Cases::ImageBuilderProxy5()
     NamingUri appName(L"proxy_test_5");
     ServiceModelApplicationId appId(L"\u00faestApplicati\u00f2nTyp\u00e9_App0");
 
-    wstring ApplicationManifestSourceFile(L"ClusterManager.SingleNode.Test.ApplicationManifestUnicode.xml");
-    wstring ServiceManifestSourceFile(L"ClusterManager.SingleNode.Test.ServiceManifest.xml");
+    std::wstring ApplicationManifestSourceFile(L"ClusterManager.SingleNode.Test.ApplicationManifestUnicode.xml");
+    std::wstring ServiceManifestSourceFile(L"ClusterManager.SingleNode.Test.ServiceManifest.xml");
 
     ServiceModelVersion expectedAppTypeVersion(L"\u00ef.\u00f5");
 
     // expected values are found in the source XML files
 
-    vector<StoreDataServicePackage> expectedPackages;
-    vector<StoreDataServiceTemplate> expectedTemplates;
-    vector<PartitionedServiceDescriptor> expectedDefaultServices;
+    std::vector<StoreDataServicePackage> expectedPackages;
+    std::vector<StoreDataServiceTemplate> expectedTemplates;
+    std::vector<PartitionedServiceDescriptor> expectedDefaultServices;
 
     expectedPackages.push_back(StoreDataServicePackage(
         appId,
@@ -1138,12 +1137,12 @@ void Cases::ImageBuilderProxy5()
                 TimeSpan::MinValue, // quorum loss wait duration
                 TimeSpan::MinValue, // stand by replica keep duration
                 ServiceTypeIdentifier(ServicePackageIdentifier(), serviceTypeName1.Value),
-                vector<Reliability::ServiceCorrelationDescription>(),
+                std::vector<Reliability::ServiceCorrelationDescription>(),
                 L"", // placement
                 0,
-                vector<Reliability::ServiceLoadMetricDescription>(),
+                std::vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                vector<::byte>(),
+                std::vector<::byte>(),
                 appName.ToString()),
             0,
             0,
@@ -1153,7 +1152,7 @@ void Cases::ImageBuilderProxy5()
             appId,
             appName,
             serviceTypeName1,
-            move(psd)));
+            std::move(psd)));
     }
 
     ServiceModelTypeName serviceTypeName2(L"TestServiceType2");
@@ -1173,12 +1172,12 @@ void Cases::ImageBuilderProxy5()
                 TimeSpan::MinValue, // quorum loss wait duration
                 TimeSpan::MinValue, // stand by replica keep duration
                 ServiceTypeIdentifier(ServicePackageIdentifier(), serviceTypeName2.Value),
-                vector<Reliability::ServiceCorrelationDescription>(),
+                std::vector<Reliability::ServiceCorrelationDescription>(),
                 L"", // placement
                 0,
-                vector<Reliability::ServiceLoadMetricDescription>(),
+                std::vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                vector<::byte>(),
+                std::vector<::byte>(),
                 appName.ToString()),
             13,
             20,
@@ -1188,11 +1187,11 @@ void Cases::ImageBuilderProxy5()
             appId,
             appName,
             serviceTypeName2,
-            move(psd)));
+            std::move(psd)));
     }
 
     ServiceModelTypeName serviceTypeName3(L"TestServiceType3");
-    vector<wstring> partitionNames;
+    std::vector<std::wstring> partitionNames;
     partitionNames.push_back(L"Partition1");
     partitionNames.push_back(L"Partition2");
     {
@@ -1211,12 +1210,12 @@ void Cases::ImageBuilderProxy5()
                 TimeSpan::MinValue, // quorum loss wait duration
                 TimeSpan::MinValue, // stand by replica keep duration
                 ServiceTypeIdentifier(ServicePackageIdentifier(), serviceTypeName3.Value),
-                vector<Reliability::ServiceCorrelationDescription>(),
+                std::vector<Reliability::ServiceCorrelationDescription>(),
                 L"", // placement
                 0,
-                vector<Reliability::ServiceLoadMetricDescription>(),
+                std::vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                vector<::byte>(),
+                std::vector<::byte>(),
                 appName.ToString()),
             partitionNames,
             psd).IsSuccess()) << fatal;
@@ -1225,10 +1224,10 @@ void Cases::ImageBuilderProxy5()
             appId,
             appName,
             serviceTypeName3,
-            move(psd)));
+            std::move(psd)));
     }
 
-    wstring serviceName1(L"DefaultService1");
+    std::wstring serviceName1(L"DefaultService1");
     {
         PartitionedServiceDescriptor psd;
         expect(PartitionedServiceDescriptor::Create(
@@ -1245,20 +1244,20 @@ void Cases::ImageBuilderProxy5()
                 TimeSpan::MinValue, // quorum loss wait duration
                 TimeSpan::MinValue, // stand by replica keep duration
                 ServiceTypeIdentifier(ServicePackageIdentifier(), serviceTypeName1.Value),
-                vector<Reliability::ServiceCorrelationDescription>(),
+                std::vector<Reliability::ServiceCorrelationDescription>(),
                 L"", // placement
                 0,
-                vector<Reliability::ServiceLoadMetricDescription>(),
+                std::vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                vector<::byte>(),
+                std::vector<::byte>(),
                 appName.ToString()),
             0,
             0,
             psd).IsSuccess()) << fatal;
-        expectedDefaultServices.push_back(move(psd));
+        expectedDefaultServices.push_back(std::move(psd));
     }
 
-    wstring serviceName2(L"DefaultService2");
+    std::wstring serviceName2(L"DefaultService2");
     {
         PartitionedServiceDescriptor psd;
         expect(PartitionedServiceDescriptor::Create(
@@ -1275,21 +1274,21 @@ void Cases::ImageBuilderProxy5()
                 TimeSpan::MinValue, // quorum loss wait duration
                 TimeSpan::MinValue, // stand by replica keep duration
                 ServiceTypeIdentifier(ServicePackageIdentifier(), serviceTypeName2.Value),
-                vector<Reliability::ServiceCorrelationDescription>(),
+                std::vector<Reliability::ServiceCorrelationDescription>(),
                 L"", // placement
                 0,
-                vector<Reliability::ServiceLoadMetricDescription>(),
+                std::vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                vector<::byte>(),
+                std::vector<::byte>(),
                 appName.ToString()),
             17,
             30,
             psd).IsSuccess()) << fatal;
-        expectedDefaultServices.push_back(move(psd));
+        expectedDefaultServices.push_back(std::move(psd));
     }
 
-    wstring serviceName3(L"DefaultService3");
-    vector<wstring> expectedPartitionNames;
+    std::wstring serviceName3(L"DefaultService3");
+    std::vector<std::wstring> expectedPartitionNames;
     expectedPartitionNames.push_back(L"Partition1");
     expectedPartitionNames.push_back(L"Partition2");
     expectedPartitionNames.push_back(L"Partition3");
@@ -1309,16 +1308,16 @@ void Cases::ImageBuilderProxy5()
                 TimeSpan::MinValue, // quorum loss wait duration
                 TimeSpan::MinValue, // stand by replica keep duration
                 ServiceTypeIdentifier(ServicePackageIdentifier(), serviceTypeName3.Value),
-                vector<Reliability::ServiceCorrelationDescription>(),
+                std::vector<Reliability::ServiceCorrelationDescription>(),
                 L"", // placement
                 0,
-                vector<Reliability::ServiceLoadMetricDescription>(),
+                std::vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                vector<::byte>(),
+                std::vector<::byte>(),
                 appName.ToString()),
             expectedPartitionNames,
             psd).IsSuccess()) << fatal;
-        expectedDefaultServices.push_back(move(psd));
+        expectedDefaultServices.push_back(std::move(psd));
     }
 
     ImageBuilderProxyTestHelper(
@@ -1340,8 +1339,8 @@ void Cases::ImageBuilderProxyTempDirectoryTest()
     auto baseDirectory = Path::Combine(Directory::GetCurrentDirectory(), Guid::NewGuid().ToString());
     expect(Directory::Create2(baseDirectory).IsSuccess()) << fatal;
     KFinally([&] { expect(Directory::Delete(baseDirectory, true).IsSuccess()); });
-    wstring ImageStoreRoot(Path::Combine(baseDirectory, L"CM.Test.ImageStoreRoot"));
-    wstring OutputPath(Path::Combine(baseDirectory, L"CM.Test.ImageBuilderProxy"));
+    std::wstring ImageStoreRoot(Path::Combine(baseDirectory, L"CM.Test.ImageStoreRoot"));
+    std::wstring OutputPath(Path::Combine(baseDirectory, L"CM.Test.ImageBuilderProxy"));
 
     Management::ManagementConfig::GetConfig().ImageStoreConnectionString = SecureString(ImageStoreRoot);
 
@@ -1351,7 +1350,7 @@ void Cases::ImageBuilderProxyTempDirectoryTest()
         L"TempDirectoryTest",
         Federation::NodeInstance());
 
-    set<wstring> dirNames;
+    std::set<std::wstring> dirNames;
     ManualResetEvent event(false);
     Common::atomic_long pendingCount(targetDirCount);
 
@@ -1465,14 +1464,14 @@ void Cases::ApplicationDescriptionWrapperUnitTest()
 {
     Trace.WriteInfo(TestSource, "*** ApplicationDescriptionWrapperUnitTest");
 
-    wstring appName = L"fabric:/ApplicationDescriptionWrapperUnitTest";
-    wstring appType = L"MyType";
-    wstring appVersion = L"MyVersion";
+    std::wstring appName = L"fabric:/ApplicationDescriptionWrapperUnitTest";
+    std::wstring appType = L"MyType";
+    std::wstring appVersion = L"MyVersion";
 
-    wstring maxLengthValue;
+    std::wstring maxLengthValue;
     maxLengthValue.resize(ServiceModelConfig::GetConfig().MaxApplicationParameterLength - 1, 'x');
 
-    map<wstring, wstring> parameters;
+    std::map<std::wstring, std::wstring> parameters;
     parameters[L"Param1"] = L"Value1";
     parameters[L"Param2"] = L"Value2";
     parameters[L"Param3"] = L"Value3";
@@ -1495,7 +1494,7 @@ void Cases::ApplicationDescriptionWrapperUnitTest()
     publicParamList->Count = static_cast<ULONG>(parameters.size());
     publicParamList->Items = heap.AddArray<FABRIC_APPLICATION_PARAMETER>(parameters.size()).GetRawArray();
 
-    size_t index = 0;
+    std::size_t index = 0;
     for (auto const & param : parameters)
     {
         publicParamList->Items[index].Name = param.first.c_str();
@@ -1593,13 +1592,13 @@ void Cases::ApplicationUpgradeUpdateDescriptionUnitTest()
         FABRIC_APPLICATION_UPGRADE_UPDATE_DESCRIPTION publicDescription;
         memset(&publicDescription, 0, sizeof(publicDescription));
 
-        wstring invalidName(L"invalidName");
-        wstring validName(L"fabric:/validname");
+        std::wstring invalidName(L"invalidName");
+        std::wstring validName(L"fabric:/validname");
 
         Trace.WriteWarning(TestSource, "Testing invalid name");
         {
             publicDescription.ApplicationName = invalidName.c_str();
-            auto internalDescription = make_shared<ApplicationUpgradeUpdateDescription>();
+            auto internalDescription = std::make_shared<ApplicationUpgradeUpdateDescription>();
             auto error = internalDescription->FromPublicApi(publicDescription);
             VERIFY(error.IsError(ErrorCodeValue::InvalidNameUri), "FromPublicAPI: error={0}", error);
         }
@@ -1607,7 +1606,7 @@ void Cases::ApplicationUpgradeUpdateDescriptionUnitTest()
         Trace.WriteWarning(TestSource, "Testing invalid kind");
         {
             publicDescription.ApplicationName = validName.c_str();
-            auto internalDescription = make_shared<ApplicationUpgradeUpdateDescription>();
+            auto internalDescription = std::make_shared<ApplicationUpgradeUpdateDescription>();
             auto error = internalDescription->FromPublicApi(publicDescription);
             VERIFY(error.IsError(ErrorCodeValue::InvalidArgument), "FromPublicAPI: error={0}", error);
             VERIFY(
@@ -1618,7 +1617,7 @@ void Cases::ApplicationUpgradeUpdateDescriptionUnitTest()
         Trace.WriteWarning(TestSource, "Testing invalid flags");
         {
             publicDescription.UpgradeKind = FABRIC_APPLICATION_UPGRADE_KIND_ROLLING;
-            auto internalDescription = make_shared<ApplicationUpgradeUpdateDescription>();
+            auto internalDescription = std::make_shared<ApplicationUpgradeUpdateDescription>();
             auto error = internalDescription->FromPublicApi(publicDescription);
             VERIFY(error.IsError(ErrorCodeValue::InvalidArgument), "FromPublicAPI: error={0}", error);
             VERIFY(
@@ -1629,7 +1628,7 @@ void Cases::ApplicationUpgradeUpdateDescriptionUnitTest()
         Trace.WriteWarning(TestSource, "Testing invalid description");
         {
             publicDescription.UpdateFlags = FABRIC_ROLLING_UPGRADE_UPDATE_FLAGS_UPGRADE_MODE;
-            auto internalDescription = make_shared<ApplicationUpgradeUpdateDescription>();
+            auto internalDescription = std::make_shared<ApplicationUpgradeUpdateDescription>();
             auto error = internalDescription->FromPublicApi(publicDescription);
             VERIFY(error.IsError(ErrorCodeValue::ArgumentNull), "FromPublicAPI: error={0}", error);
             VERIFY(
@@ -1638,9 +1637,9 @@ void Cases::ApplicationUpgradeUpdateDescriptionUnitTest()
         }
     }
 
-    wstring name(L"fabric:/applicationupgradeupdatedescription/unittest");
+    std::wstring name(L"fabric:/applicationupgradeupdatedescription/unittest");
     Random rand;
-    map<DWORD, int> expectedValues;
+    std::map<DWORD, int> expectedValues;
 
     // Run through all possible non-zero flag combinations.
     // The last valid flag value is taken from IDL and must be updated
@@ -1669,7 +1668,7 @@ void Cases::FabricUpgradeUpdateDescriptionUnitTest()
 
         Trace.WriteWarning(TestSource, "Testing invalid kind");
         {
-            auto internalDescription = make_shared<FabricUpgradeUpdateDescription>();
+            auto internalDescription = std::make_shared<FabricUpgradeUpdateDescription>();
             auto error = internalDescription->FromPublicApi(publicDescription);
             VERIFY(error.IsError(ErrorCodeValue::InvalidArgument), "FromPublicAPI: error={0}", error);
             VERIFY(
@@ -1680,7 +1679,7 @@ void Cases::FabricUpgradeUpdateDescriptionUnitTest()
         Trace.WriteWarning(TestSource, "Testing invalid flags");
         {
             publicDescription.UpgradeKind = FABRIC_UPGRADE_KIND_ROLLING;
-            auto internalDescription = make_shared<FabricUpgradeUpdateDescription>();
+            auto internalDescription = std::make_shared<FabricUpgradeUpdateDescription>();
             auto error = internalDescription->FromPublicApi(publicDescription);
             VERIFY(error.IsError(ErrorCodeValue::InvalidArgument), "FromPublicAPI: error={0}", error);
             VERIFY(
@@ -1691,7 +1690,7 @@ void Cases::FabricUpgradeUpdateDescriptionUnitTest()
         Trace.WriteWarning(TestSource, "Testing invalid description");
         {
             publicDescription.UpdateFlags = FABRIC_ROLLING_UPGRADE_UPDATE_FLAGS_UPGRADE_MODE;
-            auto internalDescription = make_shared<FabricUpgradeUpdateDescription>();
+            auto internalDescription = std::make_shared<FabricUpgradeUpdateDescription>();
             auto error = internalDescription->FromPublicApi(publicDescription);
             VERIFY(error.IsError(ErrorCodeValue::ArgumentNull), "FromPublicAPI: error={0}", error);
             VERIFY(
@@ -1700,9 +1699,9 @@ void Cases::FabricUpgradeUpdateDescriptionUnitTest()
         }
     }
 
-    wstring name(L"fabric:/clusterupgradeupdatedescription/unittest");
+    std::wstring name(L"fabric:/clusterupgradeupdatedescription/unittest");
     Random rand;
-    map<DWORD, int> expectedValues;
+    std::map<DWORD, int> expectedValues;
 
     // Run through all possible non-zero flag combinations.
     // The last valid flag value is taken from IDL and must be updated
@@ -1714,7 +1713,7 @@ void Cases::FabricUpgradeUpdateDescriptionUnitTest()
     {
         Trace.WriteWarning(TestSource, "Testing Flags={0:X}", flags);
 
-        wstring unusedName;
+        std::wstring unusedName;
         auto updateDescription = CreateUpdateDescriptionFromPublic<FABRIC_UPGRADE_UPDATE_DESCRIPTION, FABRIC_CLUSTER_HEALTH_POLICY, FabricUpgradeUpdateDescription>(unusedName.c_str(), flags, rand, expectedValues);
         VerifyUpdateDescription(unusedName, flags, updateDescription, expectedValues);
 
@@ -1752,9 +1751,9 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
     NamingUri const & appName,
     /* [out] */ ServiceModelApplicationId & appId,
     /* [out] */ ServiceModelVersion & expectedAppTypeVersion,
-    /* [out] */ vector<StoreDataServicePackage> & expectedPackages,
-    /* [out] */ vector<StoreDataServiceTemplate> & expectedTemplates,
-    /* [out] */ vector<PartitionedServiceDescriptor> & expectedDefaultServices)
+    /* [out] */ std::vector<StoreDataServicePackage> & expectedPackages,
+    /* [out] */ std::vector<StoreDataServiceTemplate> & expectedTemplates,
+    /* [out] */ std::vector<PartitionedServiceDescriptor> & expectedDefaultServices)
 {
     appId = ServiceModelApplicationId(L"TestApplicationType_App0");
 
@@ -1802,12 +1801,12 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
                 TimeSpan::MinValue, // quorum loss wait duration
                 TimeSpan::MinValue, // stand by replica keep duration
                 ServiceTypeIdentifier(ServicePackageIdentifier(), serviceTypeName1.Value),
-                vector<Reliability::ServiceCorrelationDescription>(),
+                std::vector<Reliability::ServiceCorrelationDescription>(),
                 L"", // placement
                 0,
-                vector<Reliability::ServiceLoadMetricDescription>(),
+                std::vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                vector<::byte>(),
+                std::vector<::byte>(),
                 appName.ToString()),
             0,
             0,
@@ -1817,7 +1816,7 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
             appId,
             appName,
             serviceTypeName1,
-            move(psd)));
+            std::move(psd)));
     }
 
     ServiceModelTypeName serviceTypeName2(L"TestServiceType2");
@@ -1837,12 +1836,12 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
                 TimeSpan::MinValue, // quorum loss wait duration
                 TimeSpan::MinValue, // stand by replica keep duration
                 ServiceTypeIdentifier(ServicePackageIdentifier(), serviceTypeName2.Value),
-                vector<Reliability::ServiceCorrelationDescription>(),
+                std::vector<Reliability::ServiceCorrelationDescription>(),
                 L"", // placement
                 0,
-                vector<Reliability::ServiceLoadMetricDescription>(),
+                std::vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                vector<::byte>(),
+                std::vector<::byte>(),
                 appName.ToString()),
             13,
             20,
@@ -1852,11 +1851,11 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
             appId,
             appName,
             serviceTypeName2,
-            move(psd)));
+            std::move(psd)));
     }
 
     ServiceModelTypeName serviceTypeName3(L"TestServiceType3");
-    vector<wstring> partitionNames;
+    std::vector<std::wstring> partitionNames;
     partitionNames.push_back(L"Partition1");
     partitionNames.push_back(L"Partition2");
     {
@@ -1875,12 +1874,12 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
                 TimeSpan::MinValue, // quorum loss wait duration
                 TimeSpan::MinValue, // stand by replica keep duration
                 ServiceTypeIdentifier(ServicePackageIdentifier(), serviceTypeName3.Value),
-                vector<Reliability::ServiceCorrelationDescription>(),
+                std::vector<Reliability::ServiceCorrelationDescription>(),
                 L"", // placement
                 0,
-                vector<Reliability::ServiceLoadMetricDescription>(),
+                std::vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                vector<::byte>(),
+                std::vector<::byte>(),
                 appName.ToString()),
             partitionNames,
             psd).IsSuccess()) << fatal;
@@ -1889,10 +1888,10 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
             appId,
             appName,
             serviceTypeName3,
-            move(psd)));
+            std::move(psd)));
     }
 
-    wstring serviceName1(L"DefaultService1");
+    std::wstring serviceName1(L"DefaultService1");
     {
         PartitionedServiceDescriptor psd;
         expect(PartitionedServiceDescriptor::Create(
@@ -1909,12 +1908,12 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
                 TimeSpan::MinValue, // quorum loss wait duration
                 TimeSpan::MinValue, // stand by replica keep duration
                 ServiceTypeIdentifier(ServicePackageIdentifier(), serviceTypeName1.Value),
-                vector<Reliability::ServiceCorrelationDescription>(),
+                std::vector<Reliability::ServiceCorrelationDescription>(),
                 L"", // placement
                 0,
-                vector<Reliability::ServiceLoadMetricDescription>(),
+                std::vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                vector<::byte>(),
+                std::vector<::byte>(),
                 appName.ToString()),
             0,
             0,
@@ -1923,7 +1922,7 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
         expectedDefaultServices.push_back(psd);
     }
 
-    wstring serviceName2(L"DefaultService2");
+    std::wstring serviceName2(L"DefaultService2");
     {
         PartitionedServiceDescriptor psd;
         expect(PartitionedServiceDescriptor::Create(
@@ -1940,12 +1939,12 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
                 TimeSpan::MinValue, // quorum loss wait duration
                 TimeSpan::MinValue, // stand by replica keep duration
                 ServiceTypeIdentifier(ServicePackageIdentifier(), serviceTypeName2.Value),
-                vector<Reliability::ServiceCorrelationDescription>(),
+                std::vector<Reliability::ServiceCorrelationDescription>(),
                 L"", // placement
                 0,
-                vector<Reliability::ServiceLoadMetricDescription>(),
+                std::vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                vector<::byte>(),
+                std::vector<::byte>(),
                 appName.ToString()),
             17,
             30,
@@ -1954,8 +1953,8 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
         expectedDefaultServices.push_back(psd);
     }
 
-    wstring serviceName3(L"DefaultService3");
-    vector<wstring> expectedPartitionNames;
+    std::wstring serviceName3(L"DefaultService3");
+    std::vector<std::wstring> expectedPartitionNames;
     expectedPartitionNames.push_back(L"Partition1");
     expectedPartitionNames.push_back(L"Partition2");
     expectedPartitionNames.push_back(L"Partition3");
@@ -1975,12 +1974,12 @@ void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
                 TimeSpan::MinValue, // quorum loss wait duration
                 TimeSpan::MinValue, // stand by replica keep duration
                 ServiceTypeIdentifier(ServicePackageIdentifier(), serviceTypeName3.Value),
-                vector<Reliability::ServiceCorrelationDescription>(),
+                std::vector<Reliability::ServiceCorrelationDescription>(),
                 L"", // placement
                 0,
-                vector<Reliability::ServiceLoadMetricDescription>(),
+                std::vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                vector<::byte>(),
+                std::vector<::byte>(),
                 appName.ToString()),
             expectedPartitionNames,
             psd).IsSuccess()) << fatal;
@@ -1993,42 +1992,42 @@ void ClusterManagerTest::ImageBuilderProxyForSfpkgTestHelper(
     NamingUri const & appName,
     ServiceModelApplicationId const & appId,
     ServiceModelVersion const & expectedAppTypeVersion,
-    vector<StoreDataServicePackage> const & expectedPackages,
-    vector<StoreDataServiceTemplate> const & expectedTemplates,
-    vector<PartitionedServiceDescriptor> const & expectedDefaultServices)
+    std::vector<StoreDataServicePackage> const & expectedPackages,
+    std::vector<StoreDataServiceTemplate> const & expectedTemplates,
+    std::vector<PartitionedServiceDescriptor> const & expectedDefaultServices)
 {
     // Download the package from XStore.
     // The package was uploaded out of band at 
     // https://sftestresources.blob.core.windows.net:443/clustermanagertest/TestApp.sfpkg
     // NOTE: if you are changing the test package, make sure to re-upload it to xstore.
 
-    wstring downloadPath = L"https://sftestresources.blob.core.windows.net:443/clustermanagertest/TestApp.sfpkg";
+    std::wstring downloadPath = L"https://sftestresources.blob.core.windows.net:443/clustermanagertest/TestApp.sfpkg";
     
     Trace.WriteInfo(TestSource, "*** ImageBuilderProxyForSfpkgTestHelper");
 
-    wstring srcDirectory = Directory::GetCurrentDirectory();
-    wstring destDirectory = Directory::GetCurrentDirectory();
+    std::wstring srcDirectory = Directory::GetCurrentDirectory();
+    std::wstring destDirectory = Directory::GetCurrentDirectory();
     
-    wstring bins;
+    std::wstring bins;
     if (Environment::GetEnvironmentVariableW(L"_NTTREE", bins, Common::NOTHROW()))
     {
         srcDirectory = Path::Combine(bins, L"FabricUnitTests");
     }
     // RunCITs will end up setting current directory to FabricUnitTests\log
-    else if (StringUtility::EndsWith<wstring>(srcDirectory, L"log"))
+    else if (StringUtility::EndsWith<std::wstring>(srcDirectory, L"log"))
     {
         srcDirectory = Path::Combine(srcDirectory, L"..\\");
     }
 
-    wstring ImageStoreRoot(Path::Combine(destDirectory, L"CM.Test.ImageStoreRoot"));
+    std::wstring ImageStoreRoot(Path::Combine(destDirectory, L"CM.Test.ImageStoreRoot"));
     ResetDirectory(ImageStoreRoot);
     Management::ManagementConfig::GetConfig().ImageStoreConnectionString = SecureString(wformatString("file:{0}", ImageStoreRoot));
 
-    wstring OutputPath(Path::Combine(destDirectory, L"CM.Test.ImageBuilderProxy"));
+    std::wstring OutputPath(Path::Combine(destDirectory, L"CM.Test.ImageBuilderProxy"));
     DeleteDirectory(OutputPath);
 
-    vector<wstring> tokens;
-    StringUtility::Split<wstring>(appId.Value, tokens, L"_");
+    std::vector<std::wstring> tokens;
+    StringUtility::Split<std::wstring>(appId.Value, tokens, L"_");
     ServiceModelTypeName expectedAppTypeName(tokens[0]);
     
     auto imageBuilder = ImageBuilderProxy::Create(
@@ -2054,17 +2053,17 @@ void ClusterManagerTest::ImageBuilderProxyForSfpkgTestHelper(
     // Use small timeout first, to test timeout error. This will clear the output directory.
     // Use large timeout for next tries, so the operation succeeds. Because the directory was deleted, the package must be downloaded again.
     //
-    vector<ServiceModelServiceManifestDescription> manifests;
+    std::vector<ServiceModelServiceManifestDescription> manifests;
     retries = MaxAttempts;
     do
     {
         auto timeout = (retries == MaxAttempts) ? smallTimeout : imageBuilderTimeout;
-        wstring applicationManifest;
+        std::wstring applicationManifest;
         ApplicationHealthPolicy healthPolicy;
-        map<wstring, wstring> defaultParamList;
+        std::map<std::wstring, std::wstring> defaultParamList;
         error = imageBuilder->Test_BuildApplicationType(
             activityId,
-            wstring(),
+            std::wstring(),
             downloadPath,
             expectedAppTypeName,
             expectedAppTypeVersion,
@@ -2092,7 +2091,7 @@ void ClusterManagerTest::ImageBuilderProxyForSfpkgTestHelper(
             appId,
             expectedAppTypeName,
             expectedAppTypeVersion,
-            map<wstring, wstring>(),
+            std::map<std::wstring, std::wstring>(),
             imageBuilderTimeout,
             /*out*/ appDescription);
     } while (!error.IsSuccess() && --retries > 0);
@@ -2112,10 +2111,10 @@ void ClusterManagerTest::ImageBuilderProxyForSfpkgTestHelper(
     VERIFY(error.IsSuccess(), "Failed to cleanup application type with {0}", error);
 
     StoreLayoutSpecification storeLayout(ImageStoreRoot);
-    wstring appTypeDirectory = storeLayout.GetApplicationTypeFolder(expectedAppTypeName.Value);
+    std::wstring appTypeDirectory = storeLayout.GetApplicationTypeFolder(expectedAppTypeName.Value);
     VERIFY(!Directory::Exists(appTypeDirectory), "Application type directory '{0}' still exists", appTypeDirectory);
 
-    wstring appInstanceDirectory = storeLayout.GetApplicationInstanceFolder(expectedAppTypeName.Value, appId.Value);
+    std::wstring appInstanceDirectory = storeLayout.GetApplicationInstanceFolder(expectedAppTypeName.Value, appId.Value);
     VERIFY(!Directory::Exists(appInstanceDirectory), "Application instance directory '{0}' still exists", appInstanceDirectory);
 
     imageBuilder->Disable();
@@ -2124,14 +2123,14 @@ void ClusterManagerTest::ImageBuilderProxyForSfpkgTestHelper(
 }
 
 void ClusterManagerTest::CheckManifests(
-    vector<ServiceModelServiceManifestDescription> const & manifests,
-    vector<StoreDataServicePackage> const & expectedPackages)
+    std::vector<ServiceModelServiceManifestDescription> const & manifests,
+    std::vector<StoreDataServicePackage> const & expectedPackages)
 {
-    vector<wstring> manifestNames;
+    std::vector<std::wstring> manifestNames;
 
     for (auto itExpected = expectedPackages.begin(); itExpected != expectedPackages.end(); ++itExpected)
     {
-        vector<wstring> tmpNames;
+        std::vector<std::wstring> tmpNames;
 
         bool matched = false;
         for (auto itManifest = manifests.begin(); itManifest != manifests.end(); ++itManifest)
@@ -2163,11 +2162,11 @@ void ClusterManagerTest::CheckManifests(
 
 void ClusterManagerTest::CheckDigestedApplication(
     DigestedApplicationDescription const & appDescription,
-    vector<StoreDataServicePackage> const & expectedPackages,
-    vector<StoreDataServiceTemplate> const & expectedTemplates,
-    vector<PartitionedServiceDescriptor> const & expectedDefaultServices)
+    std::vector<StoreDataServicePackage> const & expectedPackages,
+    std::vector<StoreDataServiceTemplate> const & expectedTemplates,
+    std::vector<PartitionedServiceDescriptor> const & expectedDefaultServices)
 {
-    vector<StoreDataServicePackage> const & packages = appDescription.ServicePackages;
+    std::vector<StoreDataServicePackage> const & packages = appDescription.ServicePackages;
 
     VERIFY(packages.size() == expectedPackages.size(), "Service packages mismatch {0} != {1}", packages.size(), expectedPackages.size());
     for (auto iter = expectedPackages.begin(); iter != expectedPackages.end(); ++iter)
@@ -2195,7 +2194,7 @@ void ClusterManagerTest::CheckDigestedApplication(
 
     // Verify resulting templates
 
-    vector<StoreDataServiceTemplate> const & templates = appDescription.ServiceTemplates;
+    std::vector<StoreDataServiceTemplate> const & templates = appDescription.ServiceTemplates;
 
     Trace.WriteNoise(TestSource, "Resulting templates: {0}", templates);
     for (auto iter = expectedTemplates.begin(); iter != expectedTemplates.end(); ++iter)
@@ -2234,7 +2233,7 @@ void ClusterManagerTest::CheckDigestedApplication(
 
     // Verify resulting required services
 
-    vector<Naming::PartitionedServiceDescriptor> const & defaultServices = appDescription.DefaultServices;
+    std::vector<Naming::PartitionedServiceDescriptor> const & defaultServices = appDescription.DefaultServices;
 
     Trace.WriteNoise(TestSource, "Resulting required services: {0}", defaultServices);
     for (auto iter = expectedDefaultServices.begin(); iter != expectedDefaultServices.end(); ++iter)
@@ -2265,10 +2264,10 @@ void ClusterManagerTest::CheckDigestedApplication(
                 {
                     expect(iter->Service.Metrics.size() == iter2->Service.Metrics.size()) << fatal;
 
-                    for (auto expectedMetric = begin(iter->Service.Metrics); expectedMetric != end(iter->Service.Metrics); ++expectedMetric)
+                    for (auto expectedMetric = std::begin(iter->Service.Metrics); expectedMetric != std::end(iter->Service.Metrics); ++expectedMetric)
                     {
                         bool hasMetric = false;
-                        for (auto actualMetric = begin(iter2->Service.Metrics); actualMetric != end(iter2->Service.Metrics); ++actualMetric)
+                        for (auto actualMetric = std::begin(iter2->Service.Metrics); actualMetric != std::end(iter2->Service.Metrics); ++actualMetric)
                         {
                             if (actualMetric->Name == expectedMetric->Name)
                             {
@@ -2295,13 +2294,13 @@ void ClusterManagerTest::CheckDigestedApplication(
 void ClusterManagerTest::ImageBuilderProxyTestHelper(
     NamingUri const & appName,
     ServiceModelApplicationId const & appId,
-    wstring const & baseDirectory,
-    wstring const & srcAppManifest,
-    wstring const & srcServiceManifest,
+    std::wstring const & baseDirectory,
+    std::wstring const & srcAppManifest,
+    std::wstring const & srcServiceManifest,
     ServiceModelVersion const & expectedAppTypeVersion,
-    vector<StoreDataServicePackage> const & expectedPackages,
-    vector<StoreDataServiceTemplate> const & expectedTemplates,
-    vector<PartitionedServiceDescriptor> const & expectedDefaultServices)
+    std::vector<StoreDataServicePackage> const & expectedPackages,
+    std::vector<StoreDataServiceTemplate> const & expectedTemplates,
+    std::vector<PartitionedServiceDescriptor> const & expectedDefaultServices)
 {
     auto error = ImageBuilderProxyTestHelper(
         appName,
@@ -2309,7 +2308,7 @@ void ClusterManagerTest::ImageBuilderProxyTestHelper(
         baseDirectory,
         srcAppManifest,
         srcServiceManifest,
-        map<wstring, wstring>(),
+        std::map<std::wstring, std::wstring>(),
         false /*expectError*/,
         expectedAppTypeVersion,
         expectedPackages,
@@ -2321,45 +2320,45 @@ void ClusterManagerTest::ImageBuilderProxyTestHelper(
 ErrorCode ClusterManagerTest::ImageBuilderProxyTestHelper(
     NamingUri const & appName,
     ServiceModelApplicationId const & appId,
-    wstring const & baseDirectory,
-    wstring const & srcAppManifest,
-    wstring const & srcServiceManifest,
-    map<wstring, wstring> const & appParams,
+    std::wstring const & baseDirectory,
+    std::wstring const & srcAppManifest,
+    std::wstring const & srcServiceManifest,
+    std::map<std::wstring, std::wstring> const & appParams,
     bool expectError,
     ServiceModelVersion const & expectedAppTypeVersion,
-    vector<StoreDataServicePackage> const & expectedPackages,
-    vector<StoreDataServiceTemplate> const & expectedTemplates,
-    vector<PartitionedServiceDescriptor> const & expectedDefaultServices)
+    std::vector<StoreDataServicePackage> const & expectedPackages,
+    std::vector<StoreDataServiceTemplate> const & expectedTemplates,
+    std::vector<PartitionedServiceDescriptor> const & expectedDefaultServices)
 {
     TimeSpan imageBuilderTimeout = TimeSpan::FromSeconds(30);
     int const MaxAttempts = 3;
 
-    wstring TraceId(L"ImageBuilderProxy.CIT");
+    std::wstring TraceId(L"ImageBuilderProxy.CIT");
 
-    wstring srcDirectory = Directory::GetCurrentDirectory();
-    wstring destDirectory = baseDirectory;
+    std::wstring srcDirectory = Directory::GetCurrentDirectory();
+    std::wstring destDirectory = baseDirectory;
 	
-	wstring bins;
+	std::wstring bins;
     if (Environment::GetEnvironmentVariableW(L"_NTTREE", bins, Common::NOTHROW()))
     {
         srcDirectory = Path::Combine(bins, L"FabricUnitTests");
     }
 	// RunCITs will end up setting current directory to FabricUnitTests\log
-	else if (StringUtility::EndsWith<wstring>(srcDirectory, L"log"))
+	else if (StringUtility::EndsWith<std::wstring>(srcDirectory, L"log"))
     {
         srcDirectory = Path::Combine(srcDirectory, L"..\\");
     }
 
-    wstring ImageStoreRoot(Path::Combine(destDirectory, L"CM.Test.ImageStoreRoot"));
-    wstring OutputPath(Path::Combine(destDirectory, L"CM.Test.ImageBuilderProxy"));
+    std::wstring ImageStoreRoot(Path::Combine(destDirectory, L"CM.Test.ImageStoreRoot"));
+    std::wstring OutputPath(Path::Combine(destDirectory, L"CM.Test.ImageBuilderProxy"));
 
-    wstring BuildPath(L"CM.Test.BuildPath");
-    wstring BuildDirectory(Path::Combine(ImageStoreRoot, BuildPath));
+    std::wstring BuildPath(L"CM.Test.BuildPath");
+    std::wstring BuildDirectory(Path::Combine(ImageStoreRoot, BuildPath));
 
-    wstring ServiceManifestName(L"TestServices");
+    std::wstring ServiceManifestName(L"TestServices");
 
-    vector<wstring> tokens;
-    StringUtility::Split<wstring>(appId.Value, tokens, L"_");
+    std::vector<std::wstring> tokens;
+    StringUtility::Split<std::wstring>(appId.Value, tokens, L"_");
     ServiceModelTypeName expectedAppTypeName(tokens[0]);
 
     DeleteDirectory(OutputPath);
@@ -2408,18 +2407,18 @@ ErrorCode ClusterManagerTest::ImageBuilderProxyTestHelper(
     VERIFY(appTypeName == expectedAppTypeName, "Application type name mismatch: {0} != {1}", appTypeName, expectedAppTypeName);
     VERIFY(appTypeVersion == expectedAppTypeVersion, "Application type version mismatch: {0} != {1}", appTypeVersion, expectedAppTypeVersion);
 
-    vector<ServiceModelServiceManifestDescription> manifests;
+    std::vector<ServiceModelServiceManifestDescription> manifests;
 
     retries = MaxAttempts;
     do
     {
-        wstring applicationManifest;
+        std::wstring applicationManifest;
         ApplicationHealthPolicy healthPolicy;
-        map<wstring, wstring> defaultParamList;
+        std::map<std::wstring, std::wstring> defaultParamList;
         error = imageBuilder->Test_BuildApplicationType(
             ActivityId(),
             BuildPath,
-            wstring(),
+            std::wstring(),
             appTypeName,
             appTypeVersion,
             imageBuilderTimeout,
@@ -2479,10 +2478,10 @@ ErrorCode ClusterManagerTest::ImageBuilderProxyTestHelper(
     VERIFY(error.IsSuccess(), "Failed to cleanup application type with {0}", error);
 
     StoreLayoutSpecification storeLayout(ImageStoreRoot);
-    wstring appTypeDirectory = storeLayout.GetApplicationTypeFolder(appTypeName.Value);
+    std::wstring appTypeDirectory = storeLayout.GetApplicationTypeFolder(appTypeName.Value);
     VERIFY(!Directory::Exists(appTypeDirectory), "Application type directory '{0}' still exists", appTypeDirectory);
 
-    wstring appInstanceDirectory = storeLayout.GetApplicationInstanceFolder(appTypeName.Value, appId.Value);
+    std::wstring appInstanceDirectory = storeLayout.GetApplicationInstanceFolder(appTypeName.Value, appId.Value);
     VERIFY(!Directory::Exists(appInstanceDirectory), "Application instance directory '{0}' still exists", appInstanceDirectory);
 
     imageBuilder->Disable();
@@ -2494,10 +2493,10 @@ ErrorCode ClusterManagerTest::ImageBuilderProxyTestHelper(
 
 void ClusterManagerTest::ApplicationUpgradeDescriptionUnitTestHelper(bool validHealthPolicy)
 {
-    wstring maxLengthValue;
+    std::wstring maxLengthValue;
     maxLengthValue.resize(ServiceModelConfig::GetConfig().MaxApplicationParameterLength - 1, 'x');
 
-    map<wstring, wstring> parameters;
+    std::map<std::wstring, std::wstring> parameters;
     parameters[L"Param1"] = L"Value1";
     parameters[L"Param2"] = L"Value2";
     parameters[L"Param3"] = L"Value3";
@@ -2538,15 +2537,15 @@ void ClusterManagerTest::ApplicationUpgradeDescriptionUnitTestHelper(bool validH
     internalDescription.ToPublicApi(heap, publicDescription);
 
     VERIFY(
-        wstring(publicDescription.ApplicationName) == internalDescription.ApplicationName.ToString(),
+        std::wstring(publicDescription.ApplicationName) == internalDescription.ApplicationName.ToString(),
         "Application name mismatch {0} != {1}",
-        wstring(publicDescription.ApplicationName),
+        std::wstring(publicDescription.ApplicationName),
         internalDescription.ApplicationName);
 
     VERIFY(
-        wstring(publicDescription.TargetApplicationTypeVersion) == internalDescription.TargetApplicationTypeVersion,
+        std::wstring(publicDescription.TargetApplicationTypeVersion) == internalDescription.TargetApplicationTypeVersion,
         "Target type version mismatch {0} != {1}",
-        wstring(publicDescription.TargetApplicationTypeVersion),
+        std::wstring(publicDescription.TargetApplicationTypeVersion),
         internalDescription.TargetApplicationTypeVersion);
 
     VERIFY(
@@ -2557,14 +2556,14 @@ void ClusterManagerTest::ApplicationUpgradeDescriptionUnitTestHelper(bool validH
 
     for (ULONG ix = 0; ix < publicDescription.ApplicationParameters->Count; ++ix)
     {
-        wstring publicName(publicDescription.ApplicationParameters->Items[ix].Name);
-        wstring publicValue(publicDescription.ApplicationParameters->Items[ix].Value);
+        std::wstring publicName(publicDescription.ApplicationParameters->Items[ix].Name);
+        std::wstring publicValue(publicDescription.ApplicationParameters->Items[ix].Value);
 
         auto iter = internalDescription.ApplicationParameters.find(publicName);
         if (iter != internalDescription.ApplicationParameters.end())
         {
-            wstring internalName = iter->first;
-            wstring internalValue = iter->second;
+            std::wstring internalName = iter->first;
+            std::wstring internalValue = iter->second;
 
             VERIFY(
                 publicName == internalName && publicValue == internalValue,
@@ -2713,7 +2712,7 @@ void ClusterManagerTest::ApplicationUpgradeDescriptionUnitTestHelper(bool validH
             FABRIC_SERVICE_TYPE_HEALTH_POLICY_MAP_ITEM const & it = serviceTypePolicyMap->Items[ix];
             FABRIC_SERVICE_TYPE_HEALTH_POLICY const * serviceTypePolicy = it.ServiceTypeHealthPolicy;
 
-            auto it2 = internalDescription.HealthPolicy.GetServiceTypeHealthPolicy(wstring(it.ServiceTypeName));
+            auto it2 = internalDescription.HealthPolicy.GetServiceTypeHealthPolicy(std::wstring(it.ServiceTypeName));
 
             VERIFY(
                 serviceTypePolicy->MaxPercentUnhealthyServices == it2.MaxPercentUnhealthyServices,
@@ -2804,10 +2803,10 @@ void ClusterManagerTest::ApplicationUpgradeDescriptionUnitTestHelper(bool validH
 
 void ClusterManagerTest::ApplicationUpgradeDescriptionWrapperUnitTestHelper(bool validHealthPolicy)
 {
-    wstring maxLengthValue;
+    std::wstring maxLengthValue;
     maxLengthValue.resize(ServiceModelConfig::GetConfig().MaxApplicationParameterLength, 'x');
 
-    map<wstring, wstring> parameters;
+    std::map<std::wstring, std::wstring> parameters;
     parameters[L"Param1"] = L"Value1";
     parameters[L"Param2"] = L"Value2";
     parameters[L"Param3"] = L"Value3";
@@ -2917,18 +2916,18 @@ void ClusterManagerTest::ApplicationUpgradeDescriptionWrapperUnitTestHelper(bool
             "HealthPolicy unexpected");
     }
 
-    wstring json;
+    std::wstring json;
     JsonHelper::Serialize(wrapper, json);
 
     Trace.WriteInfo(TestSource, "Serialized JSON = '{0}'", json);
 
     if (validHealthPolicy)
     {
-        VERIFY(StringUtility::Contains<wstring>(json, wstring(ServiceModel::Constants::ApplicationHealthPolicy.begin())), "Serialized JSON = '{0}'", json);
+        VERIFY(StringUtility::Contains<std::wstring>(json, std::wstring(ServiceModel::Constants::ApplicationHealthPolicy.begin())), "Serialized JSON = '{0}'", json);
     }
     else
     {
-        VERIFY(!StringUtility::Contains<wstring>(json, wstring(ServiceModel::Constants::ApplicationHealthPolicy.begin())), "Serialized JSON = '{0}'", json);
+        VERIFY(!StringUtility::Contains<std::wstring>(json, std::wstring(ServiceModel::Constants::ApplicationHealthPolicy.begin())), "Serialized JSON = '{0}'", json);
     }
 
     ApplicationUpgradeDescriptionWrapper rebuiltWrapper;
@@ -2998,9 +2997,9 @@ void ClusterManagerTest::FabricUpgradeDescriptionUnitTestHelper(bool validHealth
     RollingUpgradeMode::Enum expectedUpgradeMode(RollingUpgradeMode::Monitored);
     TimeSpan expectedReplicaSetCheckTimeout(TimeSpan::FromSeconds(37));
 
-    auto applicationHealthPolicies = make_shared<ApplicationHealthPolicyMap>();
-    wstring appName(L"fabric:/TestApp");
-    wstring secondAppName(L"fabric:/TestApp2");
+    auto applicationHealthPolicies = std::make_shared<ApplicationHealthPolicyMap>();
+    std::wstring appName(L"fabric:/TestApp");
+    std::wstring secondAppName(L"fabric:/TestApp2");
     applicationHealthPolicies->Insert(appName, ApplicationHealthPolicy(false, 10, ServiceTypeHealthPolicy(10, 10, 10), ServiceTypeHealthPolicyMap()));
     applicationHealthPolicies->Insert(secondAppName, ApplicationHealthPolicy(true, 0, ServiceTypeHealthPolicy(), ServiceTypeHealthPolicyMap()));
 
@@ -3028,15 +3027,15 @@ void ClusterManagerTest::FabricUpgradeDescriptionUnitTestHelper(bool validHealth
     internalDescription.ToPublicApi(heap, publicDescription);
 
     VERIFY(
-        wstring(publicDescription.CodeVersion) == internalDescription.Version.CodeVersion.ToString(),
+        std::wstring(publicDescription.CodeVersion) == internalDescription.Version.CodeVersion.ToString(),
         "Code Version mismatch {0} != {1}",
-        wstring(publicDescription.CodeVersion),
+        std::wstring(publicDescription.CodeVersion),
         internalDescription.Version.CodeVersion);
 
     VERIFY(
-        wstring(publicDescription.ConfigVersion) == internalDescription.Version.ConfigVersion.ToString(),
+        std::wstring(publicDescription.ConfigVersion) == internalDescription.Version.ConfigVersion.ToString(),
         "Config Version mismatch {0} != {1}",
-        wstring(publicDescription.ConfigVersion),
+        std::wstring(publicDescription.ConfigVersion),
         internalDescription.Version.ConfigVersion);
 
     VERIFY(
@@ -3248,8 +3247,8 @@ void ClusterManagerTest::FabricUpgradeDescriptionWrapperUnitTestHelper(bool vali
     typePolicyMap[L"Type2"] = ServiceTypeHealthPolicy(4, 5, 6);
     typePolicyMap[L"Type3"] = ServiceTypeHealthPolicy(7, 8, 9);
 
-    auto applicationHealthPolicies = make_shared<ApplicationHealthPolicyMap>();
-    wstring appName(L"fabric:/TestApp");
+    auto applicationHealthPolicies = std::make_shared<ApplicationHealthPolicyMap>();
+    std::wstring appName(L"fabric:/TestApp");
     applicationHealthPolicies->Insert(appName, ApplicationHealthPolicy(false, 10, ServiceTypeHealthPolicy(10, 10, 10), typePolicyMap));
 
     FabricUpgradeDescription internalDescription(
@@ -3357,20 +3356,20 @@ void ClusterManagerTest::FabricUpgradeDescriptionWrapperUnitTestHelper(bool vali
             "UpgradeHealthPolicy unexpected");
     }
 
-    wstring json;
+    std::wstring json;
     JsonHelper::Serialize(wrapper, json);
 
     Trace.WriteInfo(TestSource, "Serialized JSON = '{0}'", json);
 
     if (validHealthPolicy)
     {
-        VERIFY(StringUtility::Contains<wstring>(json, wstring(ServiceModel::Constants::ClusterHealthPolicy.begin())), "Serialized JSON = '{0}'", json);
-        VERIFY(StringUtility::Contains<wstring>(json, wstring(ServiceModel::Constants::ClusterUpgradeHealthPolicy.begin())), "Serialized JSON = '{0}'", json);
+        VERIFY(StringUtility::Contains<std::wstring>(json, std::wstring(ServiceModel::Constants::ClusterHealthPolicy.begin())), "Serialized JSON = '{0}'", json);
+        VERIFY(StringUtility::Contains<std::wstring>(json, std::wstring(ServiceModel::Constants::ClusterUpgradeHealthPolicy.begin())), "Serialized JSON = '{0}'", json);
     }
     else
     {
-        VERIFY(!StringUtility::Contains<wstring>(json, wstring(ServiceModel::Constants::ClusterHealthPolicy.begin())), "Serialized JSON = '{0}'", json);
-        VERIFY(!StringUtility::Contains<wstring>(json, wstring(ServiceModel::Constants::ClusterUpgradeHealthPolicy.begin())), "Serialized JSON = '{0}'", json);
+        VERIFY(!StringUtility::Contains<std::wstring>(json, std::wstring(ServiceModel::Constants::ClusterHealthPolicy.begin())), "Serialized JSON = '{0}'", json);
+        VERIFY(!StringUtility::Contains<std::wstring>(json, std::wstring(ServiceModel::Constants::ClusterUpgradeHealthPolicy.begin())), "Serialized JSON = '{0}'", json);
     }
 
     FabricUpgradeDescriptionWrapper rebuiltWrapper;
@@ -3485,18 +3484,18 @@ void ClusterManagerTest::UpgradeWrapperMaxTimeoutTestHelper()
     publicDescription.UpgradePolicyDescription = &policyDescription;
 
     policyDescription.RollingUpgradeMode = FABRIC_ROLLING_UPGRADE_MODE_MONITORED;
-    policyDescription.UpgradeReplicaSetCheckTimeoutInSeconds = numeric_limits<DWORD>::max();
+    policyDescription.UpgradeReplicaSetCheckTimeoutInSeconds = std::numeric_limits<DWORD>::max();
     policyDescription.Reserved = &policyDescriptionEx1;
 
     policyDescriptionEx1.MonitoringPolicy = &monitoringPolicy;
     monitoringPolicy.FailureAction = FABRIC_MONITORED_UPGRADE_FAILURE_ACTION_ROLLBACK;
-    monitoringPolicy.HealthCheckWaitDurationInSeconds = numeric_limits<DWORD>::max();
-    monitoringPolicy.HealthCheckRetryTimeoutInSeconds = numeric_limits<DWORD>::max();
-    monitoringPolicy.UpgradeTimeoutInSeconds = numeric_limits<DWORD>::max();
-    monitoringPolicy.UpgradeDomainTimeoutInSeconds = numeric_limits<DWORD>::max();
+    monitoringPolicy.HealthCheckWaitDurationInSeconds = std::numeric_limits<DWORD>::max();
+    monitoringPolicy.HealthCheckRetryTimeoutInSeconds = std::numeric_limits<DWORD>::max();
+    monitoringPolicy.UpgradeTimeoutInSeconds = std::numeric_limits<DWORD>::max();
+    monitoringPolicy.UpgradeDomainTimeoutInSeconds = std::numeric_limits<DWORD>::max();
     monitoringPolicy.Reserved = &monitoringPolicyEx1;
 
-    monitoringPolicyEx1.HealthCheckStableDurationInSeconds = numeric_limits<DWORD>::max();
+    monitoringPolicyEx1.HealthCheckStableDurationInSeconds = std::numeric_limits<DWORD>::max();
 
     TInternalDescription internalDescription;
     auto error = internalDescription.FromPublicApi(publicDescription);
@@ -3547,11 +3546,11 @@ void ClusterManagerTest::UpgradeWrapperMaxTimeoutTestHelper()
 
 template <class TUpdateDescription>
 void ClusterManagerTest::VerifyJsonSerialization(
-    shared_ptr<TUpdateDescription> const & updateDescription)
+    std::shared_ptr<TUpdateDescription> const & updateDescription)
 {
     Trace.WriteWarning(TestSource, "Testing JSON serialization");
 
-    wstring jsonString;
+    std::wstring jsonString;
     auto error = JsonHelper::Serialize(*updateDescription, jsonString);
     VERIFY(error.IsSuccess(), "Serialize: error={0}", error);
 
@@ -3574,11 +3573,11 @@ if (flags & bit) \
 } \
 
 template <class TPublicUpdateDescription, class TPublicHealthPolicy, class TInternalUpdateDescription>
-shared_ptr<TInternalUpdateDescription> ClusterManagerTest::CreateUpdateDescriptionFromPublic(
+std::shared_ptr<TInternalUpdateDescription> ClusterManagerTest::CreateUpdateDescriptionFromPublic(
     LPCWSTR name,
     DWORD flags,
     /* [in] */ Random & rand,
-    /* [in][out] */ map<DWORD, int> & expectedValues,
+    /* [in][out] */ std::map<DWORD, int> & expectedValues,
     ErrorCodeValue::Enum expectedError)
 {
     TPublicUpdateDescription publicDescription;
@@ -3714,7 +3713,7 @@ shared_ptr<TInternalUpdateDescription> ClusterManagerTest::CreateUpdateDescripti
             0, 101)
     }
 
-    auto internalDescription = make_shared<TInternalUpdateDescription>();
+    auto internalDescription = std::make_shared<TInternalUpdateDescription>();
     auto error = internalDescription->FromPublicApi(publicDescription);
     VERIFY(
         error.IsError(expectedError),
@@ -3767,10 +3766,10 @@ else \
 
 template <class TUpdateDescription>
 void ClusterManagerTest::VerifyUpdateDescription(
-    wstring const & name,
+    std::wstring const & name,
     DWORD flags,
-    shared_ptr<TUpdateDescription> const & description,
-    map<DWORD, int> const & expectedValues)
+    std::shared_ptr<TUpdateDescription> const & description,
+    std::map<DWORD, int> const & expectedValues)
 {
     __if_exists (TUpdateDescription::ApplicationName)
     {
@@ -3887,7 +3886,7 @@ void ClusterManagerTest::VerifyClusterHealthPolicy(FABRIC_CLUSTER_HEALTH_POLICY 
     VERIFY(publicPolicyFromApi == internalPolicy, "Check FromPublicApi cluster health policy");
 }
 
-void ClusterManagerTest::ResetDirectory(wstring const & directory)
+void ClusterManagerTest::ResetDirectory(std::wstring const & directory)
 {
     DeleteDirectory(directory);
 
@@ -3895,14 +3894,14 @@ void ClusterManagerTest::ResetDirectory(wstring const & directory)
     VERIFY(error.IsSuccess(), "Could not create directory '{0}' due to {1}", directory, error);
 }
 
-void ClusterManagerTest::CopyFile(wstring const & src, wstring const & dest)
+void ClusterManagerTest::CopyFile(std::wstring const & src, std::wstring const & dest)
 {
     ErrorCode error = File::SafeCopy(src, dest);
 		  Trace.WriteInfo(TestSource, "Error Code {0}", error);
     VERIFY(error.IsSuccess(), "Could not copy '{0}' to '{1}' due to {2}", src, dest, error);
 }
 
-void ClusterManagerTest::DeleteDirectory(wstring const & directory)
+void ClusterManagerTest::DeleteDirectory(std::wstring const & directory)
 {
     ErrorCode error(ErrorCodeValue::Success);
     int attempts = 5;

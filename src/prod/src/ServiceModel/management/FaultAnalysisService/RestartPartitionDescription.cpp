@@ -15,7 +15,6 @@ import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::FaultAnalysisService;
 
@@ -46,9 +45,9 @@ RestartPartitionDescription::RestartPartitionDescription(RestartPartitionDescrip
 }
 
 RestartPartitionDescription::RestartPartitionDescription(RestartPartitionDescription && other)
-    : operationId_(move(other.operationId_))
-    , partitionSelector_(move(other.partitionSelector_))
-    , restartPartitionMode_(move(other.restartPartitionMode_))
+    : operationId_(std::move(other.operationId_))
+    , partitionSelector_(std::move(other.partitionSelector_))
+    , restartPartitionMode_(std::move(other.restartPartitionMode_))
 {
 }
 
@@ -56,9 +55,9 @@ RestartPartitionDescription & RestartPartitionDescription::operator = (RestartPa
 {
     if (this != &other)
     {
-        this->operationId_ = move(other.operationId_);
-        this->partitionSelector_ = move(other.partitionSelector_);
-        this->restartPartitionMode_ = move(other.restartPartitionMode_);
+        this->operationId_ = std::move(other.operationId_);
+        this->partitionSelector_ = std::move(other.partitionSelector_);
+        this->restartPartitionMode_ = std::move(other.restartPartitionMode_);
     }
 
     return *this;
@@ -103,7 +102,7 @@ Common::ErrorCode RestartPartitionDescription::FromPublicApi(
         return error;
     }
 
-    partitionSelector_ = make_shared<PartitionSelector>(partitionSelector);
+    partitionSelector_ = std::make_shared<PartitionSelector>(partitionSelector);
     error = RestartPartitionMode::FromPublicApi(publicDescription.RestartPartitionMode, restartPartitionMode_);
 
     if (!error.IsSuccess())

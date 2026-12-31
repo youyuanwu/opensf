@@ -17,7 +17,6 @@ import opensf.servicemodel.manifest;
 
 #include "ServiceModel/ExeEntryPointDescription.h"
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -41,7 +40,7 @@ void ExeHostWorkingFolder::WriteToTextWriter(TextWriter & w, Enum const & val)
         Assert::CodingError("Unknown ExeHostWorkingFolder value {0}", (int)val);
     }
 }
-static wstring ExeHostWorkingFolder::EnumToString(ExeHostWorkingFolder::Enum val)
+static std::wstring ExeHostWorkingFolder::EnumToString(ExeHostWorkingFolder::Enum val)
 {
 	switch (val)
 	{
@@ -116,7 +115,7 @@ bool ExeHostWorkingFolder::TryParseFromString(std::wstring const& string, /* [ou
     return true;
 }
 
-wstring ExeHostWorkingFolder::GetValidValues()
+std::wstring ExeHostWorkingFolder::GetValidValues()
 {
     return L"Work/CodePackage/CodeBase";
 }
@@ -256,7 +255,7 @@ void ExeEntryPointDescription::ReadFromXml(
         {
             xmlReader->ReadStartElement();
 
-            wstring workingFolderStr = xmlReader->ReadElementValue(true);
+            std::wstring workingFolderStr = xmlReader->ReadElementValue(true);
 
             if (!ExeHostWorkingFolder::TryParseFromString(workingFolderStr, this->WorkingFolder))
             {

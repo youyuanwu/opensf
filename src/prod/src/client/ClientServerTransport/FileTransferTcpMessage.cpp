@@ -11,19 +11,18 @@ import opensf.servicemodel.storage;
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace ServiceModel;
 using namespace SystemServices;
 using namespace ClientServerTransport;
 
-GlobalWString FileTransferTcpMessage::FileContentAction = make_global<wstring>(L"FileContent");
-GlobalWString FileTransferTcpMessage::FileDownloadAction = make_global<wstring>(L"FileDownload");
-GlobalWString FileTransferTcpMessage::ClientOperationSuccessAction = make_global<wstring>(L"ClientOperationSuccess");
-GlobalWString FileTransferTcpMessage::ClientOperationFailureAction = make_global<wstring>(L"ClientOperationFailure");
-GlobalWString FileTransferTcpMessage::FileCreateAction = make_global<wstring>(L"FileCreate");
-GlobalWString FileTransferTcpMessage::FileUploadCommitAction = make_global<wstring>(L"FileUploadCommit");
-GlobalWString FileTransferTcpMessage::FileUploadCommitAckAction = make_global<wstring>(L"FileUploadCommitAck");
-GlobalWString FileTransferTcpMessage::FileUploadDeleteSessionAction = make_global<wstring>(L"FileUploadDeleteSession");
+GlobalWString FileTransferTcpMessage::FileContentAction = make_global<std::wstring>(L"FileContent");
+GlobalWString FileTransferTcpMessage::FileDownloadAction = make_global<std::wstring>(L"FileDownload");
+GlobalWString FileTransferTcpMessage::ClientOperationSuccessAction = make_global<std::wstring>(L"ClientOperationSuccess");
+GlobalWString FileTransferTcpMessage::ClientOperationFailureAction = make_global<std::wstring>(L"ClientOperationFailure");
+GlobalWString FileTransferTcpMessage::FileCreateAction = make_global<std::wstring>(L"FileCreate");
+GlobalWString FileTransferTcpMessage::FileUploadCommitAction = make_global<std::wstring>(L"FileUploadCommit");
+GlobalWString FileTransferTcpMessage::FileUploadCommitAckAction = make_global<std::wstring>(L"FileUploadCommitAck");
+GlobalWString FileTransferTcpMessage::FileUploadDeleteSessionAction = make_global<std::wstring>(L"FileUploadDeleteSession");
 

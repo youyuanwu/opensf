@@ -4,6 +4,7 @@ module;
 #include "Reliability/Failover/ra/ProxyApiTypes.h"
 #include "Reliability/Failover/ra/LocalFailoverUnitProxyMap.h"
 export module opensf.failover.ra.proxy;
+import std;
 
 template std::weak_ptr<Common::AsyncOperation> &
     std::weak_ptr<Common::AsyncOperation>::operator=(Common::AsyncOperationSPtr const &) noexcept;

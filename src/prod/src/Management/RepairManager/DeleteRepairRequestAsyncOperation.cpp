@@ -14,7 +14,6 @@ using namespace Federation;
 using namespace Transport;
 using namespace Reliability;
 using namespace Naming;
-using namespace std;
 using namespace ClientServerTransport;
 
 using namespace Management::RepairManager;
@@ -30,8 +29,8 @@ DeleteRepairRequestAsyncOperation::DeleteRepairRequestAsyncOperation(
     AsyncOperationSPtr const & root)
     : ClientRequestAsyncOperation(
         owner,
-        move(request),
-        move(receiverContext),
+        std::move(request),
+        std::move(receiverContext),
         timeout,
         callback,
         root)
@@ -65,7 +64,7 @@ AsyncOperationSPtr DeleteRepairRequestAsyncOperation::BeginAcceptRequest(
     if (this->HasRequest && !this->Request.GetBody(body_))
     {
         return this->Replica.RejectInvalidMessage(
-            move(clientRequest),
+            std::move(clientRequest),
             callback,
             root);
     }
@@ -73,7 +72,7 @@ AsyncOperationSPtr DeleteRepairRequestAsyncOperation::BeginAcceptRequest(
     if (!body_.Scope)
     {
         return this->Replica.RejectInvalidMessage(
-            move(clientRequest),
+            std::move(clientRequest),
             callback,
             root);
     }
@@ -82,7 +81,7 @@ AsyncOperationSPtr DeleteRepairRequestAsyncOperation::BeginAcceptRequest(
         *body_.Scope,
         body_.TaskId,
         body_.Version,
-        move(clientRequest),
+        std::move(clientRequest),
         timeout,
         callback,
         root);

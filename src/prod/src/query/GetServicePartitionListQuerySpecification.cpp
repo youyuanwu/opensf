@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/Global.h"
 #include "Common/macro.h"
 #include "ServiceModel/Query/QueryNames.h"
@@ -17,19 +16,18 @@ import opensf.query.specifications;
 
 #include "GetServicePartitionListQuerySpecification.h"
 
-using namespace std;
 using namespace Query;
 using namespace Common;
 using namespace ServiceModel;
 
-vector<QuerySpecificationSPtr> GetServicePartitionListQuerySpecification::CreateSpecifications()
+std::vector<QuerySpecificationSPtr> GetServicePartitionListQuerySpecification::CreateSpecifications()
 {
-    vector<QuerySpecificationSPtr> resultSPtr;
+    std::vector<QuerySpecificationSPtr> resultSPtr;
 
-    resultSPtr.push_back(make_shared<GetServicePartitionListQuerySpecification>(false));
-    resultSPtr.push_back(make_shared<GetServicePartitionListQuerySpecification>(true));
+    resultSPtr.push_back(std::make_shared<GetServicePartitionListQuerySpecification>(false));
+    resultSPtr.push_back(std::make_shared<GetServicePartitionListQuerySpecification>(true));
 
-    return move(resultSPtr);
+    return std::move(resultSPtr);
 }
 
 GetServicePartitionListQuerySpecification::GetServicePartitionListQuerySpecification(
@@ -45,7 +43,7 @@ GetServicePartitionListQuerySpecification::GetServicePartitionListQuerySpecifica
     querySpecificationId_ = GetInternalSpecificationId(FMMQuery);
 
     ParallelQuerySpecifications.push_back(
-        make_shared<QuerySpecification>(
+        std::make_shared<QuerySpecification>(
         QueryNames::GetServicePartitionList,
         FMMQuery ? Query::QueryAddresses::GetFMM():Query::QueryAddresses::GetFM(),
         QueryArgument(Query::QueryResourceProperties::Service::ServiceName, false),
@@ -53,7 +51,7 @@ GetServicePartitionListQuerySpecification::GetServicePartitionListQuerySpecifica
         QueryArgument(Query::QueryResourceProperties::QueryMetadata::ContinuationToken, false)));
 
     ParallelQuerySpecifications.push_back(
-        make_shared<QuerySpecification>(
+        std::make_shared<QuerySpecification>(
             QueryNames::GetAggregatedServicePartitionHealthList,
             Query::QueryAddresses::GetHM(),
             QueryArgument(Query::QueryResourceProperties::Service::ServiceName, false),
@@ -63,8 +61,8 @@ GetServicePartitionListQuerySpecification::GetServicePartitionListQuerySpecifica
 
 bool GetServicePartitionListQuerySpecification::ShouldSendToFMM(ServiceModel::QueryArgumentMap const & queryArgs)
 {
-    wstring serviceName;
-    wstring partitionId;
+    std::wstring serviceName;
+    std::wstring partitionId;
     if (queryArgs.TryGetValue(QueryResourceProperties::Service::ServiceName, serviceName))
     {
         if (serviceName == SystemServiceApplicationNameHelper::PublicFMServiceName)
@@ -89,12 +87,12 @@ bool GetServicePartitionListQuerySpecification::IsEntityInformationQuery(Query::
     return querySpecification->QueryName == QueryNames::GetServicePartitionList;
 }
 
-wstring GetServicePartitionListQuerySpecification::GetSpecificationId(QueryArgumentMap const& queryArgs)
+std::wstring GetServicePartitionListQuerySpecification::GetSpecificationId(QueryArgumentMap const& queryArgs)
 {
     return GetInternalSpecificationId(ShouldSendToFMM(queryArgs));
 }
 
-wstring GetServicePartitionListQuerySpecification::GetInternalSpecificationId(bool sendToFMM)
+std::wstring GetServicePartitionListQuerySpecification::GetInternalSpecificationId(bool sendToFMM)
 {
     if (sendToFMM)
     {
@@ -108,7 +106,7 @@ Common::ErrorCode GetServicePartitionListQuerySpecification::AddEntityKeyFromHea
     /* [in] */ ServiceModel::QueryResult & queryResult,
     /* [in][out] */ std::map<Common::Guid, FABRIC_HEALTH_STATE> & healthStateMap)
 {
-    vector<PartitionAggregatedHealthState> healthQueryResult;
+    std::vector<PartitionAggregatedHealthState> healthQueryResult;
     auto error = queryResult.MoveList(healthQueryResult);
     if (!error.IsSuccess())
     {

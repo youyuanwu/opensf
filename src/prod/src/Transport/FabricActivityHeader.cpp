@@ -12,7 +12,6 @@ import opensf.transport.messages;
 
 namespace Transport
 {
-    using namespace std;
     using namespace Common;
 
     FabricActivityHeader::FabricActivityHeader ()
@@ -50,7 +49,7 @@ namespace Transport
         activityId_.WriteTo(w, f);
     }
 
-    wstring FabricActivityHeader::ToString() const
+    std::wstring FabricActivityHeader::ToString() const
     {
         return activityId_.ToString();
     }

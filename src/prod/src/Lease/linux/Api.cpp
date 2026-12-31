@@ -16,7 +16,6 @@ import opensf.common.tracing;
 #define LEASE_APP_CLEANUP_TIME_THRESHOLD_IN_SECONDS (60*30) //30 minutes
 
 using namespace Common;
-using namespace std;
 
 namespace
 {
@@ -432,7 +431,7 @@ Return Value:
 
     LeaseLayerEvents.RegisterForRefCount(reinterpret_cast<std::intptr_t>(LeasingApplicationHandle));
 
-    LeasingApplicationRefCount.CloseEvent = make_shared<ManualResetEvent>();
+    LeasingApplicationRefCount.CloseEvent = std::make_shared<ManualResetEvent>();
     LeasingApplicationRefCount.LeasingApplicationHandle = LeasingApplicationHandle;
     LeasingApplicationRefCount.Overlapped = Overlapped;
 
@@ -555,7 +554,7 @@ Return Value:
 {
     bool IsZeroRefCount = false;
     bool RetVal = false;
-    shared_ptr<ManualResetEvent> CloseRefCountEvent;
+    std::shared_ptr<ManualResetEvent> CloseRefCountEvent;
 
     //
     // Check arguments.

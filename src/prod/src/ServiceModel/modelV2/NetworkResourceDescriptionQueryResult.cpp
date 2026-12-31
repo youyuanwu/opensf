@@ -9,7 +9,6 @@ import opensf.common.serialization;
 import opensf.fabrictypes;
 import opensf.servicemodel.modelv2;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace ServiceModel::ModelV2;
@@ -19,7 +18,7 @@ INITIALIZE_SIZE_ESTIMATION(NetworkResourceDescriptionQueryResult::NetworkPropert
 
 NetworkResourceDescriptionQueryResult::NetworkProperties::NetworkProperties(
     FABRIC_NETWORK_TYPE networkType,
-    wstring const & networkAddressPrefix,
+    std::wstring const & networkAddressPrefix,
     FABRIC_NETWORK_STATUS networkStatus)
     : networkType_(networkType)
     , networkAddressPrefix_(networkAddressPrefix)
@@ -28,9 +27,9 @@ NetworkResourceDescriptionQueryResult::NetworkProperties::NetworkProperties(
 }
 
 NetworkResourceDescriptionQueryResult::NetworkResourceDescriptionQueryResult(
-    wstring const & networkName,
+    std::wstring const & networkName,
     FABRIC_NETWORK_TYPE networkType,
-    wstring const & networkAddressPrefix,
+    std::wstring const & networkAddressPrefix,
     FABRIC_NETWORK_STATUS networkStatus)
     : networkName_(networkName),
     properties_(networkType, networkAddressPrefix, networkStatus)

@@ -14,7 +14,6 @@ import opensf.common.strings;
 import opensf.repair.records;
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::RepairManager;
 
@@ -25,8 +24,8 @@ NodeImpact::NodeImpact()
 }
 
 NodeImpact::NodeImpact(NodeImpact && other)
-    : nodeName_(move(other.nodeName_))
-    , impactLevel_(move(other.impactLevel_))
+    : nodeName_(std::move(other.nodeName_))
+    , impactLevel_(std::move(other.impactLevel_))
 {
 }
 

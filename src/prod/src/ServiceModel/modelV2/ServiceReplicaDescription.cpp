@@ -9,7 +9,6 @@ import std;
 import opensf.common.serialization;
 import opensf.servicemodel.modelv2;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace ServiceModel::ModelV2;
@@ -17,7 +16,7 @@ using namespace ServiceModel::ModelV2;
 INITIALIZE_SIZE_ESTIMATION(ServiceReplicaDescription)
 
 ServiceReplicaDescription::ServiceReplicaDescription(
-    wstring const & replicaName)
+    std::wstring const & replicaName)
     : replicaName_(replicaName)
 {
 }

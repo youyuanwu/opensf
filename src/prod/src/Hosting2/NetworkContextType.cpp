@@ -11,11 +11,10 @@ import std;
 import opensf.common.formatting;
 import opensf.common.strings;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
-wstring NetworkContextType::ToString(Enum const & val)
+std::wstring NetworkContextType::ToString(Enum const & val)
 {
     switch(val)
     {
@@ -30,7 +29,7 @@ wstring NetworkContextType::ToString(Enum const & val)
     }
 }
 
-ErrorCode NetworkContextType::FromString(wstring const & str, /* [out] */ Enum & val)
+ErrorCode NetworkContextType::FromString(std::wstring const & str, /* [out] */ Enum & val)
 {
     if (StringUtility::AreEqualCaseInsensitive(str, L"None"))
     {

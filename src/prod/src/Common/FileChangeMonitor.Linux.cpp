@@ -28,7 +28,6 @@ import opensf.common.strings;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 
 static StringLiteral const INotifyTrace("INotify");
 
@@ -40,7 +39,7 @@ public:
 	static INotify & GetSingleton();
     INotify();
 
-    ErrorCode AddWatch(FileChangeMonitor2* fcm, string const & path, int & wd);
+    ErrorCode AddWatch(FileChangeMonitor2* fcm, std::string const & path, int & wd);
     ErrorCode RemoveWatch(FileChangeMonitor2 const* fcm, int wd);
 
 private:
@@ -50,7 +49,7 @@ private:
     void ProcessNotifications();
 
 	int inotifyFd_;
-	unordered_map<int, unordered_map<FileChangeMonitor2 const*, FileChangeMonitor2WPtr>> watchMap_;
+	std::unordered_map<int, std::unordered_map<FileChangeMonitor2 const*, FileChangeMonitor2WPtr>> watchMap_;
     RwLock lock_;
     struct aiocb aiocb_;
     ByteBuffer eventBuffer_;
@@ -130,10 +129,10 @@ void FileChangeMonitor2::INotify::ProcessNotifications()
                 "event retrieved: wd = {0}, mask = {1:x}, name = '{2}', count = {3}",
                 event->wd,
                 event->mask,
-                (event->len > 0) ? string(event->name) : "",
+                (event->len > 0) ? std::string(event->name) : "",
                 count);
 
-        unordered_map<FileChangeMonitor2 const *, FileChangeMonitor2WPtr> subscribers;
+        std::unordered_map<FileChangeMonitor2 const *, FileChangeMonitor2WPtr> subscribers;
         {
             AcquireReadLock grab(lock_);
 
@@ -160,7 +159,7 @@ void FileChangeMonitor2::INotify::ProcessNotifications()
     WaitForNextChange();
 }
 
-ErrorCode FileChangeMonitor2::INotify::AddWatch(FileChangeMonitor2* fcm, const string &path, int & wd)
+ErrorCode FileChangeMonitor2::INotify::AddWatch(FileChangeMonitor2* fcm, const std::string &path, int & wd)
 {
     ErrorCode error;
 
@@ -180,12 +179,12 @@ ErrorCode FileChangeMonitor2::INotify::AddWatch(FileChangeMonitor2* fcm, const s
     auto iter = watchMap_.find(wd);
     if (iter == watchMap_.cend())
     {
-        unordered_map<FileChangeMonitor2 const *, FileChangeMonitor2WPtr> newWatch;
-        newWatch.emplace(make_pair(fcm, fcm->shared_from_this()));
-        watchMap_.emplace(make_pair(wd, move(newWatch)));
+        std::unordered_map<FileChangeMonitor2 const *, FileChangeMonitor2WPtr> newWatch;
+        newWatch.emplace(std::make_pair(fcm, fcm->shared_from_this()));
+        watchMap_.emplace(std::make_pair(wd, std::move(newWatch)));
     }
     else {
-        iter->second.emplace(make_pair(fcm, fcm->shared_from_this()));
+        iter->second.emplace(std::make_pair(fcm, fcm->shared_from_this()));
     }
 
     return error;
@@ -228,12 +227,12 @@ ErrorCode FileChangeMonitor2::INotify::RemoveWatch(FileChangeMonitor2 const* fcm
 
 static StringLiteral const TraceType("FileChangeMonitor");
 
-FileChangeMonitor2SPtr FileChangeMonitor2::Create(wstring const & filePath, bool supportFileDelete)
+FileChangeMonitor2SPtr FileChangeMonitor2::Create(std::wstring const & filePath, bool supportFileDelete)
 {
-    return make_shared<FileChangeMonitor2>(filePath, supportFileDelete);
+    return std::make_shared<FileChangeMonitor2>(filePath, supportFileDelete);
 }
 
-FileChangeMonitor2::FileChangeMonitor2(wstring const & filePath, bool supportFileDelete)
+FileChangeMonitor2::FileChangeMonitor2(std::wstring const & filePath, bool supportFileDelete)
     : StateMachine(Created),
     wd_(),
     wdInitialized_(false),

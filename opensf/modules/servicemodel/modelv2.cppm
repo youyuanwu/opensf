@@ -24,6 +24,7 @@ module;
 #include "ServiceModel/modelV2/HttpPathMatchType.h"
 
 export module opensf.servicemodel.modelv2;
+import std;
 
 // Query dispatch and paging instantiate these operations for each model family.
 using ApplicationResource = ServiceModel::ModelV2::ApplicationDescriptionQueryResult;

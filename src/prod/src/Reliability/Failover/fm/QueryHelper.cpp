@@ -25,7 +25,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
 using namespace Query;
@@ -94,7 +93,7 @@ private:
 
     Common::ErrorCode GetParamsAndStartMovePrimary(bool isRetry = false)
     {
-        wstring serviceName;
+        std::wstring serviceName;
         Federation::NodeId currentPrimaryNodeId;
         FailoverUnitId failoverUnitId = FailoverUnitId(Common::Guid(desiredPartitionId_));
         // scope is to release lock pointer once service name is recovered.
@@ -296,7 +295,7 @@ private:
 
     Common::ErrorCode GetParamsAndStartMoveSecondary(bool isRetry = false)
     {
-        wstring serviceName;
+        std::wstring serviceName;
         Federation::NodeId currentPrimaryNodeId;
         FailoverUnitId failoverUnitId = FailoverUnitId(Common::Guid(desiredPartitionId_));
         // scope to get service name and release the failoverunitLockPtr
@@ -497,7 +496,7 @@ public:
         auto casted = AsyncOperation::End<ProcessQueryAsyncOperation>(asyncOperation);
         if (casted->reply_)
         {
-            reply = move(casted->reply_);
+            reply = std::move(casted->reply_);
         }
 
         return casted->Error;
@@ -640,7 +639,7 @@ private:
 
 FMQueryHelper::FMQueryHelper(/* [in] */ FailoverManager & fm)
     : fm_(fm)
-    , queryMessageHandler_(make_unique<QueryMessageHandler>(fm_, fm_.IsMaster ? QueryAddresses::FMMAddressSegment : QueryAddresses::FMAddressSegment))
+    , queryMessageHandler_(std::make_unique<QueryMessageHandler>(fm_, fm_.IsMaster ? QueryAddresses::FMMAddressSegment : QueryAddresses::FMAddressSegment))
 {
 }
 
@@ -714,12 +713,12 @@ void FMQueryHelper::OnAbort()
 
 ErrorCode FMQueryHelper::GetNodesList(QueryArgumentMap const & queryArgs, QueryResult & queryResult, Common::ActivityId const & activityId)
 {
-    wstring desiredNodeName;
+    std::wstring desiredNodeName;
     bool filter = queryArgs.TryGetValue(QueryResourceProperties::Node::Name, desiredNodeName);
 
-    vector<NodeInfoSPtr> nodes;
+    std::vector<NodeInfoSPtr> nodes;
 
-    wstring continuationToken;
+    std::wstring continuationToken;
     if (queryArgs.TryGetValue(Query::QueryResourceProperties::QueryMetadata::ContinuationToken, continuationToken))
     {
         Federation::NodeId lastNodeId;
@@ -741,7 +740,7 @@ ErrorCode FMQueryHelper::GetNodesList(QueryArgumentMap const & queryArgs, QueryR
         fm_.NodeCacheObj.GetNodes(nodes);
     }
 
-    wstring nodeStatusFilterString;
+    std::wstring nodeStatusFilterString;
     std::uint32_t nodeStatusFilter = static_cast<std::uint32_t>(FABRIC_QUERY_NODE_STATUS_FILTER_DEFAULT);
     if (queryArgs.TryGetValue(QueryResourceProperties::Node::NodeStatusFilter, nodeStatusFilterString))
     {
@@ -825,19 +824,19 @@ ErrorCode FMQueryHelper::GetNodesList(QueryArgumentMap const & queryArgs, QueryR
         }
     }
 
-    queryResult = ServiceModel::QueryResult(move(nodeQueryResultList));
+    queryResult = ServiceModel::QueryResult(std::move(nodeQueryResultList));
     return ErrorCode::Success();
 }
 
 ErrorCode FMQueryHelper::GetSystemServicesList(QueryArgumentMap const & queryArgs, QueryResult & queryResult, Common::ActivityId const & activityId)
 {
-    wstring desiredServiceName;
+    std::wstring desiredServiceName;
     bool serviceNameFilter = queryArgs.TryGetValue(QueryResourceProperties::Service::ServiceName, desiredServiceName);
 
-    wstring desiredServiceTypeName;
+    std::wstring desiredServiceTypeName;
     bool serviceTypeNameFilter = queryArgs.TryGetValue(QueryResourceProperties::ServiceType::ServiceTypeName, desiredServiceTypeName);
 
-    wstring continuationToken;
+    std::wstring continuationToken;
     bool checkContinuationToken = queryArgs.TryGetValue(QueryResourceProperties::QueryMetadata::ContinuationToken, continuationToken);
 
     // Get max results value
@@ -845,7 +844,7 @@ ErrorCode FMQueryHelper::GetSystemServicesList(QueryArgumentMap const & queryArg
     auto error = QueryPagingDescription::TryGetMaxResultsFromArgumentMap(queryArgs, maxResults, activityId.ToString(), L"FMQueryHelper::GetSystemServicesList");
     if (!error.IsSuccess())
     {
-        return(move(error));
+        return(std::move(error));
     }
 
     if (serviceNameFilter && checkContinuationToken && desiredServiceName <= continuationToken)
@@ -854,7 +853,7 @@ ErrorCode FMQueryHelper::GetSystemServicesList(QueryArgumentMap const & queryArg
         return ErrorCode::Success();
     }
 
-    vector<ServiceQueryResult> serviceQueryResultList;
+    std::vector<ServiceQueryResult> serviceQueryResultList;
 
     // Add query result for FMService
     if ((!serviceNameFilter || (serviceNameFilter && desiredServiceName == *ServiceModel::SystemServiceApplicationNameHelper::PublicFMServiceName))
@@ -889,17 +888,17 @@ ErrorCode FMQueryHelper::GetSystemServicesList(QueryArgumentMap const & queryArg
         },
         serviceQueryResultList);
 
-    map<wstring, ServiceQueryResult> sortedServices;
+    std::map<std::wstring, ServiceQueryResult> sortedServices;
     for (auto it = serviceQueryResultList.begin(); it != serviceQueryResultList.end(); it++)
     {
-        wstring publicServiceName = it->ServiceName.ToString();
+        std::wstring publicServiceName = it->ServiceName.ToString();
         if (checkContinuationToken && (publicServiceName <= continuationToken))
         {
             // Doesn't respect the continuation token, continue
             continue;
         }
 
-        sortedServices.insert(make_pair(move(publicServiceName), move(*it)));
+        sortedServices.insert(std::make_pair(std::move(publicServiceName), std::move(*it)));
     }
 
     // Add the sorted services to result
@@ -908,7 +907,7 @@ ErrorCode FMQueryHelper::GetSystemServicesList(QueryArgumentMap const & queryArg
 
     for (auto it = sortedServices.begin(); it != sortedServices.end(); ++it)
     {
-        error = pager.TryAdd(move(it->second));
+        error = pager.TryAdd(std::move(it->second));
         if (!error.IsSuccess() && pager.IsBenignError(error))
         {
             fm_.WriteInfo(Constants::QuerySource,
@@ -920,22 +919,22 @@ ErrorCode FMQueryHelper::GetSystemServicesList(QueryArgumentMap const & queryArg
         }
     }
 
-    queryResult = ServiceModel::QueryResult(move(pager));
+    queryResult = ServiceModel::QueryResult(std::move(pager));
     return ErrorCode::Success();
 }
 
 ErrorCode FMQueryHelper::GetServicesList(QueryArgumentMap const & queryArgs, QueryResult & queryResult, Common::ActivityId const & activityId)
 {
-    wstring desiredAppName;
+    std::wstring desiredAppName;
     bool appFilter = queryArgs.TryGetValue(QueryResourceProperties::Application::ApplicationName, desiredAppName);
 
-    wstring desiredServiceName;
+    std::wstring desiredServiceName;
     bool serviceFilter = queryArgs.TryGetValue(QueryResourceProperties::Service::ServiceName, desiredServiceName);
 
-    wstring serviceTypeNameFilter;
+    std::wstring serviceTypeNameFilter;
     bool serviceTypeFilter = queryArgs.TryGetValue(QueryResourceProperties::ServiceType::ServiceTypeName, serviceTypeNameFilter);
 
-    wstring continuationToken;
+    std::wstring continuationToken;
     bool checkContinuationToken = queryArgs.TryGetValue(QueryResourceProperties::QueryMetadata::ContinuationToken, continuationToken);
 
     // Get max results value
@@ -943,7 +942,7 @@ ErrorCode FMQueryHelper::GetServicesList(QueryArgumentMap const & queryArgs, Que
     auto error = QueryPagingDescription::TryGetMaxResultsFromArgumentMap(queryArgs, maxResults, activityId.ToString(), L"FMQueryHelper::GetServicesList");
     if (!error.IsSuccess())
     {
-        return(move(error));
+        return(std::move(error));
     }
 
     if (serviceFilter && checkContinuationToken)
@@ -955,7 +954,7 @@ ErrorCode FMQueryHelper::GetServicesList(QueryArgumentMap const & queryArgs, Que
         }
     }
 
-    vector<ServiceQueryResult> serviceQueryResultList;
+    std::vector<ServiceQueryResult> serviceQueryResultList;
     fm_.ServiceCacheObj.GetServiceQueryResults(
         [appFilter, serviceFilter, serviceTypeFilter, &desiredAppName, &desiredServiceName, &serviceTypeNameFilter, &continuationToken](ServiceInfoSPtr const & serviceInfo)
         {
@@ -994,7 +993,7 @@ ErrorCode FMQueryHelper::GetServicesList(QueryArgumentMap const & queryArgs, Que
         serviceQueryResultList);
 
     // Sort the services by the public name; should be NOP, since then internal and external name matches.
-    sort(serviceQueryResultList.begin(), serviceQueryResultList.end(), [](ServiceQueryResult const & l, ServiceQueryResult const & r)
+    std::sort(serviceQueryResultList.begin(), serviceQueryResultList.end(), [](ServiceQueryResult const & l, ServiceQueryResult const & r)
     {
         return l.ServiceName.ToString() < r.ServiceName.ToString();
     });
@@ -1006,7 +1005,7 @@ ErrorCode FMQueryHelper::GetServicesList(QueryArgumentMap const & queryArgs, Que
     // Add the services to the result.
     for (auto it = serviceQueryResultList.begin(); it != serviceQueryResultList.end(); ++it)
     {
-        error = pager.TryAdd(move(*it));
+        error = pager.TryAdd(std::move(*it));
         if (!error.IsSuccess() && pager.IsBenignError(error))
         {
             fm_.WriteInfo(Constants::QuerySource,
@@ -1018,7 +1017,7 @@ ErrorCode FMQueryHelper::GetServicesList(QueryArgumentMap const & queryArgs, Que
         }
     }
 
-    queryResult = ServiceModel::QueryResult(move(pager));
+    queryResult = ServiceModel::QueryResult(std::move(pager));
     return ErrorCode::Success();
 }
 
@@ -1026,13 +1025,13 @@ ErrorCode FMQueryHelper::GetServiceGroupsMembersList(QueryArgumentMap const & qu
 {
     (void)activityId;
 
-    wstring desiredAppName;
+    std::wstring desiredAppName;
     bool appFilter = queryArgs.TryGetValue(QueryResourceProperties::Application::ApplicationName, desiredAppName);
 
-    wstring desiredServiceName;
+    std::wstring desiredServiceName;
     bool serviceFilter = queryArgs.TryGetValue(QueryResourceProperties::Service::ServiceName, desiredServiceName);
 
-    function<bool(ServiceInfoSPtr const &)> filterFunction =
+    std::function<bool(ServiceInfoSPtr const &)> filterFunction =
         [appFilter, serviceFilter, &desiredAppName, &desiredServiceName](ServiceInfoSPtr const & serviceInfo)
         {
             if (appFilter)
@@ -1059,9 +1058,9 @@ ErrorCode FMQueryHelper::GetServiceGroupsMembersList(QueryArgumentMap const & qu
             }
         };
 
-    vector<ServiceGroupMemberQueryResult> serviceGroupMemberQueryResultList;
+    std::vector<ServiceGroupMemberQueryResult> serviceGroupMemberQueryResultList;
     fm_.ServiceCacheObj.GetServiceGroupMemberQueryResults(filterFunction, serviceGroupMemberQueryResultList);
-    queryResult = ServiceModel::QueryResult(move(serviceGroupMemberQueryResultList));
+    queryResult = ServiceModel::QueryResult(std::move(serviceGroupMemberQueryResultList));
 
     return ErrorCode::Success();
 }
@@ -1091,7 +1090,7 @@ ServicePartitionInformation FMQueryHelper::CheckPartitionInformation(Reliability
     }
 }
 
-void FMQueryHelper::InsertPartitionIntoQueryResultList(LockedFailoverUnitPtr const & failoverUnitPtr, ServicePartitionInformation const & servicePartitionInformation, vector<ServicePartitionQueryResult> & partitionQueryResultList)
+void FMQueryHelper::InsertPartitionIntoQueryResultList(LockedFailoverUnitPtr const & failoverUnitPtr, ServicePartitionInformation const & servicePartitionInformation, std::vector<ServicePartitionQueryResult> & partitionQueryResultList)
 {
     if (failoverUnitPtr->IsStateful)
     {
@@ -1112,7 +1111,7 @@ void FMQueryHelper::InsertPartitionIntoQueryResultList(LockedFailoverUnitPtr con
     }
 }
 
-void FMQueryHelper::InsertReplicaInfoForPartition(LockedFailoverUnitPtr const &failoverUnitPtr, bool isFilterByPartitionName, wstring const & partitionNameFilter, ReplicasByServiceQueryResult &replicasByServiceResult)
+void FMQueryHelper::InsertReplicaInfoForPartition(LockedFailoverUnitPtr const &failoverUnitPtr, bool isFilterByPartitionName, std::wstring const & partitionNameFilter, ReplicasByServiceQueryResult &replicasByServiceResult)
 {
     auto const & consistencyUnitDescription = failoverUnitPtr->FailoverUnitDescription.ConsistencyUnitDescription;
     for (auto replica = failoverUnitPtr->BeginIterator; replica != failoverUnitPtr->EndIterator; ++replica)
@@ -1122,7 +1121,7 @@ void FMQueryHelper::InsertReplicaInfoForPartition(LockedFailoverUnitPtr const &f
             continue;
         }
 
-        replicasByServiceResult.ReplicaInfos.push_back(move(ReplicaInfoResult(
+        replicasByServiceResult.ReplicaInfos.push_back(std::move(ReplicaInfoResult(
             consistencyUnitDescription.ConsistencyUnitId.Guid,
             consistencyUnitDescription.PartitionName,
             replica->ReplicaDescription.ReplicaId,
@@ -1132,9 +1131,9 @@ void FMQueryHelper::InsertReplicaInfoForPartition(LockedFailoverUnitPtr const &f
 
 ErrorCode FMQueryHelper::GetServicePartitionList(QueryArgumentMap const & queryArgs, QueryResult & queryResult, Common::ActivityId const & activityId)
 {
-    vector<ServicePartitionQueryResult> partitionQueryResultList;
-    wstring desiredServiceName;
-    wstring desiredPartitionId;
+    std::vector<ServicePartitionQueryResult> partitionQueryResultList;
+    std::wstring desiredServiceName;
+    std::wstring desiredPartitionId;
 
     bool filter = queryArgs.TryGetValue(QueryResourceProperties::Partition::PartitionId, desiredPartitionId);
     bool serviceNamePresent = queryArgs.TryGetValue(QueryResourceProperties::Service::ServiceName, desiredServiceName);
@@ -1145,7 +1144,7 @@ ErrorCode FMQueryHelper::GetServicePartitionList(QueryArgumentMap const & queryA
         return ErrorCodeValue::InvalidArgument;
     }
 
-    wstring continuationToken;
+    std::wstring continuationToken;
     Guid continuationTokenPartitionId = Guid::Empty();
     bool checkContinuationToken = queryArgs.TryGetValue(QueryResourceProperties::QueryMetadata::ContinuationToken, continuationToken);
     if (checkContinuationToken)
@@ -1214,7 +1213,7 @@ ErrorCode FMQueryHelper::GetServicePartitionList(QueryArgumentMap const & queryA
         }
 
         // Sort by partition id
-        sort(partitionQueryResultList.begin(), partitionQueryResultList.end(), [](ServicePartitionQueryResult const & l, ServicePartitionQueryResult const & r)
+        std::sort(partitionQueryResultList.begin(), partitionQueryResultList.end(), [](ServicePartitionQueryResult const & l, ServicePartitionQueryResult const & r)
         {
             return l.PartitionId < r.PartitionId;
         });
@@ -1225,7 +1224,7 @@ ErrorCode FMQueryHelper::GetServicePartitionList(QueryArgumentMap const & queryA
     ListPager<ServicePartitionQueryResult> pager;
     for (auto it = partitionQueryResultList.begin(); it != partitionQueryResultList.end(); ++it)
     {
-        auto error = pager.TryAdd(move(*it));
+        auto error = pager.TryAdd(std::move(*it));
         if (error.IsError(ErrorCodeValue::EntryTooLarge))
         {
             fm_.WriteInfo(Constants::QuerySource,
@@ -1237,13 +1236,13 @@ ErrorCode FMQueryHelper::GetServicePartitionList(QueryArgumentMap const & queryA
         }
     }
 
-    queryResult = ServiceModel::QueryResult(move(pager));
+    queryResult = ServiceModel::QueryResult(std::move(pager));
     return ErrorCode::Success();
 }
 
 ErrorCode FMQueryHelper::GetPartitionLoadInformation(QueryArgumentMap const & queryArgs, QueryResult & queryResult, Common::ActivityId const & activityId)
 {
-    wstring desiredPartitionId;
+    std::wstring desiredPartitionId;
 
     queryArgs.TryGetValue(QueryResourceProperties::Partition::PartitionId, desiredPartitionId);
 
@@ -1300,20 +1299,20 @@ ErrorCode FMQueryHelper::GetPartitionLoadInformation(QueryArgumentMap const & qu
         }
     }
 
-    unique_ptr<PartitionLoadInformationQueryResult> partitionLoadQueryResult(new PartitionLoadInformationQueryResult(
+    std::unique_ptr<PartitionLoadInformationQueryResult> partitionLoadQueryResult(new PartitionLoadInformationQueryResult(
         desiredFailoverUnitId.Guid,
         std::move(primaryLoads),
         std::move(secondaryLoads)
         ));
 
-    queryResult = ServiceModel::QueryResult(move(partitionLoadQueryResult));
+    queryResult = ServiceModel::QueryResult(std::move(partitionLoadQueryResult));
 
     return ErrorCode::Success();
 }
 
 ErrorCode FMQueryHelper::GetServicePartitionReplicaList(QueryArgumentMap const & queryArgs, QueryResult & queryResult, Common::ActivityId const & activityId)
 {
-    wstring desiredPartitionId;
+    std::wstring desiredPartitionId;
     if (!queryArgs.TryGetValue(QueryResourceProperties::Partition::PartitionId, desiredPartitionId))
     {
         return ErrorCodeValue::InvalidArgument;
@@ -1333,17 +1332,17 @@ ErrorCode FMQueryHelper::GetServicePartitionReplicaList(QueryArgumentMap const &
         return ErrorCodeValue::PartitionNotFound;
     }
 
-    vector<ServiceReplicaQueryResult> replicaQueryResultList;
+    std::vector<ServiceReplicaQueryResult> replicaQueryResultList;
 
     // check if we need to filter on the replicaId
-    wstring desiredReplicaId;
+    std::wstring desiredReplicaId;
     bool filterReplicaId = queryArgs.TryGetValue(QueryResourceProperties::Replica::ReplicaId, desiredReplicaId);
     if (!filterReplicaId)
     {
         filterReplicaId = queryArgs.TryGetValue(QueryResourceProperties::Replica::InstanceId, desiredReplicaId);
     }
 
-    wstring replicaStatusFilterString;
+    std::wstring replicaStatusFilterString;
     std::uint32_t replicaStatusFilter = static_cast<std::uint32_t>(FABRIC_QUERY_SERVICE_REPLICA_STATUS_FILTER_DEFAULT);
     if (queryArgs.TryGetValue(QueryResourceProperties::Replica::ReplicaStatusFilter, replicaStatusFilterString))
     {
@@ -1353,7 +1352,7 @@ ErrorCode FMQueryHelper::GetServicePartitionReplicaList(QueryArgumentMap const &
         }
     }
 
-    wstring continuationToken;
+    std::wstring continuationToken;
     FABRIC_REPLICA_ID continuationTokenReplicaId = FABRIC_INVALID_REPLICA_ID;
     bool checkContinuationToken = queryArgs.TryGetValue(QueryResourceProperties::QueryMetadata::ContinuationToken, continuationToken);
     if (checkContinuationToken)
@@ -1409,7 +1408,7 @@ ErrorCode FMQueryHelper::GetServicePartitionReplicaList(QueryArgumentMap const &
     }
 
     // Replicas must be sorted by replica id
-    sort(replicaQueryResultList.begin(), replicaQueryResultList.end(), [](ServiceReplicaQueryResult const & l, ServiceReplicaQueryResult const & r)
+    std::sort(replicaQueryResultList.begin(), replicaQueryResultList.end(), [](ServiceReplicaQueryResult const & l, ServiceReplicaQueryResult const & r)
         {
             return l.ReplicaOrInstanceId < r.ReplicaOrInstanceId;
         });
@@ -1420,7 +1419,7 @@ ErrorCode FMQueryHelper::GetServicePartitionReplicaList(QueryArgumentMap const &
     ListPager<ServiceReplicaQueryResult> pager;
     for (auto it = replicaQueryResultList.begin(); it != replicaQueryResultList.end(); ++it)
     {
-        auto error = pager.TryAdd(move(*it));
+        auto error = pager.TryAdd(std::move(*it));
         if (error.IsError(ErrorCodeValue::EntryTooLarge))
         {
             fm_.WriteInfo(Constants::QuerySource,
@@ -1432,20 +1431,20 @@ ErrorCode FMQueryHelper::GetServicePartitionReplicaList(QueryArgumentMap const &
         }
     }
 
-    queryResult = ServiceModel::QueryResult(move(pager));
+    queryResult = ServiceModel::QueryResult(std::move(pager));
     return ErrorCode::Success();
 }
 
 ErrorCode FMQueryHelper::GetReplicaListByServiceNames(QueryArgumentMap const & queryArgs, QueryResult & queryResult, Common::ActivityId const & activityId)
 {
-    wstring serviceNamesString;
+    std::wstring serviceNamesString;
     if (!queryArgs.TryGetValue(QueryResourceProperties::Service::ServiceNames, serviceNamesString))
     {
         return ErrorCodeValue::InvalidArgument;
     }
 
     // check if we need to filter on the replicaId
-    wstring desiredReplicaId;
+    std::wstring desiredReplicaId;
     bool filterReplicaId = queryArgs.TryGetValue(QueryResourceProperties::Replica::ReplicaId, desiredReplicaId);
     if (!filterReplicaId)
     {
@@ -1496,7 +1495,7 @@ ErrorCode FMQueryHelper::GetReplicaListByServiceNames(QueryArgumentMap const & q
             return error;
         }
 
-        error = replicasByService.TryAdd(move(replicasByServiceResult));
+        error = replicasByService.TryAdd(std::move(replicasByServiceResult));
         if (error.IsError(ErrorCodeValue::EntryTooLarge))
         {
             fm_.WriteInfo(Constants::QuerySource,
@@ -1517,7 +1516,7 @@ ErrorCode FMQueryHelper::GetReplicaListByServiceNames(QueryArgumentMap const & q
         }
     }
 
-    queryResult = ServiceModel::QueryResult(move(replicasByService));
+    queryResult = ServiceModel::QueryResult(std::move(replicasByService));
     return ErrorCodeValue::Success;
 }
 
@@ -1530,15 +1529,15 @@ ErrorCode FMQueryHelper::GetClusterLoadInformation(QueryArgumentMap const & quer
 
     ErrorCode retValue = fm_.PLB.GetClusterLoadInformationQueryResult(plbQueryResult);
 
-    unique_ptr<ClusterLoadInformationQueryResult> queryResultUPtr(new ClusterLoadInformationQueryResult(move(plbQueryResult)));
-    queryResult = ServiceModel::QueryResult(move(queryResultUPtr));
+    std::unique_ptr<ClusterLoadInformationQueryResult> queryResultUPtr(new ClusterLoadInformationQueryResult(std::move(plbQueryResult)));
+    queryResult = ServiceModel::QueryResult(std::move(queryResultUPtr));
 
     return ErrorCode::Success();
 }
 
 ErrorCode FMQueryHelper::GetNodeLoadInformation(QueryArgumentMap const & queryArgs, QueryResult & queryResult, Common::ActivityId const & activityId)
 {
-    wstring nodeName;
+    std::wstring nodeName;
 
     queryArgs.TryGetValue(QueryResourceProperties::Node::Name, nodeName);
 
@@ -1552,8 +1551,8 @@ ErrorCode FMQueryHelper::GetNodeLoadInformation(QueryArgumentMap const & queryAr
         if (returnValue.IsSuccess())
         {
             result.put_NodeName(nodeName);
-            unique_ptr<NodeLoadInformationQueryResult> queryResultUPtr(new NodeLoadInformationQueryResult(move(result)));
-            queryResult = ServiceModel::QueryResult(move(queryResultUPtr));
+            std::unique_ptr<NodeLoadInformationQueryResult> queryResultUPtr(new NodeLoadInformationQueryResult(std::move(result)));
+            queryResult = ServiceModel::QueryResult(std::move(queryResultUPtr));
             return returnValue;
         }
     }
@@ -1565,8 +1564,8 @@ ErrorCode FMQueryHelper::GetNodeLoadInformation(QueryArgumentMap const & queryAr
 
 ErrorCode FMQueryHelper::GetReplicaLoadInformation(QueryArgumentMap const & queryArgs, QueryResult & queryResult, Common::ActivityId const & activityId)
 {
-    wstring desiredPartitionId;
-    wstring desiredReplicaId;
+    std::wstring desiredPartitionId;
+    std::wstring desiredReplicaId;
 
     queryArgs.TryGetValue(QueryResourceProperties::Partition::PartitionId, desiredPartitionId);
     queryArgs.TryGetValue(QueryResourceProperties::Replica::ReplicaId, desiredReplicaId);
@@ -1646,13 +1645,13 @@ ErrorCode FMQueryHelper::GetReplicaLoadInformation(QueryArgumentMap const & quer
                 }
             }
 
-            unique_ptr<ReplicaLoadInformationQueryResult> replicaLoadQueryResult(new ReplicaLoadInformationQueryResult(
+            std::unique_ptr<ReplicaLoadInformationQueryResult> replicaLoadQueryResult(new ReplicaLoadInformationQueryResult(
                 desiredFailoverUnitId.Guid,
                 replica->ReplicaDescription.ReplicaId,
                 std::move(loadMetricReports)
                 ));
 
-            queryResult = ServiceModel::QueryResult(move(replicaLoadQueryResult));
+            queryResult = ServiceModel::QueryResult(std::move(replicaLoadQueryResult));
 
             return ErrorCode::Success();
         }
@@ -1665,11 +1664,11 @@ ErrorCode FMQueryHelper::GetReplicaLoadInformation(QueryArgumentMap const & quer
 
 Common::ErrorCode FMQueryHelper::GetUnplacedReplicaInformation(ServiceModel::QueryArgumentMap const & queryArgs, ServiceModel::QueryResult & queryResult, Common::ActivityId const & activityId)
 {
-    wstring servicePath;
-    wstring partitionId;
-    wstring onlyQueryPrimariesString;
+    std::wstring servicePath;
+    std::wstring partitionId;
+    std::wstring onlyQueryPrimariesString;
     NamingUri serviceUri;
-    wstring plbServiceName;
+    std::wstring plbServiceName;
 
     queryArgs.TryGetValue(QueryResourceProperties::Service::ServiceName, servicePath);
     queryArgs.TryGetValue(QueryResourceProperties::Partition::PartitionId, partitionId);
@@ -1688,7 +1687,7 @@ Common::ErrorCode FMQueryHelper::GetUnplacedReplicaInformation(ServiceModel::Que
     else if (ServiceModel::SystemServiceApplicationNameHelper::IsSystemServiceName(servicePath))
     {
         //This is the System Services on FM case
-        plbServiceName = ServiceModel::SystemServiceApplicationNameHelper::IsInternalServiceName(servicePath) ? move(servicePath) : ServiceModel::SystemServiceApplicationNameHelper::GetInternalServiceName(servicePath);
+        plbServiceName = ServiceModel::SystemServiceApplicationNameHelper::IsInternalServiceName(servicePath) ? std::move(servicePath) : ServiceModel::SystemServiceApplicationNameHelper::GetInternalServiceName(servicePath);
 
     }
     else
@@ -1716,22 +1715,22 @@ Common::ErrorCode FMQueryHelper::GetUnplacedReplicaInformation(ServiceModel::Que
     }
 
     ServiceModel::UnplacedReplicaInformationQueryResult result = fm_.PLB.GetUnplacedReplicaInformationQueryResult(plbServiceName, partitionGuid, onlyPrimaries);
-    unique_ptr<ServiceModel::UnplacedReplicaInformationQueryResult> queryResultUPtr(new ServiceModel::UnplacedReplicaInformationQueryResult(move(result)));
-    queryResult = ServiceModel::QueryResult(move(queryResultUPtr));
+    std::unique_ptr<ServiceModel::UnplacedReplicaInformationQueryResult> queryResultUPtr(new ServiceModel::UnplacedReplicaInformationQueryResult(std::move(result)));
+    queryResult = ServiceModel::QueryResult(std::move(queryResultUPtr));
 
     return ErrorCode::Success();
 }
 
 Common::ErrorCode FMQueryHelper::GetApplicationLoadInformation(ServiceModel::QueryArgumentMap const & queryArgs, ServiceModel::QueryResult & queryResult, Common::ActivityId const &)
 {
-    wstring applicationName;
+    std::wstring applicationName;
     queryArgs.TryGetValue(QueryResourceProperties::Application::ApplicationName, applicationName);
 
     ApplicationLoadInformationQueryResult result;
 
     ErrorCode returnValue = fm_.PLB.GetApplicationLoadInformationResult(applicationName, result);
-    unique_ptr<ApplicationLoadInformationQueryResult> queryResultUPtr(new ApplicationLoadInformationQueryResult(move(result)));
-    queryResult = ServiceModel::QueryResult(move(queryResultUPtr));
+    std::unique_ptr<ApplicationLoadInformationQueryResult> queryResultUPtr(new ApplicationLoadInformationQueryResult(std::move(result)));
+    queryResult = ServiceModel::QueryResult(std::move(queryResultUPtr));
 
     return returnValue;
 }
@@ -1741,7 +1740,7 @@ Common::ErrorCode FMQueryHelper::GetServiceName(
     ServiceModel::QueryResult & queryResult,
     Common::ActivityId const & activityId)
 {
-    wstring partitionId;
+    std::wstring partitionId;
     queryArgs.TryGetValue(QueryResourceProperties::Partition::PartitionId, partitionId);
     if (partitionId.empty())
     {
@@ -1760,7 +1759,7 @@ Common::ErrorCode FMQueryHelper::GetServiceName(
     {
         return ErrorCode(ErrorCodeValue::PartitionNotFound);
     }
-    wstring const & serviceNameStr = SystemServiceApplicationNameHelper::GetPublicServiceName(failoverUnit->ServiceName);
+    std::wstring const & serviceNameStr = SystemServiceApplicationNameHelper::GetPublicServiceName(failoverUnit->ServiceName);
 
     NamingUri serviceName;
     bool success = NamingUri::TryParse(serviceNameStr, serviceName);
@@ -1770,8 +1769,8 @@ Common::ErrorCode FMQueryHelper::GetServiceName(
     }
 
     ServiceNameQueryResult result;
-    unique_ptr<ServiceNameQueryResult> queryResultUPtr(new ServiceNameQueryResult(move(serviceName)));
-    queryResult = ServiceModel::QueryResult(move(queryResultUPtr));
+    std::unique_ptr<ServiceNameQueryResult> queryResultUPtr(new ServiceNameQueryResult(std::move(serviceName)));
+    queryResult = ServiceModel::QueryResult(std::move(queryResultUPtr));
 
     return ErrorCode::Success();
 }
@@ -1852,7 +1851,7 @@ bool FMQueryHelper::IsMatch(FABRIC_QUERY_NODE_STATUS nodeStatus, std::uint32_t n
 
 void FMQueryHelper::ConvertToLoadMetricReport(
     std::vector<LoadBalancingComponent::LoadMetricStats> const & loadMetricStats,
-    /* [in][out] */ vector<LoadMetricReport> & loadMetricReport)
+    /* [in][out] */ std::vector<LoadMetricReport> & loadMetricReport)
 {
     for(auto iter = loadMetricStats.begin(); iter != loadMetricStats.end();++iter)
     {
@@ -1870,7 +1869,7 @@ void FMQueryHelper::ConvertToLoadMetricReport(
 Common::ErrorCode FMQueryHelper::GetServiceNameAndCurrentPrimaryNode(
     FailoverUnitId const & failoverUnitId,
     ActivityId const & activityId,
-    wstring & serviceName,
+    std::wstring & serviceName,
     Federation::NodeId & currentPrimaryNodeId)
 {
     if (!fm_.FailoverUnitCacheObj.FailoverUnitExists(failoverUnitId))

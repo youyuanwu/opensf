@@ -9,7 +9,6 @@ import opensf.common.formatting;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -41,7 +40,7 @@ NetworkConfigDescription const & NetworkConfigDescription::operator=(NetworkConf
 {
     if (this != &other)
     {
-        this->Type = move(other.Type);
+        this->Type = std::move(other.Type);
     }
     return *this;
 }

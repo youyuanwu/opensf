@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Client;
 using namespace ServiceModel;
@@ -20,7 +19,7 @@ HealthReportSortedList::HealthReportSortedList()
 }
 
 HealthReportSortedList::HealthReportSortedList(HealthReportSortedList && other)
-    : list_(move(other.list_))
+    : list_(std::move(other.list_))
 {
 }
 
@@ -28,7 +27,7 @@ HealthReportSortedList & HealthReportSortedList::operator= (HealthReportSortedLi
 {
     if (this != &other)
     {
-        list_ = move(other.list_);
+        list_ = std::move(other.list_);
     }
 
     return *this;
@@ -48,7 +47,7 @@ bool HealthReportSortedList::IsEmpty() const
     return list_.empty();
 }
 
-size_t HealthReportSortedList::Count() const
+std::size_t HealthReportSortedList::Count() const
 {
     return list_.size();
 }
@@ -64,10 +63,10 @@ HealthReportWrapperPtr HealthReportSortedList::GetLastReport() const
 }
 
 void HealthReportSortedList::GetContentUpTo(
-    size_t maxNumberOfReports,
+    std::size_t maxNumberOfReports,
     FABRIC_SEQUENCE_NUMBER lastAcceptedSN,
-    /* [out] */ vector<HealthReport> & reports,
-    /* [out] */ size_t & currentReportCount,
+    /* [out] */ std::vector<HealthReport> & reports,
+    /* [out] */ std::size_t & currentReportCount,
     /* [out] */ FABRIC_SEQUENCE_NUMBER & lastLsn) const
 {
     currentReportCount = 0;
@@ -86,7 +85,7 @@ void HealthReportSortedList::GetContentUpTo(
 
 std::wstring HealthReportSortedList::ToString() const
 {
-    wstring details;
+    std::wstring details;
     StringWriter writer(details);
     for (auto it = list_.begin(); it != list_.end(); ++it)
     {

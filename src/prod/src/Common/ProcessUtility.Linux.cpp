@@ -23,7 +23,6 @@ import opensf.common.tracing;
 import opensf.os.error;
 import opensf.os.process;
 
-using namespace std;
 using namespace Common;
 
 ErrorCode ProcessUtility::OpenProcess(
@@ -38,15 +37,15 @@ ErrorCode ProcessUtility::OpenProcess(
         osErrorCode = opensf::win32::InvalidParameter;
         return ErrorCodeValue::OperationFailed;
     }
-    processHandle = make_unique<Handle>(reinterpret_cast<NativeHandle>(static_cast<std::uintptr_t>(dwProcessId)));
+    processHandle = std::make_unique<Handle>(reinterpret_cast<NativeHandle>(static_cast<std::uintptr_t>(dwProcessId)));
 
     return ErrorCode(ErrorCodeValue::Success);
 }
 
 ErrorCode ProcessUtility::CreateProcessW(
-    wstring const & commandLine,
-    wstring const & workingDirectory,
-    vector<wchar_t> & environmentBlock,
+    std::wstring const & commandLine,
+    std::wstring const & workingDirectory,
+    std::vector<wchar_t> & environmentBlock,
     std::uint32_t dwCreationFlags,
     /* [out] */ HandleUPtr & processHandle,
     /* [out] */ HandleUPtr & threadHandle,
@@ -56,11 +55,11 @@ ErrorCode ProcessUtility::CreateProcessW(
     processHandle.reset();
     threadHandle.reset();
     auto line = StringUtility::Utf16ToUtf8(commandLine);
-    vector<string> arguments;
-    for (size_t i = 0; i < line.size();)
+    std::vector<std::string> arguments;
+    for (std::size_t i = 0; i < line.size();)
     {
         i = line.find_first_not_of(" \t\r\n\f\v", i);
-        if (i == string::npos) break;
+        if (i == std::string::npos) break;
 
         auto & argument = arguments.emplace_back();
         bool quoted = false;
@@ -77,17 +76,17 @@ ErrorCode ProcessUtility::CreateProcessW(
     if (arguments.empty() || arguments.front().empty()) return ErrorCodeValue::InvalidArgument;
     std::replace(arguments.front().begin(), arguments.front().end(), '\\', '/');
 
-    vector<string> environment;
+    std::vector<std::string> environment;
     for (auto entry = environmentBlock.begin(); entry != environmentBlock.end() && *entry; )
     {
-        auto end = find(entry, environmentBlock.end(), L'\0');
+        auto end = std::find(entry, environmentBlock.end(), L'\0');
         if (end == environmentBlock.end()) return ErrorCodeValue::InvalidArgument;
-        environment.push_back(StringUtility::Utf16ToUtf8(wstring(entry, end)));
+        environment.push_back(StringUtility::Utf16ToUtf8(std::wstring(entry, end)));
         entry = end + 1;
     }
-    auto pointers = [](vector<string> & values)
+    auto pointers = [](std::vector<std::string> & values)
     {
-        vector<char *> result;
+        std::vector<char *> result;
         for (auto & value : values) result.push_back(value.data());
         result.push_back(nullptr);
         return result;
@@ -113,8 +112,8 @@ ErrorCode ProcessUtility::CreateProcessW(
     auto handle = reinterpret_cast<NativeHandle>(static_cast<std::uintptr_t>(child));
     try
     {
-        processHandle = make_unique<Handle>(handle);
-        threadHandle = make_unique<Handle>(nullptr);
+        processHandle = std::make_unique<Handle>(handle);
+        threadHandle = std::make_unique<Handle>(nullptr);
     }
     catch (...)
     {
@@ -126,9 +125,9 @@ ErrorCode ProcessUtility::CreateProcessW(
     return ErrorCodeValue::Success;
 }
 
-ErrorCode ProcessUtility::GetStatusOutput(string const & cmdline, string & output)
+ErrorCode ProcessUtility::GetStatusOutput(std::string const & cmdline, std::string & output)
 {
-    vector<string> lines;
+    std::vector<std::string> lines;
     auto error = GetStatusOutput(cmdline, lines);
     StringWriterA sw(output);
     for(auto const & line : lines)
@@ -139,24 +138,24 @@ ErrorCode ProcessUtility::GetStatusOutput(string const & cmdline, string & outpu
     return error;
 }
 
-ErrorCode ProcessUtility::GetStatusOutput(string const & cmdline, vector<string> & outputLines)
+ErrorCode ProcessUtility::GetStatusOutput(std::string const & cmdline, std::vector<std::string> & outputLines)
 {
     outputLines.clear();
 
-    unique_ptr<FILE, decltype(&pclose)> file(popen(cmdline.c_str(), "re"), pclose);
+    std::unique_ptr<FILE, decltype(&pclose)> file(popen(cmdline.c_str(), "re"), pclose);
     if (!file) return ErrorCode::FromErrno();
 
     char buffer[4096];
-    string line;
+    std::string line;
     while (fgets(buffer, sizeof(buffer), file.get()))
     {
         line += buffer;
         if (!line.ends_with('\n')) continue;
         line.pop_back();
-        outputLines.push_back(move(line));
+        outputLines.push_back(std::move(line));
         line.clear();
     }
-    if (!line.empty()) outputLines.push_back(move(line));
+    if (!line.empty()) outputLines.push_back(std::move(line));
     auto status = pclose(file.release());
     return ErrorCode(ErrorCodeValue::Enum(status));
 }

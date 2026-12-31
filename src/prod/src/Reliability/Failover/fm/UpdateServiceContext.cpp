@@ -24,7 +24,6 @@ using namespace Common;
 using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
-using namespace std;
 
 UpdateServiceContext::UpdateServiceContext(ServiceInfoSPtr const& serviceInfo)
     : serviceInfo_(serviceInfo),
@@ -37,7 +36,7 @@ UpdateServiceContext::UpdateServiceContext(ServiceInfoSPtr const& serviceInfo)
 
 BackgroundThreadContextUPtr UpdateServiceContext::CreateNewContext() const
 {
-    return make_unique<UpdateServiceContext>(serviceInfo_);
+    return std::make_unique<UpdateServiceContext>(serviceInfo_);
 }
 
 void UpdateServiceContext::AddReadyNode(NodeId nodeId)
@@ -123,7 +122,7 @@ void UpdateServiceContext::Complete(FailoverManager & fm, bool isContextComplete
                     GenerationHeader header(fm.Generation, fm.IsMaster);
                     request->Headers.Add(header);
 
-                    fm.SendToNodeAsync(move(request), nodeInfo->NodeInstance);
+                    fm.SendToNodeAsync(std::move(request), nodeInfo->NodeInstance);
                 }
             }
 

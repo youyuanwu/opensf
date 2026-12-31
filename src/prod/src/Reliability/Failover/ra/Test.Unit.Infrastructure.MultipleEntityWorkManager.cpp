@@ -7,6 +7,7 @@
 #include "Test.Infrastructure.TestEntity.h"
 #include "Test.Infrastructure.Utility.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -18,7 +19,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -46,11 +46,11 @@ protected:
     {
         if (hasCallback)
         {
-            return make_shared<MultipleEntityWork>(L"a", [&](MultipleEntityWork&, ReconfigurationAgent &) { callbackCount_++; });
+            return std::make_shared<MultipleEntityWork>(L"a", [&](MultipleEntityWork&, ReconfigurationAgent &) { callbackCount_++; });
         }
         else
         {
-            return make_shared<MultipleEntityWork>(L"a");
+            return std::make_shared<MultipleEntityWork>(L"a");
         }
     }
 
@@ -75,14 +75,14 @@ protected:
     }
 
     UnitTestContextUPtr utContext_;
-    unique_ptr<MultipleEntityWorkManager> workManager_;
+    std::unique_ptr<MultipleEntityWorkManager> workManager_;
     int callbackCount_;
 };
 
 bool TestMultipleEntityWorkManager::TestSetup()
 {
     utContext_ = UnitTestContext::Create(UnitTestContext::Option::TestAssertEnabled | UnitTestContext::Option::StubJobQueueManager);
-    workManager_ = make_unique<MultipleEntityWorkManager>(utContext_->RA);
+    workManager_ = std::make_unique<MultipleEntityWorkManager>(utContext_->RA);
     callbackCount_ = 0;
     return true;
 }
@@ -134,7 +134,7 @@ void Cases::WorkWithJobItemsCompletesAfterJobItemsComplete()
     auto entity = EntityTraits<TestEntity>::Create(L"a", utContext_->RA);
 
     bool wasInvoked = false;
-    auto ji = make_shared<TestJobItem>(
+    auto ji = std::make_shared<TestJobItem>(
         TestJobItem::Parameters(
             entity,
             work,

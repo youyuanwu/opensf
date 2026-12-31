@@ -9,7 +9,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Transport;
@@ -126,7 +125,7 @@ protected:
             }
         }
 
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 
 private:
@@ -148,7 +147,7 @@ ProcessUploadChunkRequestAsyncOperation::ProcessUploadChunkRequestAsyncOperation
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
-    : ProcessRequestAsyncOperation(requestManager, L"", OperationKind::UploadChunk, move(receiverContext), activityId, timeout, callback, parent)
+    : ProcessRequestAsyncOperation(requestManager, L"", OperationKind::UploadChunk, std::move(receiverContext), activityId, timeout, callback, parent)
     , sessionId_(uploadChunkRequest.SessionId)
     , startPosition_(uploadChunkRequest.StartPosition)
     , endPosition_(uploadChunkRequest.EndPosition)

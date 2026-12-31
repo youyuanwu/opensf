@@ -11,7 +11,6 @@ import opensf.common.formatting;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -26,10 +25,10 @@ ContainerDeactivationArgs::ContainerDeactivationArgs()
 }
 
 ContainerDeactivationArgs::ContainerDeactivationArgs(
-    wstring const & containerName,
+    std::wstring const & containerName,
     bool configuredForAutoRemove,
     bool isContainerRoot,
-    wstring const & cgroupName,
+    std::wstring const & cgroupName,
     bool isGracefulDeactivation)
     : ContainerName(containerName)
     , ConfiguredForAutoRemove(configuredForAutoRemove)

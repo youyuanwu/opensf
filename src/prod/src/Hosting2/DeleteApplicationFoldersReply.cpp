@@ -8,7 +8,6 @@ import opensf.common.error;
 import opensf.common.formatting;
 import opensf.hosting.ipc;
 
-using namespace std;
 using namespace Common;
 
 using namespace Hosting2;
@@ -20,7 +19,7 @@ DeleteApplicationFoldersReply::DeleteApplicationFoldersReply()
 
 DeleteApplicationFoldersReply::DeleteApplicationFoldersReply(
     ErrorCode const & error,
-    vector<wstring> const & deletedAppFolders)
+    std::vector<std::wstring> const & deletedAppFolders)
     : error_(error),
     deletedAppFolders_(deletedAppFolders)
 {

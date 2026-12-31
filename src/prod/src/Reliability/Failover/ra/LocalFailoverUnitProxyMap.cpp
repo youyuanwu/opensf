@@ -11,7 +11,6 @@ import std;
 import opensf.common.tracing;
 import opensf.failover.ra.events;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -30,7 +29,7 @@ void LocalFailoverUnitProxyMap::AddFailoverUnitProxyCallerHoldsLock(FailoverUnit
     FailoverUnitId fuId = fuProxy->FailoverUnitId;
 
     failoverUnitProxies_.insert(
-        make_pair(fuId, move(fuProxy))
+        std::make_pair(fuId, std::move(fuProxy))
     );
 
     SetCleanupTimerCallerHoldsLock();
@@ -45,9 +44,9 @@ void LocalFailoverUnitProxyMap::AddFailoverUnitProxy(FailoverUnitProxySPtr &fuPr
     AddFailoverUnitProxyCallerHoldsLock(std::move(fuProxyToMove));
 }
 
-vector<FailoverUnitId> LocalFailoverUnitProxyMap::GetAllIds() const
+std::vector<FailoverUnitId> LocalFailoverUnitProxyMap::GetAllIds() const
 {
-    vector<FailoverUnitId> rv;
+    std::vector<FailoverUnitId> rv;
     
     AcquireReadLock grab(lock_);
 
@@ -112,7 +111,7 @@ FailoverUnitProxySPtr LocalFailoverUnitProxyMap::GetOrCreateFailoverUnitProxy(
                 }
 
                 // No race, do create
-                AddFailoverUnitProxyCallerHoldsLock(make_shared<FailoverUnitProxy>(
+                AddFailoverUnitProxyCallerHoldsLock(std::make_shared<FailoverUnitProxy>(
                     ftDesc,
                     reconfigurationAgentProxy,
                     runtimeId,
@@ -196,7 +195,7 @@ void LocalFailoverUnitProxyMap::UnregisterFailoverUnitProxyForCleanupEvent(Failo
     AcquireWriteLock grab(lock_);
     if(!closed_)
     {
-        auto it = remove_if(
+        auto it = std::remove_if(
             registeredFailoverUnitProxiesForCleanupEvent_.begin(),
             registeredFailoverUnitProxiesForCleanupEvent_.end(),
             [&failoverUnitId] (FailoverUnitId const& fuId)
@@ -208,7 +207,7 @@ void LocalFailoverUnitProxyMap::UnregisterFailoverUnitProxyForCleanupEvent(Failo
     }
 }
 
-map<FailoverUnitId, FailoverUnitProxySPtr> && LocalFailoverUnitProxyMap::PrivatizeLFUPM()
+std::map<FailoverUnitId, FailoverUnitProxySPtr> && LocalFailoverUnitProxyMap::PrivatizeLFUPM()
 {
     {
         AcquireWriteLock grab(lock_);
@@ -276,7 +275,7 @@ void LocalFailoverUnitProxyMap::UpdateCleanupTimer()
 
 void LocalFailoverUnitProxyMap::CleanupCallback()
 {
-    vector<FailoverUnitId> registeredFailoverUnitProxiesForCleanupEvent;
+    std::vector<FailoverUnitId> registeredFailoverUnitProxiesForCleanupEvent;
 
     {
         AcquireReadLock grab(lock_);
@@ -288,7 +287,7 @@ void LocalFailoverUnitProxyMap::CleanupCallback()
             return;
         }
 
-        registeredFailoverUnitProxiesForCleanupEvent = vector<FailoverUnitId>(
+        registeredFailoverUnitProxiesForCleanupEvent = std::vector<FailoverUnitId>(
             registeredFailoverUnitProxiesForCleanupEvent_.cbegin(),
             registeredFailoverUnitProxiesForCleanupEvent_.cend());
     }

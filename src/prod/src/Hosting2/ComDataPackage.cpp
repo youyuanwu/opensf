@@ -13,16 +13,15 @@ import std;
 import opensf.fabrictypes;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
 
 ComDataPackage::ComDataPackage(
     DataPackageDescription const & dataPackageDescription,
-    wstring const& serviceManifestName,
-    wstring const& serviceManifestVersion,
-    wstring const& path)
+    std::wstring const& serviceManifestName,
+    std::wstring const& serviceManifestVersion,
+    std::wstring const& path)
     : heap_(),
     dataPackageDescription_(),
     path_(path)

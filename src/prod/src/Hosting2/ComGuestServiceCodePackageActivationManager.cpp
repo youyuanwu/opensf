@@ -17,7 +17,6 @@ import opensf.fabrictypes;
 import opensf.hosting.com;
 import opensf.hosting.hosts;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -89,7 +88,7 @@ protected:
     void OnStart(/* [in] */ AsyncOperationSPtr const & proxySPtr)
     {
         auto operation = owner_.BeginActivateCodePackagesAndWaitForEvent(
-            move(environment_),
+            std::move(environment_),
             timeout_,
             [this](AsyncOperationSPtr const & operation)
             {
@@ -212,7 +211,7 @@ public:
         AsyncOperationSPtr const & parent)
         : ComProxyAsyncOperation(callback, parent)
         , owner_(owner)
-        , environment_(move(environment))
+        , environment_(std::move(environment))
         , timeout_(timeout)
     {
     }
@@ -365,7 +364,7 @@ protected:
             }
             else
             {
-                owner_.eventWaiters_.insert(make_pair(waiterId_, thisSPtr));
+                owner_.eventWaiters_.insert(std::make_pair(waiterId_, thisSPtr));
             }
         }
 
@@ -398,7 +397,7 @@ protected:
 
 private:
     ComGuestServiceCodePackageActivationManager & owner_;
-    wstring waiterId_;
+    std::wstring waiterId_;
 };
 
 class ComGuestServiceCodePackageActivationManager::ActivateCodePackagesAndWaitForEventAsyncOperation
@@ -415,7 +414,7 @@ public:
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent)
         , owner_(owner)
-        , environment_(move(environment))
+        , environment_(std::move(environment))
         , timeoutHelper_(timeout)
     {
     }
@@ -447,7 +446,7 @@ protected:
 
         auto operation = AsyncOperation::CreateAndStart<ActivateCodePackagesAsyncOperation>(
             owner_,
-            move(environment_),
+            std::move(environment_),
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation)
             {
@@ -547,9 +546,9 @@ ComGuestServiceCodePackageActivationManager::ComGuestServiceCodePackageActivatio
     for (auto const & cpName : typeHost_.DependentCodePackages)
     {
         codePackageEventTracker_.insert(
-            make_pair(
+            std::make_pair(
                 cpName,
-                make_pair(false, 0)));
+                std::make_pair(false, 0)));
     }
 }
 
@@ -602,7 +601,7 @@ void ComGuestServiceCodePackageActivationManager::Close()
         registeredServiceReplicaMap_.clear();
     }
     
-    vector<AsyncOperationSPtr> waitersToCancel;
+    std::vector<AsyncOperationSPtr> waitersToCancel;
     {
         AcquireReadLock readLock(eventLock_);
 
@@ -631,7 +630,7 @@ SfResult ComGuestServiceCodePackageActivationManager::BeginActivateCodePackagesA
         return ComUtility::OnPublicApiReturn(hr); 
     }
 
-    auto root = make_shared<ComComponentRoot<IUnknown>>(move(rootCPtr));
+    auto root = std::make_shared<ComComponentRoot<IUnknown>>(std::move(rootCPtr));
 
     auto operation = make_com<ActivateCodePackagesComAsyncOperationContext>(*this);
     hr = operation->Initialize(root, environment, timeoutMilliseconds, callback);
@@ -640,7 +639,7 @@ SfResult ComGuestServiceCodePackageActivationManager::BeginActivateCodePackagesA
         return ComUtility::OnPublicApiReturn(hr); 
     }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 SfResult ComGuestServiceCodePackageActivationManager::EndActivateCodePackagesAndWaitForEvent(
@@ -661,7 +660,7 @@ SfResult ComGuestServiceCodePackageActivationManager::BeginDeactivateCodePackage
         return ComUtility::OnPublicApiReturn(hr);
     }
 
-    auto root = make_shared<ComComponentRoot<IUnknown>>(move(rootCPtr));
+    auto root = std::make_shared<ComComponentRoot<IUnknown>>(std::move(rootCPtr));
 
     auto operation = make_com<DeactivateCodePackagesComAsyncOperationContext>(*this);
     hr = operation->Initialize(root, timeoutMilliseconds, callback);
@@ -670,7 +669,7 @@ SfResult ComGuestServiceCodePackageActivationManager::BeginDeactivateCodePackage
         return ComUtility::OnPublicApiReturn(hr);
     }
 
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
+    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(std::move(operation), context));
 }
 
 SfResult ComGuestServiceCodePackageActivationManager::EndDeactivateCodePackages(
@@ -687,7 +686,7 @@ AsyncOperationSPtr ComGuestServiceCodePackageActivationManager::BeginActivateCod
 {
     return AsyncOperation::CreateAndStart<ActivateCodePackagesAndWaitForEventAsyncOperation>(
         *this,
-        move(environment),
+        std::move(environment),
         timeout,
         callback,
         parent);
@@ -735,7 +734,7 @@ ErrorCode ComGuestServiceCodePackageActivationManager::RegisterServiceInstance(
     }
 
     registrationHandle = ++serviceRegistrationIdTracker_;
-    registeredServiceInstanceMap_.insert(make_pair(registrationHandle, serviceInstance));
+    registeredServiceInstanceMap_.insert(std::make_pair(registrationHandle, serviceInstance));
 
     return ErrorCode::Success();
 }
@@ -752,7 +751,7 @@ ErrorCode ComGuestServiceCodePackageActivationManager::RegisterServiceReplica(
     }
 
     registrationHandle = ++serviceRegistrationIdTracker_;
-    registeredServiceReplicaMap_.insert(make_pair(registrationHandle, serviceReplica));
+    registeredServiceReplicaMap_.insert(std::make_pair(registrationHandle, serviceReplica));
 
     return ErrorCode::Success();
 }
@@ -795,7 +794,7 @@ void ComGuestServiceCodePackageActivationManager::OnCodePackageEvent(
         internalEventDesc.EventType == CodePackageEventType::Terminated ||
         internalEventDesc.EventType == CodePackageEventType::Stopped)
     {
-        this->TrackCodePackage(move(internalEventDesc));
+        this->TrackCodePackage(std::move(internalEventDesc));
     }
 }
 
@@ -834,8 +833,8 @@ bool ComGuestServiceCodePackageActivationManager::IsFailureCountExceeded(
 
 void ComGuestServiceCodePackageActivationManager::NotifyServices(CodePackageEventDescription && eventDesc)
 {
-    vector<ComPointer<IGuestServiceInstance>> instances;
-    vector<ComPointer<IGuestServiceReplica>> replicas;
+    std::vector<ComPointer<IGuestServiceInstance>> instances;
+    std::vector<ComPointer<IGuestServiceReplica>> replicas;
 
     {
         AcquireWriteLock readLock(serviceRegistrationLock_);
@@ -878,18 +877,18 @@ void ComGuestServiceCodePackageActivationManager::NotifyServices(CodePackageEven
     //
     for (auto instance : instances)
     {
-        instance->OnActivatedCodePackageTerminated(move(eventDesc));
+        instance->OnActivatedCodePackageTerminated(std::move(eventDesc));
     }
 
     for (auto replica : replicas)
     {
-        replica->OnActivatedCodePackageTerminated(move(eventDesc));
+        replica->OnActivatedCodePackageTerminated(std::move(eventDesc));
     }
 }
 
 void ComGuestServiceCodePackageActivationManager::TrackCodePackage(CodePackageEventDescription && eventDesc)
 {
-    vector<AsyncOperationSPtr> waitersToComplete;
+    std::vector<AsyncOperationSPtr> waitersToComplete;
 
     {
         AcquireWriteLock writeLock(eventLock_);
@@ -931,7 +930,7 @@ void ComGuestServiceCodePackageActivationManager::TrackCodePackage(CodePackageEv
 
             if (eventDesc.EventType == CodePackageEventType::Terminated)
             {
-                this->NotifyServices(move(eventDesc));
+                this->NotifyServices(std::move(eventDesc));
             }
 
             return;

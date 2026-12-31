@@ -9,6 +9,8 @@
 #include "ServiceModel/ReplicationConfigTypes.h"
 #include "CentralSecretServiceConfig.h"
 
+import std;
+
 using namespace Common;
 using namespace Management::CentralSecretService;
 

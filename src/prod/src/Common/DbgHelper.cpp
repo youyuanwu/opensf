@@ -24,30 +24,29 @@ import opensf.os.diagnostics;
 import opensf.os.error;
 
 using namespace Common;
-using namespace std;
 
 static const StringLiteral TraceType("BackTrace");
 
-string DbgHelper::CxaDemangle(const char* mangledName)
+std::string DbgHelper::CxaDemangle(const char* mangledName)
 {
     int status;
-    size_t length = 0;
+    std::size_t length = 0;
     char* demangled = abi::__cxa_demangle(mangledName, 0, &length, &status);
     KFinally([=] { if (demangled) free(demangled); });
 
     if (status == 0)
     {
-        return string(demangled);
+        return std::string(demangled);
     }
 
     return mangledName;
 }
 
-map<void*, string> DbgHelper::Addr2Line(string const & module, vector<void*> const & addresses)
+std::map<void*, std::string> DbgHelper::Addr2Line(std::string const & module, std::vector<void*> const & addresses)
 {
 //    Trace.WriteNoise(TraceType, "addr2line -e {0}, address count = {1}", module, addresses.size());
 
-    string cmdline;
+    std::string cmdline;
     cmdline.reserve(module.size() + (2*sizeof(void*) + 1)*addresses.size() + 32);
     cmdline.append(formatString("addr2line -e {0}", module));
     for (auto const & addr : addresses)
@@ -55,7 +54,7 @@ map<void*, string> DbgHelper::Addr2Line(string const & module, vector<void*> con
         cmdline.append(formatString(" {0}", addr));
     }
 
-    map<void*, string> results;
+    std::map<void*, std::string> results;
     auto outf = popen(cmdline.c_str(), "r");
     KFinally([&]
     {
@@ -70,7 +69,7 @@ map<void*, string> DbgHelper::Addr2Line(string const & module, vector<void*> con
     for(; ; ++i)
     {
         char *line = buf;
-        size_t len = sizeof(buf);
+        std::size_t len = sizeof(buf);
         auto read = getline(&line, &len, outf);
         if (read <= 0) break;
 
@@ -86,7 +85,7 @@ map<void*, string> DbgHelper::Addr2Line(string const & module, vector<void*> con
     return results;
 }
 
-BackTrace::BackTrace(void* const * rawBacktrace, size_t frameCount)
+BackTrace::BackTrace(void* const * rawBacktrace, std::size_t frameCount)
 {
     Initialize(rawBacktrace, frameCount);
 }
@@ -97,12 +96,12 @@ BackTrace::BackTrace(int frameToCapture, int skipCount)
     Invariant(frameToCapture > 0);
     Invariant(skipCount>=0);
 
-    vector<void*> buffer(static_cast<size_t>(frameToCapture) + skipCount + 2);
+    std::vector<void*> buffer(static_cast<std::size_t>(frameToCapture) + skipCount + 2);
     auto frames = opensf::os::capture_stack(buffer, skipCount + 1);
     Initialize(frames.data(), frames.size());
 }
 
-void BackTrace::Initialize(void* const * bt, size_t count)
+void BackTrace::Initialize(void* const * bt, std::size_t count)
 {
 //    Trace.WriteNoise(TraceType, "Initialize({0}, {1})", TextTracePtr(bt), count);
     backtrace_.resize(count);
@@ -133,7 +132,7 @@ ErrorCode BackTrace::ResolveSymbols()
 
     KFinally([=] { free(symbols); }); 
 
-    map<string, vector<void*>> moduleMap; // group addresses by module
+    std::map<std::string, std::vector<void*>> moduleMap; // group addresses by module
     for(int i = 0; i < count; ++i)
     {
         auto symbol = symbols[i];
@@ -159,18 +158,18 @@ ErrorCode BackTrace::ResolveSymbols()
 
         if (!beginName)
         {
-            moduleList_[i] = string(symbol);
+            moduleList_[i] = std::string(symbol);
             continue;
         }
 
         *beginName = '\0';
         moduleList_[i] = symbol;
-        string const & module = moduleList_[i];
+        std::string const & module = moduleList_[i];
 //        Trace.WriteNoise(TraceType, "module: {0}", module); 
         auto moduleIter = moduleMap.find(module);
         if (moduleIter == moduleMap.cend())
         {
-            moduleIter = moduleMap.emplace(module, vector<void*>()).first;
+            moduleIter = moduleMap.emplace(module, std::vector<void*>()).first;
             moduleIter->second.reserve(count);
         }
 
@@ -258,7 +257,7 @@ void CallStackRanking::Track()
     auto iter = callstacks_.find(bt);
     if (iter == callstacks_.cend())
     {
-        callstacks_.emplace(move(bt), 1);
+        callstacks_.emplace(std::move(bt), 1);
         return;
     }
 
@@ -283,7 +282,7 @@ void CallStackRanking::ResolveSymbols()
 
 void CallStackRanking::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
-    multimap<size_t, BackTrace> ranking;
+    std::multimap<std::size_t, BackTrace> ranking;
     {
         AcquireReadLock grab(lock_);
 
@@ -302,7 +301,7 @@ void CallStackRanking::WriteTo(Common::TextWriter & w, Common::FormatOptions con
     }
 }
 
-map<BackTrace, size_t> CallStackRanking::Callstacks() const
+std::map<BackTrace, std::size_t> CallStackRanking::Callstacks() const
 {
     AcquireReadLock grab(lock_);
     return callstacks_;

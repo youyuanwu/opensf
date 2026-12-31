@@ -16,7 +16,6 @@ using namespace Common;
 using namespace Transport;
 using namespace Reliability;
 using namespace Federation;
-using namespace std;
 
 namespace
 {
@@ -26,7 +25,7 @@ namespace
 
 ChangeNotificationOperationSPtr ChangeNotificationOperation::Create(IReliabilitySubsystem & reliabilitySubsystem, bool isToFMM)
 {
-    return shared_ptr<ChangeNotificationOperation>(new ChangeNotificationOperation(reliabilitySubsystem, isToFMM));
+    return std::shared_ptr<ChangeNotificationOperation>(new ChangeNotificationOperation(reliabilitySubsystem, isToFMM));
 }
 
 ChangeNotificationOperation::ChangeNotificationOperation(IReliabilitySubsystem & reliabilitySubsystem, bool isToFMM)
@@ -40,7 +39,7 @@ ChangeNotificationOperation::ChangeNotificationOperation(IReliabilitySubsystem &
 
 MessageUPtr ChangeNotificationOperation::CreateRequestMessage() const
 {
-    vector<NodeInstance> shutdownNodes;
+    std::vector<NodeInstance> shutdownNodes;
     RoutingToken token = reliabilitySubsystem_.Federation.GetRoutingTokenAndShutdownNodes(shutdownNodes);
 
     if (IsChallenged())
@@ -63,7 +62,7 @@ MessageUPtr ChangeNotificationOperation::CreateRequestMessage() const
                 "Ignored ChangeNotificationChallenge message because deserialization of message failed with {0}", replyMessage_->Status);
         }
     }
-    ChangeNotificationMessageBody body(token, move(shutdownNodes));
+    ChangeNotificationMessageBody body(token, std::move(shutdownNodes));
 
     return RSMessage::GetChangeNotification().CreateMessage(body);
 }

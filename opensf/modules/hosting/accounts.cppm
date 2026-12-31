@@ -16,6 +16,7 @@ module;
 #endif
 
 export module opensf.hosting.accounts;
+import std;
 import opensf.win32.security;
 
 export namespace Common

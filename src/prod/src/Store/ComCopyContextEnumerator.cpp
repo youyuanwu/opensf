@@ -23,7 +23,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 
 namespace Store
 {

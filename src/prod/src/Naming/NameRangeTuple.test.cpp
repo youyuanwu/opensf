@@ -6,6 +6,7 @@
 #include "Common/FabricSerializer.h"
 #include "ServiceModel/naming/NamingTypes.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -14,7 +15,6 @@ using boost::ut::fatal;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
 
     class NameRangeTupleTest
@@ -49,12 +49,12 @@ namespace Naming
         NameRangeTuple b1(b, PartitionKey(1));
         NameRangeTuple b2(b, PartitionKey(2));
 
-        m.insert(pair<NameRangeTuple, int>(a1, 1));
-        m.insert(pair<NameRangeTuple, int>(a2, 3));
-        m.insert(pair<NameRangeTuple, int>(a3, 2));
-        m.insert(pair<NameRangeTuple, int>(a4, 6));
-        m.insert(pair<NameRangeTuple, int>(b1, 14));
-        m.insert(pair<NameRangeTuple, int>(b2, 0));
+        m.insert(std::pair<NameRangeTuple, int>(a1, 1));
+        m.insert(std::pair<NameRangeTuple, int>(a2, 3));
+        m.insert(std::pair<NameRangeTuple, int>(a3, 2));
+        m.insert(std::pair<NameRangeTuple, int>(a4, 6));
+        m.insert(std::pair<NameRangeTuple, int>(b1, 14));
+        m.insert(std::pair<NameRangeTuple, int>(b2, 0));
 
         CheckCoveredRanges(m, NameRangeTuple(a, PartitionInfo(3, 18)), 2);
         CheckCoveredRanges(m, NameRangeTuple(a, PartitionInfo(1, 20)), 4);
@@ -80,16 +80,16 @@ namespace Naming
         NameRangeTuple b2(b, PartitionKey(2));
         NameRangeTuple b3(b, PartitionKey(3));
 
-        m.insert(pair<NameRangeTuple, int>(a1, 1));
-        m.insert(pair<NameRangeTuple, int>(a1, 3));
-        m.insert(pair<NameRangeTuple, int>(a1, 2));
-        m.insert(pair<NameRangeTuple, int>(a3, 6));
-        m.insert(pair<NameRangeTuple, int>(a2, 14));
+        m.insert(std::pair<NameRangeTuple, int>(a1, 1));
+        m.insert(std::pair<NameRangeTuple, int>(a1, 3));
+        m.insert(std::pair<NameRangeTuple, int>(a1, 2));
+        m.insert(std::pair<NameRangeTuple, int>(a3, 6));
+        m.insert(std::pair<NameRangeTuple, int>(a2, 14));
 
-        m.insert(pair<NameRangeTuple, int>(b1, 0));
+        m.insert(std::pair<NameRangeTuple, int>(b1, 0));
 
         auto nameRange = m.equal_range(a1);
-        size_t found = 0;
+        std::size_t found = 0;
         for (auto it = nameRange.first; it != nameRange.second; ++it)
         {
             ++found;

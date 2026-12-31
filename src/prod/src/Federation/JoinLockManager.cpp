@@ -15,7 +15,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Federation;
@@ -172,7 +171,7 @@ void JoinLockManager::UnlockHandler(/* [in] */ Message & message, OneWayReceiver
     bool result = ReleaseLock(lockId, oneWayReceiverContext.From->Instance);
 
     MessageUPtr reply = (result ? FederationMessage::GetUnlockGrant().CreateMessage(LockIdBody(lockId)) : FederationMessage::GetUnlockDeny().CreateMessage(LockIdBody(lockId)));
-    site_.Send(move(reply), oneWayReceiverContext.From);
+    site_.Send(std::move(reply), oneWayReceiverContext.From);
 }
 
 bool JoinLockManager::ReleaseLock(std::int64_t lockId, NodeInstance const & from)
@@ -305,7 +304,7 @@ bool JoinLockManager::ProcessWaitingList()
     NodeIdRange range = site_.Table.GetHoodRange();
     bool result;
 
-    map<NodeId, StopwatchTime> targets;
+    std::map<NodeId, StopwatchTime> targets;
     {
         AcquireExclusiveLock grab(lock_);
 
@@ -345,7 +344,7 @@ bool JoinLockManager::ProcessWaitingList()
         {
             MessageUPtr msg = FederationMessage::GetResumeJoin().CreateMessage();
             msg->Headers.Add(JoinThrottleHeader(it2->second.Ticks, !range.Contains(it2->first)));
-            site_.Send(move(msg), target);
+            site_.Send(std::move(msg), target);
         }
     }
 

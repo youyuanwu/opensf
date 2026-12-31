@@ -14,7 +14,6 @@ import opensf.common.xml;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -32,8 +31,8 @@ PrincipalsDescription::PrincipalsDescription(
 }
 
 PrincipalsDescription::PrincipalsDescription(PrincipalsDescription && other) 
-    : Groups(move(other.Groups)),
-    Users(move(other.Users))
+    : Groups(std::move(other.Groups)),
+    Users(std::move(other.Users))
 {
 }
 
@@ -52,8 +51,8 @@ PrincipalsDescription const & PrincipalsDescription::operator = (PrincipalsDescr
 {
     if (this != &other)
     {
-        this->Groups = move(other.Groups);
-        this->Users = move(other.Users);
+        this->Groups = std::move(other.Groups);
+        this->Users = std::move(other.Users);
     }
 
     return *this;
@@ -69,13 +68,13 @@ bool PrincipalsDescription::operator == (PrincipalsDescription const & other) co
     equals = (this->Users.size() == other.Users.size());
     if (!equals) { return equals; }
 
-    for (size_t ix = 0; ix < this->Groups.size(); ++ix)
+    for (std::size_t ix = 0; ix < this->Groups.size(); ++ix)
     {
         equals = this->Groups[ix] == other.Groups[ix];
         if (!equals) { return equals; }
     }
 
-    for (size_t ix = 0; ix < this->Users.size(); ++ix)
+    for (std::size_t ix = 0; ix < this->Users.size(); ++ix)
     {
         equals = this->Users[ix] == other.Users[ix];
         if (!equals) { return equals; }
@@ -281,7 +280,7 @@ void PrincipalsDescription::clear()
 
 void PrincipalsDescription::ToPublicApi(
     /* [in] */ Common::ScopedHeap & heap,
-    /* [in] */ map<wstring, wstring> const& sids,
+    /* [in] */ std::map<std::wstring, std::wstring> const& sids,
     /* [out] */ FABRIC_APPLICATION_PRINCIPALS_DESCRIPTION & publicDescription) const
 {
     {
@@ -293,7 +292,7 @@ void PrincipalsDescription::ToPublicApi(
         {
             auto items = heap.AddArray<FABRIC_SECURITY_USER_DESCRIPTION>(userCount);
 
-            for (size_t i = 0; i < items.GetCount(); ++i)
+            for (std::size_t i = 0; i < items.GetCount(); ++i)
             {
                 this->Users[i].ToPublicApi(heap, sids, items[i]);
             }
@@ -317,7 +316,7 @@ void PrincipalsDescription::ToPublicApi(
         {
             auto items = heap.AddArray<FABRIC_SECURITY_GROUP_DESCRIPTION>(groupCount);
 
-            for (size_t i = 0; i < items.GetCount(); ++i)
+            for (std::size_t i = 0; i < items.GetCount(); ++i)
             {
                 this->Groups[i].ToPublicApi(heap, sids, items[i]);
             }
@@ -333,7 +332,7 @@ void PrincipalsDescription::ToPublicApi(
     }
 }
 
-bool PrincipalsDescription::WriteSIDsToFile(wstring const& fileName, map<wstring, wstring> const& sids)
+bool PrincipalsDescription::WriteSIDsToFile(std::wstring const& fileName, std::map<std::wstring, std::wstring> const& sids)
 {
     try
     {
@@ -349,7 +348,7 @@ bool PrincipalsDescription::WriteSIDsToFile(wstring const& fileName, map<wstring
             return false;
         }
 
-        wstring text;
+        std::wstring text;
         auto iter = sids.begin();
         while(iter != sids.end())
         {
@@ -378,9 +377,9 @@ bool PrincipalsDescription::WriteSIDsToFile(wstring const& fileName, map<wstring
     return true;
 }
 
-bool PrincipalsDescription::ReadSIDsFromFile(wstring const& fileName, map<wstring, wstring> & sids)
+bool PrincipalsDescription::ReadSIDsFromFile(std::wstring const& fileName, std::map<std::wstring, std::wstring> & sids)
 {
-    wstring textW;
+    std::wstring textW;
     try
     {
         File fileReader;
@@ -392,9 +391,9 @@ bool PrincipalsDescription::ReadSIDsFromFile(wstring const& fileName, map<wstrin
         }
 
         std::int64_t fileSize = fileReader.size();
-        size_t size = static_cast<size_t>(fileSize);
+        std::size_t size = static_cast<std::size_t>(fileSize);
 
-        string text;
+        std::string text;
         text.resize(size);
         fileReader.Read(&text[0], static_cast<int>(size));
         fileReader.Close();
@@ -408,15 +407,15 @@ bool PrincipalsDescription::ReadSIDsFromFile(wstring const& fileName, map<wstrin
     }
 
     StringCollection sidStrings;
-    StringUtility::Split<wstring>(textW, sidStrings, L",");
+    StringUtility::Split<std::wstring>(textW, sidStrings, L",");
     for (auto iter = sidStrings.begin(); iter != sidStrings.end(); ++iter)
     {
-        wstring const& sidString = *iter;
+        std::wstring const& sidString = *iter;
         StringCollection sidPair;
-        StringUtility::Split<wstring>(sidString, sidPair, L":", false /* skip empty tokens */);
+        StringUtility::Split<std::wstring>(sidString, sidPair, L":", false /* skip empty tokens */);
 
         ASSERT_IFNOT(sidPair.size() == 2, "Invalid format for {0}", sidStrings);
-        sids.insert(make_pair(sidPair[0], sidPair[1]));
+        sids.insert(std::make_pair(sidPair[0], sidPair[1]));
     }
 
     return true;

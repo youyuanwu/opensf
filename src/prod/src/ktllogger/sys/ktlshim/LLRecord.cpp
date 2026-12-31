@@ -16,6 +16,8 @@
 #include "../inc/KLogicalLog.h"
 #include "KtlLogMarshal.h"
 
+import std;
+
 //
 // LLRecordObject
 //

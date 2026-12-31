@@ -10,8 +10,6 @@ import std;
 import opensf.common.formatting;
 import opensf.failover.ra.retry;
 
-using namespace std;
-
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -29,7 +27,7 @@ BackgroundWorkManagerWithRetry::BackgroundWorkManagerWithRetry(
     : workFunction_(workFunction),
       bgm_(
             id,
-            [this] (wstring const & activityId, ReconfigurationAgent & ra, BackgroundWorkManager &) 
+            [this] (std::wstring const & activityId, ReconfigurationAgent & ra, BackgroundWorkManager &)
             {
                 this->OnBGMCallback_Internal(activityId, ra);
             },
@@ -40,7 +38,7 @@ BackgroundWorkManagerWithRetry::BackgroundWorkManagerWithRetry(
             ra, 
             retryInterval,
             timerActivityIdPrefix,
-            [this] (wstring const & activityId, ReconfigurationAgent &) 
+            [this] (std::wstring const & activityId, ReconfigurationAgent &)
             {
                 this->OnRetryTimerCallback_Internal(activityId);
             })
@@ -128,7 +126,7 @@ void BackgroundWorkManagerWithRetry::OnBGMCallback_Internal(std::wstring const &
     workFunction_(activityId, component, *this);
 }
 
-void BackgroundWorkManagerWithRetry::OnRetryTimerCallback_Internal(wstring const & activityId)
+void BackgroundWorkManagerWithRetry::OnRetryTimerCallback_Internal(std::wstring const & activityId)
 {
     bgm_.Request(activityId);
 }

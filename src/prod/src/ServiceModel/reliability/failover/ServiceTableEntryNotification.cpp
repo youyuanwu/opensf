@@ -9,7 +9,6 @@ import std;
 import opensf.common.serialization;
 import opensf.servicemodel.failover;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 

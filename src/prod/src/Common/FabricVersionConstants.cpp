@@ -9,7 +9,6 @@
 #include "Common/FabricVersionInstance.h"
 #include "Common/Global.h"
 
-using namespace std;
 using namespace Common;
 
 Global<FabricCodeVersion> FabricCodeVersion::Invalid   = make_global<FabricCodeVersion>(0,0,0,0);

@@ -14,7 +14,6 @@ import opensf.common.tracing;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace Transport;
     using namespace Federation;
@@ -49,9 +48,9 @@ namespace Naming
         if (request->GetBody(body))
         {
             this->SetName(body.NamingUri);
-            this->MutableServiceDescriptor = move(const_cast<PartitionedServiceDescriptor &>(body.PartitionedServiceDescriptor));
+            this->MutableServiceDescriptor = std::move(const_cast<PartitionedServiceDescriptor &>(body.PartitionedServiceDescriptor));
 
-            this->ProcessRecoveryHeader(move(request));
+            this->ProcessRecoveryHeader(std::move(request));
             return ErrorCodeValue::Success;
         }
         else
@@ -126,7 +125,7 @@ namespace Naming
             // the FM could have rebuilt the service. In which case, this pre-emptively cached PSD will not
             // match the PSD rebuilt from FM.
             //
-            auto cacheEntry = make_shared<StoreServicePsdCacheEntry>(PartitionedServiceDescriptor(this->MutableServiceDescriptor));
+            auto cacheEntry = std::make_shared<StoreServicePsdCacheEntry>(PartitionedServiceDescriptor(this->MutableServiceDescriptor));
             this->PsdCache.UpdateCacheEntry(cacheEntry, lsn);
 
             this->StartRequestToFM(thisSPtr);
@@ -241,7 +240,7 @@ namespace Naming
 
                 isRebuildFromFM_ = true;
 
-                this->MutableServiceDescriptor = move(psd);
+                this->MutableServiceDescriptor = std::move(psd);
             }
             else
             {
@@ -313,7 +312,7 @@ namespace Naming
                 this->MutableServiceDescriptor.Version = lsn;
             }
 
-            auto cacheEntry = make_shared<StoreServicePsdCacheEntry>(move(this->MutableServiceDescriptor));
+            auto cacheEntry = std::make_shared<StoreServicePsdCacheEntry>(std::move(this->MutableServiceDescriptor));
             this->PsdCache.UpdateCacheEntry(cacheEntry, lsn);
         }
 
@@ -355,7 +354,7 @@ namespace Naming
 
         if (!error.IsSuccess())
         {
-            this->CompleteOrScheduleRetry(thisSPtr, move(error),
+            this->CompleteOrScheduleRetry(thisSPtr, std::move(error),
                 [this](AsyncOperationSPtr const & thisSPtr) { this->RevertTentativeCreate(thisSPtr); });
         }
         else

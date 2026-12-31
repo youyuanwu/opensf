@@ -9,6 +9,7 @@
 #include "Test.Infrastructure.TestEntity.h"
 #include "Test.Infrastructure.Utility.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -20,7 +21,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -54,7 +54,7 @@ struct LocalStoreTraits<false>
         options.UseStubJobQueueManager = true;
         auto test = UnitTestContext::Create(options);
 
-        auto testEntityMap = make_shared<TestEntityMap>(test->RA, test->RA.Clock, test->RA.PerfCounters, make_shared<EntityPreCommitNotificationSink<TestEntity>>());
+        auto testEntityMap = std::make_shared<TestEntityMap>(test->RA, test->RA.Clock, test->RA.PerfCounters, std::make_shared<EntityPreCommitNotificationSink<TestEntity>>());
         test->ContextMap.Add(TestContextMap::TestEntityMapKey, testEntityMap);
 
         return test;
@@ -66,7 +66,7 @@ struct LocalStoreTraits<true>
 {
     static UnitTestContextUPtr CreateTestContext()
     {
-        wstring eseFolder(L"RAStoreTest");
+        std::wstring eseFolder(L"RAStoreTest");
         bool exists = Directory::Exists(eseFolder);
         TestLog::WriteInfo(wformatString("Path {0}. Exists {1}", eseFolder, exists));
 
@@ -86,7 +86,7 @@ struct LocalStoreTraits<true>
         options.FileTraceLevel = 5;
         auto test = UnitTestContext::Create(options);
 
-        auto testEntityMap = make_shared<TestEntityMap>(test->RA, test->Clock, test->RA.PerfCounters, make_shared<EntityPreCommitNotificationSink<TestEntity>>());
+        auto testEntityMap = std::make_shared<TestEntityMap>(test->RA, test->Clock, test->RA.PerfCounters, std::make_shared<EntityPreCommitNotificationSink<TestEntity>>());
         test->ContextMap.Add(TestContextMap::TestEntityMapKey, testEntityMap);
 
         return test;
@@ -104,7 +104,7 @@ protected:
     void UpdateForExistingKeyUpdates();
     void UpdateForNonExistingKeyFails();
 
-    unique_ptr<InfrastructureTestUtility> infrastructureUtility_;
+    std::unique_ptr<InfrastructureTestUtility> infrastructureUtility_;
     UnitTestContextUPtr utContext_;
 };
 
@@ -138,7 +138,7 @@ bool TestRAStoreImpl<TUseRealEse>::TestSetup()
 
     Config cfg;
     utContext_ = LocalStoreTraits<TUseRealEse>::CreateTestContext();
-    infrastructureUtility_ = make_unique<InfrastructureTestUtility>(*utContext_);
+    infrastructureUtility_ = std::make_unique<InfrastructureTestUtility>(*utContext_);
     return true;
 }
 

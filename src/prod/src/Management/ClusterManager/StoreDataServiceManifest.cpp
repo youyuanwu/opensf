@@ -8,7 +8,6 @@ import opensf.common.tracing;
 import opensf.clustermanager.rollout;
 
 using namespace Common;
-using namespace std;
 using namespace Naming;
 using namespace Management::ClusterManager;
 
@@ -33,19 +32,19 @@ StoreDataServiceManifest::StoreDataServiceManifest(
 StoreDataServiceManifest::StoreDataServiceManifest(
     ServiceModelTypeName const & applicationTypeName,
     ServiceModelVersion const & applicationTypeVersion,
-    vector<ServiceModelServiceManifestDescription> && serviceManifests)
+    std::vector<ServiceModelServiceManifestDescription> && serviceManifests)
     : applicationTypeName_(applicationTypeName)
     , applicationTypeVersion_(applicationTypeVersion)    
-    , serviceManifests_(move(serviceManifests))
+    , serviceManifests_(std::move(serviceManifests))
 {
 }
 
-void StoreDataServiceManifest::TrimDuplicateManifestsAndPackages(vector<StoreDataServiceManifest> const & provisioned)
+void StoreDataServiceManifest::TrimDuplicateManifestsAndPackages(std::vector<StoreDataServiceManifest> const & provisioned)
 {
     // <Name, Version> of manifests to remove from serviceManifests_ because it's still
     // being used by another version of this same application type
     //
-    vector<pair<wstring, wstring>> itemsToErase;
+    std::vector<std::pair<std::wstring, std::wstring>> itemsToErase;
 
     for (auto it = provisioned.begin(); it != provisioned.end(); ++it)
     {
@@ -73,7 +72,7 @@ void StoreDataServiceManifest::TrimDuplicateManifestsAndPackages(vector<StoreDat
                 {
                     if (thisManifest.Version == otherManifest.Version)
                     {
-                        itemsToErase.push_back(make_pair(thisManifest.Name, thisManifest.Version));
+                        itemsToErase.push_back(std::make_pair(thisManifest.Name, thisManifest.Version));
                         break;
                     }
                     else
@@ -97,7 +96,7 @@ void StoreDataServiceManifest::TrimDuplicateManifestsAndPackages(vector<StoreDat
 
 std::wstring StoreDataServiceManifest::GetTypeNameKeyPrefix() const
 {
-    wstring temp;
+    std::wstring temp;
     StringWriter writer(temp);
     writer.Write("{0}{1}",
         applicationTypeName_,
@@ -113,7 +112,7 @@ std::wstring const & StoreDataServiceManifest::get_Type() const
 
 std::wstring StoreDataServiceManifest::ConstructKey() const
 {
-    wstring temp;
+    std::wstring temp;
     StringWriter writer(temp);
     writer.Write("{0}{1}",
         GetTypeNameKeyPrefix(),

@@ -21,7 +21,6 @@ import opensf.common.tracing;
 
 namespace Common
 {
-    using namespace std;
 
     StringLiteral ComponentRootTraceType("ComponentRoot");
 
@@ -39,7 +38,7 @@ namespace Common
             std::uint64_t id,
             ReleaseCallback const & callback)
             : ComponentRoot(false) // enableReferenceTracking
-            , root_(move(root))
+            , root_(std::move(root))
             , id_(id)
             , callback_(callback)
             , timestamp_(DateTime::Now())
@@ -94,8 +93,8 @@ namespace Common
         ComponentRootSPtr AddReference(ComponentRootSPtr && root)
         {
             auto id = ++nextId_;
-            auto referenceSPtr = make_shared<ComponentRootReference>(
-                move(root),
+            auto referenceSPtr = std::make_shared<ComponentRootReference>(
+                std::move(root),
                 id,
                 [this](std::uint64_t id) { this->OnReleaseReference(id); });
 
@@ -104,7 +103,7 @@ namespace Common
 
                 ComponentRootWPtr referenceWPtr = referenceSPtr;
 
-                references_[id] = move(referenceWPtr);
+                references_[id] = std::move(referenceWPtr);
             }
 
             return referenceSPtr;
@@ -117,7 +116,7 @@ namespace Common
             // they release, the OnReleaseReference() callback will 
             // be executed, acquiring the lock again.
             //
-            unordered_map<std::uint64_t, ComponentRootSPtr> referencesCopy;
+            std::unordered_map<std::uint64_t, ComponentRootSPtr> referencesCopy;
             {
                 AcquireReadLock lock(lock_);
 
@@ -149,7 +148,7 @@ namespace Common
             references_.erase(id);
         }
 
-        unordered_map<std::uint64_t, ComponentRootWPtr> references_;
+        std::unordered_map<std::uint64_t, ComponentRootWPtr> references_;
         atomic_uint64 nextId_;
         mutable RwLock lock_;
     };
@@ -165,7 +164,7 @@ namespace Common
     {
         if (enableReferenceTracking)
         {
-            referenceTracker_ = make_unique<ReferenceTracker>();
+            referenceTracker_ = std::make_unique<ReferenceTracker>();
         }
     }
 
@@ -179,7 +178,7 @@ namespace Common
 
     ComponentRoot::ComponentRoot(ComponentRoot && other)
         : enable_shared_from_this(other)
-        , traceId_(move(other.traceId_))
+        , traceId_(std::move(other.traceId_))
         , referenceTracker_()
         , leakDetectionTimer_()
     {
@@ -266,7 +265,7 @@ namespace Common
         w << L"Root[" << traceId_ << L']';
     }
 
-    void ComponentRoot::SetTraceId(std::wstring const & traceId, size_t capacity)
+    void ComponentRoot::SetTraceId(std::wstring const & traceId, std::size_t capacity)
     { 
         traceId_ = traceId; 
 

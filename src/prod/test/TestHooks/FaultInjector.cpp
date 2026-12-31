@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/DateTime.h"
 #include "ServiceModel/federation/NodeId.h"
 #include "TestHookContext.h"
@@ -17,17 +16,16 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 
 namespace TestHooks
 {
     StringLiteral const TraceComponent("FaultInjector");
 
-    GlobalWString FaultInjector::ReplicatedStoreOpenTag = make_global<wstring>(L"REStore.Open");
-    GlobalWString FaultInjector::ReplicatedStoreApplyTag = make_global<wstring>(L"REStore.Apply");
-    GlobalWString FaultInjector::FabricTest_BeginUpdateEpochTag = make_global<wstring>(L"provider.beginupdateepoch");
-    GlobalWString FaultInjector::FabricTest_EndUpdateEpochTag = make_global<wstring>(L"provider.endupdateepoch");
-    GlobalWString FaultInjector::FabricTest_GetCopyStateTag = make_global<wstring>(L"provider.getcopystate");
+    GlobalWString FaultInjector::ReplicatedStoreOpenTag = make_global<std::wstring>(L"REStore.Open");
+    GlobalWString FaultInjector::ReplicatedStoreApplyTag = make_global<std::wstring>(L"REStore.Apply");
+    GlobalWString FaultInjector::FabricTest_BeginUpdateEpochTag = make_global<std::wstring>(L"provider.beginupdateepoch");
+    GlobalWString FaultInjector::FabricTest_EndUpdateEpochTag = make_global<std::wstring>(L"provider.endupdateepoch");
+    GlobalWString FaultInjector::FabricTest_GetCopyStateTag = make_global<std::wstring>(L"provider.getcopystate");
 
     class FaultInjector::ErrorEntry
     {
@@ -36,8 +34,8 @@ namespace TestHooks
             ErrorCodeValue::Enum error, 
             bool isTransient, 
             TimeSpan const expiration,
-            wstring const & nodeId,
-            wstring const & service)
+            std::wstring const & nodeId,
+            std::wstring const & service)
             : error_(error)
             , isTransient_(isTransient)
             , expiration_(DateTime::Now() + expiration)
@@ -54,7 +52,7 @@ namespace TestHooks
         bool get_IsTransient() const { return isTransient_; }
         bool get_IsExpired() const { return (DateTime::Now() > expiration_); }
 
-        bool Match(wstring const & nodeId, wstring const & service)
+        bool Match(std::wstring const & nodeId, std::wstring const & service)
         {
             if (!nodeId_.empty() && 
                 !nodeId.empty() && 
@@ -88,8 +86,8 @@ namespace TestHooks
         bool isTransient_;
         DateTime expiration_;
 
-        wstring nodeId_;
-        wstring service_;
+        std::wstring nodeId_;
+        std::wstring service_;
     };
 
     FaultInjector::FaultInjector()
@@ -105,31 +103,31 @@ namespace TestHooks
     }
 
     void FaultInjector::InjectPermanentError(
-        wstring const & key,
+        std::wstring const & key,
         ErrorCodeValue::Enum error)
     {
         InjectError(key, error, false, TimeSpan::Zero, L"", L"");
     }
 
     void FaultInjector::InjectPermanentError(
-        wstring const & key,
+        std::wstring const & key,
         ErrorCodeValue::Enum error,
-        wstring const & service)
+        std::wstring const & service)
     {
         InjectError(key, error, false, TimeSpan::Zero, L"", service);
     }
 
     void FaultInjector::InjectPermanentError(
-        wstring const & key,
+        std::wstring const & key,
         ErrorCodeValue::Enum error,
-        wstring const & nodeId,
-        wstring const & service)
+        std::wstring const & nodeId,
+        std::wstring const & service)
     {
         InjectError(key, error, false, TimeSpan::Zero, nodeId, service);
     }
 
     void FaultInjector::InjectTransientError(
-        wstring const & key,
+        std::wstring const & key,
         ErrorCodeValue::Enum error,
         TimeSpan const expiration)
     {
@@ -137,16 +135,16 @@ namespace TestHooks
     }
 
     void FaultInjector::InjectError(
-        wstring const & key,
+        std::wstring const & key,
         ErrorCodeValue::Enum error,
         bool isTransient,
         TimeSpan const expiration,
-        wstring const & nodeId,
-        wstring const & serviceName)
+        std::wstring const & nodeId,
+        std::wstring const & serviceName)
     {
         AcquireWriteLock lock(errorsLock_);
 
-        auto entry = make_shared<ErrorEntry>(error, isTransient, expiration, nodeId, serviceName);
+        auto entry = std::make_shared<ErrorEntry>(error, isTransient, expiration, nodeId, serviceName);
 
         WriteWarning(
             TraceComponent,
@@ -155,11 +153,11 @@ namespace TestHooks
             *entry);
 
         errors_.erase(key);
-        errors_.insert(make_pair(key, move(entry)));
+        errors_.insert(std::make_pair(key, std::move(entry)));
     }
 
     void FaultInjector::RemoveError(
-        wstring const & key)
+        std::wstring const & key)
     {
         AcquireWriteLock lock(errorsLock_);
 
@@ -167,7 +165,7 @@ namespace TestHooks
     }
 
     void FaultInjector::InnerRemoveError(
-        wstring const & key)
+        std::wstring const & key)
     {
         errors_.erase(key);
 
@@ -178,14 +176,14 @@ namespace TestHooks
     }
 
     bool FaultInjector::TryReadError(
-        wstring const & key,
+        std::wstring const & key,
         /* [out] */ ErrorCodeValue::Enum & error)
     {
         return this->TryReadError(key, L"", L"", error);
     }
 
     bool FaultInjector::TryReadError(
-        wstring const & key,
+        std::wstring const & key,
         TestHookContext const & testHookContext,
         /* [out] */ ErrorCodeValue::Enum & error)
     {
@@ -197,9 +195,9 @@ namespace TestHooks
     }
 
     bool FaultInjector::TryReadError(
-        wstring const & key,
-        wstring const & nodeId,
-        wstring const & service,
+        std::wstring const & key,
+        std::wstring const & nodeId,
+        std::wstring const & service,
         /* [out] */ ErrorCodeValue::Enum & error)
     {
         bool shouldRemove = false;

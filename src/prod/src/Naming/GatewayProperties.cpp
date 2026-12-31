@@ -16,7 +16,6 @@ namespace Naming
 {
     using namespace Common;
     using namespace Reliability;
-    using namespace std;
 
     GatewayProperties::GatewayProperties(
         Federation::NodeInstance const & nodeInstance,

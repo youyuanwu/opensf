@@ -10,7 +10,6 @@ import opensf.common.formatting;
 import opensf.fabrictypes;
 import opensf.hosting.registration;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -19,7 +18,7 @@ void ServiceTypeStatus::WriteToTextWriter(TextWriter & w, Enum const & val)
     w << ToString(val);
 }
 
-wstring ServiceTypeStatus::ToString(Enum const & val)
+std::wstring ServiceTypeStatus::ToString(Enum const & val)
 {
     switch(val)
     {

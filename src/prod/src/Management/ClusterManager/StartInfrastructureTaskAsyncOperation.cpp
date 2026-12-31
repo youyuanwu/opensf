@@ -11,7 +11,6 @@ import opensf.clustermanager.requests;
 #include "StartInfrastructureTaskAsyncOperation.h"
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::ClusterManager;
 
@@ -27,7 +26,7 @@ AsyncOperationSPtr StartInfrastructureTaskAsyncOperation::BeginAcceptRequest(
     {
         return this->Replica.BeginAcceptStartInfrastructureTask(
             body,
-            move(clientRequest),
+            std::move(clientRequest),
             timeout,
             callback,
             root);
@@ -35,7 +34,7 @@ AsyncOperationSPtr StartInfrastructureTaskAsyncOperation::BeginAcceptRequest(
     else
     {
         return this->Replica.RejectInvalidMessage(
-            move(clientRequest),
+            std::move(clientRequest),
             callback,
             root);
     }

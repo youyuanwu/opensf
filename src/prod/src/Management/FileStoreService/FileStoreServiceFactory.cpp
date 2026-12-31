@@ -10,7 +10,6 @@ import std;
 import opensf.fabricruntime;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Naming;
 using namespace Reliability;
@@ -30,8 +29,8 @@ FileStoreServiceFactory::FileStoreServiceFactory(
     ComPointer<IFabricRuntime> const & fabricRuntimeCPtr,
     FabricNodeConfigSPtr const & fabricNodeConfig,
     std::wstring const & workingDir,
-    wstring const & ipAddressOrFQDN,
-    shared_ptr<ManualResetEvent> const & exitServiceHostEvent)
+    std::wstring const & ipAddressOrFQDN,
+    std::shared_ptr<ManualResetEvent> const & exitServiceHostEvent)
     : NodeTraceComponent(Federation::NodeInstance())
     , fabricRuntimeCPtr_(fabricRuntimeCPtr)
     , fabricNodeConfig_(fabricNodeConfig)
@@ -72,7 +71,7 @@ ErrorCode FileStoreServiceFactory::Initialize()
         return error;
     }
 
-    this->clusterSecuritySettings_ = move(clusterSecuritySettings);
+    this->clusterSecuritySettings_ = std::move(clusterSecuritySettings);
 
     this->RegisterForConfigUpdate();
 
@@ -191,7 +190,7 @@ ErrorCode FileStoreServiceFactory::LoadClusterSecuritySettings(SecuritySettings 
 void FileStoreServiceFactory::RegisterForConfigUpdate()
 {
     WriteInfo(TraceComponent, TraceId, "Register for configuration updates");
-    weak_ptr<ComponentRoot> rootWPtr = this->shared_from_this();
+    std::weak_ptr<ComponentRoot> rootWPtr = this->shared_from_this();
 
     // Global security settings
     // X509 related
@@ -228,7 +227,7 @@ void FileStoreServiceFactory::RegisterForConfigUpdate()
         [this, rootWPtr] (EventArgs const&) { ClusterSecuritySettingUpdateHandler(rootWPtr); });
 }
 
-void FileStoreServiceFactory::ClusterSecuritySettingUpdateHandler(weak_ptr<ComponentRoot> const & rootWPtr)
+void FileStoreServiceFactory::ClusterSecuritySettingUpdateHandler(std::weak_ptr<ComponentRoot> const & rootWPtr)
 {
     auto rootSPtr = rootWPtr.lock();
     if (rootSPtr)
@@ -276,11 +275,11 @@ ErrorCode FileStoreServiceFactory::CreateReplica(
         return error;
     }
 
-    shared_ptr<FileStoreServiceReplica> fileStoreServiceReplicaSPtr;    
+    std::shared_ptr<FileStoreServiceReplica> fileStoreServiceReplicaSPtr;
     {
         AcquireWriteLock lock(lock_);
 
-        fileStoreServiceReplicaSPtr = make_shared<FileStoreServiceReplica>(
+        fileStoreServiceReplicaSPtr = std::make_shared<FileStoreServiceReplica>(
             partitionId,
             replicaId,
             serviceName.ToString(),
@@ -296,7 +295,7 @@ ErrorCode FileStoreServiceFactory::CreateReplica(
             Constants::SharedLogFilename,
             config,
             partitionId,
-            move(replicatorSettings),
+            std::move(replicatorSettings),
             Store::ReplicatedStoreSettings(
                 FileStoreServiceConfig::GetConfig().CommitBatchingPeriod,
                 FileStoreServiceConfig::GetConfig().CommitBatchingSizeLimitInKB << 10,
@@ -326,7 +325,7 @@ ErrorCode FileStoreServiceFactory::CreateReplica(
             replicaMap_.erase(iter);
         }
 
-        replicaMap_.insert(make_pair(partitionId, fileStoreServiceReplicaSPtr));
+        replicaMap_.insert(std::make_pair(partitionId, fileStoreServiceReplicaSPtr));
     }
 
     auto selfRoot = this->CreateComponentRoot();
@@ -365,7 +364,7 @@ Common::ErrorCode FileStoreServiceFactory::UpdateReplicatorSecuritySettings(
             auto replica = item.second.lock();
             if(replica)
             {
-                error = replica->UpdateReplicatorSettings(move(replicatorSettings));
+                error = replica->UpdateReplicatorSettings(std::move(replicatorSettings));
                 if (error.IsSuccess())
                 {
                     WriteInfo(

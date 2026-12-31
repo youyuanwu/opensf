@@ -3,13 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 import std;
 import opensf.common.formatting;
 import opensf.hosting.activation;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -29,13 +27,13 @@ ActivateProcessRequest::ActivateProcessRequest()
 
 ActivateProcessRequest::ActivateProcessRequest(
     std::uint32_t parentProcessId,
-    wstring const & nodeId,
-    wstring const & applicationId,
-    wstring const & appServiceId,
+    std::wstring const & nodeId,
+    std::wstring const & applicationId,
+    std::wstring const & appServiceId,
     ProcessDescription const & processDescription,
-    wstring const & userId,
+    std::wstring const & userId,
     std::int64_t ticks,
-    wstring const & fabricBinFolder,
+    std::wstring const & fabricBinFolder,
     bool isContainerHost,
     ContainerDescription const & containerDescription)
     : parentProcessId_(parentProcessId), 

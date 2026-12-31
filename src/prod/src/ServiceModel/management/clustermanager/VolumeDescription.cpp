@@ -14,7 +14,6 @@ import opensf.common.formatting;
 import opensf.common.serialization;
 import opensf.servicemodel.upgrades;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Management::ClusterManager;
@@ -62,11 +61,11 @@ VolumeDescriptionSPtr VolumeDescription::CreateSPtr(VolumeProvider::Enum provide
     switch (provider)
     {
     case VolumeProvider::Enum::AzureFile:
-        return make_shared<VolumeDescriptionAzureFile>();
+        return std::make_shared<VolumeDescriptionAzureFile>();
     case VolumeProvider::Enum::ServiceFabricVolumeDisk:
-        return make_shared<VolumeDescriptionVolumeDisk>();
+        return std::make_shared<VolumeDescriptionVolumeDisk>();
     default:
-        return make_shared<VolumeDescription>();
+        return std::make_shared<VolumeDescription>();
     }
 }
 

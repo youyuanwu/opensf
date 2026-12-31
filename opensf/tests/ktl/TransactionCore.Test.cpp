@@ -4,6 +4,7 @@
 import opensf.win32.scalars;
 #include "prebuilt/internal/SfStatus.h"
 
+import std;
 import boost.ut;
 
 namespace

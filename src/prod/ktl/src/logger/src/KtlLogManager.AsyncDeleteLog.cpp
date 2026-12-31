@@ -14,6 +14,8 @@
 
 #include "InternalKtlLogger.h"
 
+import std;
+
 //** DeleteLog
 class RvdLogManagerImp::AsyncDeleteLogImp : public RvdLogManager::AsyncDeleteLog
 {

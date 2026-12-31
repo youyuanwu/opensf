@@ -11,7 +11,6 @@ import std;
 import opensf.common.tracing;
 import opensf.failover.notifications;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 
@@ -19,7 +18,7 @@ StringLiteral const TraceComponent("CachedServiceTableEntry");
 
 CachedServiceTableEntry::CachedServiceTableEntry(
     CachedServiceTableEntry const & other)
-    : partition_(make_shared<ServiceTableEntry>(*other.partition_))
+    : partition_(std::make_shared<ServiceTableEntry>(*other.partition_))
     , lastPrimaryChangeVersion_(other.lastPrimaryChangeVersion_)
     , lastPrimaryLocation_(other.lastPrimaryLocation_)
     , owner_(other.owner_)
@@ -40,7 +39,7 @@ CachedServiceTableEntry::CachedServiceTableEntry(
 
 CachedServiceTableEntrySPtr CachedServiceTableEntry::Clone() const
 {
-    return shared_ptr<CachedServiceTableEntry>(new CachedServiceTableEntry(*this));
+    return std::shared_ptr<CachedServiceTableEntry>(new CachedServiceTableEntry(*this));
 }
 
 void CachedServiceTableEntry::UpdateServiceTableEntry(

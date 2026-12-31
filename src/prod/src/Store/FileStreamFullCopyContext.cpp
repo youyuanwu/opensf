@@ -20,7 +20,6 @@ import opensf.fabrictypes;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Store;
 
 StringLiteral const TraceComponent("FileStreamFullCopyContext");
@@ -31,7 +30,7 @@ FileStreamFullCopyContext::FileStreamFullCopyContext(
     ::FABRIC_SEQUENCE_NUMBER lsn,
     std::int64_t fileSize)
     : ReplicaActivityTraceComponent(traceId)
-    , file_(move(file))
+    , file_(std::move(file))
     , lsn_(lsn)
     , fileSize_(fileSize)
     , totalBytesRead_(0)
@@ -40,8 +39,8 @@ FileStreamFullCopyContext::FileStreamFullCopyContext(
 
 ErrorCode FileStreamFullCopyContext::ReadNextFileStreamChunk(
     bool isFirstChunk, 
-    size_t targetCopyOperationSize,
-    /* [out] */ unique_ptr<FileStreamCopyOperationData> & result)
+    std::size_t targetCopyOperationSize,
+    /* [out] */ std::unique_ptr<FileStreamCopyOperationData> & result)
 {
     result = nullptr;
 
@@ -115,9 +114,9 @@ ErrorCode FileStreamFullCopyContext::ReadNextFileStreamChunk(
 
     bool isLastChunk = (totalBytesRead_ >= fileSize_);
 
-    result = make_unique<FileStreamCopyOperationData>(
+    result = std::make_unique<FileStreamCopyOperationData>(
         isFirstChunk,
-        move(buffer),
+        std::move(buffer),
         isLastChunk);
 
     return ErrorCodeValue::Success;

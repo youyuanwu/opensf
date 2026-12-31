@@ -8,23 +8,22 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Client;
 using namespace ServiceModel;
 using namespace Management::HealthManager;
 
 HealthReportWrapper::HealthReportWrapper(ServiceModel::HealthReport && report)
-    : report_(move(report))
+    : report_(std::move(report))
     , reportState_(HealthReportClientState::PendingSend)
     , lastModifiedTime_(Stopwatch::Now())
 {
 }
 
 HealthReportWrapper::HealthReportWrapper(HealthReportWrapper && other)
-    : report_(move(other.report_))
-    , reportState_(move(other.reportState_))
-    , lastModifiedTime_(move(other.lastModifiedTime_))
+    : report_(std::move(other.report_))
+    , reportState_(std::move(other.reportState_))
+    , lastModifiedTime_(std::move(other.lastModifiedTime_))
 {
 }
 
@@ -32,9 +31,9 @@ HealthReportWrapper & HealthReportWrapper::operator=(HealthReportWrapper && othe
 {
     if (this != &other)
     {
-        report_ = move(other.report_);
-        reportState_ = move(other.reportState_);
-        lastModifiedTime_ = move(other.lastModifiedTime_);
+        report_ = std::move(other.report_);
+        reportState_ = std::move(other.reportState_);
+        lastModifiedTime_ = std::move(other.lastModifiedTime_);
     }
 
     return *this;
@@ -45,7 +44,7 @@ HealthReportWrapper::~HealthReportWrapper()
 }
 
 bool HealthReportWrapper::AddReportForSend(
-    /* [in][out] */ vector<HealthReport> & reports,
+    /* [in][out] */ std::vector<HealthReport> & reports,
     StopwatchTime const & now,
     TimeSpan const & retryTime)
 {
@@ -63,7 +62,7 @@ bool HealthReportWrapper::AddReportForSend(
 }
 
 void HealthReportWrapper::AddReportForSend(
-    /* [in][out] */ vector<HealthReport> & reports)
+    /* [in][out] */ std::vector<HealthReport> & reports)
 {
     reportState_ = HealthReportClientState::PendingAck;
     lastModifiedTime_ = Stopwatch::Now();
@@ -110,7 +109,7 @@ void HealthReportWrapper::WriteTo(/* [in] */ Common::TextWriter & w, Common::For
 
 std::string HealthReportWrapper::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    traceEvent.AddField<wstring>(name + ".reportId");
+    traceEvent.AddField<std::wstring>(name + ".reportId");
     traceEvent.AddField<FABRIC_SEQUENCE_NUMBER>(name + ".sn");
     HealthReportClientState::Trace::AddField(traceEvent, name + ".state");
 
@@ -119,7 +118,7 @@ std::string HealthReportWrapper::AddField(Common::TraceEvent & traceEvent, std::
 
 void HealthReportWrapper::FillEventData(TraceEventContext & context) const
 {
-    context.Write<wstring>(report_.EntityPropertyId);
+    context.Write<std::wstring>(report_.EntityPropertyId);
     context.Write<FABRIC_SEQUENCE_NUMBER>(report_.SequenceNumber);
     context.Write<HealthReportClientState::Enum>(reportState_);
 }

@@ -12,8 +12,6 @@ import opensf.common.tracing;
 
 #include "SecondaryNotificationMode.h"
 
-using namespace std;
-
 namespace Store
 {
     namespace SecondaryNotificationMode

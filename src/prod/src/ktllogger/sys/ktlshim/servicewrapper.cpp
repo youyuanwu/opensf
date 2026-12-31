@@ -12,6 +12,8 @@
 
 #include "servicewrapper.h"
 
+import std;
+
 const std::uint32_t ServiceWrapper::Operation::ListEntryOffset = FIELD_OFFSET(Operation, _ListEntry);
 
 WrappedServiceBase::~WrappedServiceBase()

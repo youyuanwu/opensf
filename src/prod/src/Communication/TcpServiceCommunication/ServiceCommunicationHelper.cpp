@@ -134,7 +134,6 @@ namespace Communication::TcpServiceCommunication
     };
 }
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Communication::TcpServiceCommunication;
@@ -163,12 +162,12 @@ bool Protocol::IsAsyncOperation(MessageHeaders & headers)
     return headers.TryReadFirst(header) && header.IsAsyncOperation;
 }
 
-Serialization::Status Protocol::AddClientId(MessageHeaders & headers, wstring const & clientId)
+Serialization::Status Protocol::AddClientId(MessageHeaders & headers, std::wstring const & clientId)
 {
     return headers.Add(TcpClientIdHeader(clientId));
 }
 
-bool Protocol::TryReadClientId(MessageHeaders & headers, wstring & clientId)
+bool Protocol::TryReadClientId(MessageHeaders & headers, std::wstring & clientId)
 {
     TcpClientIdHeader header;
     if (!headers.TryReadFirst(header)) { return false; }
@@ -176,12 +175,12 @@ bool Protocol::TryReadClientId(MessageHeaders & headers, wstring & clientId)
     return true;
 }
 
-Serialization::Status Protocol::AddServiceLocation(MessageHeaders & headers, wstring const & location)
+Serialization::Status Protocol::AddServiceLocation(MessageHeaders & headers, std::wstring const & location)
 {
     return headers.Add(ServiceLocationActorHeader(location));
 }
 
-bool Protocol::TryReadServiceLocation(MessageHeaders & headers, wstring & location)
+bool Protocol::TryReadServiceLocation(MessageHeaders & headers, std::wstring & location)
 {
     ServiceLocationActorHeader header;
     if (!headers.TryReadFirst(header)) { return false; }
@@ -189,12 +188,12 @@ bool Protocol::TryReadServiceLocation(MessageHeaders & headers, wstring & locati
     return true;
 }
 
-Serialization::Status Protocol::SerializeClientId(Serialization::IFabricSerializableStream & stream, wstring const & clientId)
+Serialization::Status Protocol::SerializeClientId(Serialization::IFabricSerializableStream & stream, std::wstring const & clientId)
 {
     return MessageHeaders::Serialize(stream, TcpClientIdHeader(clientId));
 }
 
-Serialization::Status Protocol::SerializeServiceLocation(Serialization::IFabricSerializableStream & stream, wstring const & location)
+Serialization::Status Protocol::SerializeServiceLocation(Serialization::IFabricSerializableStream & stream, std::wstring const & location)
 {
     return MessageHeaders::Serialize(stream, ServiceLocationActorHeader(location));
 }
@@ -233,7 +232,7 @@ bool ServiceCommunicationHelper::IsCannotConnectErrorDuringConnect(ErrorCode con
 
 MessageUPtr ServiceCommunicationHelper::CreateReplyMessageWithError(ErrorCode const & errorCode)
 {
-    MessageUPtr reply = make_unique<Message>();
+    MessageUPtr reply = std::make_unique<Message>();
     Protocol::AddError(reply->Headers, errorCode.ReadValue());
     return reply;
  }

@@ -4,11 +4,11 @@
 // ------------------------------------------------------------
 
 #include "Common/DesktopHandle.h"
-#include <memory>
 #include "Common/HandleBase.h"
 #include "Common/Utility.h"
 
-using namespace std;
+import std;
+
 using namespace Common;
 
 DesktopHandle::DesktopHandle(HDESK hValue)
@@ -38,7 +38,7 @@ DesktopHandleUPtr DesktopHandle::CreateUPtr(HDESK hValue)
 {
     try
     {
-        return make_unique<DesktopHandle>(hValue);
+        return std::make_unique<DesktopHandle>(hValue);
     }
     catch(...)
     {

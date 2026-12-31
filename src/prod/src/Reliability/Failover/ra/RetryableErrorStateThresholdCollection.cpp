@@ -14,7 +14,6 @@ import opensf.common.formatting;
 import opensf.failover.config;
 import opensf.failover.ra.retry;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;

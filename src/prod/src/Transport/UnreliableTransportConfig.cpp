@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <fstream>
 #include "Transport/ComponentImports.h"
 #include "Common/ComponentConfigMacros.h"
 #include "Transport/DatagramDeclarations.h"
@@ -16,7 +15,6 @@ import opensf.common.strings;
 import opensf.common.tracing;
 
 using namespace Transport;
-using namespace std;
 using namespace Common;
 
 GlobalWString UnreliableTransportConfig::SettingsFileName = make_global<std::wstring>(L"UnreliableTransportSettings.ini");
@@ -66,7 +64,7 @@ TimeSpan UnreliableTransportConfig::GetDelay(std::wstring const & source, std::w
     return delay > MaxAllowedDelayInSeconds ? TimeSpan::MaxValue : delay;
 }
 
-TimeSpan ParseTimeSpan(wstring const & data)
+TimeSpan ParseTimeSpan(std::wstring const & data)
 {
     if (StringUtility::AreEqualCaseInsensitive(data, L"Max"))
     {
@@ -76,7 +74,7 @@ TimeSpan ParseTimeSpan(wstring const & data)
     return TimeSpan::FromSeconds(Common::Double_Parse(data));
 }
 
-ErrorCode UnreliableTransportConfig::StartMonitoring(wstring const & workFolder, wstring const & nodeId)
+ErrorCode UnreliableTransportConfig::StartMonitoring(std::wstring const & workFolder, std::wstring const & nodeId)
 {
     AcquireExclusiveLock lock(fileChangeMonitorDictionaryLock_);
 
@@ -84,7 +82,7 @@ ErrorCode UnreliableTransportConfig::StartMonitoring(wstring const & workFolder,
     if (nodeIdFileChangeMonitor.count(nodeId) == 0 && workFolder != L"")
     {
         // constructing path to file to be monitored        
-        wstring fileName = Path::Combine(workFolder, UnreliableTransportConfig::SettingsFileName);
+        std::wstring fileName = Path::Combine(workFolder, UnreliableTransportConfig::SettingsFileName);
         Path::MakeAbsolute(fileName);
         UnreliableTransport::WriteInfo(TraceType, "Creating File Monitor at {0} for nodeid: {1}", fileName, nodeId);
 
@@ -130,7 +128,7 @@ ErrorCode UnreliableTransportConfig::StartMonitoring(wstring const & workFolder,
 
 // this method is called only in tests where multiple nodes are hosted in the same process and share the same UnreliableTransportConfig object
 // allows cleaning up file monitors monitoring files that you be deleted.
-ErrorCode UnreliableTransportConfig::Test_StopMonitoring(wstring const & nodeId)
+ErrorCode UnreliableTransportConfig::Test_StopMonitoring(std::wstring const & nodeId)
 {
     AcquireExclusiveLock lock(fileChangeMonitorDictionaryLock_);
 
@@ -146,9 +144,9 @@ ErrorCode UnreliableTransportConfig::Test_StopMonitoring(wstring const & nodeId)
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode UnreliableTransportConfig::ReadFromINI(std::wstring const & fileName, vector<wstring> & parameters, bool shouldLockFile)
+ErrorCode UnreliableTransportConfig::ReadFromINI(std::wstring const & fileName, std::vector<std::wstring> & parameters, bool shouldLockFile)
 {
-    string configText;
+    std::string configText;
     ErrorCode retReadFile;
 
     // acquiring lock and reading from file
@@ -175,21 +173,21 @@ ErrorCode UnreliableTransportConfig::ReadFromINI(std::wstring const & fileName, 
         return retReadFile;
     }
 
-    istringstream configStream(configText);
+    std::istringstream configStream(configText);
 
-    string line;
+    std::string line;
     // reads line by line of UnreliableTransportSettings.ini formated file
     while (std::getline(configStream, line)){
-        wstring wname(line.begin(), line.end());
+        std::wstring wname(line.begin(), line.end());
         parameters.push_back(wname);
     }
 
     return ErrorCodeValue::Success;
 }
 
-ErrorCode UnreliableTransportConfig::ReadFromINI(std::wstring const & fileName, vector<pair<wstring, wstring> > & parameters, bool shouldLockFile)
+ErrorCode UnreliableTransportConfig::ReadFromINI(std::wstring const & fileName, std::vector<std::pair<std::wstring, std::wstring> > & parameters, bool shouldLockFile)
 {
-    string configText;
+    std::string configText;
     ErrorCode retReadFile;
 
     // acquiring lock and reading from file
@@ -216,35 +214,35 @@ ErrorCode UnreliableTransportConfig::ReadFromINI(std::wstring const & fileName, 
         return retReadFile;
     }
 
-    istringstream configStream(configText);
+    std::istringstream configStream(configText);
 
-    string line;
+    std::string line;
     // reads line by line of UnreliableTransportSettings.ini formated file
     while (std::getline(configStream, line)){
-        istringstream lineStream(line);
-        string name;
-        string value;
+        std::istringstream lineStream(line);
+        std::string name;
+        std::string value;
 
         // breaks into name (separated by = character), and parameters
         std::getline(lineStream, name, '=');
         std::getline(lineStream, value);
 
-        wstring wname(name.begin(), name.end());
-        wstring wvalue(value.begin(), value.end());
+        std::wstring wname(name.begin(), name.end());
+        std::wstring wvalue(value.begin(), value.end());
 
         // removing \r from end of string
         if (wvalue.size() && wvalue.at(wvalue.size() - 1) == L'\r')
         {
-            wvalue = wstring(wvalue.begin(), --wvalue.end());
+            wvalue = std::wstring(wvalue.begin(), --wvalue.end());
         }
 
-        parameters.push_back(make_pair(wname, wvalue));
+        parameters.push_back(std::make_pair(wname, wvalue));
     }
 
     return ErrorCodeValue::Success;
 }
 
-ErrorCode UnreliableTransportConfig::WriteToINI(std::wstring const & fileName, vector<pair<wstring, wstring> > const & parameters, bool shouldLockFile)
+ErrorCode UnreliableTransportConfig::WriteToINI(std::wstring const & fileName, std::vector<std::pair<std::wstring, std::wstring> > const & parameters, bool shouldLockFile)
 {
     ErrorCode retWriteFile;
 
@@ -273,7 +271,7 @@ ErrorCode UnreliableTransportConfig::WriteToINI(std::wstring const & fileName, v
     return retWriteFile;
 }
 
-ErrorCode UnreliableTransportConfig::ReadTextFile(wstring const & fileName, string & text)
+ErrorCode UnreliableTransportConfig::ReadTextFile(std::wstring const & fileName, std::string & text)
 {
     File fileReader;
 
@@ -292,7 +290,7 @@ ErrorCode UnreliableTransportConfig::ReadTextFile(wstring const & fileName, stri
     std::int64_t fileSize = fileReader.size();
     // For now, we don't expect the files to be large.
     ASSERT_IF(fileSize > 100000, "File size is {0}", fileSize);
-    size_t size = static_cast<size_t>(fileSize);
+    std::size_t size = static_cast<std::size_t>(fileSize);
     // TODO: use streams instead of reading bytes,
     // because they know how to deal with Unicode/ASCII
     // For now, until the build team fully integrates VC10, 
@@ -304,7 +302,7 @@ ErrorCode UnreliableTransportConfig::ReadTextFile(wstring const & fileName, stri
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode UnreliableTransportConfig::WriteTextFile(wstring const & fileName, std::vector<pair<wstring, wstring> > const & parameters)
+ErrorCode UnreliableTransportConfig::WriteTextFile(std::wstring const & fileName, std::vector<std::pair<std::wstring, std::wstring> > const & parameters)
 {
     File file;
     auto error = file.TryOpen(
@@ -325,7 +323,7 @@ ErrorCode UnreliableTransportConfig::WriteTextFile(wstring const & fileName, std
 
     UnreliableTransport::WriteInfo(TraceType, "Updating unreliable transport config");
 
-    string s;
+    std::string s;
     StringWriterA sw(s);
 
     for (auto parameter : parameters)
@@ -349,19 +347,19 @@ ErrorCode UnreliableTransportConfig::WriteTextFile(wstring const & fileName, std
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-void UnreliableTransportConfig::ClearNodeIdSpecifications(wstring const & nodeId)
+void UnreliableTransportConfig::ClearNodeIdSpecifications(std::wstring const & nodeId)
 {
     AcquireExclusiveLock lock(specsTableLock_);
 
     // here we just clear specifications that are of nodeId
-    auto rend = remove_if(
+    auto rend = std::remove_if(
         specifications_.begin(),
         specifications_.end(),
         [nodeId](UnreliableTransportSpecificationUPtr const & spec)
     {
         // first we need to get only the nodeId from specification (everything before first _ character)
-        wstring specNodeId;
-        wistringstream specName(spec->GetName());
+        std::wstring specNodeId;
+        std::wistringstream specName(spec->GetName());
         getline(specName, specNodeId, L'_');
 
         return specNodeId == nodeId;
@@ -374,7 +372,7 @@ bool UnreliableTransportConfig::IsDisabled()
     return isDisabledUnreliableTransport_;
 }
 
-void UnreliableTransportConfig::LoadConfigurationFromINI(wstring const & fileName, wstring const & nodeId, bool shouldLockFile)
+void UnreliableTransportConfig::LoadConfigurationFromINI(std::wstring const & fileName, std::wstring const & nodeId, bool shouldLockFile)
 {
     UnreliableTransport::WriteInfo(
         TraceType, 
@@ -399,7 +397,7 @@ void UnreliableTransportConfig::LoadConfigurationFromINI(wstring const & fileNam
     }
 
     // reading specifications from file
-    vector<pair<wstring, wstring> > parameters;
+    std::vector<std::pair<std::wstring, std::wstring> > parameters;
 
     auto errorCode = ReadFromINI(fileName, parameters, false /* it is already locked */);
     if (!errorCode.IsSuccess())
@@ -466,7 +464,7 @@ bool UnreliableTransportConfig::AddSpecification(UnreliableTransportSpecificatio
     RemoveSpecification(spec->GetName());
 
     AcquireExclusiveLock lock(specsTableLock_);
-    specifications_.push_back(move(spec));
+    specifications_.push_back(std::move(spec));
 
     // updating to enable unreliable transport if disabled.
     // it needs to be added here so it works with existing addbehavior in fabric client
@@ -475,10 +473,10 @@ bool UnreliableTransportConfig::AddSpecification(UnreliableTransportSpecificatio
     return true;
 }
 
-bool UnreliableTransportConfig::AddSpecificationNoSourceNode(wstring const & nodeId, wstring const & name, wstring const & data)
+bool UnreliableTransportConfig::AddSpecificationNoSourceNode(std::wstring const & nodeId, std::wstring const & name, std::wstring const & data)
 {
     // creates a specification with nodeId prepended to name
-    wstring nodeIdAppendedName = wformatString("{0}_{1}", nodeId, name);
+    std::wstring nodeIdAppendedName = wformatString("{0}_{1}", nodeId, name);
 
     return AddSpecification(nodeIdAppendedName, data);
 }
@@ -488,40 +486,40 @@ bool UnreliableTransportConfig::AddSpecification(std::wstring const & name, std:
     // Data in ini file is stored as:
     // BehaviorName=SourceNodeId DestinationNodeID ActionName Probability Delay DelaySpan Priority ApplyCount PartitionID:IDGuid,ReplicaId:IDGuid
     StringCollection params;
-    StringUtility::Split<wstring>(data, params, L" ");
+    StringUtility::Split<std::wstring>(data, params, L" ");
 
-    wstring source = (params.size() > 0 ? params[0] : wstring());
-    wstring destination = (params.size() > 1 ? params[1] : wstring());
-    wstring action = (params.size() > 2 ? params[2] : wstring());
+    std::wstring source = (params.size() > 0 ? params[0] : std::wstring());
+    std::wstring destination = (params.size() > 1 ? params[1] : std::wstring());
+    std::wstring action = (params.size() > 2 ? params[2] : std::wstring());
     double probability = (params.size() > 3 ? Common::Double_Parse(params[3]) : 1.0);
     TimeSpan delay = (params.size() > 4 ? ParseTimeSpan(params[4]) : TimeSpan::MaxValue);
     TimeSpan delaySpan = (params.size() > 5 ? ParseTimeSpan(params[5]) : TimeSpan::Zero);
     int priority = (params.size() > 6 ? Common::Int32_Parse(params[6]) : 0);
     int applyCount = (params.size() > 7 ? Common::Int32_Parse(params[7]) : -1);
-    wstring filterInfo = (params.size() > 8 ? params[8] : wstring());
+    std::wstring filterInfo = (params.size() > 8 ? params[8] : std::wstring());
 
     // construct the map for filters
     StringCollection filterList;
-    StringUtility::Split<wstring>(filterInfo, filterList, L",");
+    StringUtility::Split<std::wstring>(filterInfo, filterList, L",");
     StringMap filters;
 
     for (auto iter = filterList.begin(); iter != filterList.end(); ++iter)
     {
         StringCollection filter;
-        StringUtility::Split<wstring>(iter->data(), filter, L":");
+        StringUtility::Split<std::wstring>(iter->data(), filter, L":");
         if (filter.size() == 2)
         {
-            filters.insert(std::pair<wstring, wstring>(filter[0], filter[1]));
+            filters.insert(std::pair<std::wstring, std::wstring>(filter[0], filter[1]));
         }
     }
 
-    return AddSpecification(make_unique<UnreliableTransportSpecification>(name, source, destination, action, probability, delay, delaySpan, priority, applyCount, filters));
+    return AddSpecification(std::make_unique<UnreliableTransportSpecification>(name, source, destination, action, probability, delay, delaySpan, priority, applyCount, filters));
 }
 
 bool UnreliableTransportConfig::RemoveSpecification(std::wstring const & name)
 {
     AcquireExclusiveLock lock(specsTableLock_);
-    auto it = remove_if(specifications_.begin(), specifications_.end(),
+    auto it = std::remove_if(specifications_.begin(), specifications_.end(),
         [&name](UnreliableTransportSpecificationUPtr const & spec) { return spec->GetName() == name; });
 
     if (it == specifications_.end())
@@ -539,14 +537,14 @@ bool UnreliableTransportConfig::RemoveSpecification(std::wstring const & name)
 
 void UnreliableTransportConfig::LoadConfiguration(Config & config)
 {
-    wstring section(L"UnreliableTransport");
+    std::wstring section(L"UnreliableTransport");
     StringCollection specKeys;
     config.GetKeys(section, specKeys);
 
-    for(wstring const & key : specKeys)
+    for(std::wstring const & key : specKeys)
     {
         bool isEncrypted = false;
-        wstring value = config.ReadString(section, key, isEncrypted);
+        std::wstring value = config.ReadString(section, key, isEncrypted);
 
         ASSERT_IF(
             isEncrypted,

@@ -20,7 +20,6 @@ import opensf.common.tracing;
 import opensf.failover.config;
 import opensf.failover.requests;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 
@@ -31,7 +30,7 @@ namespace Reliability
     public:
         LookupRequestLinkableAsyncOperation(
             /* [in] */ ServiceResolverImpl & resolver,
-            vector<VersionedCuid> const partitions,
+            std::vector<VersionedCuid> const partitions,
             FabricActivityHeader const & activityHeader,
             TimeSpan const timeout,
             AsyncOperationSPtr const & primary,
@@ -47,7 +46,7 @@ namespace Reliability
 
         LookupRequestLinkableAsyncOperation(
             /* [in] */ ServiceResolverImpl & resolver,
-            vector<VersionedCuid> const partitions,
+            std::vector<VersionedCuid> const partitions,
             FabricActivityHeader const & activityHeader,
             TimeSpan const timeout,
             AsyncCallback const & callback,
@@ -77,7 +76,7 @@ namespace Reliability
     protected:
         void OnResumeOutsideLockPrimary(AsyncOperationSPtr const & thisSPtr)
         {
-            vector<ConsistencyUnitId> cuids;
+            std::vector<ConsistencyUnitId> cuids;
             for (auto iter = partitions_.begin(); iter != partitions_.end(); ++iter)
             {
                 cuids.push_back(iter->Cuid);
@@ -87,11 +86,11 @@ namespace Reliability
                 ServiceTableRequestMessageBody(
                     resolver_.cache_.Generation, 
                     resolver_.cache_.GetKnownVersions(),
-                    move(cuids)));
+                    std::move(cuids)));
 
             RSMessage::AddActivityHeader(*message, activityHeader_);
             auto operation = resolver_.transport_.BeginRequest(
-                move(message),
+                std::move(message),
                 timeoutHelper_.GetRemainingTime(),
                 [this](AsyncOperationSPtr const & operation) { this->OnLookupRequestComplete(operation, false); },
                 thisSPtr);
@@ -201,7 +200,7 @@ namespace Reliability
         }
 
         ServiceResolverImpl & resolver_;
-        vector<VersionedCuid> const partitions_;
+        std::vector<VersionedCuid> const partitions_;
         ServiceTableUpdateMessageBody body_;        
         FabricActivityHeader activityHeader_;
         TimeoutHelper timeoutHelper_;
@@ -246,7 +245,7 @@ namespace Reliability
     };
 
     ServiceResolverImpl::ResolveServiceAsyncOperation::ResolveServiceAsyncOperation(
-        vector<VersionedCuid> const & partitions,
+        std::vector<VersionedCuid> const & partitions,
         CacheMode::Enum refreshMode,
         /* [in] */ ServiceResolverImpl & resolver,
         FabricActivityHeader const & activityHeader,
@@ -265,7 +264,7 @@ namespace Reliability
 
     ErrorCode ServiceResolverImpl::ResolveServiceAsyncOperation::End(
         AsyncOperationSPtr const & asyncOperation, 
-        /* [out] */ vector<ServiceTableEntry> & serviceLocations,
+        /* [out] */ std::vector<ServiceTableEntry> & serviceLocations,
         /* [out] */ GenerationNumber & generation)
     {
         auto casted = AsyncOperation::Get<ResolveServiceAsyncOperation>(asyncOperation);
@@ -292,7 +291,7 @@ namespace Reliability
     {
         TimedAsyncOperation::OnStart(thisSPtr);
 
-        vector<ServiceTableEntry> cachedEntries;
+        std::vector<ServiceTableEntry> cachedEntries;
 
         bool shouldSendLookupRequest = (refreshMode_ == CacheMode::BypassCache);
 
@@ -303,7 +302,7 @@ namespace Reliability
                 ServiceTableEntry cachedEntry;
                 if (resolver_.cache_.TryGetEntryWithCacheMode(*it, refreshMode_, cachedEntry))
                 {
-                    cachedEntries.push_back(move(cachedEntry));
+                    cachedEntries.push_back(std::move(cachedEntry));
                 }
                 else
                 {
@@ -439,7 +438,7 @@ namespace Reliability
                     // A secondary linked to a primary may have specified different CUIDs
                     // Check that the cuid that doesn't exist is actually requested by this async operation
                     auto const & iterCuid = iter->ConsistencyUnitId;
-                    auto iterFind = find_if(partitions_.begin(), partitions_.end(), [&iterCuid](VersionedCuid const & cuid) { return cuid.Cuid == iterCuid; });
+                    auto iterFind = std::find_if(partitions_.begin(), partitions_.end(), [&iterCuid](VersionedCuid const & cuid) { return cuid.Cuid == iterCuid; });
                     if (iterFind != partitions_.end())
                     {
                         TryComplete(operation->Parent, ErrorCodeValue::PartitionNotFound); 
@@ -466,7 +465,7 @@ namespace Reliability
 
     void ServiceResolverImpl::ResolveServiceAsyncOperation::RetrieveDataFromCacheAndComplete(AsyncOperationSPtr const & thisSPtr)
     {
-        vector<ServiceTableEntry> cachedEntries;
+        std::vector<ServiceTableEntry> cachedEntries;
         for (auto it = partitions_.begin(); it != partitions_.end(); ++it)
         {
             ServiceTableEntry cachedEntry;
@@ -526,13 +525,13 @@ namespace Reliability
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
     {
-        vector<VersionedCuid> partition;
+        std::vector<VersionedCuid> partition;
         partition.push_back(VersionedCuid(initialNamingServiceCuid));
         return BeginResolveServicePartition(partition, CacheMode::Refresh, activityHeader, timeout, callback, parent);
     }
 
     AsyncOperationSPtr ServiceResolverImpl::BeginResolveServicePartition(    
-        vector<VersionedCuid> const & partitions,
+        std::vector<VersionedCuid> const & partitions,
         CacheMode::Enum refreshMode,
         FabricActivityHeader const & activityHeader,
         Common::TimeSpan const timeout,
@@ -552,7 +551,7 @@ namespace Reliability
 
     ErrorCode ServiceResolverImpl::EndResolveServicePartition(
         AsyncOperationSPtr const & operation,
-        /* [out] */ vector<ServiceTableEntry> & serviceLocations,
+        /* [out] */ std::vector<ServiceTableEntry> & serviceLocations,
         /* [out] */ GenerationNumber & generation)
     {
         return ResolveServiceAsyncOperation::End(operation, serviceLocations, generation);
@@ -612,7 +611,7 @@ namespace Reliability
 
         if (!updatedCuids.empty() || !removedCuids.empty())
         {
-            broadcastProcessedEvent_.Fire(BroadcastProcessedEventArgs(move(updatedCuids), move(removedCuids)));
+            broadcastProcessedEvent_.Fire(BroadcastProcessedEventArgs(std::move(updatedCuids), std::move(removedCuids)));
         }
     }
 
@@ -648,7 +647,7 @@ namespace Reliability
             }
 
             AsyncOperationSPtr refreshOp = AsyncOperation::CreateAndStart<ResolveServiceAsyncOperation>(
-                vector<VersionedCuid>(),
+                std::vector<VersionedCuid>(),
                 CacheMode::BypassCache,
                 *this,
                 activityHeader,
@@ -688,7 +687,7 @@ namespace Reliability
             {
                 refreshTimer_ = Timer::Create(
                     TimerTagDefault,
-                    [root, this, activityHeader](Common::TimerSPtr const &) mutable { this->RefreshCache(move(activityHeader), root); },
+                    [root, this, activityHeader](Common::TimerSPtr const &) mutable { this->RefreshCache(std::move(activityHeader), root); },
                     false); // allow concurrency
 
                 refreshTimer_->Change(retryDelay);

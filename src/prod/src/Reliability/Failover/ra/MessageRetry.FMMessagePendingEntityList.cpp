@@ -9,7 +9,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -50,7 +49,7 @@ FMMessagePendingEntityList::EnumerationResult FMMessagePendingEntityList::Enumer
 
     perfData.OnGenerationStart(entityList.size());
 
-    auto rv = CreateResult(move(entityList));
+    auto rv = CreateResult(std::move(entityList));
 
     perfData.OnGenerationEnd(rv.Count);
 
@@ -66,16 +65,16 @@ FMMessagePendingEntityList::EnumerationResult FMMessagePendingEntityList::Create
 
     rv.RetryType = ComputeRetryType(limit, entities.size());
 
-    rv.Messages = CreateMessages(limit, move(entities));
+    rv.Messages = CreateMessages(limit, std::move(entities));
 
     return rv;
 }
 
-vector<FMMessageDescription> FMMessagePendingEntityList::CreateMessages(
+std::vector<FMMessageDescription> FMMessagePendingEntityList::CreateMessages(
     int throttle,
     Infrastructure::EntityEntryBaseList && entities)
 {
-    vector<FMMessageDescription> rv;
+    std::vector<FMMessageDescription> rv;
 
     auto now = ra_.Clock.Now();
 
@@ -89,8 +88,8 @@ vector<FMMessageDescription> FMMessagePendingEntityList::CreateMessages(
         FMMessageData messageData;
         if (TryComposeFMMessage(now, it, messageData))
         {
-            FMMessageDescription desc(move(it), move(messageData));
-            rv.push_back(move(desc));
+            FMMessageDescription desc(std::move(it), std::move(messageData));
+            rv.push_back(std::move(desc));
         }
     }
 
@@ -99,7 +98,7 @@ vector<FMMessageDescription> FMMessagePendingEntityList::CreateMessages(
 
 BackgroundWorkRetryType::Enum FMMessagePendingEntityList::ComputeRetryType(
     int throttle,
-    size_t pendingItemCount) const
+    std::size_t pendingItemCount) const
 {
     if (pendingItemCount == 0)
     {
@@ -154,15 +153,15 @@ AsyncOperationSPtr FMMessagePendingEntityList::BeginUpdateEntitiesAfterSend(
 
     auto workCb = [this, &perfData, &enumerationResult, op](MultipleEntityWork & , ReconfigurationAgent &)
     {
-        ASSERT_IF(enumerationResult.Count > numeric_limits<int>::max(), "Too many entities generated");
+        ASSERT_IF(enumerationResult.Count > std::numeric_limits<int>::max(), "Too many entities generated");
         throttle_->Update(static_cast<int>(enumerationResult.Count), Clock.Now());
         perfData.OnUpdateEnd(); 
         op->TryComplete(op);
     };
 
-    auto work = make_shared<MultipleEntityWork>(activityId, workCb);
+    auto work = std::make_shared<MultipleEntityWork>(activityId, workCb);
 
-    for (size_t i = 0; i < enumerationResult.Count; i++)
+    for (std::size_t i = 0; i < enumerationResult.Count; i++)
     {
         std::int64_t sequenceNumber = enumerationResult.Messages[i].Message.SequenceNumber;
 
@@ -182,12 +181,12 @@ AsyncOperationSPtr FMMessagePendingEntityList::BeginUpdateEntitiesAfterSend(
             JobItemCheck::FTIsNotNull,
             *JobItemDescription::UpdateAfterFMMessageSend);
 
-        auto job = make_shared<UpdateEntityAfterFMMessageSendJobItem>(move(parameters));
+        auto job = std::make_shared<UpdateEntityAfterFMMessageSendJobItem>(std::move(parameters));
 
-        work->AddFailoverUnitJob(move(job));
+        work->AddFailoverUnitJob(std::move(job));
     }
 
-    ra_.JobQueueManager.ExecuteMultipleFailoverUnitWork(move(work));
+    ra_.JobQueueManager.ExecuteMultipleFailoverUnitWork(std::move(work));
 
     return op;
 }

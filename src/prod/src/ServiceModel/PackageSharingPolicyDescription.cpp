@@ -10,7 +10,6 @@ import opensf.common.strings;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -27,8 +26,8 @@ PackageSharingPolicyDescription::PackageSharingPolicyDescription(PackageSharingP
 }
 
 PackageSharingPolicyDescription::PackageSharingPolicyDescription(PackageSharingPolicyDescription && other)
-    : PackageRef(move(other.PackageRef)),
-	Scope(move(other.Scope))
+    : PackageRef(std::move(other.PackageRef)),
+	Scope(std::move(other.Scope))
 {
 }
 
@@ -47,8 +46,8 @@ PackageSharingPolicyDescription const & PackageSharingPolicyDescription::operato
 {
     if (this != &other)
     {
-        this->PackageRef = move(other.PackageRef);
-		this->Scope = move(other.Scope);
+        this->PackageRef = std::move(other.PackageRef);
+		this->Scope = std::move(other.Scope);
     }
 
     return *this;

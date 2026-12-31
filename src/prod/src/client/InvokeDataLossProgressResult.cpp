@@ -11,17 +11,16 @@ import opensf.servicemodel.faultanalysis;
 #include "api/definitions/IInvokeDataLossProgressResult.h"
 #include "InvokeDataLossProgressResult.h"
 
-using namespace std;
 using namespace Management::FaultAnalysisService;
 using namespace Client;
 
 InvokeDataLossProgressResult::InvokeDataLossProgressResult(
-    shared_ptr<InvokeDataLossProgress> && progress)
-    : invokeDataLossProgress_(move(progress))
+    std::shared_ptr<InvokeDataLossProgress> && progress)
+    : invokeDataLossProgress_(std::move(progress))
 {
 }
 
-shared_ptr<InvokeDataLossProgress> const & InvokeDataLossProgressResult::GetProgress()
+std::shared_ptr<InvokeDataLossProgress> const & InvokeDataLossProgressResult::GetProgress()
 {
     return invokeDataLossProgress_;
 }

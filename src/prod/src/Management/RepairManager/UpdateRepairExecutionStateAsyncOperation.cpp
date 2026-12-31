@@ -14,7 +14,6 @@ using namespace Federation;
 using namespace Transport;
 using namespace Reliability;
 using namespace Naming;
-using namespace std;
 using namespace ClientServerTransport;
 
 using namespace Management::RepairManager;
@@ -30,8 +29,8 @@ UpdateRepairExecutionStateAsyncOperation::UpdateRepairExecutionStateAsyncOperati
     AsyncOperationSPtr const & root)
     : ClientRequestAsyncOperation(
         owner,
-        move(request),
-        move(receiverContext),
+        std::move(request),
+        std::move(receiverContext),
         timeout,
         callback,
         root)
@@ -49,7 +48,7 @@ AsyncOperationSPtr UpdateRepairExecutionStateAsyncOperation::BeginAcceptRequest(
     {
         return this->Replica.BeginAcceptUpdateRepairExecutionState(
             body.Task,
-            move(clientRequest),
+            std::move(clientRequest),
             timeout,
             callback,
             root);
@@ -57,7 +56,7 @@ AsyncOperationSPtr UpdateRepairExecutionStateAsyncOperation::BeginAcceptRequest(
     else
     {
         return this->Replica.RejectInvalidMessage(
-            move(clientRequest),
+            std::move(clientRequest),
             callback,
             root);
     }

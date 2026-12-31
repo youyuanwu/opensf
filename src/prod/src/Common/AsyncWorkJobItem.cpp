@@ -15,7 +15,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 
 static std::atomic<std::uint64_t> globalSequenceNumber{0};
@@ -31,7 +30,7 @@ AsyncWorkJobItem::AsyncWorkJobItem(TimeSpan const workTimeout)
     , enqueuedTime_(Stopwatch::Now())
     , workTimeout_(workTimeout)
     , jobQueueCallback_()
-    , beginWorkDone_(make_unique<AsyncManualResetEvent>())
+    , beginWorkDone_(std::make_unique<AsyncManualResetEvent>())
 {
 }
 
@@ -41,12 +40,12 @@ AsyncWorkJobItem::~AsyncWorkJobItem()
 }
 
 AsyncWorkJobItem::AsyncWorkJobItem(AsyncWorkJobItem && other)
-    : state_(move(other.state_))
-    , sequenceNumber_(move(other.sequenceNumber_))
-    , enqueuedTime_(move(other.enqueuedTime_))
-    , workTimeout_(move(other.workTimeout_))
-    , jobQueueCallback_(move(other.jobQueueCallback_))
-    , beginWorkDone_(move(other.beginWorkDone_))
+    : state_(std::move(other.state_))
+    , sequenceNumber_(std::move(other.sequenceNumber_))
+    , enqueuedTime_(std::move(other.enqueuedTime_))
+    , workTimeout_(std::move(other.workTimeout_))
+    , jobQueueCallback_(std::move(other.jobQueueCallback_))
+    , beginWorkDone_(std::move(other.beginWorkDone_))
 {
 }
 
@@ -54,12 +53,12 @@ AsyncWorkJobItem & AsyncWorkJobItem::operator=(AsyncWorkJobItem && other)
 {
     if (this != &other)
     {
-        state_ = move(other.state_);
-        sequenceNumber_ = move(other.sequenceNumber_);
-        enqueuedTime_ = move(other.enqueuedTime_);
-        workTimeout_ = move(other.workTimeout_);
-        jobQueueCallback_ = move(other.jobQueueCallback_);
-        beginWorkDone_ = move(other.beginWorkDone_);
+        state_ = std::move(other.state_);
+        sequenceNumber_ = std::move(other.sequenceNumber_);
+        enqueuedTime_ = std::move(other.enqueuedTime_);
+        workTimeout_ = std::move(other.workTimeout_);
+        jobQueueCallback_ = std::move(other.jobQueueCallback_);
+        beginWorkDone_ = std::move(other.beginWorkDone_);
     }
 
     return *this;
@@ -179,7 +178,7 @@ void AsyncWorkJobItem::OnBeginWaitCompleted(
 
     // Let the job queue know that the async work is ready to complete
     ASSERT_IFNOT(jobQueueCallback_, "OnBeginWaitCompleted: job queue callback not set, job queue sequence number {0}, state {1}", this->SequenceNumber, this->State);
-    auto callback = move(jobQueueCallback_);
+    auto callback = std::move(jobQueueCallback_);
     // After callback is executed, no access to local variable should be done, as the job item can be destructed
     // The job queue guarantees to keep it alive until the callback completes.
     callback(sequenceNumber);

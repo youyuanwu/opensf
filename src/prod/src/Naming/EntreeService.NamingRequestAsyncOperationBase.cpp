@@ -12,7 +12,6 @@ import opensf.common.tracing;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace Federation;
     using namespace Reliability;

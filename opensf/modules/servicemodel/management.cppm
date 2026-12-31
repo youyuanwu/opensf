@@ -14,6 +14,7 @@ module;
 #include "ServiceModel/management/UpgradeOrchestrationService/OrchestrationUpgradeState.h"
 
 export module opensf.servicemodel.management;
+import std;
 
 // Parse the delayed formatting overloads before importers instantiate them.
 template std::wstring Common::detail::wformat_handler::operator()(

@@ -12,20 +12,18 @@
 import std;
 import opensf.common.strings;
 
-using namespace std;
-
 namespace Common
 {
     void FailPointList::Set(FailPointCriteriaSPtr const & criteria, FailPointActionSPtr const & action, int priority, std::wstring name)
     {
         AcquireExclusiveLock lock(FailPointList::thisLock);
-        failpoints_.push_back(make_unique<FailPoint>(criteria,action,priority,name));
+        failpoints_.push_back(std::make_unique<FailPoint>(criteria,action,priority,name));
     }
 
-    void FailPointList::Remove(wstring name)
+    void FailPointList::Remove(std::wstring name)
     {
         AcquireExclusiveLock lock(thisLock);
-        vector<unique_ptr<FailPoint>>::iterator it;
+        std::vector<std::unique_ptr<FailPoint>>::iterator it;
         for(it=failpoints_.begin(); it<failpoints_.end();it++)
         {
             if(name.size()!=0&&StringUtility::AreEqualCaseInsensitive((*it)->Name, name))
@@ -36,10 +34,10 @@ namespace Common
         }
     }
 
-    void FailPointList::Remove(FailPointCriteriaSPtr const & criteria, wstring name)
+    void FailPointList::Remove(FailPointCriteriaSPtr const & criteria, std::wstring name)
     {
         AcquireExclusiveLock lock(thisLock);
-        vector<unique_ptr<FailPoint>>::iterator it;
+        std::vector<std::unique_ptr<FailPoint>>::iterator it;
         for(it=failpoints_.begin(); it<failpoints_.end();it++)
         {
             if(name.size()!=0&&StringUtility::AreEqualCaseInsensitive((*it)->Name, name))
@@ -56,9 +54,9 @@ namespace Common
         }
     }
 
-    bool FailPointList::Check(FailPointContext context, bool invokeAction,wstring name)
+    bool FailPointList::Check(FailPointContext context, bool invokeAction,std::wstring name)
     {
-        vector<unique_ptr<FailPoint>>::iterator it;
+        std::vector<std::unique_ptr<FailPoint>>::iterator it;
         {
             AcquireExclusiveLock lock(thisLock);
             for(it=failpoints_.begin(); it<failpoints_.end();it++)
@@ -101,7 +99,7 @@ namespace Common
     bool FailPointList::CheckAllResults()
     {
         AcquireExclusiveLock lock(thisLock);
-        vector<unique_ptr<FailPoint>>::iterator it;
+        std::vector<std::unique_ptr<FailPoint>>::iterator it;
         for(it=failpoints_.begin();it!=failpoints_.end();++it)
         {
             if(!(*it)->get_Action()->CheckResult())

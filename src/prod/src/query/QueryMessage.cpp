@@ -11,15 +11,14 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Query;
 using namespace ServiceModel;
 using namespace ClientServerTransport;
 
-GlobalWString QueryMessage::QueryReplyAction = make_global<wstring>(L"QueryReply");
-GlobalWString QueryMessage::QueryFailureAction = make_global<wstring>(L"QueryFailure");
+GlobalWString QueryMessage::QueryReplyAction = make_global<std::wstring>(L"QueryReply");
+GlobalWString QueryMessage::QueryFailureAction = make_global<std::wstring>(L"QueryFailure");
 
 Transport::MessageUPtr QueryMessage::CreateMessage(std::wstring const & queryName, QueryArgumentMap const & queryArgs, std::wstring const & address)
 {

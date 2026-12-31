@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <string>
 #include "Common/AssertWF.h"
 
 import std;
@@ -12,7 +11,6 @@ import opensf.common.formatting;
 import opensf.fabrictypes;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -40,7 +38,7 @@ void ServicePackageSharingType::WriteToTextWriter(TextWriter & w, Enum const & v
     }
 }
 
-ErrorCode ServicePackageSharingType::FromString(wstring const & value, /* [out] */ Enum & val)
+ErrorCode ServicePackageSharingType::FromString(std::wstring const & value, /* [out] */ Enum & val)
 {
     if (value == L"None")
     {

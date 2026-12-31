@@ -23,7 +23,6 @@ import std;
 import opensf.fabricclient;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Communication;
 using namespace Naming;
@@ -199,7 +198,7 @@ CommunicationSubsystem::Impl::Impl(
     /* [in] */ IHostingSubsystem & hosting,
     /* [in] */ IRuntimeSharingHelper & runtime,
     /* [in] */ Transport::IpcServer & ipcServer,
-    wstring const & listenAddress,
+    std::wstring const & listenAddress,
     std::wstring const & replicatorAddress,
     Transport::SecuritySettings const& clusterSecuritySettings,
     std::wstring const & workingDir,
@@ -284,7 +283,7 @@ AsyncOperationSPtr CommunicationSubsystem::Impl::BeginCreateNamingService(TimeSp
     NamingConfig & config = NamingConfig::GetConfig();
 
     // ensure this service is isolated to other services
-    vector<ServiceLoadMetricDescription> serviceMetricDescriptions;
+    std::vector<ServiceLoadMetricDescription> serviceMetricDescriptions;
     serviceMetricDescriptions.push_back(ServiceLoadMetricDescription(
         Naming::Constants::NamingServicePrimaryCountName,
         FABRIC_SERVICE_LOAD_METRIC_WEIGHT_HIGH,
@@ -309,14 +308,14 @@ AsyncOperationSPtr CommunicationSubsystem::Impl::BeginCreateNamingService(TimeSp
         config.QuorumLossWaitDuration,
         config.StandByReplicaKeepDuration,
         *ServiceModel::ServiceTypeIdentifier::NamingStoreServiceTypeId,
-        vector<ServiceCorrelationDescription>(),
+        std::vector<ServiceCorrelationDescription>(),
         config.PlacementConstraints,
         Naming::Constants::ScaleoutCount,
-        move(serviceMetricDescriptions),
+        std::move(serviceMetricDescriptions),
         Naming::Constants::DefaultMoveCost,
-        vector<::byte>());
+        std::vector<::byte>());
 
-    vector<ConsistencyUnitDescription> namingCUDescriptions(config.PartitionCount);        
+    std::vector<ConsistencyUnitDescription> namingCUDescriptions(config.PartitionCount);
     for (int i = 0; i < config.PartitionCount; ++i)
     {
         // NamingStoreService does not use conventional partition ranges for ownership,
@@ -356,13 +355,13 @@ CommunicationSubsystem::CommunicationSubsystem(
     /* [in] */ IHostingSubsystem & hosting,
     /* [in] */ IRuntimeSharingHelper & runtime,
     /* [in] */ Transport::IpcServer & ipcServer,
-    wstring const & entreeServiceListenAddress,
+    std::wstring const & entreeServiceListenAddress,
     std::wstring const & replicatorAddress,
     Transport::SecuritySettings const& clusterSecuritySettings,
-    wstring const & workingDir,
+    std::wstring const & workingDir,
     Common::FabricNodeConfigSPtr const& nodeConfig,
     ComponentRoot const & root)
-    : implUPtr_(make_unique<Impl>(
+    : implUPtr_(std::make_unique<Impl>(
         reliability,
         hosting,
         runtime,

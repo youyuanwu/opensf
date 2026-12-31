@@ -23,7 +23,6 @@ using boost::ut::expect;
 using boost::ut::fatal;
 
 using namespace Common;
-using namespace std;
 
 StringLiteral const TraceType("EndpointTest");
 
@@ -60,17 +59,17 @@ static void LoopbackTest()
 static void SmbNameIpV4()
 {
     {
-        wstring ip = L"10.0.0.1";
+        std::wstring ip = L"10.0.0.1";
         Endpoint e(L"10.0.0.1");
-        wstring smbName = e.AsSmbServerName();
+        std::wstring smbName = e.AsSmbServerName();
         Trace.WriteInfo(TraceType, "SmbNameIpV4(1): {0}", smbName);
         expect(smbName == wformatString("\\\\{0}", ip)) << fatal;
     }
 
     {
-        wstring ip = L"10.0.0.1";
+        std::wstring ip = L"10.0.0.1";
         Endpoint e(L"10.0.0.1", 1234);
-        wstring smbName = e.AsSmbServerName();
+        std::wstring smbName = e.AsSmbServerName();
         Trace.WriteInfo(TraceType, "SmbNameIpV4(2): {0}", smbName);
         expect(smbName == wformatString("\\\\{0}", ip)) << fatal;
     }
@@ -79,26 +78,26 @@ static void SmbNameIpV4()
 static void SmbNameIpV6()
 {
     {
-        wstring ip = L"fe80::20d:56ff:fec6:131b";
+        std::wstring ip = L"fe80::20d:56ff:fec6:131b";
         Endpoint e(L"fe80::20d:56ff:fec6:131b");
-        wstring smbName = e.AsSmbServerName();
+        std::wstring smbName = e.AsSmbServerName();
         Trace.WriteInfo(TraceType, "SmbNameIpV6(1): {0}", smbName);
         expect(smbName == wformatString("\\\\[{0}]", ip)) << fatal;
     }
 
     {
-        wstring ip = L"fe80::20d:56ff:fec6:131b";
+        std::wstring ip = L"fe80::20d:56ff:fec6:131b";
         Endpoint e(L"fe80::20d:56ff:fec6:131b", 1234);
-        wstring smbName = e.AsSmbServerName();
+        std::wstring smbName = e.AsSmbServerName();
         Trace.WriteInfo(TraceType, "SmbNameIpV6(2): {0}", smbName);
         expect(smbName == wformatString("\\\\[{0}]", ip)) << fatal;
     }
 }
 
-static void ToStringTestFunc(const wstring & ip, std::uint16_t port)
+static void ToStringTestFunc(const std::wstring & ip, std::uint16_t port)
 {
     Endpoint e(ip, port);
-    wstring s = e.ToString();
+    std::wstring s = e.ToString();
     Trace.WriteInfo(TraceType, "ConversionTest: ip = {0}, port = {1}, ToString = {2}", ip, port, s);
     if (e.IsIPv4())
     {
@@ -204,7 +203,7 @@ static void AddressConversion()
     expect(ep.as_sockaddr_in()->sin_port == htons(0x1234)) << fatal;
     wchar_t ip[INET_ADDRSTRLEN];
     ep.GetIpString(ip, INET_ADDRSTRLEN);
-    expect(wstring_view(ip) == L"192.0.2.1") << fatal;
+    expect(std::wstring_view(ip) == L"192.0.2.1") << fatal;
 
     expect(Endpoint::TryParse(L"fe80::1", ep).IsSuccess()) << fatal;
     ep.ScopeId = 7;

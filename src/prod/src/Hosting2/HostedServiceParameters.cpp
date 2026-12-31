@@ -3,13 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 import std;
 import opensf.common.formatting;
 import opensf.hosting.activation;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -41,23 +39,23 @@ HostedServiceParameters::HostedServiceParameters()
 }
 
 HostedServiceParameters::HostedServiceParameters(
-    wstring const & serviceName,
-    wstring const & exeName,
-    wstring const & arguments,
-    wstring const & workingDirectory,
-    wstring const & environment, 
+    std::wstring const & serviceName,
+    std::wstring const & exeName,
+    std::wstring const & arguments,
+    std::wstring const & workingDirectory,
+    std::wstring const & environment,
     bool ctrlCSpecified,
-    wstring const & serviceNodeName,
-    wstring const & parentServiceName,
+    std::wstring const & serviceNodeName,
+    std::wstring const & parentServiceName,
     unsigned int port,
-    wstring const & protocol,
+    std::wstring const & protocol,
     bool runasSpecified,
-    wstring const & runasAccountName,
+    std::wstring const & runasAccountName,
     ServiceModel::SecurityPrincipalAccountType::Enum runasAccountType,
-    wstring const & runasPassword,
+    std::wstring const & runasPassword,
     bool runasPasswordEncrypted,
-    wstring const & sslCertificateFindValue,
-    wstring const & sslCertStoreLocation,
+    std::wstring const & sslCertificateFindValue,
+    std::wstring const & sslCertStoreLocation,
     X509FindType::Enum sslCertificateFindType,
     std::wstring const & cpusetCpus,
     unsigned int cpuShares,

@@ -16,7 +16,6 @@ import opensf.clustermanager.operations;
 #include "ClearComposeDeploymentUpgradeContextAsyncOperation.h"
 
 using namespace Common;
-using namespace std;
 using namespace Store;
 using namespace ServiceModel;
 using namespace Management::ClusterManager;
@@ -45,7 +44,7 @@ void ClearComposeDeploymentUpgradeContextAsyncOperation::OnStart(AsyncOperationS
 
     auto storeTx = this->CreateTransaction();
 
-    auto deploymentContext = make_unique<ComposeDeploymentContext>(deploymentName);
+    auto deploymentContext = std::make_unique<ComposeDeploymentContext>(deploymentName);
     auto error = storeTx.ReadExact(*deploymentContext);
     if (error.IsError(ErrorCodeValue::NotFound))
     {
@@ -56,7 +55,7 @@ void ClearComposeDeploymentUpgradeContextAsyncOperation::OnStart(AsyncOperationS
             "{0} ComposeDeploymentContext was already deleted",
             context_.TraceId);
 
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
         return;
     }
     else if (!error.IsSuccess())
@@ -67,7 +66,7 @@ void ClearComposeDeploymentUpgradeContextAsyncOperation::OnStart(AsyncOperationS
             context_.TraceId,
             error);
 
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
         return;
     }
 
@@ -84,7 +83,7 @@ void ClearComposeDeploymentUpgradeContextAsyncOperation::OnStart(AsyncOperationS
         //
         // ApplicationContext and ApplicationUpgradeContext have been setup for upgrading. Clear the status.
         //
-        auto applicationUpgradeContext = make_unique<ApplicationUpgradeContext>(deploymentContext->ApplicationName);
+        auto applicationUpgradeContext = std::make_unique<ApplicationUpgradeContext>(deploymentContext->ApplicationName);
         error = storeTx.ReadExact(*applicationUpgradeContext);
         if (!error.IsSuccess())
         {
@@ -94,7 +93,7 @@ void ClearComposeDeploymentUpgradeContextAsyncOperation::OnStart(AsyncOperationS
                 context_.TraceId,
                 error);
 
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
             return;
         }
 
@@ -110,7 +109,7 @@ void ClearComposeDeploymentUpgradeContextAsyncOperation::OnStart(AsyncOperationS
                 context_.TraceId,
                 error);
 
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
             return;
         }
     }
@@ -119,14 +118,14 @@ void ClearComposeDeploymentUpgradeContextAsyncOperation::OnStart(AsyncOperationS
     error = context_.UpdateStatus(storeTx, RolloutStatus::Failed);
     if (!error.IsSuccess())
     {
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
         return;
     }
 
     error = context_.UpdateUpgradeStatus(storeTx, ComposeDeploymentUpgradeState::Enum::Failed);
     if (!error.IsSuccess())
     {
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
         return;
     }
 
@@ -134,7 +133,7 @@ void ClearComposeDeploymentUpgradeContextAsyncOperation::OnStart(AsyncOperationS
     if (error.IsSuccess())
     {
         auto operation = StoreTransaction::BeginCommit(
-            move(storeTx),
+            std::move(storeTx),
             context_,
             [this](AsyncOperationSPtr const & operation) { this->OnCommitComplete(operation, false); },
             thisSPtr);
@@ -142,7 +141,7 @@ void ClearComposeDeploymentUpgradeContextAsyncOperation::OnStart(AsyncOperationS
     }
     else
     {
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 }
 
@@ -155,5 +154,5 @@ void ClearComposeDeploymentUpgradeContextAsyncOperation::OnCommitComplete(AsyncO
 
     ErrorCode error = StoreTransaction::EndCommit(operation);
 
-    this->TryComplete(operation->Parent, move(error));
+    this->TryComplete(operation->Parent, std::move(error));
 }

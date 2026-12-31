@@ -10,11 +10,10 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace TestHooks;
 
-GlobalWString EnvironmentVariables::FabricTest_EnableTStore = make_global<wstring>(L"_FabricTest_EnableTStore");
-GlobalWString EnvironmentVariables::FabricTest_EnableHashSharedLogId = make_global<wstring>(L"_FabricTest_EnableHashSharedLogId");
-GlobalWString EnvironmentVariables::FabricTest_EnableSparseSharedLogs = make_global<wstring>(L"_FabricTest_EnableSparseSharedLogs");
-GlobalWString EnvironmentVariables::FabricTest_SharedLogSize = make_global<wstring>(L"_FabricTest_SharedLogSize");
-GlobalWString EnvironmentVariables::FabricTest_SharedLogMaximumRecordSize = make_global<wstring>(L"_FabricTest_SharedLogMaximumRecordSize");
+GlobalWString EnvironmentVariables::FabricTest_EnableTStore = make_global<std::wstring>(L"_FabricTest_EnableTStore");
+GlobalWString EnvironmentVariables::FabricTest_EnableHashSharedLogId = make_global<std::wstring>(L"_FabricTest_EnableHashSharedLogId");
+GlobalWString EnvironmentVariables::FabricTest_EnableSparseSharedLogs = make_global<std::wstring>(L"_FabricTest_EnableSparseSharedLogs");
+GlobalWString EnvironmentVariables::FabricTest_SharedLogSize = make_global<std::wstring>(L"_FabricTest_SharedLogSize");
+GlobalWString EnvironmentVariables::FabricTest_SharedLogMaximumRecordSize = make_global<std::wstring>(L"_FabricTest_SharedLogMaximumRecordSize");

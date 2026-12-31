@@ -19,7 +19,6 @@ import opensf.common.tracing;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 using namespace Store;
 
 StringLiteral const TraceComponent("HealthTracker");
@@ -29,7 +28,7 @@ ReplicatedStore::HealthTracker::HealthTracker(
     ComPointer<IFabricStatefulServicePartition3> && healthReporter)
     : PartitionedReplicaTraceComponent(store.PartitionedReplicaId)
     , replicatedStore_(store)
-    , healthReporter_(move(healthReporter))
+    , healthReporter_(std::move(healthReporter))
     , slowCommitLock_()
     , slowCommitTimestamps_()
     , currentSlowCommitIndex_(0)
@@ -52,7 +51,7 @@ void ReplicatedStore::HealthTracker::InitializeTimestamps(int targetThreshold)
 ErrorCode ReplicatedStore::HealthTracker::Create(
     /* [in] */ ReplicatedStore & owner,
     ComPointer<IFabricStatefulServicePartition> const & partitionCPtr,
-    /* [out] */ shared_ptr<HealthTracker> & result)
+    /* [out] */ std::shared_ptr<HealthTracker> & result)
 {
     ComPointer<IFabricStatefulServicePartition3> derivedCPtr;
     auto hr = partitionCPtr->QueryInterface(IID_IFabricStatefulServicePartition3, derivedCPtr.VoidInitializationAddress());
@@ -67,7 +66,7 @@ ErrorCode ReplicatedStore::HealthTracker::Create(
         return ErrorCode::FromHResult(hr);
     }
 
-    result = shared_ptr<HealthTracker>(new HealthTracker(owner, move(derivedCPtr)));
+    result = std::shared_ptr<HealthTracker>(new HealthTracker(owner, std::move(derivedCPtr)));
 
     return ErrorCodeValue::Success;
 }
@@ -187,7 +186,7 @@ void ReplicatedStore::HealthTracker::ReportErrorDetails(ErrorCode const & error)
 
 void ReplicatedStore::HealthTracker::ReportHealth(
     SystemHealthReportCode::Enum healthCode,
-    wstring const & description,
+    std::wstring const & description,
     TimeSpan const ttl)
 {
     ScopedHeap heap;
@@ -253,7 +252,7 @@ void ReplicatedStore::HealthTracker::WriteTo(TextWriter& w, FormatOptions const 
 
 ErrorCode ReplicatedStore::HealthTracker::CreateHealthInformation(
     SystemHealthReportCode::Enum reportCode,
-    wstring const & description,
+    std::wstring const & description,
     TimeSpan const ttl,
     /* [in] */ ScopedHeap & heap,
     /* [out] */ FABRIC_HEALTH_INFORMATION const ** healthInformationResult)
@@ -265,7 +264,7 @@ ErrorCode ReplicatedStore::HealthTracker::CreateHealthInformation(
 
     auto internalReport = HealthReport::CreateSystemHealthReport(
         reportCode,
-        move(healthInfo),
+        std::move(healthInfo),
         L"", // dynamic property
         description, // description
         Common::SequenceNumber::GetNext(), // sequence number

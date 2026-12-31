@@ -12,7 +12,6 @@ import std;
 import opensf.common.tracing;
 import opensf.failover.fm.events;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;
@@ -116,7 +115,7 @@ void SendMessageAction<DoReconfigurationMessageBody>::WriteBody(Common::TextWrit
 {
     w.Write("{0}->{1}", message_.Action, target_.Id);
 
-    for (size_t i = 0; i < body_.ReplicaDescriptions.size(); i++)
+    for (std::size_t i = 0; i < body_.ReplicaDescriptions.size(); i++)
     {
         ReplicaDescription const& replica = body_.ReplicaDescriptions[i];
 

@@ -45,7 +45,6 @@ namespace Api
     };
 }
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 
@@ -60,7 +59,7 @@ class ComProxyTokenValidationService::ValidateTokenAsyncOperation : public ComPr
 public:
     ValidateTokenAsyncOperation(
         /* [in] */ IFabricTokenValidationService & comImpl,
-        wstring const & authToken,
+        std::wstring const & authToken,
         TimeSpan const & timeout,
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & parent)
@@ -78,7 +77,7 @@ public:
         auto thisPtr = AsyncOperation::End<ValidateTokenAsyncOperation>(operation);
         if(thisPtr->get_Error().IsSuccess())
         {
-            *claims = move(thisPtr->result);
+            *claims = std::move(thisPtr->result);
         }
         return thisPtr->get_Error();
     }
@@ -101,7 +100,7 @@ protected:
     }
      
     IFabricTokenValidationService & comImpl_;
-    wstring authToken_;
+    std::wstring authToken_;
     TimeSpan const timeout_;
     IFabricTokenClaimResult* result;
 };
@@ -122,7 +121,7 @@ ComProxyTokenValidationService::~ComProxyTokenValidationService()
 }
 
 AsyncOperationSPtr ComProxyTokenValidationService::BeginValidateToken(
-    wstring const & authToken,
+    std::wstring const & authToken,
     TimeSpan const timeout,
     AsyncCallback const & callback, 
     AsyncOperationSPtr const & parent)

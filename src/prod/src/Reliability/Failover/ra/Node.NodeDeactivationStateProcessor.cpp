@@ -9,7 +9,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -28,7 +27,7 @@ void NodeDeactivationStateProcessor::ProcessActivationStateChange(
 
     auto fts = ra_.LocalFailoverUnitMapObj.GetFailoverUnitEntries(state.FailoverManagerId);
 
-    auto work = make_shared<MultipleEntityWork>(
+    auto work = std::make_shared<MultipleEntityWork>(
         activityId,
         [this, newInfo, &state](MultipleEntityWork & innerWork, ReconfigurationAgent & )
         {
@@ -52,7 +51,7 @@ void NodeDeactivationStateProcessor::ProcessActivationStateChange(
                 JobItemCheck::DefaultAndOpen,
                 *JobItemDescription::NodeActivationDeactivation);
 
-            return make_shared<NodeActivateDeactivateJobItem>(move(parameters));
+            return std::make_shared<NodeActivateDeactivateJobItem>(std::move(parameters));
         });
 }
 
@@ -88,5 +87,5 @@ void NodeDeactivationStateProcessor::OnFailoverUnitUpdateComplete(
 {
     auto fts = work.GetEntities();
 
-    state.FinishChange(work.ActivityId, info, move(fts));
+    state.FinishChange(work.ActivityId, info, std::move(fts));
 }

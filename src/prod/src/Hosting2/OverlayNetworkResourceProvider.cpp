@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
-#include <unordered_set>
 #include "Common/TimeoutHelper.h"
 #include "Common/ComponentRoot.h"
 #include "Common/AsyncOperation.h"
@@ -18,7 +16,6 @@ import opensf.common.tracing;
 import opensf.hosting.addresses;
 import opensf.hosting.network;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -38,7 +35,7 @@ namespace Hosting2
     public:
         ReleaseAllNetworkResourcesForNodeAsyncOperation(
             OverlayNetworkResourceProvider & owner,
-            wstring const & nodeId,
+            std::wstring const & nodeId,
             TimeSpan const timeout,
             AsyncCallback const & callback,
             AsyncOperationSPtr const & parent)
@@ -114,7 +111,7 @@ namespace Hosting2
         void OnReleaseAllNetworkResourcesForNodeCompleted(
             AsyncOperationSPtr const & operation,
             bool expectedCompletedSynchronously,
-            wstring reservationId)
+            std::wstring reservationId)
         {
             if (operation->CompletedSynchronously != expectedCompletedSynchronously)
             {
@@ -193,7 +190,7 @@ namespace Hosting2
     private:
         OverlayNetworkResourceProvider & owner_;
         TimeoutHelper timeoutHelper_;
-        wstring nodeId_;
+        std::wstring nodeId_;
         atomic_uint64 pendingOperationsCount_;
         Common::RwLock lock_;
         ErrorCode lastError_;
@@ -211,8 +208,8 @@ namespace Hosting2
     public:
         ReleaseNetworkResourcesAsyncOperation(
             OverlayNetworkResourceProvider & owner,
-            wstring const & nodeId,
-            wstring const & servicePackageId,
+            std::wstring const & nodeId,
+            std::wstring const & servicePackageId,
             TimeSpan const timeout,
             AsyncCallback const & callback,
             AsyncOperationSPtr const & parent)
@@ -289,7 +286,7 @@ namespace Hosting2
         void OnReleaseNetworkResourcesCompleted(
             AsyncOperationSPtr const & operation,
             bool expectedCompletedSynchronously,
-            wstring reservationId)
+            std::wstring reservationId)
         {
             if (operation->CompletedSynchronously != expectedCompletedSynchronously)
             {
@@ -315,11 +312,11 @@ namespace Hosting2
                     auto reservationIdIter = this->owner_.reservationIdCodePackageMap_.find(reservationId);
                     if (reservationIdIter != this->owner_.reservationIdCodePackageMap_.end())
                     {
-                        vector<wstring> parts;
-                        StringUtility::Split<wstring>(reservationIdIter->second, parts, L",", true);
+                        std::vector<std::wstring> parts;
+                        StringUtility::Split<std::wstring>(reservationIdIter->second, parts, L",", true);
                         if (parts.size() == 3)
                         {
-                            wstring codePackage = parts[2];
+                            std::wstring codePackage = parts[2];
 
                             this->owner_.reservationIdCodePackageMap_.erase(reservationId);
 
@@ -329,7 +326,7 @@ namespace Hosting2
                                 auto servicePkgIter = nodeIdIter->second.find(this->servicePackageId_);
                                 if (servicePkgIter != nodeIdIter->second.end())
                                 {
-                                    auto cpIter = find(servicePkgIter->second.begin(), servicePkgIter->second.end(), codePackage);
+                                    auto cpIter = std::find(servicePkgIter->second.begin(), servicePkgIter->second.end(), codePackage);
                                     if (cpIter != servicePkgIter->second.end())
                                     {
                                         servicePkgIter->second.erase(cpIter);
@@ -388,8 +385,8 @@ namespace Hosting2
     private:
         OverlayNetworkResourceProvider & owner_;
         TimeoutHelper timeoutHelper_;
-        wstring nodeId_;
-        wstring servicePackageId_;
+        std::wstring nodeId_;
+        std::wstring servicePackageId_;
         atomic_uint64 pendingOperationsCount_;
         Common::RwLock lock_;
         ErrorCode lastError_;
@@ -407,9 +404,9 @@ namespace Hosting2
     public:
         AcquireNetworkResourcesAsyncOperation(
             OverlayNetworkResourceProvider & owner,
-            wstring const & nodeId,
-            wstring const & servicePackageId,
-            vector<wstring> const & codePackageNames,
+            std::wstring const & nodeId,
+            std::wstring const & servicePackageId,
+            std::vector<std::wstring> const & codePackageNames,
             TimeSpan const timeout,
             AsyncCallback const & callback,
             AsyncOperationSPtr const & parent)
@@ -433,7 +430,7 @@ namespace Hosting2
             auto thisPtr = AsyncOperation::End<AcquireNetworkResourcesAsyncOperation>(operation);
             if (thisPtr->Error.IsSuccess())
             {
-                assignedNetworkResources = move(thisPtr->assignedNetworkResources_);
+                assignedNetworkResources = std::move(thisPtr->assignedNetworkResources_);
             }
             return thisPtr->Error;
         }
@@ -475,8 +472,8 @@ namespace Hosting2
         void OnReserveNetworkResourcesCompleted(
             AsyncOperationSPtr const & operation,
             bool expectedCompletedSynchronously,
-            wstring reservationId,
-            wstring codePackageName)
+            std::wstring reservationId,
+            std::wstring codePackageName)
         {
             if (operation->CompletedSynchronously != expectedCompletedSynchronously)
             {
@@ -555,7 +552,7 @@ namespace Hosting2
                         auto nodeIdIter = this->owner_.reservedCodePackages_.find(this->nodeId_);
                         if (nodeIdIter == this->owner_.reservedCodePackages_.end())
                         {
-                            this->owner_.reservedCodePackages_.insert(make_pair(this->nodeId_, std::map<wstring, std::vector<wstring>>()));
+                            this->owner_.reservedCodePackages_.insert(std::make_pair(this->nodeId_, std::map<std::wstring, std::vector<std::wstring>>()));
                             nodeIdIter = this->owner_.reservedCodePackages_.find(this->nodeId_);
                         }
 
@@ -565,7 +562,7 @@ namespace Hosting2
                             auto existingCodePackages = servicePkgIter->second;
                             for (auto const & cp : this->codePackageNames_)
                             {
-                                if (find(existingCodePackages.begin(), existingCodePackages.end(), cp) == existingCodePackages.end())
+                                if (std::find(existingCodePackages.begin(), existingCodePackages.end(), cp) == existingCodePackages.end())
                                 {
                                     servicePkgIter->second.push_back(cp);
                                 }
@@ -583,7 +580,7 @@ namespace Hosting2
                             if (reservationIdIter == this->owner_.reservationIdCodePackageMap_.end())
                             {
                                 auto codePkg = wformatString("{0},{1},{2}", this->nodeId_, this->servicePackageId_, cpm.second);
-                                this->owner_.reservationIdCodePackageMap_.insert(make_pair(cpm.first, codePkg));
+                                this->owner_.reservationIdCodePackageMap_.insert(std::make_pair(cpm.first, codePkg));
                             }
                         }
                     }
@@ -605,7 +602,7 @@ namespace Hosting2
                 {
                     for (auto const & cpm : this->codePackageMap_)
                     {
-                        wstring reservationId = cpm.first;
+                        std::wstring reservationId = cpm.first;
                         auto operation = this->owner_.ipam_->BeginReleaseWithRetry(
                             reservationId,
                             timeoutHelper_.GetRemainingTime(),
@@ -632,7 +629,7 @@ namespace Hosting2
         void OnReleaseNetworkResourcesCompleted(
             AsyncOperationSPtr const & operation,
             bool expectedCompletedSynchronously,
-            wstring reservationId,
+            std::wstring reservationId,
             ErrorCode const & acquireError)
         {
             if (operation->CompletedSynchronously != expectedCompletedSynchronously)
@@ -687,11 +684,11 @@ namespace Hosting2
     private:
         OverlayNetworkResourceProvider & owner_;
         TimeoutHelper timeoutHelper_;
-        wstring nodeId_;
-        wstring servicePackageId_;
-        vector<wstring> codePackageNames_;
-        vector<wstring> assignedNetworkResources_;
-        map<wstring, wstring> codePackageMap_;
+        std::wstring nodeId_;
+        std::wstring servicePackageId_;
+        std::vector<std::wstring> codePackageNames_;
+        std::vector<std::wstring> assignedNetworkResources_;
+        std::map<std::wstring, std::wstring> codePackageMap_;
         atomic_uint64 pendingOperationsCount_;
         Common::RwLock lock_;
         ErrorCode lastAcquireError_;
@@ -712,12 +709,12 @@ namespace Hosting2
         reservedCodePackages_(),
         reservationIdCodePackageMap_()
     {
-        auto ipam = make_shared<OverlayIPAM>(
+        auto ipam = std::make_shared<OverlayIPAM>(
             root,
             this->internalReplenishNetworkResourcesCallback_,
             this->ghostChangeCallback_,
             HostingConfig::GetConfig().ReplenishOverlayNetworkReservationPoolRetryInterval);
-        this->ipam_ = move(ipam);
+        this->ipam_ = std::move(ipam);
     }
 
     OverlayNetworkResourceProvider::OverlayNetworkResourceProvider(
@@ -851,11 +848,11 @@ namespace Hosting2
 
             for (auto const & r : this->reservedCodePackages_)
             {
-                reservedCodePackages.insert(make_pair(r.first, std::map<wstring, std::vector<wstring>>()));
+                reservedCodePackages.insert(std::make_pair(r.first, std::map<std::wstring, std::vector<std::wstring>>()));
                 for (auto const & s : r.second)
                 {
                     auto nodeIter = reservedCodePackages.find(r.first);
-                    vector<std::wstring> codePackages;
+                    std::vector<std::wstring> codePackages;
                     for (auto const & c : s.second)
                     {
                         codePackages.push_back(c);
@@ -866,7 +863,7 @@ namespace Hosting2
 
             for (auto const & r : this->reservationIdCodePackageMap_)
             {
-                reservationIdCodePackageMap.insert(make_pair(r.first, r.second));
+                reservationIdCodePackageMap.insert(std::make_pair(r.first, r.second));
             }
         }
     }
@@ -900,7 +897,7 @@ namespace Hosting2
                     std::uint64_t mac;
                     if (MACHelper::TryParse(ipMacPair.second, mac))
                     {
-                        auto nr = make_shared<OverlayNetworkResource>(ip, mac);
+                        auto nr = std::make_shared<OverlayNetworkResource>(ip, mac);
                         auto result = networkResources.insert(nr);
                         if (!result.second)
                         {

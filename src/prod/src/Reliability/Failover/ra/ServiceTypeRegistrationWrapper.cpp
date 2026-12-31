@@ -8,7 +8,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -17,7 +16,7 @@ using ServiceModel::ServiceTypeIdentifier;
 
 namespace
 {
-    Global<wstring> const Empty = make_global<wstring>(L"");
+    Global<std::wstring> const Empty = make_global<std::wstring>(L"");
 }
 
 ServiceTypeRegistrationWrapper::ServiceTypeRegistrationWrapper(
@@ -54,7 +53,7 @@ ServiceTypeRegistrationWrapper & ServiceTypeRegistrationWrapper::operator=(Servi
     return *this;
 }
 
-wstring const & ServiceTypeRegistrationWrapper::get_AppHostId() const
+std::wstring const & ServiceTypeRegistrationWrapper::get_AppHostId() const
 {
     if (serviceTypeRegistration_)
     {
@@ -66,7 +65,7 @@ wstring const & ServiceTypeRegistrationWrapper::get_AppHostId() const
     }
 }
 
-wstring const & ServiceTypeRegistrationWrapper::get_RuntimeId() const
+std::wstring const & ServiceTypeRegistrationWrapper::get_RuntimeId() const
 {
     if (serviceTypeRegistration_)
     {
@@ -168,8 +167,8 @@ void ServiceTypeRegistrationWrapper::AssertInvariants(
 
 std::string ServiceTypeRegistrationWrapper::AddField(Common::TraceEvent& traceEvent, std::string const& name)
 {
-    string format = "{0}";
-    size_t index = 0;
+    std::string format = "{0}";
+    std::size_t index = 0;
 
     traceEvent.AddEventField<ServiceModel::ServicePackageVersionInstance>(format, name + ".spvi", index);
 
@@ -315,11 +314,11 @@ Common::ErrorCode ServiceTypeRegistrationWrapper::TryGetAndAddServiceTypeRegistr
 
     if (action == RetryableErrorAction::ReportHealthWarning)
     {
-		healthReportInformation = make_pair<Health::ReplicaHealthEvent::Enum, Health::IHealthDescriptorUPtr>(Health::ReplicaHealthEvent::ServiceTypeRegistrationWarning, make_unique<TransitionHealthReportDescriptor>(fsrError.Error));
+		healthReportInformation = std::make_pair<Health::ReplicaHealthEvent::Enum, Health::IHealthDescriptorUPtr>(Health::ReplicaHealthEvent::ServiceTypeRegistrationWarning, std::make_unique<TransitionHealthReportDescriptor>(fsrError.Error));
     }
     else if (action == RetryableErrorAction::ClearHealthReport)
     {
-        healthReportInformation = make_pair<Health::ReplicaHealthEvent::Enum, Health::IHealthDescriptorUPtr>(Health::ReplicaHealthEvent::ClearServiceTypeRegistrationWarning, make_unique<ClearWarningErrorHealthReportDescriptor>());
+        healthReportInformation = std::make_pair<Health::ReplicaHealthEvent::Enum, Health::IHealthDescriptorUPtr>(Health::ReplicaHealthEvent::ClearServiceTypeRegistrationWarning, std::make_unique<ClearWarningErrorHealthReportDescriptor>());
     }
 
     if (fsrError.IsSuccess())

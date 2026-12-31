@@ -11,7 +11,6 @@ import std;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.upgrades;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -25,7 +24,7 @@ TimeSpan UpgradeHelper::GetReplicaSetCheckTimeoutForInitialUpgrade(Common::Win32
     // Managed code will explicitly set the timeout to int.MaxValue, which should also default 
     // to a max-value safety check timeout.
     //
-    return (wrapperTimeout > 0 && wrapperTimeout < numeric_limits<Common::Win32ULong>::max()
+    return (wrapperTimeout > 0 && wrapperTimeout < std::numeric_limits<Common::Win32ULong>::max()
         ? TimeSpan::FromSeconds(wrapperTimeout)
         : TimeSpan::MaxValue);
 }
@@ -34,7 +33,7 @@ TimeSpan UpgradeHelper::GetReplicaSetCheckTimeoutForModify(TimeSpan const timeou
 {
     // Allow setting the replica set check timeout to 0 during modification.
     //
-    return (timeout < TimeSpan::FromSeconds(numeric_limits<Common::Win32ULong>::max())
+    return (timeout < TimeSpan::FromSeconds(std::numeric_limits<Common::Win32ULong>::max())
         ? timeout
         : TimeSpan::MaxValue);
 }
@@ -43,7 +42,7 @@ Common::Win32ULong UpgradeHelper::ToPublicReplicaSetCheckTimeoutInSeconds(TimeSp
 {
     if (timeout == TimeSpan::MaxValue)
     {
-        return numeric_limits<Common::Win32ULong>::max();
+        return std::numeric_limits<Common::Win32ULong>::max();
     }
     else
     {
@@ -52,12 +51,12 @@ Common::Win32ULong UpgradeHelper::ToPublicReplicaSetCheckTimeoutInSeconds(TimeSp
 }
 
 void UpgradeHelper::GetChangedUpgradeDomains(
-    wstring const& currentInProgress,
-    vector<wstring> const& currentCompleted,
-    wstring const& prevInProgress,
-    vector<wstring> const& prevCompleted,
-    /* [out] */ wstring &changedInProgressDomain,
-    /* [out] */ vector<wstring> &changedCompletedDomains)
+    std::wstring const& currentInProgress,
+    std::vector<std::wstring> const& currentCompleted,
+    std::wstring const& prevInProgress,
+    std::vector<std::wstring> const& prevCompleted,
+    /* [out] */ std::wstring &changedInProgressDomain,
+    /* [out] */ std::vector<std::wstring> &changedCompletedDomains)
 {
     changedCompletedDomains.clear();
     changedInProgressDomain.clear();
@@ -102,13 +101,13 @@ void UpgradeHelper::GetChangedUpgradeDomains(
 
 void UpgradeHelper::ToPublicUpgradeDomains(
     /* [in] */ ScopedHeap & heap,
-    wstring const& inProgress,
-    vector<wstring> const& pending,
-    vector<wstring> const& completed,
+    std::wstring const& inProgress,
+    std::vector<std::wstring> const& pending,
+    std::vector<std::wstring> const& completed,
     /* [out] */ ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & array)
 {
-    size_t inProgressDomainCount = inProgress.empty() ? 0 : 1;
-    size_t totalUpgradeDomainCount = inProgressDomainCount + completed.size() + pending.size();
+    std::size_t inProgressDomainCount = inProgress.empty() ? 0 : 1;
+    std::size_t totalUpgradeDomainCount = inProgressDomainCount + completed.size() + pending.size();
 
     if (totalUpgradeDomainCount == 0)
     {
@@ -116,7 +115,7 @@ void UpgradeHelper::ToPublicUpgradeDomains(
     }
 
     array = heap.AddArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION>(totalUpgradeDomainCount);
-    for (size_t ix = 0; ix < totalUpgradeDomainCount; ++ix)
+    for (std::size_t ix = 0; ix < totalUpgradeDomainCount; ++ix)
     {
         FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION & description = array.GetRawArray()[ix];
         description.State = FABRIC_UPGRADE_DOMAIN_STATE_INVALID;
@@ -130,8 +129,8 @@ void UpgradeHelper::ToPublicUpgradeDomains(
         description.State = FABRIC_UPGRADE_DOMAIN_STATE_IN_PROGRESS;
     }
 
-    size_t startIndex = inProgressDomainCount;
-    for (size_t ix = startIndex; ix < startIndex + completed.size(); ++ix)
+    std::size_t startIndex = inProgressDomainCount;
+    for (std::size_t ix = startIndex; ix < startIndex + completed.size(); ++ix)
     {
         FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION & description = array.GetRawArray()[ix];
 
@@ -140,7 +139,7 @@ void UpgradeHelper::ToPublicUpgradeDomains(
     }
 
     startIndex = inProgressDomainCount + completed.size();
-    for (size_t ix = startIndex; ix < startIndex + pending.size(); ++ix)
+    for (std::size_t ix = startIndex; ix < startIndex + pending.size(); ++ix)
     {
         FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION & description = array.GetRawArray()[ix];
 
@@ -151,11 +150,11 @@ void UpgradeHelper::ToPublicUpgradeDomains(
 
 void UpgradeHelper::ToPublicChangedUpgradeDomains(
     /* [in] */ ScopedHeap & heap,
-    wstring const& changedInProgressDomain,
-    vector<wstring> const& changedCompletedDomains,
+    std::wstring const& changedInProgressDomain,
+    std::vector<std::wstring> const& changedCompletedDomains,
     /* [out] */ ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & array)
 {
-    size_t totalResultCount = changedInProgressDomain.empty() ? 0 : 1;
+    std::size_t totalResultCount = changedInProgressDomain.empty() ? 0 : 1;
     totalResultCount = totalResultCount + changedCompletedDomains.size();
 
     if (totalResultCount == 0)
@@ -165,7 +164,7 @@ void UpgradeHelper::ToPublicChangedUpgradeDomains(
     
     array = heap.AddArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION>(totalResultCount);
 
-    for (size_t ix = 0; ix < changedCompletedDomains.size(); ++ix)
+    for (std::size_t ix = 0; ix < changedCompletedDomains.size(); ++ix)
     {
         FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION & description = array.GetRawArray()[ix];
 

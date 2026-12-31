@@ -14,8 +14,9 @@
 
 #pragma once
 #include <opensf/detail/guid_text.h>
-#include <span>
 #include "InternalKtlLogger.h"
+
+import std;
 
 std::wstring ktl::log::default_path(const opensf::guid& id)
 {

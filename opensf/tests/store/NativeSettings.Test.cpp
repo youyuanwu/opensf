@@ -1,6 +1,7 @@
 #include "Store/KeyValueReplicaTypes.h"
 #include "Store/OperationBuffers.h"
 
+import std;
 import boost.ut;
 
 namespace

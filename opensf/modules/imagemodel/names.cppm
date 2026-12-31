@@ -8,6 +8,7 @@ module;
 #include "Common/Global.h"
 
 export module opensf.imagemodel.names;
+import std;
 
 export namespace Management
 {

@@ -12,12 +12,11 @@ import opensf.win32types;
 
 import std;
 
-using namespace std;
 using namespace Common;
 using namespace Store;
 
 KeyValueStoreItemResult::KeyValueStoreItemResult(
-    wstring const & key,
+    std::wstring const & key,
     ByteBuffer && value,
     FABRIC_SEQUENCE_NUMBER sequenceNumber,
     FILETIME lastModifiedUtc,
@@ -25,7 +24,7 @@ KeyValueStoreItemResult::KeyValueStoreItemResult(
     : ComponentRoot(),
     IKeyValueStoreItemResult(),
     key_(key),
-    value_(move(value)),
+    value_(std::move(value)),
     itemMetadata_(),
     item_(),
     itemMetadataEx1_()

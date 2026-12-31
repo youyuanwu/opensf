@@ -3,15 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 import std;
 import opensf.common.formatting;
 import opensf.loadbalancing.metrics;
 
-using namespace std;
 using namespace Reliability::LoadBalancingComponent;
 
-DynamicBitSet::DynamicBitSet(size_t count)
+DynamicBitSet::DynamicBitSet(std::size_t count)
     : maxElement_(-1),
     elementCount_(0),
     bitmapLength_(0)
@@ -22,10 +20,10 @@ DynamicBitSet::DynamicBitSet(size_t count)
     }
 }
 
-void DynamicBitSet::Grow(size_t count)
+void DynamicBitSet::Grow(std::size_t count)
 {
     // Handle the case when zero is added to grow enough!
-    size_t newBitmapLength = count == 0 ? 1 : (count + BitmapElementSize) / BitmapElementSize;
+    std::size_t newBitmapLength = count == 0 ? 1 : (count + BitmapElementSize) / BitmapElementSize;
     maxElement_ = static_cast<std::int64_t>(count);
     if (newBitmapLength > bitmapLength_)
     {
@@ -48,7 +46,7 @@ DynamicBitSet::DynamicBitSet(DynamicBitSet && other)
     : maxElement_(other.maxElement_),
       elementCount_(other.elementCount_),
       bitmapLength_(other.bitmapLength_),
-      bitmap_(move(other.bitmap_)),
+      bitmap_(std::move(other.bitmap_)),
       bitmapPtr_(other.bitmapPtr_)
 {
 }
@@ -71,7 +69,7 @@ DynamicBitSet & DynamicBitSet::operator = (DynamicBitSet && other)
         maxElement_ = other.maxElement_;
         elementCount_ = other.elementCount_;
         bitmapLength_ = other.bitmapLength_;
-        bitmap_ = move(other.bitmap_);
+        bitmap_ = std::move(other.bitmap_);
         bitmapPtr_ = other.bitmapPtr_;
     }
 
@@ -87,7 +85,7 @@ void DynamicBitSet::Copy(DynamicBitSet const& other)
     bitmapPtr_ = bitmap_.data();
 }
 
-void DynamicBitSet::Add(size_t element)
+void DynamicBitSet::Add(std::size_t element)
 {
     if (static_cast<std::int64_t>(element) > maxElement_)
     {
@@ -100,7 +98,7 @@ void DynamicBitSet::Add(size_t element)
     }
 }
 
-void DynamicBitSet::Delete(size_t element)
+void DynamicBitSet::Delete(std::size_t element)
 {
     if (static_cast<std::int64_t>(element) > maxElement_)
     {
@@ -121,14 +119,14 @@ void DynamicBitSet::Clear()
     }
 }
 
-void DynamicBitSet::ForEach(std::function<void(size_t)> processor) const
+void DynamicBitSet::ForEach(std::function<void(std::size_t)> processor) const
 {
     if (elementCount_ == 0)
     {
         return;
     }
 
-    size_t currentIndex = 0;
+    std::size_t currentIndex = 0;
 
     for (int bitmapIndex = 0; bitmapIndex < bitmapLength_; ++bitmapIndex)
     {
@@ -158,7 +156,7 @@ void DynamicBitSet::InnerClear()
     elementCount_ = 0;
     if (bitmapLength_ > 0)
     {
-        memset(bitmapPtr_, 0, bitmapLength_ * (BitmapElementSize / 8));
+        std::memset(bitmapPtr_, 0, bitmapLength_ * (BitmapElementSize / 8));
     }
 }
 
@@ -166,7 +164,7 @@ void DynamicBitSet::WriteTo(Common::TextWriter& writer, Common::FormatOptions co
 {
     writer.Write("(");
     bool first = true;
-    ForEach([&](size_t element) -> void
+    ForEach([&](std::size_t element) -> void
     {
         if (!first)
         {

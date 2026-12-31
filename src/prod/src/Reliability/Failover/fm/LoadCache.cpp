@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <queue>
 #include "Common/RwLock.h"
 #include "Common/TextTraceWriter.h"
 #include "Common/Threadpool.h"
@@ -16,7 +15,6 @@ import opensf.common.tracing;
 import opensf.failover.fm.events;
 import opensf.failover.fm.operations;
 
-using namespace std;
 using namespace Common;
 using namespace Store;
 using namespace Reliability;
@@ -24,20 +22,20 @@ using namespace Reliability::FailoverManagerComponent;
 
 StringLiteral const TraceLoadCache("LoadCache");
 
-LoadCache::LoadCache(FailoverManager& fm, FailoverManagerStore& fmStore, LoadBalancingComponent::IPlacementAndLoadBalancing & plb, vector<LoadInfoSPtr> & loads)
+LoadCache::LoadCache(FailoverManager& fm, FailoverManagerStore& fmStore, LoadBalancingComponent::IPlacementAndLoadBalancing & plb, std::vector<LoadInfoSPtr> & loads)
     :   fm_(fm),
         fmStore_(fmStore),
         plb_(plb), 
-        maxBatchSize_(static_cast<size_t>(FailoverConfig::GetConfig().MaxLoadUpdateBatchSize))
+        maxBatchSize_(static_cast<std::size_t>(FailoverConfig::GetConfig().MaxLoadUpdateBatchSize))
 {
-    for (size_t i = 0; i < loads.size(); i++)
+    for (std::size_t i = 0; i < loads.size(); i++)
     {
-        loads_.insert(make_pair(FailoverUnitId(loads[i]->LoadDescription.FailoverUnitId), move(loads[i])));
+        loads_.insert(std::make_pair(FailoverUnitId(loads[i]->LoadDescription.FailoverUnitId), std::move(loads[i])));
     }
 
     for (int i = 0; i < FailoverConfig::GetConfig().MaxParallelLoadUpdates; i++)
     {
-        activeLists_.push_back(make_unique<PersistenceList>());
+        activeLists_.push_back(std::make_unique<PersistenceList>());
     }
 }
 
@@ -52,7 +50,7 @@ void LoadCache::GetAllFailoverUnitIds(std::vector<FailoverUnitId> & failoverUnit
     }
 }
 
-void LoadCache::GetAllLoads(vector<LoadInfoSPtr> & loads)
+void LoadCache::GetAllLoads(std::vector<LoadInfoSPtr> & loads)
 {
     AcquireReadLock grab(lock_);
 
@@ -84,10 +82,10 @@ void LoadCache::UpdateLoads(LoadBalancingComponent::LoadOrMoveCostDescription &&
     auto it = loads_.find(failoverUnitId);
     if (it == loads_.end())
     {
-        loads_.insert(make_pair(failoverUnitId, make_shared<LoadInfo>(move(loads))));
+        loads_.insert(std::make_pair(failoverUnitId, std::make_shared<LoadInfo>(std::move(loads))));
         Enqueue(failoverUnitId);
     }
-    else if (it->second->MergeLoads(move(loads)))
+    else if (it->second->MergeLoads(std::move(loads)))
     {
         Enqueue(failoverUnitId);
     }
@@ -124,7 +122,7 @@ void LoadCache::PeriodicPersist()
 
 void LoadCache::StartPersist()
 {
-    for (size_t i = 0; i < activeLists_.size() && pendingQueue_.size() > 0; i++)
+    for (std::size_t i = 0; i < activeLists_.size() && pendingQueue_.size() > 0; i++)
     {
         if (activeLists_[i]->size() == 0)
         {
@@ -138,7 +136,7 @@ void LoadCache::StartPersist()
     }
 }
 
-ErrorCode LoadCache::PersistBatchAsync(size_t listIndex)
+ErrorCode LoadCache::PersistBatchAsync(std::size_t listIndex)
 {
     PersistenceListUPtr const & list = activeLists_[listIndex];
     IStoreBase::TransactionSPtr transactionSPtr;
@@ -179,7 +177,7 @@ ErrorCode LoadCache::PersistBatchAsync(size_t listIndex)
 
             auto root = this->fm_.CreateComponentRoot();
             LoadCache* loadCache = this;
-            size_t index = listIndex;
+            std::size_t index = listIndex;
             Threadpool::Post([loadCache, index, operationLSN, result, root]
             {
                 loadCache->PersistCallback(index, operationLSN, result);
@@ -190,7 +188,7 @@ ErrorCode LoadCache::PersistBatchAsync(size_t listIndex)
     return error;
 }
 
-void LoadCache::PersistCallback(size_t listIndex, std::int64_t operationLSN, ErrorCode result)
+void LoadCache::PersistCallback(std::size_t listIndex, std::int64_t operationLSN, ErrorCode result)
 {
     AcquireExclusiveLock grab(lock_);
 
@@ -208,7 +206,7 @@ void LoadCache::PersistCallback(size_t listIndex, std::int64_t operationLSN, Err
     OnPersistCompleted(listIndex, result.IsSuccess(), operationLSN);
 }
 
-void LoadCache::OnPersistCompleted(size_t listIndex, bool isSuccess, std::int64_t operationLSN)
+void LoadCache::OnPersistCompleted(std::size_t listIndex, bool isSuccess, std::int64_t operationLSN)
 {
     PersistenceListUPtr const & list = activeLists_[listIndex];
     for (auto id : *list)

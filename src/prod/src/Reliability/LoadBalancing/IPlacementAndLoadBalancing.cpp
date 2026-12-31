@@ -10,7 +10,6 @@ import std;
 import opensf.common.formatting;
 
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -19,27 +18,27 @@ IPlacementAndLoadBalancingUPtr IPlacementAndLoadBalancing::Create(
     ComponentRoot const& root,
     bool isMaster,
     bool movementEnabled,
-    vector<NodeDescription> && nodes,
-    vector<ApplicationDescription> && applications,
-    vector<ServiceTypeDescription> && serviceTypes,
-    vector<ServiceDescription> && services,
-    vector<FailoverUnitDescription> && failoverUnits,
-    vector<LoadOrMoveCostDescription> && loadAndMoveCosts,
+    std::vector<NodeDescription> && nodes,
+    std::vector<ApplicationDescription> && applications,
+    std::vector<ServiceTypeDescription> && serviceTypes,
+    std::vector<ServiceDescription> && services,
+    std::vector<FailoverUnitDescription> && failoverUnits,
+    std::vector<LoadOrMoveCostDescription> && loadAndMoveCosts,
     Client::HealthReportingComponentSPtr const & healthClient,
     Api::IServiceManagementClientPtr const& serviceManagementClient,
     Common::ConfigEntry<bool> const& isSingletonReplicaMoveAllowedDuringUpgradeEntry)
 {
-    return make_unique<PlacementAndLoadBalancing>(
+    return std::make_unique<PlacementAndLoadBalancing>(
         failoverManager,
         root,
         isMaster,
         movementEnabled,
-        move(nodes),
-        move(applications),
-        move(serviceTypes),
-        move(services),
-        move(failoverUnits),
-        move(loadAndMoveCosts),
+        std::move(nodes),
+        std::move(applications),
+        std::move(serviceTypes),
+        std::move(services),
+        std::move(failoverUnits),
+        std::move(loadAndMoveCosts),
         healthClient,
         serviceManagementClient,
         isSingletonReplicaMoveAllowedDuringUpgradeEntry);

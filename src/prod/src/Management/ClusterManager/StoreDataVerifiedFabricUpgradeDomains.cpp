@@ -8,7 +8,6 @@ import opensf.common.tracing;
 import opensf.clustermanager.rollout;
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::ClusterManager;
 
@@ -19,18 +18,18 @@ StoreDataVerifiedFabricUpgradeDomains::StoreDataVerifiedFabricUpgradeDomains()
 }
 
 StoreDataVerifiedFabricUpgradeDomains::StoreDataVerifiedFabricUpgradeDomains(
-    vector<wstring> && verifiedDomains)
+    std::vector<std::wstring> && verifiedDomains)
     : StoreData()
-    , upgradeDomains_(move(verifiedDomains))
+    , upgradeDomains_(std::move(verifiedDomains))
 {
 }
 
-wstring const & StoreDataVerifiedFabricUpgradeDomains::get_Type() const
+std::wstring const & StoreDataVerifiedFabricUpgradeDomains::get_Type() const
 {
     return Constants::StoreType_VerifiedFabricUpgradeDomains;
 }
 
-wstring StoreDataVerifiedFabricUpgradeDomains::ConstructKey() const
+std::wstring StoreDataVerifiedFabricUpgradeDomains::ConstructKey() const
 {
     return Constants::StoreKey_VerifiedFabricUpgradeDomains;
 }

@@ -40,7 +40,6 @@ namespace Api
     };
 }
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 
@@ -59,12 +58,12 @@ ComProxyFabricTransportClientEventHandler::~ComProxyFabricTransportClientEventHa
 {
 }
 
-void ComProxyFabricTransportClientEventHandler::OnConnected(wstring const & address)
+void ComProxyFabricTransportClientEventHandler::OnConnected(std::wstring const & address)
 {
     comImpl_->OnConnected(address.c_str());
 }
 
-void ComProxyFabricTransportClientEventHandler::OnDisconnected(wstring const & address,
+void ComProxyFabricTransportClientEventHandler::OnDisconnected(std::wstring const & address,
                                                            ErrorCode const & error)
 {
     comImpl_->OnDisconnected(address.c_str(), error.ToHResult());

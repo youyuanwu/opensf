@@ -12,7 +12,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Management::FileStoreService;
 
 ImageStoreBaseRequest::ImageStoreBaseRequest()
@@ -20,7 +19,7 @@ ImageStoreBaseRequest::ImageStoreBaseRequest()
 {
 }
 
-ImageStoreBaseRequest::ImageStoreBaseRequest(wstring const & storeRelativePath)
+ImageStoreBaseRequest::ImageStoreBaseRequest(std::wstring const & storeRelativePath)
     : storeRelativePath_(storeRelativePath)
 {
 }

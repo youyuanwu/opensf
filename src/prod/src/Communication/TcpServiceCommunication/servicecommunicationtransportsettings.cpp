@@ -10,7 +10,6 @@ import opensf.fabricruntime.contracts;
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using  namespace Communication::TcpServiceCommunication;
@@ -21,7 +20,7 @@ ErrorCode ServiceCommunicationTransportSettings::FromPublicApi(
     /* [in] */ FABRIC_SERVICE_TRANSPORT_SETTINGS const & settings,
     /* [out] */ ServiceCommunicationTransportSettingsUPtr & output)
 {
-    auto transportSettings = make_unique<ServiceCommunicationTransportSettings>();
+    auto transportSettings = std::make_unique<ServiceCommunicationTransportSettings>();
 
     // Store the transport security settings if it exists
     if (settings.SecurityCredentials) {
@@ -79,7 +78,7 @@ ErrorCode ServiceCommunicationTransportSettings::FromPublicApi(
     auto errorCode = Validate(transportSettings);
     if (errorCode.IsSuccess())
     {
-        output = move(transportSettings);
+        output = std::move(transportSettings);
     }
 
     return errorCode;
@@ -90,7 +89,7 @@ ErrorCode ServiceCommunicationTransportSettings::FromPublicApi(
     /* [in] */ FABRIC_TRANSPORT_SETTINGS const & settings,
     /* [out] */ ServiceCommunicationTransportSettingsUPtr & output)
 {
-    auto transportSettings = make_unique<ServiceCommunicationTransportSettings>();
+    auto transportSettings = std::make_unique<ServiceCommunicationTransportSettings>();
 
     // Store the transport security settings if it exists
     if (settings.SecurityCredentials) {
@@ -141,7 +140,7 @@ ErrorCode ServiceCommunicationTransportSettings::FromPublicApi(
     auto errorCode = Validate(transportSettings);
     if (errorCode.IsSuccess())
     {
-        output = move(transportSettings);
+        output = std::move(transportSettings);
     }
 
     return errorCode;

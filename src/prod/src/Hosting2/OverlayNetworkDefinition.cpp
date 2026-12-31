@@ -2,14 +2,12 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include <map>
 #include "Common/StringLiteral.h"
 
 import std;
 import opensf.common.tracing;
 import opensf.hosting.network;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -28,18 +26,18 @@ namespace Hosting2
     Common::WStringLiteral const OverlayNetworkDefinition::NodeIpAddressParameter(L"InfraIPAddress");
 
     OverlayNetworkDefinition::OverlayNetworkDefinition(
-        wstring networkName,
-        wstring networkId,
-        wstring networkType,
-        wstring subnet,
-        wstring gateway,
+        std::wstring networkName,
+        std::wstring networkId,
+        std::wstring networkType,
+        std::wstring subnet,
+        std::wstring gateway,
         int mask,
         int vxlanId,
-        wstring startMacPoolAddress,
-        wstring endMacPoolAddress,
-        wstring nodeIpAddress,
-        wstring nodeId,
-        wstring nodeName,
+        std::wstring startMacPoolAddress,
+        std::wstring endMacPoolAddress,
+        std::wstring nodeIpAddress,
+        std::wstring nodeId,
+        std::wstring nodeName,
         std::map<std::wstring, std::wstring> const & ipMacAddressMapToBeAdded,
         std::map<std::wstring, std::wstring> const & ipMacAddressMapToBeRemoved) :
         networkName_(networkName),
@@ -72,12 +70,12 @@ namespace Hosting2
 
         for (auto const & nr : ipMacAddressMapToBeAdded)
         {
-            this->ipMacAddressMapToBeAdded_.insert(make_pair(nr.first, nr.second));
+            this->ipMacAddressMapToBeAdded_.insert(std::make_pair(nr.first, nr.second));
         }
 
         for (auto const & nr : ipMacAddressMapToBeRemoved)
         {
-            this->ipMacAddressMapToBeRemoved_.insert(make_pair(nr.first, nr.second));
+            this->ipMacAddressMapToBeRemoved_.insert(std::make_pair(nr.first, nr.second));
         }
     }
 

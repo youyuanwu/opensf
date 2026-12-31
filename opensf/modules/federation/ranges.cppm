@@ -11,6 +11,7 @@ namespace Common { class TextWriter; class FormatOptions; }
 namespace Federation { struct NodeId; struct NodeIdRange; }
 
 export module opensf.federation.ranges;
+import std;
 
 export namespace Federation
 {

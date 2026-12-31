@@ -16,7 +16,6 @@ import std;
 import opensf.os.error;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 
 namespace 
@@ -137,7 +136,7 @@ void Assert::LoadConfiguration(Config & config)
     }
 }
 
-void Assert::DoTestAssert(string const & message)
+void Assert::DoTestAssert(std::string const & message)
 {
     if (Assert::IsTestAssertEnabled())
     {
@@ -145,7 +144,7 @@ void Assert::DoTestAssert(string const & message)
     }
 }
 
-void Assert::DoFailFast(string const & message)
+void Assert::DoFailFast(std::string const & message)
 {
     void * crashLeasingApplicationPtr = nullptr;
     ::FabricGetCrashLeasingApplicationCallback(&crashLeasingApplicationPtr);
@@ -156,8 +155,8 @@ void Assert::DoFailFast(string const & message)
         (*crashLeasingApplicationCallback)();
     }
 
-    string failFastMessage = message;
-    wstring stackTraceMessage = L"Stack trace capture disabled. Enable using StackTraceCaptureEnabled configuration";
+    std::string failFastMessage = message;
+    std::wstring stackTraceMessage = L"Stack trace capture disabled. Enable using StackTraceCaptureEnabled configuration";
 
     if (Assert::IsStackTraceCaptureEnabled())
     {
@@ -216,7 +215,7 @@ void Assert::FailZeroReturn(StringLiteral operation, int result)
 void Assert::CodingError(
     StringLiteral format)
 {
-    string message;
+    std::string message;
     StringWriterA writer(message);
     writer.Write(format);
 
@@ -227,7 +226,7 @@ void Assert::CodingError(
     StringLiteral format,
     VariableArgument const & arg0)
 {
-    string message;
+    std::string message;
     StringWriterA writer(message);
     writer.Write(format, arg0);
 
@@ -239,7 +238,7 @@ void Assert::CodingError(
     VariableArgument const & arg0,
     VariableArgument const & arg1)
 {
-    string message;
+    std::string message;
     StringWriterA writer(message);
     writer.Write(format, arg0, arg1);
 
@@ -252,7 +251,7 @@ void Assert::CodingError(
     VariableArgument const & arg1,
     VariableArgument const & arg2)
 {
-    string message;
+    std::string message;
     StringWriterA writer(message);
     writer.Write(format, arg0, arg1, arg2);
 
@@ -266,7 +265,7 @@ void Assert::CodingError(
     VariableArgument const & arg2,
     VariableArgument const & arg3)
 {
-    string message;
+    std::string message;
     StringWriterA writer(message);
     writer.Write(format, arg0, arg1, arg2, arg3);
 
@@ -281,7 +280,7 @@ void Assert::CodingError(
     VariableArgument const & arg3,
     VariableArgument const & arg4)
 {
-    string message;
+    std::string message;
     StringWriterA writer(message);
     writer.Write(format, arg0, arg1, arg2, arg3, arg4);
 
@@ -297,7 +296,7 @@ void Assert::CodingError(
     VariableArgument const & arg4,
     VariableArgument const & arg5)
 {
-    string message;
+    std::string message;
     StringWriterA writer(message);
     writer.Write(format, arg0, arg1, arg2, arg3, arg4, arg5);
 
@@ -314,7 +313,7 @@ void Assert::CodingError(
     VariableArgument const & arg5,
     VariableArgument const & arg6)
 {
-    string message;
+    std::string message;
     StringWriterA writer(message);
     writer.Write(format, arg0, arg1, arg2, arg3, arg4, arg5, arg6);
 
@@ -332,7 +331,7 @@ void Assert::CodingError(
     VariableArgument const & arg6,
     VariableArgument const & arg7)
 {
-    string message;
+    std::string message;
     StringWriterA writer(message);
     writer.Write(format, arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7);
 
@@ -351,7 +350,7 @@ void Assert::CodingError(
     VariableArgument const & arg7,
     VariableArgument const & arg8)
 {
-    string message;
+    std::string message;
     StringWriterA writer(message);
     writer.Write(format, arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
 
@@ -371,7 +370,7 @@ void Assert::CodingError(
     VariableArgument const & arg8,
     VariableArgument const & arg9)
 {
-    string message;
+    std::string message;
     StringWriterA writer(message);
     writer.Write(format, arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9);
 
@@ -382,7 +381,7 @@ void Assert::CodingError(
 void Assert::TestAssert(
     StringLiteral format)
 {
-    string message;
+    std::string message;
     StringWriterA writer(message);
     writer.Write(format);
 
@@ -393,7 +392,7 @@ void Assert::TestAssert(
     StringLiteral format,
     VariableArgument const & arg0)
 {
-    string message;
+    std::string message;
     StringWriterA writer(message);
     writer.Write(format, arg0);
 
@@ -405,7 +404,7 @@ void Assert::TestAssert(
     VariableArgument const & arg0,
     VariableArgument const & arg1)
 {
-    string message;
+    std::string message;
     StringWriterA writer(message);
     writer.Write(format, arg0, arg1);
 
@@ -418,7 +417,7 @@ void Assert::TestAssert(
     VariableArgument const & arg1,
     VariableArgument const & arg2)
 {
-    string message;
+    std::string message;
     StringWriterA writer(message);
     writer.Write(format, arg0, arg1, arg2);
 
@@ -432,7 +431,7 @@ void Assert::TestAssert(
     VariableArgument const & arg2,
     VariableArgument const & arg3)
 {
-    string message;
+    std::string message;
     StringWriterA writer(message);
     writer.Write(format, arg0, arg1, arg2, arg3);
 
@@ -447,7 +446,7 @@ void Assert::TestAssert(
     VariableArgument const & arg3,
     VariableArgument const & arg4)
 {
-    string message;
+    std::string message;
     StringWriterA writer(message);
     writer.Write(format, arg0, arg1, arg2, arg3, arg4);
 
@@ -463,7 +462,7 @@ void Assert::TestAssert(
     VariableArgument const & arg4,
     VariableArgument const & arg5)
 {
-    string message;
+    std::string message;
     StringWriterA writer(message);
     writer.Write(format, arg0, arg1, arg2, arg3, arg4, arg5);
 
@@ -480,7 +479,7 @@ void Assert::TestAssert(
     VariableArgument const & arg5,
     VariableArgument const & arg6)
 {
-    string message;
+    std::string message;
     StringWriterA writer(message);
     writer.Write(format, arg0, arg1, arg2, arg3, arg4, arg5, arg6);
 
@@ -498,7 +497,7 @@ void Assert::TestAssert(
     VariableArgument const & arg6,
     VariableArgument const & arg7)
 {
-    string message;
+    std::string message;
     StringWriterA writer(message);
     writer.Write(format, arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7);
 
@@ -517,7 +516,7 @@ void Assert::TestAssert(
     VariableArgument const & arg7,
     VariableArgument const & arg8)
 {
-    string message;
+    std::string message;
     StringWriterA writer(message);
     writer.Write(format, arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
 
@@ -537,7 +536,7 @@ void Assert::TestAssert(
     VariableArgument const & arg8,
     VariableArgument const & arg9)
 {
-    string message;
+    std::string message;
     StringWriterA writer(message);
     writer.Write(format, arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9);
 

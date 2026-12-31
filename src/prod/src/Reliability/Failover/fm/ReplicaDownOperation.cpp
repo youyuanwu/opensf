@@ -13,7 +13,6 @@ import opensf.common.tracing;
 import opensf.failover.config;
 import opensf.failover.fm.events;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Federation;
@@ -42,7 +41,7 @@ void ReplicaDownOperation::Start(
     fm.MessageEvents.ReplicaDown(wformatString(from_.Id), from_, body);
 
     timer_ = Timer::Create(TimerTagDefault, [thisSPtr](TimerSPtr const&) { thisSPtr->OnTimer(); });
-    timer_->Change(max(FailoverConfig::GetConfig().FMMessageRetryInterval - TimeSpan::FromSeconds(5.0), TimeSpan::FromSeconds(5.0)));
+    timer_->Change(std::max(FailoverConfig::GetConfig().FMMessageRetryInterval - TimeSpan::FromSeconds(5.0), TimeSpan::FromSeconds(5.0)));
 
     for (auto const& pair : body.Replicas)
     {
@@ -52,11 +51,11 @@ void ReplicaDownOperation::Start(
     for (auto const& pair : body.Replicas)
     {
         FailoverUnitId const& failoverUnitId = pair.first;
-        ReplicaDescription replicaDescription = move(pair.second);
+        ReplicaDescription replicaDescription = std::move(pair.second);
 
         fm.MessageEvents.FTReplicaDownReceive(failoverUnitId.Guid, replicaDescription);
 
-        ReplicaDownTask * pTask = new ReplicaDownTask(thisSPtr, fm, failoverUnitId, move(replicaDescription), from_);
+        ReplicaDownTask * pTask = new ReplicaDownTask(thisSPtr, fm, failoverUnitId, std::move(replicaDescription), from_);
         DynamicStateMachineTaskUPtr task(pTask);
 
         bool result = fm.FailoverUnitCacheObj.TryProcessTaskAsync(failoverUnitId, task, from_, false);
@@ -88,7 +87,7 @@ void ReplicaDownOperation::AddResult(
         return;
     }
 
-    processed_.insert(make_pair(failoverUnitId, move(replicaDescription)));
+    processed_.insert(std::make_pair(failoverUnitId, std::move(replicaDescription)));
 
     auto result = pending_.erase(failoverUnitId);
 
@@ -135,12 +134,12 @@ void ReplicaDownOperation::CompleteCallerHoldsLock(FailoverManager & fm)
 
     if (processed_.size() > 0)
     {
-        ReplicaListMessageBody replyBody(move(processed_));
+        ReplicaListMessageBody replyBody(std::move(processed_));
 
         fm.MessageEvents.ReplicaDownReply(wformatString(from_.Id), from_, replyBody);
 
         MessageUPtr reply = RSMessage::GetReplicaDownReply().CreateMessage<ReplicaListMessageBody>(replyBody);
         reply->Headers.Add(GenerationHeader(fm.Generation, fm.IsMaster));
-        fm.SendToNodeAsync(move(reply), from_);
+        fm.SendToNodeAsync(std::move(reply), from_);
     }
 }

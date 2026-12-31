@@ -13,7 +13,6 @@ import opensf.fabrictypes;
 import opensf.common.formatting;
 import opensf.failover.ra.health;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -62,7 +61,7 @@ bool HealthReportReplica::operator!=(HealthReportReplica const & rhs) const
 	return !(*this == rhs);
 }
 
-wstring HealthReportReplica::GetStringRepresentation() const
+std::wstring HealthReportReplica::GetStringRepresentation() const
 {
     return wformatString("{0}/{1} {2} {3} {4}", previousRole_, currentRole_, queryStatus_, nodeId_, replicaId_);
 }

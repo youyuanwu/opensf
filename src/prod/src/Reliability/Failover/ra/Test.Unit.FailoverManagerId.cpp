@@ -5,6 +5,7 @@
 
 #include "ServiceModel/reliability/failover/FailoverUnitIdTypes.h"
 
+import std;
 import boost.ut;
 import opensf.common.formatting;
 import opensf.failover.requests;
@@ -14,7 +15,6 @@ using boost::ut::fatal;
 
 using namespace Common;
 using namespace Reliability;
-using namespace std;
 
 class TestFailoverManagerId
 {
@@ -45,7 +45,7 @@ bool TestFailoverManagerId::TestCleanup()
     return true;
 }
 
-void RunTest(FailoverManagerId const & fmId, Guid const & g, bool expected, wstring const & tag)
+void RunTest(FailoverManagerId const & fmId, Guid const & g, bool expected, std::wstring const & tag)
 {
     expect(expected == fmId.IsOwnerOf(g)) << formatString(tag) << fatal;
     expect(expected == fmId.IsOwnerOf(FailoverUnitId(g))) << formatString("FTId Test: {0}", tag) << fatal;

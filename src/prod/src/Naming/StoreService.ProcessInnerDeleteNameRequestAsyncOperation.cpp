@@ -16,7 +16,6 @@ namespace Naming
     using namespace Federation;
     using namespace Reliability;
     using namespace Store;
-    using namespace std;
 
     StringLiteral const TraceComponent("ProcessInnerDeleteName");
 
@@ -41,7 +40,7 @@ namespace Naming
     {
         if (this->TryGetNameFromRequest(request))
         {
-            this->ProcessRecoveryHeader(move(request));
+            this->ProcessRecoveryHeader(std::move(request));
             return ErrorCodeValue::Success;
         }
         else
@@ -69,7 +68,7 @@ namespace Naming
 
     void StoreService::ProcessInnerDeleteNameRequestAsyncOperation::StartDeleteName(AsyncOperationSPtr const & thisSPtr)
     {
-        wstring const & dataType = Constants::NonHierarchyNameEntryType;
+        std::wstring const & dataType = Constants::NonHierarchyNameEntryType;
 
         TransactionSPtr txSPtr;
         ErrorCode error = this->Store.CreateTransaction(this->ActivityHeader, txSPtr);
@@ -105,15 +104,15 @@ namespace Naming
         if (error.IsSuccess())
         {
             // Can't delete a name that still has existing properties
-            wstring storePropertyType = Constants::NamedPropertyType;
-            wstring storePropertyKeyPrefix = NamePropertyKey::CreateKey(this->Name, L"");
+            std::wstring storePropertyType = Constants::NamedPropertyType;
+            std::wstring storePropertyKeyPrefix = NamePropertyKey::CreateKey(this->Name, L"");
 
             EnumerationSPtr propertyEnumSPtr;
 			
             error = this->Store.CreateEnumeration(txSPtr, storePropertyType, storePropertyKeyPrefix, propertyEnumSPtr);
             if (error.IsSuccess() && propertyEnumSPtr->MoveNext().IsSuccess())
             {
-                wstring currentKey;
+                std::wstring currentKey;
                 error = propertyEnumSPtr->CurrentKey(currentKey);
 
                 if (error.IsSuccess() && StringUtility::StartsWith(currentKey, storePropertyKeyPrefix))
@@ -132,13 +131,13 @@ namespace Naming
         if (error.IsSuccess())
         {
             // Can't delete a name with an existing service description
-            wstring serviceDataType = Constants::UserServiceDataType;
+            std::wstring serviceDataType = Constants::UserServiceDataType;
             
             EnumerationSPtr serviceEnumSPtr;
             error = this->Store.CreateEnumeration(txSPtr, serviceDataType, this->NameString, serviceEnumSPtr);
             if (error.IsSuccess() && serviceEnumSPtr->MoveNext().IsSuccess())
             {
-                wstring currentKey;
+                std::wstring currentKey;
                 error = serviceEnumSPtr->CurrentKey(currentKey);
 
                 if (error.IsSuccess() && currentKey == this->NameString)
@@ -168,7 +167,7 @@ namespace Naming
         if (error.IsSuccess())
         {
             auto operation = NamingStore::BeginCommit(
-                move(txSPtr),
+                std::move(txSPtr),
                 this->GetRemainingTime(),
                 [this](AsyncOperationSPtr const & operation) { this->OnCommitComplete(operation, false); },
                 thisSPtr);

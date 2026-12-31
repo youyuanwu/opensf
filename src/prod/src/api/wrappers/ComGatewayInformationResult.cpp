@@ -13,7 +13,6 @@ import opensf.servicemodel.naming;
 using namespace Api;
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 ComGatewayInformationResult::ComGatewayInformationResult(Naming::GatewayDescription const & impl)
     : impl_(impl)

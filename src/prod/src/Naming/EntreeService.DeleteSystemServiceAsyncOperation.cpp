@@ -10,7 +10,6 @@ import opensf.naming.gateway;
 
 #include "EntreeService.DeleteSystemServiceAsyncOperation.h"
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ServiceModel;
@@ -26,7 +25,7 @@ EntreeService::DeleteSystemServiceAsyncOperation::DeleteSystemServiceAsyncOperat
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
-    : RequestAsyncOperationBase(properties, move(request), timeout, callback, parent)
+    : RequestAsyncOperationBase(properties, std::move(request), timeout, callback, parent)
     , svcName_()
 {
 }
@@ -123,7 +122,7 @@ void EntreeService::DeleteSystemServiceAsyncOperation::OnDeleteServiceCompleted(
     {
         MessageUPtr message = NamingMessage::GetDeleteSystemServiceReply();
 
-        this->SetReplyAndComplete(thisSPtr, move(message), error);
+        this->SetReplyAndComplete(thisSPtr, std::move(message), error);
     }
     else if (NamingErrorCategories::IsRetryableAtGateway(error) || error.IsError(ErrorCodeValue::FMServiceDeleteInProgress))
     {

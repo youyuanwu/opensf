@@ -19,7 +19,6 @@ import std;
 import opensf.common.tracing;
 import opensf.hosting.proxies;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace ServiceModel;
@@ -82,7 +81,7 @@ private:
             *request,
             timeout);
         auto operation = owner_.Hosting.IpcServerObj.BeginRequest(
-            move(request),
+            std::move(request),
             owner_.HostId,
             timeout,
             [this](AsyncOperationSPtr const & operation) { this->FinishCodePackageContextUpdate(operation, false); },
@@ -157,13 +156,13 @@ private:
     {
         UpdateCodePackageContextRequest requestBody(codePackageContext_, codePackageActivationId_, timeout);
 
-        MessageUPtr request = make_unique<Message>(requestBody);
+        MessageUPtr request = std::make_unique<Message>(requestBody);
         request->Headers.Add(Transport::ActorHeader(Actor::ApplicationHost));
         request->Headers.Add(Transport::ActionHeader(Hosting2::Protocol::Actions::UpdateCodePackageContextRequest));
 
         WriteNoise(TraceType, owner_.TraceId, "CreateUpdateCodePackageContextRequest: Message={0}, Body={1}", *request, requestBody);
 
-        return move(request);
+        return std::move(request);
     }
 
 private:
@@ -266,7 +265,7 @@ ErrorCode ApplicationHostProxy::Create(
     else if (codePackageInstance->EntryPoint.EntryPointType == EntryPointType::Exe ||
              codePackageInstance->EntryPoint.EntryPointType == EntryPointType::ContainerHost)
     {
-        applicationHostProxy = make_shared<SingleCodePackageApplicationHostProxy>(
+        applicationHostProxy = std::make_shared<SingleCodePackageApplicationHostProxy>(
             hostingHolder,
             hostId,
             isolationContext,
@@ -319,7 +318,7 @@ ApplicationHostProxy::ApplicationHostProxy(
     HostingSubsystemHolder const & hostingHolder,
     ApplicationHostContext const & context,
     ApplicationHostIsolationContext const & isolationContext,
-    wstring const & runAsId,
+    std::wstring const & runAsId,
     ServicePackageInstanceIdentifier const & servicePackageInstanceId,
     EntryPointType::Enum entryPointType,
     bool removeServiceFabricRuntimeAccess)
@@ -425,7 +424,7 @@ ErrorCode ApplicationHostProxy::AddTlsConnectionInformation(/* [in][out] */ Envi
             error);
         return error;
     }
-    wstring certFilePathStr(cert.FilePath().begin(), cert.FilePath().end());
+    std::wstring certFilePathStr(cert.FilePath().begin(), cert.FilePath().end());
     envMap[Constants::EnvironmentVariable::RuntimeSslConnectionCertFilePath] =  certFilePathStr;
 #endif
     envMap[Constants::EnvironmentVariable::RuntimeSslConnectionCertThumbprint] = Hosting.IpcServerObj.ServerCertThumbprintTls.PrimaryToString();
@@ -435,8 +434,8 @@ ErrorCode ApplicationHostProxy::AddTlsConnectionInformation(/* [in][out] */ Envi
 
 ErrorCode ApplicationHostProxy::GetCurrentProcessEnvironmentVariables(
     /* [in] */ EnvironmentMap & envMap,
-    wstring const & tempDirectory,
-    wstring const & fabricBinFolder)
+    std::wstring const & tempDirectory,
+    std::wstring const & fabricBinFolder)
 {
     if (removeServiceFabricRuntimeAccess_)
     {
@@ -456,7 +455,7 @@ ErrorCode ApplicationHostProxy::GetCurrentProcessEnvironmentVariables(
 
     // Ensure PATH to fabric binaries
     auto pathIter = envMap.find(L"Path");
-    wstring path;
+    std::wstring path;
     if (pathIter != envMap.end())
     {
         path = EnvironmentVariable::AppendDirectoryToPathEnvVarValue(fabricBinFolder, pathIter->second);
@@ -467,8 +466,8 @@ ErrorCode ApplicationHostProxy::GetCurrentProcessEnvironmentVariables(
     }
     envMap[L"Path"] = path;
 
-    wstring configStoreEnvVarName;
-    wstring configStoreEnvVarValue;
+    std::wstring configStoreEnvVarName;
+    std::wstring configStoreEnvVarValue;
     auto error = ComProxyConfigStore::FabricGetConfigStoreEnvironmentVariable(configStoreEnvVarName, configStoreEnvVarValue);
     if (!error.IsSuccess()) { return error; }
 
@@ -482,8 +481,8 @@ ErrorCode ApplicationHostProxy::GetCurrentProcessEnvironmentVariables(
 
 void ApplicationHostProxy::AddSFRuntimeEnvironmentVariable(
     EnvironmentMap & envMap,
-    wstring const &name,
-    wstring const &value)
+    std::wstring const &name,
+    std::wstring const &value)
 {
     if (removeServiceFabricRuntimeAccess_)
     {
@@ -495,11 +494,11 @@ void ApplicationHostProxy::AddSFRuntimeEnvironmentVariable(
 
 void ApplicationHostProxy::AddEnvironmentVariable(
     EnvironmentMap & envMap,
-    wstring const &name,
-    wstring const &value)
+    std::wstring const &name,
+    std::wstring const &value)
 {
-    if (StringUtility::StartsWith<wstring>(value, *Constants::WellKnownValueDelimiter) && 
-        StringUtility::EndsWith<wstring>(value, *Constants::WellKnownValueDelimiter))
+    if (StringUtility::StartsWith<std::wstring>(value, *Constants::WellKnownValueDelimiter) &&
+        StringUtility::EndsWith<std::wstring>(value, *Constants::WellKnownValueDelimiter))
     {
         envMap[name] = GetWellKnownValue(value);
     }
@@ -509,7 +508,7 @@ void ApplicationHostProxy::AddEnvironmentVariable(
     }
 }
 
-wstring ApplicationHostProxy::GetWellKnownValue(wstring const &value)
+std::wstring ApplicationHostProxy::GetWellKnownValue(std::wstring const &value)
 {
     // @PartitionId@
     if (StringUtility::AreEqualCaseInsensitive(value, *Constants::WellKnownPartitionIdFormat))
@@ -518,8 +517,8 @@ wstring ApplicationHostProxy::GetWellKnownValue(wstring const &value)
     }
     else if (StringUtility::AreEqualCaseInsensitive(value, *Constants::WellKnownServiceNameFormat)) // @ServiceName@
     {
-        wstring serviceName;
-        wstring applicationName;
+        std::wstring serviceName;
+        std::wstring applicationName;
         if ((!Hosting.TryGetExclusiveServicePackageServiceName(
                 ServicePackageInstanceId.ServicePackageId,
                 ServicePackageInstanceId.ActivationContext,
@@ -532,11 +531,11 @@ wstring ApplicationHostProxy::GetWellKnownValue(wstring const &value)
             return value;
         }
 
-        return serviceName.substr(serviceName.find(applicationName, 0), wstring::npos);
+        return serviceName.substr(serviceName.find(applicationName, 0), std::wstring::npos);
     }
     else if (StringUtility::AreEqualCaseInsensitive(value, *Constants::WellKnownApplicationNameFormat)) // @ApplicationName@
     {
-        wstring applicationName;
+        std::wstring applicationName;
         if (!Hosting.TryGetServicePackagePublicApplicationName(
                 ServicePackageInstanceId.ServicePackageId,
                 ServicePackageInstanceId.ActivationContext,

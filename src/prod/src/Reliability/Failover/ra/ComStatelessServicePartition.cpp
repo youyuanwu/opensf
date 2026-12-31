@@ -13,7 +13,6 @@ import std;
 import opensf.common.formatting;
 import opensf.failover.ra.partitions;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -85,7 +84,7 @@ HRESULT ComStatelessServicePartition::ReportFault(FABRIC_FAULT_TYPE faultType)
     if(failoverUnitProxySPtr)
     {
         ErrorCode error = failoverUnitProxySPtr->ReportFault(FaultType::FromPublicAPI(faultType));
-        return ComUtility::OnPublicApiReturn(move(error));
+        return ComUtility::OnPublicApiReturn(std::move(error));
     }
 
     return ComUtility::OnPublicApiReturn(FABRIC_E_COMMUNICATION_ERROR);
@@ -110,17 +109,17 @@ HRESULT ComStatelessServicePartition::ReportInstanceHealth2(
     auto error = healthInfoObj.FromCommonPublicApi(*healthInformation);
     if (!error.IsSuccess())
     {
-        return ComUtility::OnPublicApiReturn(move(error));
+        return ComUtility::OnPublicApiReturn(std::move(error));
     }
 
     HealthReportSendOptionsUPtr sendOptionsObj;
     if (sendOptions != nullptr)
     {
-        sendOptionsObj = make_unique<HealthReportSendOptions>();
+        sendOptionsObj = std::make_unique<HealthReportSendOptions>();
         error = sendOptionsObj->FromPublicApi(*sendOptions);
         if (!error.IsSuccess())
         {
-            return ComUtility::OnPublicApiReturn(move(error));
+            return ComUtility::OnPublicApiReturn(std::move(error));
         }
     }
 
@@ -132,13 +131,13 @@ HRESULT ComStatelessServicePartition::ReportInstanceHealth2(
         }
     }
 
-    auto healthReport = ServiceModel::HealthReport::GenerateInstanceHealthReport(move(healthInfoObj), partitionId_, replicaId_);
+    auto healthReport = ServiceModel::HealthReport::GenerateInstanceHealthReport(std::move(healthInfoObj), partitionId_, replicaId_);
     
     FailoverUnitProxySPtr failoverUnitProxySPtr = failoverUnitProxyWPtr_.lock();
     if (failoverUnitProxySPtr)
     {
-        error = failoverUnitProxySPtr->ReportHealth(move(healthReport), move(sendOptionsObj));
-        return ComUtility::OnPublicApiReturn(move(error));
+        error = failoverUnitProxySPtr->ReportHealth(std::move(healthReport), std::move(sendOptionsObj));
+        return ComUtility::OnPublicApiReturn(std::move(error));
     }
 
     return ComUtility::OnPublicApiReturn(FABRIC_E_COMMUNICATION_ERROR);
@@ -162,17 +161,17 @@ HRESULT ComStatelessServicePartition::ReportPartitionHealth2(
     auto error = healthInfoObj.FromCommonPublicApi(*healthInformation);
     if (!error.IsSuccess())
     {
-        return ComUtility::OnPublicApiReturn(move(error));
+        return ComUtility::OnPublicApiReturn(std::move(error));
     }
 
     HealthReportSendOptionsUPtr sendOptionsObj;
     if (sendOptions != nullptr)
     {
-        sendOptionsObj = make_unique<HealthReportSendOptions>();
+        sendOptionsObj = std::make_unique<HealthReportSendOptions>();
         error = sendOptionsObj->FromPublicApi(*sendOptions);
         if (!error.IsSuccess())
         {
-            return ComUtility::OnPublicApiReturn(move(error));
+            return ComUtility::OnPublicApiReturn(std::move(error));
         }
     }
 
@@ -184,13 +183,13 @@ HRESULT ComStatelessServicePartition::ReportPartitionHealth2(
         }
     }
 
-    auto healthReport = ServiceModel::HealthReport::GeneratePartitionHealthReport(move(healthInfoObj), partitionId_);
+    auto healthReport = ServiceModel::HealthReport::GeneratePartitionHealthReport(std::move(healthInfoObj), partitionId_);
     
     FailoverUnitProxySPtr failoverUnitProxySPtr = failoverUnitProxyWPtr_.lock();
     if (failoverUnitProxySPtr)
     {
-        error = failoverUnitProxySPtr->ReportHealth(move(healthReport), move(sendOptionsObj));
-        return ComUtility::OnPublicApiReturn(move(error));
+        error = failoverUnitProxySPtr->ReportHealth(std::move(healthReport), std::move(sendOptionsObj));
+        return ComUtility::OnPublicApiReturn(std::move(error));
     }
 
     return ComUtility::OnPublicApiReturn(FABRIC_E_COMMUNICATION_ERROR);
@@ -209,12 +208,12 @@ HRESULT ComStatelessServicePartition::ReportMoveCost(FABRIC_MOVE_COST moveCost)
     FailoverUnitProxySPtr failoverUnitProxySPtr = failoverUnitProxyWPtr_.lock();
     if (failoverUnitProxySPtr)
     {
-        vector<LoadBalancingComponent::LoadMetric> loadMetrics;
+        std::vector<LoadBalancingComponent::LoadMetric> loadMetrics;
         std::wstring moveCostMetricName(*LoadBalancingComponent::Constants::MoveCostMetricName);
-        loadMetrics.push_back(LoadBalancingComponent::LoadMetric(move(moveCostMetricName), moveCost));
+        loadMetrics.push_back(LoadBalancingComponent::LoadMetric(std::move(moveCostMetricName), moveCost));
 
-        ErrorCode error = failoverUnitProxySPtr->ReportLoad(move(loadMetrics));
-        return ComUtility::OnPublicApiReturn(move(error));
+        ErrorCode error = failoverUnitProxySPtr->ReportLoad(std::move(loadMetrics));
+        return ComUtility::OnPublicApiReturn(std::move(error));
     }
 
     return ComUtility::OnPublicApiReturn(FABRIC_E_COMMUNICATION_ERROR);

@@ -14,7 +14,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace Naming;
@@ -29,7 +28,7 @@ class GatewayManagerWrapper::ActivateAsyncOperation
 public:
     ActivateAsyncOperation(
         GatewayManagerWrapper & owner,
-        wstring const &ipcServerAddress,
+        std::wstring const &ipcServerAddress,
         TimeSpan const &timeout,
         AsyncCallback const& callback,
         AsyncOperationSPtr const& parent)
@@ -113,7 +112,7 @@ private:
     }
 
     GatewayManagerWrapper &owner_;
-    wstring ipcServerAddress_;
+    std::wstring ipcServerAddress_;
 };
 
 class GatewayManagerWrapper::DeactivateAsyncOperation
@@ -217,7 +216,7 @@ private:
     }
 
     GatewayManagerWrapper &owner_;
-    wstring ipcServerAddress_;
+    std::wstring ipcServerAddress_;
     ErrorCode deactivationError_;
 };
 
@@ -226,7 +225,7 @@ IGatewayManagerSPtr GatewayManagerWrapper::CreateGatewayManager(
     IFabricActivatorClientSPtr const & activatorClient,
     ComponentRoot const & componentRoot)
 {
-    return shared_ptr<GatewayManagerWrapper>(new GatewayManagerWrapper(nodeConfig, activatorClient, componentRoot));
+    return std::shared_ptr<GatewayManagerWrapper>(new GatewayManagerWrapper(nodeConfig, activatorClient, componentRoot));
 }
 
 GatewayManagerWrapper::GatewayManagerWrapper(
@@ -236,7 +235,7 @@ GatewayManagerWrapper::GatewayManagerWrapper(
 {
     traceId_ = componentRoot.TraceId;
 
-    fabricGatewaySPtr_ = make_shared<FabricGatewayManager>(
+    fabricGatewaySPtr_ = std::make_shared<FabricGatewayManager>(
         nodeConfig, 
         activatorClient, 
         componentRoot);
@@ -245,7 +244,7 @@ GatewayManagerWrapper::GatewayManagerWrapper(
 
     if (IsApplicationGatewayEnabled(nodeConfig, componentRoot))
     {
-        fabricApplicationGatewaySPtr_ = make_shared<FabricApplicationGatewayManager>(
+        fabricApplicationGatewaySPtr_ = std::make_shared<FabricApplicationGatewayManager>(
             nodeConfig,
             activatorClient,
             componentRoot);
@@ -270,7 +269,7 @@ bool GatewayManagerWrapper::RegisterGatewaySettingsUpdateHandler()
 }
 
 AsyncOperationSPtr GatewayManagerWrapper::BeginActivateGateway(
-    wstring const &ipcServerAddress,
+    std::wstring const &ipcServerAddress,
     TimeSpan const &timeout,
     AsyncCallback const &callback,
     AsyncOperationSPtr const &parent)
@@ -322,8 +321,8 @@ bool GatewayManagerWrapper::IsApplicationGatewayEnabled(
         // Application gateway can be enabled on the cluster, but it need not run on all node types.
         // So need not start the application gateway on a node if the port is not specified.
         //
-        wstring portString;
-        wstring hostString;
+        std::wstring portString;
+        std::wstring hostString;
         auto error = TcpTransportUtility::TryParseHostPortString(
             nodeConfig->HttpApplicationGatewayListenAddress,
             hostString,

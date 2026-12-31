@@ -9,7 +9,6 @@ import std;
 import opensf.common.error;
 import opensf.hosting.endpoints;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace ServiceModel;
@@ -31,7 +30,7 @@ void EnvironmentResource::AddSecurityAccessPolicy(
     resourceAccess.PrincipalInfo = principalInfo;
     resourceAccess.AccessType = accessType;
 
-    resourceAccessEntries_.push_back(move(resourceAccess));
+    resourceAccessEntries_.push_back(std::move(resourceAccess));
 }
 
 Common::ErrorCode EnvironmentResource::GetDefaultSecurityAccess(

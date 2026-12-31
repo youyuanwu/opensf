@@ -12,7 +12,6 @@ import opensf.servicemodel.management;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 using namespace Management::CentralSecretService;
 
@@ -21,7 +20,7 @@ GetSecretsDescription::GetSecretsDescription()
     includeValue_() {}
 
 GetSecretsDescription::GetSecretsDescription(std::vector<SecretReference> const & secretReferences, bool includeValue)
-    : SecretReferencesDescription(move(secretReferences))
+    : SecretReferencesDescription(std::move(secretReferences))
     , includeValue_(includeValue) {}
 
 GetSecretsDescription::~GetSecretsDescription()

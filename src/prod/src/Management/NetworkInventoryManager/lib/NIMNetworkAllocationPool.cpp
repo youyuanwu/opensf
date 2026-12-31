@@ -11,7 +11,6 @@ import opensf.common.components;
 import opensf.common.tracing;
 import opensf.win32.errors;
 
-using namespace std;
 using namespace Common;
 using namespace Management::NetworkInventoryManager;
 
@@ -190,7 +189,7 @@ ErrorCode NIMIPv4AllocationPool::Initialize(const std::wstring ipSubnet,
 
 ErrorCode NIMIPv4AllocationPool::GetScalarFromIpAddress(const std::wstring ipStr, unsigned int & value)
 {
-    if (ipStr.size() <= 15 && ipStr.find_first_not_of(L"0123456789.") == wstring::npos)
+    if (ipStr.size() <= 15 && ipStr.find_first_not_of(L"0123456789.") == std::wstring::npos)
     {
         std::error_code ec;
         auto address = asio::ip::make_address_v4(std::string(ipStr.begin(), ipStr.end()), ec);
@@ -285,7 +284,7 @@ static const FormatOptions hexByteFormat(2, true, "x");
 
 std::wstring NIMMACAllocationPool::GetMacString(std::uint64_t scalar) const
 {
-    wstring macStr;
+    std::wstring macStr;
     StringWriter writer(macStr);
 
     for (int i = 40; i >= 0; i -= 8)

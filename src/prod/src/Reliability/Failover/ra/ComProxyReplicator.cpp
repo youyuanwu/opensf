@@ -10,7 +10,6 @@ import std;
 import opensf.fabrictypes;
 import opensf.failover.ra.com;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
@@ -27,7 +26,7 @@ AsyncOperationSPtr ComProxyReplicator::BeginOpen(
     return AsyncOperation::CreateAndStart<OpenAsyncOperation>(*this, callback, parent);
 }
 
-ErrorCode ComProxyReplicator::EndOpen(AsyncOperationSPtr const & asyncOperation, /* [out] */ wstring & replicationEndpoint)
+ErrorCode ComProxyReplicator::EndOpen(AsyncOperationSPtr const & asyncOperation, /* [out] */ std::wstring & replicationEndpoint)
 {
     ASSERT_IFNOT(asyncOperation, "asyncOperation cannot be null.");
     return OpenAsyncOperation::End(asyncOperation, replicationEndpoint);

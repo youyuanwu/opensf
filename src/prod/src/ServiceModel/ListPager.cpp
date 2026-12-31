@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/FormatHandler.h"
 #include "Common/StringResource.h"
 #include "inc/resourceids.h"
@@ -18,7 +17,6 @@ import opensf.servicemodel.modelv2;
 import opensf.servicemodel.query;
 import opensf.servicemodel.queryresults;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -26,7 +24,7 @@ StringLiteral const TraceSource("ListPager");
 
 template <class T>
 ListPager<T>::ListPager()
-    : maxAllowedSize_(static_cast<size_t>(
+    : maxAllowedSize_(static_cast<std::size_t>(
         static_cast<double>(ServiceModelConfig::GetConfig().get_MaxMessageSize()) *
         ServiceModelConfig::GetConfig().get_MessageContentBufferRatio() *
         ServiceModelConfig::GetConfig().get_QueryPagerContentRatio()))
@@ -62,23 +60,23 @@ void ListPager<T>::SetMaxResults(std::int64_t maxResults)
 }
 
 template<class T>
-void ServiceModel::ListPager<T>::OverrideContinuationTokenManual(/* [in] */ wstring & continuationToken)
+void ServiceModel::ListPager<T>::OverrideContinuationTokenManual(/* [in] */ std::wstring & continuationToken)
 {
     if (pagingStatus_ != nullptr)
     {
-        pagingStatus_->set_ContinuationToken(move(continuationToken));
+        pagingStatus_->set_ContinuationToken(std::move(continuationToken));
     }
     else
     {
-        pagingStatus_ = make_unique<PagingStatus>(move(continuationToken));
+        pagingStatus_ = std::make_unique<PagingStatus>(std::move(continuationToken));
     }
 }
 
 template <class T>
 ErrorCode ListPager<T>::TryAdd(T && entry)
 {
-    size_t size = entry.EstimateSize();
-    size_t estimatedSize = currentSize_ + size;
+    std::size_t size = entry.EstimateSize();
+    std::size_t estimatedSize = currentSize_ + size;
 
     // Check for both the size that the list can be (bytes) and the max number of entries it can hold (according to user specification)
     //
@@ -108,8 +106,8 @@ ErrorCode ListPager<T>::TryAdd(T && entry)
         // OR when adding an item leave room for twice its size
         // OR remove last item and replace it with the continuation token
         // For simplicity, consider it fits by using the specified ratio out of max message size
-        wstring continuationToken = entries_.back().CreateContinuationToken();
-        pagingStatus_ = make_unique<PagingStatus>(move(continuationToken));
+        std::wstring continuationToken = entries_.back().CreateContinuationToken();
+        pagingStatus_ = std::make_unique<PagingStatus>(std::move(continuationToken));
 
         // Return error to let caller know that no more items can fit
         // This error should not be returned as part of the query result, it should be considered success
@@ -134,13 +132,13 @@ ErrorCode ListPager<T>::TryAdd(T && entry)
         }
     }
 
-    entries_.push_back(move(entry));
+    entries_.push_back(std::move(entry));
     currentSize_ = estimatedSize;
     return ErrorCode::Success();
 }
 
 template<class T>
-void ListPager<T>::TraceErrorFromTryAdd(Common::ErrorCode const & error, Common::StringLiteral const & traceComponent, wstring const & traceId, wstring const & queryName)
+void ListPager<T>::TraceErrorFromTryAdd(Common::ErrorCode const & error, Common::StringLiteral const & traceComponent, std::wstring const & traceId, std::wstring const & queryName)
 {
     // We shouldn't need to trace the query arguments because if there was anything wrong with them, it should have failed
     // long ago or in other places. The error will not be from here.
@@ -248,14 +246,14 @@ Common::ErrorCode MergedQueryListPager<TKey, TEntry>::MergePagingStatus(
 
         if (!mergedContinuationTokenData_)
         {
-            mergedContinuationTokenData_ = std::make_unique<TKey>(move(data));
-            pager_.SetPagingStatus(move(pagingStatus));
+            mergedContinuationTokenData_ = std::make_unique<TKey>(std::move(data));
+            pager_.SetPagingStatus(std::move(pagingStatus));
         }
         else if (data < *mergedContinuationTokenData_)
         {
-            *mergedContinuationTokenData_ = move(data);
+            *mergedContinuationTokenData_ = std::move(data);
             // Set the continuation token to the min continuation token returned by the sub-queries
-            pager_.SetPagingStatus(move(pagingStatus));
+            pager_.SetPagingStatus(std::move(pagingStatus));
         }
     }
 
@@ -309,7 +307,7 @@ ListPager<TEntry> && MergedQueryListPager<TKey, TEntry>::TakePager(Common::Activ
 {
     for (auto & itSortedResultItem : sortedResults_)
     {
-        auto mergeError = pager_.TryAdd(move(itSortedResultItem.second));
+        auto mergeError = pager_.TryAdd(std::move(itSortedResultItem.second));
         if (mergeError.IsError(ErrorCodeValue::EntryTooLarge))
         {
             Trace.WriteInfo(
@@ -323,7 +321,7 @@ ListPager<TEntry> && MergedQueryListPager<TKey, TEntry>::TakePager(Common::Activ
         }
     }
 
-    return move(pager_);
+    return std::move(pager_);
 }
 
 //

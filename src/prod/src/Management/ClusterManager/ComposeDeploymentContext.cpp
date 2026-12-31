@@ -9,7 +9,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace ServiceModel;
 using namespace Management::ClusterManager;
 
@@ -66,17 +65,17 @@ ComposeDeploymentContext::ComposeDeploymentContext(
 
 ComposeDeploymentContext::ComposeDeploymentContext(
     ComposeDeploymentContext && other)
-    : DeletableRolloutContext(move(other))
-    , applicationName_(move(other.applicationName_))
-    , deploymentName_(move(other.deploymentName_))
-    , applicationId_(move(other.applicationId_))
-    , globalInstanceCount_(move(other.globalInstanceCount_))
-    , appTypeName_(move(other.appTypeName_))
-    , appTypeVersion_(move(other.appTypeVersion_))
+    : DeletableRolloutContext(std::move(other))
+    , applicationName_(std::move(other.applicationName_))
+    , deploymentName_(std::move(other.deploymentName_))
+    , applicationId_(std::move(other.applicationId_))
+    , globalInstanceCount_(std::move(other.globalInstanceCount_))
+    , appTypeName_(std::move(other.appTypeName_))
+    , appTypeVersion_(std::move(other.appTypeVersion_))
     , pendingDefaultServicesLock_()
-    , pendingDefaultServices_(move(other.pendingDefaultServices_))
-    , composeDeploymentStatus_(move(other.composeDeploymentStatus_))
-    , statusDetails_(move(other.statusDetails_))
+    , pendingDefaultServices_(std::move(other.pendingDefaultServices_))
+    , composeDeploymentStatus_(std::move(other.composeDeploymentStatus_))
+    , statusDetails_(std::move(other.statusDetails_))
 {
 }
 
@@ -85,17 +84,17 @@ ComposeDeploymentContext & ComposeDeploymentContext::operator=(
 {
     if (this != &other)
     {
-        __super::operator = (move(other));
-        applicationName_ = move(other.applicationName_);
-        deploymentName_ = move(other.deploymentName_);
-        applicationId_ = move(other.applicationId_);
-        globalInstanceCount_ = move(other.globalInstanceCount_);
-        appTypeName_ = move(other.appTypeName_);
-        appTypeVersion_ = move(other.appTypeVersion_);
+        __super::operator = (std::move(other));
+        applicationName_ = std::move(other.applicationName_);
+        deploymentName_ = std::move(other.deploymentName_);
+        applicationId_ = std::move(other.applicationId_);
+        globalInstanceCount_ = std::move(other.globalInstanceCount_);
+        appTypeName_ = std::move(other.appTypeName_);
+        appTypeVersion_ = std::move(other.appTypeVersion_);
         // don't move: pendingDefaultServicesLock_
-        pendingDefaultServices_ = move(other.pendingDefaultServices_);
-        composeDeploymentStatus_ = move(other.composeDeploymentStatus_);
-        statusDetails_ = move(other.statusDetails_);
+        pendingDefaultServices_ = std::move(other.pendingDefaultServices_);
+        composeDeploymentStatus_ = std::move(other.composeDeploymentStatus_);
+        statusDetails_ = std::move(other.statusDetails_);
     }
     return *this;
 }
@@ -103,7 +102,7 @@ ComposeDeploymentContext & ComposeDeploymentContext::operator=(
 ComposeDeploymentContext::ComposeDeploymentContext(
     Common::ComponentRoot const & replica,
     ClientRequestSPtr const & clientRequest,
-    wstring const & deploymentName,
+    std::wstring const & deploymentName,
     Common::NamingUri const & appName,
     ServiceModelApplicationId const & appId,
     std::uint64_t globalInstanceCount,
@@ -127,10 +126,10 @@ void ComposeDeploymentContext::AddPendingDefaultService(ServiceModelServiceNameE
 {
     AcquireExclusiveLock lock(pendingDefaultServicesLock_);
 
-    auto findIter = find(pendingDefaultServices_.begin(), pendingDefaultServices_.end(), name);
+    auto findIter = std::find(pendingDefaultServices_.begin(), pendingDefaultServices_.end(), name);
     if (findIter == pendingDefaultServices_.end())
     {
-        pendingDefaultServices_.push_back(move(name));
+        pendingDefaultServices_.push_back(std::move(name));
     }
 }
 
@@ -163,7 +162,7 @@ std::wstring const & ComposeDeploymentContext::get_Type() const
 
 std::wstring ComposeDeploymentContext::ConstructKey() const
 {
-    wstring temp;
+    std::wstring temp;
     StringWriter writer(temp);
     writer.Write("{0}", deploymentName_);
     return temp;
@@ -189,14 +188,14 @@ ErrorCode ComposeDeploymentContext::StartUpgrading(Store::StoreTransaction &stor
     return this->UpdateStatus(storeTx, RolloutStatus::Pending);
 }
 
-ErrorCode ComposeDeploymentContext::FinishCreating(Store::StoreTransaction &storeTx, wstring const &statusDetails)
+ErrorCode ComposeDeploymentContext::FinishCreating(Store::StoreTransaction &storeTx, std::wstring const &statusDetails)
 {
     this->statusDetails_ = statusDetails;
     InnerUpdateComposeDeploymentStatus(ComposeDeploymentStatus::Ready);
     return this->Complete(storeTx);
 }
 
-ErrorCode ComposeDeploymentContext::ClearUpgrading(Store::StoreTransaction &storeTx, wstring const &statusDetails)
+ErrorCode ComposeDeploymentContext::ClearUpgrading(Store::StoreTransaction &storeTx, std::wstring const &statusDetails)
 {
     return this->FinishCreating(storeTx, statusDetails);
 }

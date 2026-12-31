@@ -12,7 +12,6 @@ import opensf.fabrictypes;
 import opensf.common.formatting;
 import opensf.failover.ra.proxy;
 
-using namespace std;
 using namespace Common;
 using namespace ApiMonitoring;
 using namespace Reliability;
@@ -41,7 +40,7 @@ ApiCallDescriptionSPtr FailoverUnitProxyOperationManagerBase::TryStartOperation(
 
 ApiCallDescriptionSPtr FailoverUnitProxyOperationManagerBase::TryStartOperation(
     ApiName::Enum operation,
-    wstring const & metadata)
+    std::wstring const & metadata)
 {
     auto apiCallDescription = CreateApiCallDescription(operation, metadata, owner_.ReplicaDescription);
 
@@ -133,9 +132,9 @@ ApiCallDescriptionSPtr FailoverUnitProxyOperationManagerBase::CreateApiCallDescr
 
     GetApiCallDescriptionProperties(operation, isSlowHealthReportRequired, traceServiceType);
 
-    ApiNameDescription nameDescription(interface_, operation, move(metadata));
+    ApiNameDescription nameDescription(interface_, operation, std::move(metadata));
     return owner_.CreateApiCallDescription(
-        move(nameDescription),
+        std::move(nameDescription),
         replicaDesc,
         isSlowHealthReportRequired,
         traceServiceType);
@@ -146,9 +145,9 @@ void FailoverUnitProxyOperationManagerBase::WriteTo(TextWriter & writer, FormatO
     opMgr_.WriteTo(writer, options);
 }
 
-string FailoverUnitProxyOperationManagerBase::ToString() const
+std::string FailoverUnitProxyOperationManagerBase::ToString() const
 {
-    string result;
+    std::string result;
     StringWriterA(result).Write(*this);
     return result;
 }

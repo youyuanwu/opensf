@@ -11,7 +11,6 @@ import opensf.common.tracing;
 import opensf.servicemodel.events;
 import opensf.servicemodel.failover;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ServiceModel;

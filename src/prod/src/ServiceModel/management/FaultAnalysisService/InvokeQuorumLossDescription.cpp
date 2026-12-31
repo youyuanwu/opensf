@@ -15,7 +15,6 @@ import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::FaultAnalysisService;
 
@@ -50,10 +49,10 @@ InvokeQuorumLossDescription::InvokeQuorumLossDescription(InvokeQuorumLossDescrip
 }
 
 InvokeQuorumLossDescription::InvokeQuorumLossDescription(InvokeQuorumLossDescription && other)
-    : operationId_(move(other.operationId_))
-    , partitionSelector_(move(other.partitionSelector_))
-    , quorumLossMode_(move(other.quorumLossMode_))
-    , quorumLossDuration_(move(other.quorumLossDuration_))
+    : operationId_(std::move(other.operationId_))
+    , partitionSelector_(std::move(other.partitionSelector_))
+    , quorumLossMode_(std::move(other.quorumLossMode_))
+    , quorumLossDuration_(std::move(other.quorumLossDuration_))
 {
 }
 
@@ -61,10 +60,10 @@ InvokeQuorumLossDescription & InvokeQuorumLossDescription::operator = (InvokeQuo
 {
     if (this != &other)
     {
-        this->operationId_ = move(other.operationId_);
-        this->partitionSelector_ = move(other.partitionSelector_);
-        this->quorumLossMode_ = move(other.quorumLossMode_);
-        this->quorumLossDuration_ = move(other.quorumLossDuration_);
+        this->operationId_ = std::move(other.operationId_);
+        this->partitionSelector_ = std::move(other.partitionSelector_);
+        this->quorumLossMode_ = std::move(other.quorumLossMode_);
+        this->quorumLossDuration_ = std::move(other.quorumLossDuration_);
     }
 
     return *this;
@@ -110,7 +109,7 @@ Common::ErrorCode InvokeQuorumLossDescription::FromPublicApi(
         return error;
     }
 
-    partitionSelector_ = make_shared<PartitionSelector>(partitionSelector);
+    partitionSelector_ = std::make_shared<PartitionSelector>(partitionSelector);
     error = QuorumLossMode::FromPublicApi(publicDescription.QuorumLossMode, quorumLossMode_);
 
     if (!error.IsSuccess())

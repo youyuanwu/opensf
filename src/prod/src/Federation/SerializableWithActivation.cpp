@@ -73,7 +73,7 @@ SerializableWithActivationList::SerializableWithActivationList()
 }
 
 SerializableWithActivationList::SerializableWithActivationList(SerializableWithActivationList && other)
-    : objects_(move(other.objects_))
+    : objects_(std::move(other.objects_))
 {
 }
 

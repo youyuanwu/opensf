@@ -13,7 +13,6 @@ namespace Client
 {
     using namespace Common;
     using namespace Transport;
-    using namespace std;
     using namespace ClientServerTransport;
 
     FabricClientImpl::RequestReplyAsyncOperation::RequestReplyAsyncOperation(
@@ -27,11 +26,11 @@ namespace Client
         : ClientAsyncOperationBase(
             client, 
             message ? Transport::FabricActivityHeader(message->ActivityId) : FabricActivityHeader(Guid::Empty()),
-            move(passThroughError), 
+            std::move(passThroughError),
             timeout, 
             callback, 
             parent)
-        , message_(move(message))
+        , message_(std::move(message))
         , reply_()
         , associatedName_(associatedName)
     {
@@ -49,7 +48,7 @@ namespace Client
 
         if (casted->Error.IsSuccess())
         {
-            reply = move(casted->reply_);
+            reply = std::move(casted->reply_);
         }
 
         return casted->Error;
@@ -64,7 +63,7 @@ namespace Client
 
         if (casted->Error.IsSuccess())
         {
-            reply = move(casted->reply_);
+            reply = std::move(casted->reply_);
         }
 
         activityId = casted->ActivityId;
@@ -81,11 +80,11 @@ namespace Client
 
         if (casted->Error.IsSuccess())
         {
-            reply = move(casted->reply_);
+            reply = std::move(casted->reply_);
         }
 
-        associatedName = move(casted->associatedName_);
-        activityHeader = move(casted->ActivityHeader);
+        associatedName = std::move(casted->associatedName_);
+        activityHeader = std::move(casted->ActivityHeader);
         return casted->Error;
     }
 
@@ -132,7 +131,7 @@ namespace Client
 
         if (error.IsSuccess())
         {
-            reply_ = move(reply);
+            reply_ = std::move(reply);
         }
         else
         {

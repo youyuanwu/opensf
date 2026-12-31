@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <set>
-
 import std;
 import opensf.common.formatting;
 import opensf.failover.fm.nodes;
@@ -12,7 +10,6 @@ import opensf.failover.fm.nodes;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
-using namespace std;
 
 UpgradeDomains::UpgradeDomains(UpgradeDomainSortPolicy::Enum sortPolicy)
     : upgradeDomains_()
@@ -38,10 +35,10 @@ UpgradeDomains::UpgradeDomains(UpgradeDomains const& other)
 
 bool UpgradeDomains::Exists(std::wstring const& upgradeDomain) const
 {
-    return (find(upgradeDomains_.begin(), upgradeDomains_.end(), upgradeDomain) != upgradeDomains_.end());
+    return (std::find(upgradeDomains_.begin(), upgradeDomains_.end(), upgradeDomain) != upgradeDomains_.end());
 }
 
-void UpgradeDomains::AddUpgradeDomain(wstring const& upgradeDomain)
+void UpgradeDomains::AddUpgradeDomain(std::wstring const& upgradeDomain)
 {
     if (!Exists(upgradeDomain))
     {
@@ -50,7 +47,7 @@ void UpgradeDomains::AddUpgradeDomain(wstring const& upgradeDomain)
     }
 }
 
-void UpgradeDomains::RemoveUpgradeDomain(wstring const& upgradeDomain)
+void UpgradeDomains::RemoveUpgradeDomain(std::wstring const& upgradeDomain)
 {
     if (Exists(upgradeDomain))
     {
@@ -60,26 +57,26 @@ void UpgradeDomains::RemoveUpgradeDomain(wstring const& upgradeDomain)
     }
 }
 
-size_t UpgradeDomains::GetUpgradeDomainIndex(wstring const& upgradeDomain) const
+std::size_t UpgradeDomains::GetUpgradeDomainIndex(std::wstring const& upgradeDomain) const
 {
-    auto it = lower_bound(
+    auto it = std::lower_bound(
         upgradeDomains_.begin(),
         upgradeDomains_.end(),
         upgradeDomain,
-        [this](wstring const& upgradeDomain1, wstring const& upgradeDomain2)
+        [this](std::wstring const& upgradeDomain1, std::wstring const& upgradeDomain2)
         {
             return NodeCache::CompareUpgradeDomains(sortPolicy_, upgradeDomain1, upgradeDomain2);
         });
 
-    size_t upgradeDomainIndex = it - upgradeDomains_.begin();
+    std::size_t upgradeDomainIndex = it - upgradeDomains_.begin();
     return upgradeDomainIndex;
 }
 
-wstring UpgradeDomains::GetUpgradeDomain(size_t upgradeDomainIndex) const
+std::wstring UpgradeDomains::GetUpgradeDomain(std::size_t upgradeDomainIndex) const
 {
     if (upgradeDomainIndex >= upgradeDomains_.size())
     {
-        return wstring();
+        return std::wstring();
     }
 
     return upgradeDomains_[upgradeDomainIndex];
@@ -87,20 +84,20 @@ wstring UpgradeDomains::GetUpgradeDomain(size_t upgradeDomainIndex) const
 
 bool UpgradeDomains::IsUpgradeComplete(std::wstring const& currentUpgradeDomain) const
 {
-    size_t currentUpgradeDomainIndex = GetUpgradeDomainIndex(currentUpgradeDomain);
+    std::size_t currentUpgradeDomainIndex = GetUpgradeDomainIndex(currentUpgradeDomain);
     return (currentUpgradeDomainIndex >= upgradeDomains_.size());
 }
 
 
-bool UpgradeDomains::IsUpgradeComplete(size_t upgradeDomainIndex) const
+bool UpgradeDomains::IsUpgradeComplete(std::size_t upgradeDomainIndex) const
 {
     return (upgradeDomainIndex >= upgradeDomains_.size());
 }
 
-set<wstring> UpgradeDomains::GetCompletedUpgradeDomains(size_t currentUpgradeDomainIndex) const
+std::set<std::wstring> UpgradeDomains::GetCompletedUpgradeDomains(std::size_t currentUpgradeDomainIndex) const
 {
-    set<wstring> completedUpgradeDomains;
-    for (size_t i = 0; i < currentUpgradeDomainIndex; i++)
+    std::set<std::wstring> completedUpgradeDomains;
+    for (std::size_t i = 0; i < currentUpgradeDomainIndex; i++)
     {
         completedUpgradeDomains.insert(upgradeDomains_[i]);
     }
@@ -109,16 +106,16 @@ set<wstring> UpgradeDomains::GetCompletedUpgradeDomains(size_t currentUpgradeDom
 }
 
 void UpgradeDomains::GetProgress(
-    size_t upgradeDomainIndex,
-    /* [out] */ vector<std::wstring> & completedUDs,
-    /* [out] */ vector<std::wstring> & pendingUDs) const
+    std::size_t upgradeDomainIndex,
+    /* [out] */ std::vector<std::wstring> & completedUDs,
+    /* [out] */ std::vector<std::wstring> & pendingUDs) const
 {
-    for (size_t i = 0; i < upgradeDomainIndex; i++)
+    for (std::size_t i = 0; i < upgradeDomainIndex; i++)
     {
         completedUDs.push_back(upgradeDomains_[i]);
     }
 
-    for (size_t i = upgradeDomainIndex; i < upgradeDomains_.size(); i++)
+    for (std::size_t i = upgradeDomainIndex; i < upgradeDomains_.size(); i++)
     {
         pendingUDs.push_back(upgradeDomains_[i]);
     }

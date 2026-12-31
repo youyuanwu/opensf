@@ -19,7 +19,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -52,19 +51,19 @@ ApplicationHealthStateFilter::~ApplicationHealthStateFilter()
 {
 }
 
-wstring ApplicationHealthStateFilter::ToJsonString() const
+std::wstring ApplicationHealthStateFilter::ToJsonString() const
 {
-    wstring objectString;
+    std::wstring objectString;
     auto error = opensf::serialize_json(const_cast<ApplicationHealthStateFilter&>(*this), objectString);
     if (!error.IsSuccess())
     {
-         return wstring();
+         return std::wstring();
     }
 
     return objectString;
 }
 
-ErrorCode ApplicationHealthStateFilter::FromJsonString(wstring const & str, /* [in][out] */ ApplicationHealthStateFilter & filter)
+ErrorCode ApplicationHealthStateFilter::FromJsonString(std::wstring const & str, /* [in][out] */ ApplicationHealthStateFilter & filter)
 {
     return opensf::deserialize_json(filter, str);
 }

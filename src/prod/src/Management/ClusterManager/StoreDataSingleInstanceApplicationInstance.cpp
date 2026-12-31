@@ -6,13 +6,12 @@ import std;
 import opensf.common.tracing;
 import opensf.clustermanager.rollout;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Management::ClusterManager;
 
 StoreDataSingleInstanceApplicationInstance::StoreDataSingleInstanceApplicationInstance(
-    wstring const & deploymentName,
+    std::wstring const & deploymentName,
     ServiceModelVersion const & version)
     : DeploymentName(deploymentName)
     , TypeVersion(version)
@@ -21,7 +20,7 @@ StoreDataSingleInstanceApplicationInstance::StoreDataSingleInstanceApplicationIn
 }
 
 StoreDataSingleInstanceApplicationInstance::StoreDataSingleInstanceApplicationInstance(
-    wstring const & deploymentName,
+    std::wstring const & deploymentName,
     ServiceModelVersion const & version,
     ModelV2::ApplicationDescription const & description)
     : DeploymentName(deploymentName)
@@ -30,7 +29,7 @@ StoreDataSingleInstanceApplicationInstance::StoreDataSingleInstanceApplicationIn
 {
 }
 
-wstring const & StoreDataSingleInstanceApplicationInstance::get_Type() const
+std::wstring const & StoreDataSingleInstanceApplicationInstance::get_Type() const
 {
     return Constants::StoreType_SingleInstanceApplicationInstance;
 }
@@ -44,9 +43,9 @@ void StoreDataSingleInstanceApplicationInstance::WriteTo(TextWriter & w, FormatO
         ApplicationDescription);
 }
 
-wstring StoreDataSingleInstanceApplicationInstance::ConstructKey() const
+std::wstring StoreDataSingleInstanceApplicationInstance::ConstructKey() const
 {
-    wstring temp;
+    std::wstring temp;
     StringWriter writer(temp);
     writer.Write("{0}{1}{2}",
         DeploymentName,
@@ -55,9 +54,9 @@ wstring StoreDataSingleInstanceApplicationInstance::ConstructKey() const
     return temp;
 }
 
-wstring StoreDataSingleInstanceApplicationInstance::GetDeploymentNameKeyPrefix() const
+std::wstring StoreDataSingleInstanceApplicationInstance::GetDeploymentNameKeyPrefix() const
 {
-    wstring temp;
+    std::wstring temp;
     StringWriter writer(temp);
     writer.Write("{0}{1}",
         DeploymentName,

@@ -19,9 +19,8 @@ import opensf.transport.internal.events;
 
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
-UnreliableTransport::UnreliableTransport(ComponentRoot const & root, shared_ptr<IDatagramTransport> innerTransport)
+UnreliableTransport::UnreliableTransport(ComponentRoot const & root, std::shared_ptr<IDatagramTransport> innerTransport)
 : RootedObject(root),
 innerTransport_(innerTransport),
 config_(UnreliableTransportConfig::GetConfig())
@@ -54,7 +53,7 @@ void UnreliableTransport::SetMessageHandler(MessageHandler const & handler)
 }
 
 ISendTarget::SPtr UnreliableTransport::Resolve(
-    wstring const & address, wstring const & targetId, wstring const & sspiTarget, std::uint64_t instance)
+    std::wstring const & address, std::wstring const & targetId, std::wstring const & sspiTarget, std::uint64_t instance)
 {
     return this->innerTransport_->Resolve(address, targetId, sspiTarget, instance);
 }
@@ -156,7 +155,7 @@ ErrorCode UnreliableTransport::SetOutgoingMessageExpiration(TimeSpan expiration)
     return innerTransport_->SetOutgoingMessageExpiration(expiration);
 }
 
-wstring const & UnreliableTransport::get_IdString() const
+std::wstring const & UnreliableTransport::get_IdString() const
 {
     return innerTransport_->get_IdString();
 }
@@ -166,7 +165,7 @@ TransportSecuritySPtr UnreliableTransport::Security() const
     return innerTransport_->Security();
 }
 
-wstring const & UnreliableTransport::ListenAddress() const
+std::wstring const & UnreliableTransport::ListenAddress() const
 {
     return innerTransport_->ListenAddress();
 }
@@ -213,7 +212,7 @@ void UnreliableTransport::SetMaxOutgoingFrameSize(std::uint32_t limit)
 
 void UnreliableTransport::SetClaimsRetrievalMetadata(ClaimsRetrievalMetadata && metadata)
 {
-    innerTransport_->SetClaimsRetrievalMetadata(move(metadata));
+    innerTransport_->SetClaimsRetrievalMetadata(std::move(metadata));
 }
 
 void UnreliableTransport::SetClaimsRetrievalHandler(ClaimsRetrievalHandler const & handler)
@@ -246,7 +245,7 @@ void UnreliableTransport::SetKeepAliveTimeout(Common::TimeSpan timeout)
     innerTransport_->SetKeepAliveTimeout(timeout);
 }
 
-size_t UnreliableTransport::SendTargetCount() const
+std::size_t UnreliableTransport::SendTargetCount() const
 {
     return innerTransport_->SendTargetCount();
 }
@@ -271,14 +270,14 @@ void UnreliableTransport::SetConnectionOpenTimeout(Common::TimeSpan timeout)
     innerTransport_->SetConnectionOpenTimeout(timeout);
 }
 
-wstring const & UnreliableTransport::TraceId() const
+std::wstring const & UnreliableTransport::TraceId() const
 {
     return innerTransport_->TraceId();
 }
 
-void UnreliableTransport::SetBufferFactory(unique_ptr<IBufferFactory> && bufferFactory)
+void UnreliableTransport::SetBufferFactory(std::unique_ptr<IBufferFactory> && bufferFactory)
 {
-    innerTransport_->SetBufferFactory(move(bufferFactory));
+    innerTransport_->SetBufferFactory(std::move(bufferFactory));
 }
 
 void UnreliableTransport::DisableAllPerMessageTraces()

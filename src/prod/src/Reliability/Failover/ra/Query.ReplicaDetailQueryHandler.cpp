@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace ::Query;
@@ -38,9 +37,9 @@ ReplicaDetailQueryHandler::ReplicaDetailQueryHandler(const ReplicaDetailQueryHan
 void ReplicaDetailQueryHandler::ProcessQuery(
     RequestReceiverContextUPtr && context,
     QueryArgumentMap const & queryArgs,
-    wstring const & activityId)
+    std::wstring const & activityId)
 {
-    wstring serviceManifestName = L"";
+    std::wstring serviceManifestName = L"";
     FailoverUnitId failoverUnitId;
     std::int64_t replicaId = 0;
     auto parameterValidationError = ValidateAndGetParameters(queryArgs, serviceManifestName, failoverUnitId, replicaId);
@@ -57,10 +56,10 @@ void ReplicaDetailQueryHandler::ProcessQuery(
         return;
     }
 
-    wstring runtimeId = L"";
+    std::wstring runtimeId = L"";
     FailoverUnitDescription failoverUnitDescription;
     ReplicaDescription replicaDescription;
-    wstring hostId = L"";
+    std::wstring hostId = L"";
     DeployedServiceReplicaQueryResult replicaQueryResult;
     auto replicaQueryResultError = deployedServiceReplicaUtility_.GetReplicaQueryResult(
         entityEntries.front(),
@@ -77,8 +76,8 @@ void ReplicaDetailQueryHandler::ProcessQuery(
         return;
     }
 
-    shared_ptr<Federation::RequestReceiverContext> contextSPtr = move(context);
-    function<void(AsyncOperationSPtr const &)> callback = [this, activityId, contextSPtr, replicaQueryResult](Common::AsyncOperationSPtr const & inner) mutable
+    std::shared_ptr<Federation::RequestReceiverContext> contextSPtr = std::move(context);
+    std::function<void(AsyncOperationSPtr const &)> callback = [this, activityId, contextSPtr, replicaQueryResult](Common::AsyncOperationSPtr const & inner) mutable
     {
         OnCompleteSendResponse(activityId, *contextSPtr, inner, replicaQueryResult);
     };
@@ -97,7 +96,7 @@ void ReplicaDetailQueryHandler::ProcessQuery(
 
 ErrorCode ReplicaDetailQueryHandler::ValidateAndGetParameters(
     QueryArgumentMap const & queryArgs,
-    /* [out] */ wstring & serviceManifestName,
+    /* [out] */ std::wstring & serviceManifestName,
     /* [out] */ FailoverUnitId & failoverUnitId,
     /* [out] */ std::int64_t & replicaId)
 {
@@ -119,7 +118,7 @@ ErrorCode ReplicaDetailQueryHandler::ValidateAndGetParameters(
 }
 
 void ReplicaDetailQueryHandler::OnCompleteSendResponse(
-    wstring const & activityId,
+    std::wstring const & activityId,
     RequestReceiverContext & context,
     AsyncOperationSPtr const& operation,
     DeployedServiceReplicaQueryResult & replicaQueryResult)
@@ -140,7 +139,7 @@ void ReplicaDetailQueryHandler::OnCompleteSendResponse(
     }
 
     auto replicaQueryResultSPtr = std::make_shared<ServiceModel::DeployedServiceReplicaQueryResult>(replicaQueryResult);
-    deployedServiceReplicaDetailQueryResult.SetDeployedServiceReplicaQueryResult(move(replicaQueryResultSPtr));
+    deployedServiceReplicaDetailQueryResult.SetDeployedServiceReplicaQueryResult(std::move(replicaQueryResultSPtr));
 
     queryUtility_.SendResponseForGetDeployedServiceReplicaDetailQuery(ra_, deployedServiceReplicaDetailQueryResult, context);
 }

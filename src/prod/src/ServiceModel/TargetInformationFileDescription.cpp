@@ -11,7 +11,6 @@ import opensf.common.formatting;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -34,8 +33,8 @@ TargetInformationFileDescription::TargetInformationFileDescription(TargetInforma
 }
 
 TargetInformationFileDescription::TargetInformationFileDescription(TargetInformationFileDescription && other)
-    : CurrentInstallation(move(other.CurrentInstallation)),
-    TargetInstallation(move(other.TargetInstallation))
+    : CurrentInstallation(std::move(other.CurrentInstallation)),
+    TargetInstallation(std::move(other.TargetInstallation))
 {
 }
 
@@ -54,8 +53,8 @@ TargetInformationFileDescription const & TargetInformationFileDescription::opera
 {
     if (this != & other)
     {
-        this->CurrentInstallation = move(other.CurrentInstallation);
-        this->TargetInstallation = move(other.TargetInstallation);
+        this->CurrentInstallation = std::move(other.CurrentInstallation);
+        this->TargetInstallation = std::move(other.TargetInstallation);
     }
 
     return *this;
@@ -87,16 +86,16 @@ void TargetInformationFileDescription::WriteTo(TextWriter & w, FormatOptions con
     w.Write("}");
 }
 
-ErrorCode TargetInformationFileDescription::FromXml(wstring const & fileName)
+ErrorCode TargetInformationFileDescription::FromXml(std::wstring const & fileName)
 {
     return Parser::ParseTargetInformationFileDescription(fileName, *this);
 }
 
-ErrorCode TargetInformationFileDescription::ToXml(wstring const & filePath)
+ErrorCode TargetInformationFileDescription::ToXml(std::wstring const & filePath)
 {
     // This is not the best way to serialize to a XML file.
     // Proper way would be to use IXMLWriter similar to IXmlReader used in common\ComProxyXmlLiteReader.h
-    wstring currentInstallationElement = wformatString(
+    std::wstring currentInstallationElement = wformatString(
         TargetInformationFileDescription::CurrentInstallationElementForXCopy,
         CurrentInstallation.InstanceId,
         CurrentInstallation.TargetVersion,
@@ -108,7 +107,7 @@ ErrorCode TargetInformationFileDescription::ToXml(wstring const & filePath)
         CurrentInstallation.UndoUpgradeEntryPointExe,
         CurrentInstallation.UndoUpgradeEntryPointExeParameters);
 
-    wstring targetInstallationElement = wformatString(
+    std::wstring targetInstallationElement = wformatString(
         TargetInformationFileDescription::TargetInstallationElementForXCopy,
         TargetInstallation.InstanceId,
         TargetInstallation.TargetVersion,
@@ -120,7 +119,7 @@ ErrorCode TargetInformationFileDescription::ToXml(wstring const & filePath)
         TargetInstallation.UndoUpgradeEntryPointExe,
         TargetInstallation.UndoUpgradeEntryPointExeParameters);
 
-    wstring targetInformationContent = wformatString(
+    std::wstring targetInformationContent = wformatString(
         TargetInformationFileDescription::TargetInformationXmlContent,
         currentInstallationElement,
         targetInstallationElement);

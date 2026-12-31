@@ -11,17 +11,16 @@ import opensf.servicemodel.faultanalysis;
 #include "api/definitions/INodeTransitionProgressResult.h"
 #include "NodeTransitionProgressResult.h"
 
-using namespace std;
 using namespace Management::FaultAnalysisService;
 using namespace Client;
 
 NodeTransitionProgressResult::NodeTransitionProgressResult(
-    shared_ptr<NodeTransitionProgress> && progress)
-    : progress_(move(progress))
+    std::shared_ptr<NodeTransitionProgress> && progress)
+    : progress_(std::move(progress))
 {
 }
 
-shared_ptr<NodeTransitionProgress> const & NodeTransitionProgressResult::GetProgress()
+std::shared_ptr<NodeTransitionProgress> const & NodeTransitionProgressResult::GetProgress()
 {
     return progress_;
 }

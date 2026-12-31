@@ -8,7 +8,6 @@ import opensf.common.error;
 import opensf.common.formatting;
 import opensf.servicemodel.management;
 
-using namespace std;
 using namespace Common;
 using namespace Management::TokenValidationService;
 using namespace ServiceModel;

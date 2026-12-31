@@ -7,6 +7,7 @@
 #include "Diagnostics.ResourceUsageReportEventData.h"
 #include "Management/ResourceMonitor/config/ResourceMonitorServiceConfig.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -15,7 +16,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -52,9 +52,9 @@ void Cases::ResourceMonitor_LoadReportAllValid()
     test.AddFT(L"RMC1", L"O None 000/000/411 1:1 CM [N/N/I RD U N F 1:1]");
     test.AddFT(L"RMC2", L"O None 000/000/511 1:1 CM [N/N/I RD U N F 1:1]");
 
-    wstring reportFT1 = wformatString(L"[{0} 100 1.0]",StateManagement::Default::singleton_->RMC1_FTContext.FUID);
-    wstring reportFT2 = wformatString(L"[{0} 50 1.5]", StateManagement::Default::singleton_->RMC2_FTContext.FUID);
-    wstring report = wformatString(L"{0} {1}", reportFT1, reportFT2);
+    std::wstring reportFT1 = wformatString(L"[{0} 100 1.0]",StateManagement::Default::singleton_->RMC1_FTContext.FUID);
+    std::wstring reportFT2 = wformatString(L"[{0} 50 1.5]", StateManagement::Default::singleton_->RMC2_FTContext.FUID);
+    std::wstring report = wformatString(L"{0} {1}", reportFT1, reportFT2);
 
     test.ProcessRMMessageAndDrain<MessageType::ResourceUsageReport>(report);
 
@@ -93,7 +93,7 @@ void Cases::ResourceMonitor_TracingTimerCheck()
     test.UTContext.Clock.AdvanceTime(::ResourceMonitor::ResourceMonitorServiceConfig::GetConfig().ResourceTracingInterval);
 
     test.AddFT(L"RMC1", L"O None 000/000/411 1:1 CM [N/N/I RD U N F 1:1]");
-    wstring reportFT1 = wformatString(L"[{0} 100 1.0]", StateManagement::Default::singleton_->RMC1_FTContext.FUID);
+    std::wstring reportFT1 = wformatString(L"[{0} 100 1.0]", StateManagement::Default::singleton_->RMC1_FTContext.FUID);
     test.ProcessRMMessageAndDrain<MessageType::ResourceUsageReport>(reportFT1);
 
     auto report1 = test.StateItemHelpers.EventWriterHelper.GetEvent<Diagnostics::ResourceUsageReportEventData>(0);
@@ -102,7 +102,7 @@ void Cases::ResourceMonitor_TracingTimerCheck()
     test.StateItemHelpers.EventWriterHelper.Reset();
     test.UTContext.Clock.AdvanceTime(::ResourceMonitor::ResourceMonitorServiceConfig::GetConfig().ResourceTracingInterval / 2);
 
-    wstring reportFT2 = wformatString(L"[{0} 100 2.0]", StateManagement::Default::singleton_->RMC1_FTContext.FUID);
+    std::wstring reportFT2 = wformatString(L"[{0} 100 2.0]", StateManagement::Default::singleton_->RMC1_FTContext.FUID);
     test.ProcessRMMessageAndDrain<MessageType::ResourceUsageReport>(reportFT2);
 
     //we should not trace as the interval has not passed
@@ -116,9 +116,9 @@ void Cases::ResourceMonitor_LoadReportFTClosed()
     test.AddFT(L"RMC1", L"O None 000/000/411 1:1 CM [N/N/I RD U N F 1:1]");
     test.AddFT(L"RMC2", L"C None 000/000/411 1:1 -");
 
-    wstring reportFT1 = wformatString(L"[{0} 100 1.0]", StateManagement::Default::singleton_->RMC1_FTContext.FUID);
-    wstring reportFT2 = wformatString(L"[{0} 50 1.0]", StateManagement::Default::singleton_->RMC2_FTContext.FUID);
-    wstring report = wformatString(L"{0} {1}", reportFT1, reportFT2);
+    std::wstring reportFT1 = wformatString(L"[{0} 100 1.0]", StateManagement::Default::singleton_->RMC1_FTContext.FUID);
+    std::wstring reportFT2 = wformatString(L"[{0} 50 1.0]", StateManagement::Default::singleton_->RMC2_FTContext.FUID);
+    std::wstring report = wformatString(L"{0} {1}", reportFT1, reportFT2);
 
     test.ProcessRMMessageAndDrain<MessageType::ResourceUsageReport>(report);
 
@@ -136,9 +136,9 @@ void Cases::ResourceMonitor_LoadReportFTNotPresent()
 
     test.AddFT(L"RMC1", L"O None 000/000/411 1:1 CM [N/N/I RD U N F 1:1]");
 
-    wstring reportFT1 = wformatString(L"[{0} 100 1.0]", StateManagement::Default::singleton_->RMC1_FTContext.FUID);
-    wstring reportFT2 = wformatString(L"[{0} 50 1.0]", StateManagement::Default::singleton_->RMC2_FTContext.FUID);
-    wstring report = wformatString(L"{0} {1}", reportFT1, reportFT2);
+    std::wstring reportFT1 = wformatString(L"[{0} 100 1.0]", StateManagement::Default::singleton_->RMC1_FTContext.FUID);
+    std::wstring reportFT2 = wformatString(L"[{0} 50 1.0]", StateManagement::Default::singleton_->RMC2_FTContext.FUID);
+    std::wstring report = wformatString(L"{0} {1}", reportFT1, reportFT2);
 
     test.ProcessRMMessageAndDrain<MessageType::ResourceUsageReport>(report);
 
@@ -157,8 +157,8 @@ void Cases::ResourceMonitor_LoadReportWithShared()
     test.AddFT(L"RMC1", L"O None 000/000/411 1:1 CM [N/N/I RD U N F 1:1]");
     test.AddFT(L"SP1", L"O None 000/000/411 1:1 CM [N/N/S RD U N F 1:1]");
 
-    wstring reportFT = wformatString(L"[{0} 50 0.1]", StateManagement::Default::singleton_->RMC1_FTContext.FUID);
-    wstring report = wformatString(L"{0}", reportFT);
+    std::wstring reportFT = wformatString(L"[{0} 50 0.1]", StateManagement::Default::singleton_->RMC1_FTContext.FUID);
+    std::wstring report = wformatString(L"{0}", reportFT);
 
     test.ProcessRMMessageAndDrain<MessageType::ResourceUsageReport>(report);
 

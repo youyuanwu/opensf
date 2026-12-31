@@ -13,7 +13,6 @@ import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::FaultAnalysisService;
 
@@ -39,8 +38,8 @@ CancelTestCommandDescription::CancelTestCommandDescription(CancelTestCommandDesc
 }
 
 CancelTestCommandDescription::CancelTestCommandDescription(CancelTestCommandDescription && other) 
-    : operationId_(move(other.operationId_))
-    , force_(move(other.force_))
+    : operationId_(std::move(other.operationId_))
+    , force_(std::move(other.force_))
 { 
 }
 

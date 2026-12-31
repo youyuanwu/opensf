@@ -3,12 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 import std;
 import opensf.common.formatting;
 import opensf.hosting.ipc;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -23,8 +21,8 @@ ServiceTerminatedNotification::ServiceTerminatedNotification()
 
 ServiceTerminatedNotification::ServiceTerminatedNotification(
     Common::ActivityDescription const & activityDescription,
-    wstring const & parentId,
-    vector<wstring> const & appServiceIds,
+    std::wstring const & parentId,
+    std::vector<std::wstring> const & appServiceIds,
     std::uint32_t exitCode,
     bool isContainerGroup)
     : activityDescription_(activityDescription),

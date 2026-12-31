@@ -15,7 +15,6 @@ import std;
 import opensf.api.communication;
 import opensf.transport.endpoints;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Api;
@@ -44,7 +43,7 @@ ComFabricServiceCommunicationListenerFactory::~ComFabricServiceCommunicationList
     if (riid != IID_IFabricServiceCommunicationListener) { return ComUtility::OnPublicApiReturn(E_NOINTERFACE); }
     if (listener == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }
 
-    wstring ipAddressOrFQDN;
+    std::wstring ipAddressOrFQDN;
     auto  hr = StringUtility::LpcwstrToWstring(address->IPAddressOrFQDN,
         false,
         ParameterValidator::MinStringSize,
@@ -55,7 +54,7 @@ ComFabricServiceCommunicationListenerFactory::~ComFabricServiceCommunicationList
     {
         return ComUtility::OnPublicApiReturn(hr);
     }
-    wstring servicePath;
+    std::wstring servicePath;
     hr = StringUtility::LpcwstrToWstring(address->Path,
         false,
         ParameterValidator::MinStringSize,
@@ -77,7 +76,7 @@ ComFabricServiceCommunicationListenerFactory::~ComFabricServiceCommunicationList
     IServiceCommunicationListenerPtr listenerPtr;
     auto listenAddress = GetListenerAddress(ipAddressOrFQDN, address->Port);
 
-    error = impl_.CreateServiceCommunicationListener(move(transportsettings),
+    error = impl_.CreateServiceCommunicationListener(std::move(transportsettings),
         listenAddress,
         servicePath,
         CreateMessageHandler(clientRequestHandler),
@@ -95,8 +94,8 @@ ComFabricServiceCommunicationListenerFactory::~ComFabricServiceCommunicationList
 }
 
 
-wstring ComFabricServiceCommunicationListenerFactory::GetListenerAddress(
-    wstring const & ipAddressOrFQDN,
+std::wstring ComFabricServiceCommunicationListenerFactory::GetListenerAddress(
+    std::wstring const & ipAddressOrFQDN,
     ULONG port)
 {
     return TcpTransportUtility::ConstructAddressString(ipAddressOrFQDN, port);

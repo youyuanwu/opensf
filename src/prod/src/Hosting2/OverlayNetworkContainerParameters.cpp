@@ -9,7 +9,6 @@ import std;
 import opensf.common.tracing;
 import opensf.hosting.network;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 

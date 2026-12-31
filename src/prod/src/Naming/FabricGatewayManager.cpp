@@ -33,7 +33,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace Naming;
@@ -55,7 +54,7 @@ FabricGatewayManager::FabricGatewayManager(
 
 bool FabricGatewayManager::RegisterGatewaySettingsUpdateHandler()
 {
-    weak_ptr<FabricGatewayManager> mgrWPtr = this->shared_from_this();
+    std::weak_ptr<FabricGatewayManager> mgrWPtr = this->shared_from_this();
 
     {
         AcquireExclusiveLock grab(settingsUpdateLock_);
@@ -100,7 +99,7 @@ bool FabricGatewayManager::RegisterGatewaySettingsUpdateHandler()
 }
 
 AsyncOperationSPtr FabricGatewayManager::BeginActivateGateway(
-    wstring const &ipcServerAddres,
+    std::wstring const &ipcServerAddres,
     TimeSpan const &timeout,
     AsyncCallback const &callback,
     AsyncOperationSPtr const &parent)
@@ -152,7 +151,7 @@ AsyncOperationSPtr FabricGatewayManager::BeginDeactivateGateway(
     AsyncCallback const &callback,
     AsyncOperationSPtr const &parent)
 {
-    wstring gatewayName = NamingUtility::GetFabricGatewayServiceName(nodeConfig_->InstanceName);
+    std::wstring gatewayName = NamingUtility::GetFabricGatewayServiceName(nodeConfig_->InstanceName);
 
     WriteInfo(
         TraceType_FabricGatewayManager,
@@ -176,7 +175,7 @@ ErrorCode FabricGatewayManager::EndDeactivateGateway(
 
 void FabricGatewayManager::AbortGateway()
 {
-    wstring gatewayName = NamingUtility::GetFabricGatewayServiceName(nodeConfig_->InstanceName);
+    std::wstring gatewayName = NamingUtility::GetFabricGatewayServiceName(nodeConfig_->InstanceName);
 
     WriteInfo(
         TraceType_FabricGatewayManager,
@@ -203,7 +202,7 @@ void FabricGatewayManager::AbortGateway()
         Root.CreateAsyncOperationRoot());
 }
 
-void FabricGatewayManager::SettingsUpdateHandler(weak_ptr<FabricGatewayManager> const &mgrWPtr)
+void FabricGatewayManager::SettingsUpdateHandler(std::weak_ptr<FabricGatewayManager> const &mgrWPtr)
 {
     auto mgrSPtr = mgrWPtr.lock();
     if (mgrSPtr)
@@ -391,7 +390,7 @@ ErrorCode FabricGatewayManager::GetHostedServiceParameters_CallerHoldingWLock(/*
         runAsEnabled = true;
     }
 
-    wstring binRoot;
+    std::wstring binRoot;
     error = FabricEnvironment::GetFabricBinRoot(binRoot);
     if (!error.IsSuccess())
     {
@@ -404,7 +403,7 @@ ErrorCode FabricGatewayManager::GetHostedServiceParameters_CallerHoldingWLock(/*
         return error;
     }
 
-    wstring dataRoot;
+    std::wstring dataRoot;
     error = FabricEnvironment::GetFabricDataRoot(dataRoot);
     if (!error.IsSuccess())
     {
@@ -417,7 +416,7 @@ ErrorCode FabricGatewayManager::GetHostedServiceParameters_CallerHoldingWLock(/*
         return error;
     }
 
-    wstring codePath;
+    std::wstring codePath;
     error = FabricEnvironment::GetFabricCodePath(codePath);
     if (!error.IsSuccess())
     {
@@ -431,14 +430,14 @@ ErrorCode FabricGatewayManager::GetHostedServiceParameters_CallerHoldingWLock(/*
     }
 
     unsigned int port = 0;
-    wstring protocol;
+    std::wstring protocol;
 
     //LINUXTODO
 #if !defined(PLATFORM_UNIX)    
     if (HttpGateway::HttpGatewayConfig::GetConfig().IsEnabled)
     {
-        wstring portString;
-        wstring hostString;
+        std::wstring portString;
+        std::wstring hostString;
         error = TcpTransportUtility::TryParseHostPortString(
             nodeConfig_->HttpGatewayListenAddress,
             hostString,
@@ -458,8 +457,8 @@ ErrorCode FabricGatewayManager::GetHostedServiceParameters_CallerHoldingWLock(/*
         protocol = nodeConfig_->HttpGatewayProtocol;
     }
 #endif
-    wstring fabricDirectory = Environment::GetExecutablePath();
-    wstring gatewayPath = Path::Combine(fabricDirectory, FabricConstants::FabricGatewayName);
+    std::wstring fabricDirectory = Environment::GetExecutablePath();
+    std::wstring gatewayPath = Path::Combine(fabricDirectory, FabricConstants::FabricGatewayName);
     if (!File::Exists(gatewayPath))
     {
         WriteWarning(
@@ -470,13 +469,13 @@ ErrorCode FabricGatewayManager::GetHostedServiceParameters_CallerHoldingWLock(/*
         gatewayPath = Path::Combine(codePath, FabricConstants::FabricGatewayName);
     }
 
-    wstring environment;
+    std::wstring environment;
     if (Environment::GetEnvironmentVariableW(FabricEnvironment::PackageConfigStoreEnvironmentVariable, environment, NOTHROW()))
     {
         environment = wformatString("{0}={1}", FabricEnvironment::PackageConfigStoreEnvironmentVariable, environment);
     }
 
-    wstring thisHostedServiceName;
+    std::wstring thisHostedServiceName;
     if (!Environment::GetEnvironmentVariableW(FabricEnvironment::HostedServiceNameEnvironmentVariable, thisHostedServiceName, NOTHROW()))
     {
         WriteWarning(
@@ -485,7 +484,7 @@ ErrorCode FabricGatewayManager::GetHostedServiceParameters_CallerHoldingWLock(/*
             "Failed to get the hosted service name from environment. FabricHost will not automatically deactivate the gateway on failure.");
     }
 
-    params = move(HostedServiceParameters(
+    params = std::move(HostedServiceParameters(
         NamingUtility::GetFabricGatewayServiceName(nodeConfig_->InstanceName),
         gatewayPath,
         ipcListenAddress_,

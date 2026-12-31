@@ -5,6 +5,7 @@
 
 #include "Test.Utility.ScenarioTypes.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -16,7 +17,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 using namespace Node;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
@@ -101,11 +101,11 @@ bool TestNodeDeactivationStateProcessor::TestSetup()
 {
     holder_ = ScenarioTestHolder::Create(UnitTestContext::Option::StubJobQueueManager | UnitTestContext::Option::TestAssertEnabled);
 
-    state_ = make_unique<NodeDeactivationState>(
+    state_ = std::make_unique<NodeDeactivationState>(
         *FailoverManagerId::Fm,
         GetScenarioTest().RA);
 
-    processor_ = make_unique<NodeDeactivationStateProcessor>(GetScenarioTest().RA);
+    processor_ = std::make_unique<NodeDeactivationStateProcessor>(GetScenarioTest().RA);
     
     return true;
 }

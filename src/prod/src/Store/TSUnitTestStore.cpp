@@ -13,7 +13,6 @@ import opensf.common.tracing;
 
 using namespace Api;
 using namespace Common;
-using namespace std;
 using namespace Store;
 
 StringLiteral const TraceComponent("TSUnitTestStore");
@@ -70,9 +69,9 @@ private:
     TSUnitTestStore & owner_;
 };
 
-TSUnitTestStore::TSUnitTestStore(wstring const & workingDirectory) 
+TSUnitTestStore::TSUnitTestStore(std::wstring const & workingDirectory)
     : workingDirectory_(workingDirectory)
-    , mockComponentRoot_(make_shared<ComponentRoot>())
+    , mockComponentRoot_(std::make_shared<ComponentRoot>())
     , ktlLogger_()
     , localStore_()
 {
@@ -82,9 +81,9 @@ TSUnitTestStore::~TSUnitTestStore()
 {
 }
         
-IReplicatedStoreUPtr TSUnitTestStore::Create(wstring const & workingDirectory)
+IReplicatedStoreUPtr TSUnitTestStore::Create(std::wstring const & workingDirectory)
 {
-    return unique_ptr<TSUnitTestStore>(new TSUnitTestStore(workingDirectory));
+    return std::unique_ptr<TSUnitTestStore>(new TSUnitTestStore(workingDirectory));
 }
 
 ErrorCode TSUnitTestStore::InitializeLocalStoreForUnittests(bool databaseShouldExist)
@@ -92,8 +91,8 @@ ErrorCode TSUnitTestStore::InitializeLocalStoreForUnittests(bool databaseShouldE
     (void)databaseShouldExist;
 
     auto workingDirectory = Path::Combine(workingDirectory_, L"TSUnitTestStore");
-    auto nodeConfig = make_shared<FabricNodeConfig>();
-    ktlLogger_ = make_shared<KtlLogger::KtlLoggerNode>(*mockComponentRoot_, workingDirectory, nodeConfig);
+    auto nodeConfig = std::make_shared<FabricNodeConfig>();
+    ktlLogger_ = std::make_shared<KtlLogger::KtlLoggerNode>(*mockComponentRoot_, workingDirectory, nodeConfig);
 
     ManualResetEvent openEvent(false);
     auto operation = ktlLogger_->BeginOpen(TimeSpan::MaxValue, [&openEvent](AsyncOperationSPtr const &) { openEvent.Set(); }, AsyncOperationSPtr());
@@ -109,8 +108,8 @@ ErrorCode TSUnitTestStore::InitializeLocalStoreForUnittests(bool databaseShouldE
         return error;
     }
 
-    auto replicatedStoreSettings = make_unique<TSReplicatedStoreSettings>(workingDirectory);
-    localStore_ = make_shared<TSLocalStore>(move(replicatedStoreSettings), ktlLogger_);
+    auto replicatedStoreSettings = std::make_unique<TSReplicatedStoreSettings>(workingDirectory);
+    localStore_ = std::make_shared<TSLocalStore>(std::move(replicatedStoreSettings), ktlLogger_);
 
     error = localStore_->Initialize(L"TSUnitTestStore", Federation::NodeId(LargeInteger(0, 42)));
 
@@ -203,7 +202,7 @@ ErrorCode TSUnitTestStore::Insert(
     /* [in] */ std::wstring const & type,
     /* [in] */ std::wstring const & key,
     /* [in] */ void const * value,
-    /* [in] */ size_t valueSizeInBytes)
+    /* [in] */ std::size_t valueSizeInBytes)
 {
     return localStore_->Test_GetReplicatedStore()->Insert(
         txSPtr,
@@ -220,7 +219,7 @@ ErrorCode TSUnitTestStore::Update(
     /* [in] */ std::int64_t checkOperationNumber,
     /* [in] */ std::wstring const & newKey,
     /* [in][optional] */ void const * newValue,
-    /* [in] */ size_t valueSizeInBytes)
+    /* [in] */ std::size_t valueSizeInBytes)
 {
     return localStore_->Test_GetReplicatedStore()->Update(
         txSPtr,

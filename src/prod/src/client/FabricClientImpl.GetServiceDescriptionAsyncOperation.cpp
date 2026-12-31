@@ -10,7 +10,6 @@ import opensf.common.tracing;
 
 namespace Client
 {
-    using namespace std;
     using namespace Common;
     using namespace ServiceModel;
     using namespace Management::ClusterManager;
@@ -28,7 +27,7 @@ namespace Client
         Common::AsyncCallback const &callback,
         Common::AsyncOperationSPtr const &parent,
         /* [in][optional] */ ErrorCode && passThroughError)
-        : ClientAsyncOperationBase(client, move(activityHeader), move(passThroughError), timeout, callback, parent)
+        : ClientAsyncOperationBase(client, std::move(activityHeader), std::move(passThroughError), timeout, callback, parent)
         , associatedName_(associatedName)
         , fetchCached_(fetchCached)
         , description_()
@@ -104,7 +103,7 @@ namespace Client
         {
             if (!operation->description_.IsServiceGroup)
             {
-                result = move(operation->description_);
+                result = std::move(operation->description_);
             }
             else
             {
@@ -131,7 +130,7 @@ namespace Client
 
                         if (error.IsSuccess())
                         {
-                            result = move(memberService);
+                            result = std::move(memberService);
                         }
                     }
                 }
@@ -156,7 +155,7 @@ namespace Client
                 error = ServiceGroupDescriptor::Create(operation->description_, serviceGroupDescriptor);
                 if (error.IsSuccess())
                 {
-                    result = move(serviceGroupDescriptor);
+                    result = std::move(serviceGroupDescriptor);
                 }
             }
             else

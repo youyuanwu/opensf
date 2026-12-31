@@ -14,7 +14,6 @@ import opensf.fabrictypes;
 import opensf.hosting.guest;
 import opensf.hosting.hosts;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -368,11 +367,11 @@ private:
 GuestServiceTypeHost::GuestServiceTypeHost(
     HostingSubsystemHolder const & hostingHolder,
     ApplicationHostContext const & hostContext,
-    vector<GuestServiceTypeInfo> const & serviceTypesToHost,
+    std::vector<GuestServiceTypeInfo> const & serviceTypesToHost,
     CodePackageContext const & codePackageContext,
-    wstring const & runtimeServiceAddress,
-    vector<wstring> && depdendentCodePackages,
-    vector<EndpointDescription> && endpointDescriptions)
+    std::wstring const & runtimeServiceAddress,
+    std::vector<std::wstring> && depdendentCodePackages,
+    std::vector<EndpointDescription> && endpointDescriptions)
     : hostingHolder_(hostingHolder)
     , hostContext_(hostContext)
     , serviceTypesToHost_(serviceTypesToHost)

@@ -7,7 +7,6 @@ import std;
 import opensf.common.formatting;
 import opensf.hosting.ipc;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -16,7 +15,7 @@ NodeDisabledNotification::NodeDisabledNotification()
 {
 }
 
-NodeDisabledNotification::NodeDisabledNotification(wstring const & taskId)
+NodeDisabledNotification::NodeDisabledNotification(std::wstring const & taskId)
     : taskId_(taskId)
 {
 }

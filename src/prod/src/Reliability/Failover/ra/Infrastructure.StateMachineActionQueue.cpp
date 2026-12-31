@@ -9,7 +9,6 @@ import std;
 import opensf.common.formatting;
 import opensf.failover.ra.infrastructure;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -32,7 +31,7 @@ void StateMachineActionQueue::Enqueue(StateMachineActionUPtr && action)
 }
 
 void StateMachineActionQueue::ExecuteAllActions(
-    wstring const & activityId, 
+    std::wstring const & activityId,
     EntityEntryBaseSPtr const & entity, 
     ReconfigurationAgent & reconfigurationAgent)
 {

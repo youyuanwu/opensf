@@ -14,19 +14,18 @@ import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.loadbalancing.descriptions;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
-GlobalWString const ServicePackageDescription::FormatHeader = make_global<wstring>(L"Service package descriptions");
+GlobalWString const ServicePackageDescription::FormatHeader = make_global<std::wstring>(L"Service package descriptions");
 
 ServicePackageDescription::ServicePackageDescription(
     ServiceModel::ServicePackageIdentifier  && servicePackageIdentifier,
     std::map<std::wstring, double> && requiredResources,
     std::vector<std::wstring> && containersImages)
-    : servicePackageIdentifier_(move(servicePackageIdentifier)),
-    requiredResources_(move(requiredResources)),
-    containersImages_(move(containersImages))
+    : servicePackageIdentifier_(std::move(servicePackageIdentifier)),
+    requiredResources_(std::move(requiredResources)),
+    containersImages_(std::move(containersImages))
 {
     CorrectCpuMetric();
 }
@@ -40,9 +39,9 @@ ServicePackageDescription::ServicePackageDescription(ServicePackageDescription c
 }
 
 ServicePackageDescription::ServicePackageDescription(ServicePackageDescription && other)
-    : servicePackageIdentifier_(move(other.servicePackageIdentifier_)),
-    requiredResources_(move(other.requiredResources_)),
-    containersImages_(move(other.containersImages_))
+    : servicePackageIdentifier_(std::move(other.servicePackageIdentifier_)),
+    requiredResources_(std::move(other.requiredResources_)),
+    containersImages_(std::move(other.containersImages_))
 {
     CorrectCpuMetric();
 }
@@ -64,7 +63,7 @@ Reliability::LoadBalancingComponent::ServicePackageDescription::ServicePackageDe
         auto sp1ResourceIt = requiredResources_.find(resource.first);
         if (sp1ResourceIt == requiredResources_.end())
         {
-            requiredResources_.insert(make_pair(resource.first, resource.second));
+            requiredResources_.insert(std::make_pair(resource.first, resource.second));
         }
         else if (sp1ResourceIt->second < resource.second)
         {
@@ -87,9 +86,9 @@ ServicePackageDescription & ServicePackageDescription::operator = (ServicePackag
 {
     if (this != &other)
     {
-        servicePackageIdentifier_ = move(other.servicePackageIdentifier_);
-        requiredResources_ = move(other.requiredResources_);
-        containersImages_ = move(other.containersImages_);
+        servicePackageIdentifier_ = std::move(other.servicePackageIdentifier_);
+        requiredResources_ = std::move(other.requiredResources_);
+        containersImages_ = std::move(other.containersImages_);
         CorrectCpuMetric();
     }
     return *this;
@@ -165,6 +164,6 @@ void ServicePackageDescription::CorrectCpuMetric()
         {
             value = static_cast<unsigned int>(reqResource.second);
         }
-        correctedRequiredResources_.insert(make_pair(reqResource.first, value));
+        correctedRequiredResources_.insert(std::make_pair(reqResource.first, value));
     }
 }

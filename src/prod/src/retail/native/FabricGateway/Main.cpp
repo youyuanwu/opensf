@@ -30,7 +30,6 @@ import opensf.common.tracing;
 
 using namespace Common;
 using namespace FabricGateway;
-using namespace std;
 
 StringLiteral const TraceTag("FabricGateway");
 
@@ -41,7 +40,7 @@ const unsigned int ExitCodeSynchronizeAccessFailed = opensf::win32::AccessDenied
 GatewaySPtr gatewaySPtr;
 RealConsole console;
 
-void TraceErrorAndExitProcess(string const error, unsigned int exitCode)
+void TraceErrorAndExitProcess(std::string const error, unsigned int exitCode)
 {
     console.WriteLine(error);
 
@@ -63,7 +62,7 @@ ErrorCode OnOpenComplete(AsyncOperationSPtr const & operation)
     return e;
 }
 
-void CreateAndOpen(AutoResetEvent & openEvent, wstring const &ipcListenAddress)
+void CreateAndOpen(AutoResetEvent & openEvent, std::wstring const &ipcListenAddress)
 {
     Gateway::BeginCreateAndOpen(
         ipcListenAddress,
@@ -75,7 +74,7 @@ void CreateAndOpen(AutoResetEvent & openEvent, wstring const &ipcListenAddress)
         });
 }
 
-void OpenGateway(wstring const &ipcListenAddress)
+void OpenGateway(std::wstring const &ipcListenAddress)
 {
     console.WriteLine(FabricGatewayResource::GetResources().Starting);
 
@@ -177,7 +176,7 @@ int main(int argc, /* [in][size_is(argc)] */ char* argv[])
         StringCollection args;
         for (int i = 0; i < argc; i++)
         {
-            args.push_back(wstring(argv[i], argv[i] + std::strlen(argv[i])));
+            args.push_back(std::wstring(argv[i], argv[i] + std::strlen(argv[i])));
         }
         
 #if !defined(PLATFORM_UNIX)
@@ -185,7 +184,7 @@ int main(int argc, /* [in][size_is(argc)] */ char* argv[])
         OpenGateway(args[1]);
         SetConsoleCtrlHandler(CtrlHandler, true);
         wchar_t singleChar;
-        wcin.getline(&singleChar, 1);
+        std::wcin.getline(&singleChar, 1);
 #else
         if (!ShutdownSignal::Install())
         {
@@ -203,7 +202,7 @@ int main(int argc, /* [in][size_is(argc)] */ char* argv[])
 
         CloseGateway();
     }
-    catch (exception const& e)
+    catch (std::exception const& e)
     {
         Trace.WriteError(TraceTag, "Unhandled exception: {0}", e.what());
         return ExitCodeUnhandledException;

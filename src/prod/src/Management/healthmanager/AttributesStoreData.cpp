@@ -9,7 +9,6 @@ import opensf.common.tracing;
 import opensf.healthmanager.entities;
 
 using namespace Common;
-using namespace std;
 using namespace ServiceModel;
 using namespace Store;
 using namespace Management::HealthManager;

@@ -13,7 +13,6 @@ import opensf.servicemodel.naming;
  
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace Reliability;
 

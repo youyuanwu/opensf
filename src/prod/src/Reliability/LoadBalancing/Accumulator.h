@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 
 namespace Reliability
@@ -20,8 +21,8 @@ namespace Reliability
 
             virtual ~Accumulator();
 
-            __declspec (property(get=get_Count)) size_t Count;
-            size_t get_Count() const { return count_; }
+            __declspec (property(get=get_Count)) std::size_t Count;
+            std::size_t get_Count() const { return count_; }
 
             __declspec (property(get=get_IsEmpty)) bool IsEmpty;
             bool get_IsEmpty() const { return count_ == 0; }
@@ -53,7 +54,7 @@ namespace Reliability
 
         private:
             // Number of values in accumulator
-            size_t count_;
+            std::size_t count_;
             // Sum of values in accumulator (values can be percents)
             double sum_;
             // Squared sum of values in accumulator (values can be percents)

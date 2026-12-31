@@ -11,7 +11,6 @@ import opensf.clustermanager.requests;
 #include "ReportFabricUpgradeHealthAsyncOperation.h"
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::ClusterManager;
 
@@ -26,9 +25,9 @@ AsyncOperationSPtr ReportFabricUpgradeHealthAsyncOperation::BeginAcceptRequest(
     if (this->Request.GetBody(body))
     {
         return this->Replica.BeginAcceptReportFabricUpgradeHealth(
-            move(body.UpgradeDomains),
+            std::move(body.UpgradeDomains),
             body.UpgradeInstance,
-            move(clientRequest),
+            std::move(clientRequest),
             timeout,
             callback,
             root);
@@ -36,7 +35,7 @@ AsyncOperationSPtr ReportFabricUpgradeHealthAsyncOperation::BeginAcceptRequest(
     else
     {
         return this->Replica.RejectInvalidMessage(
-            move(clientRequest),
+            std::move(clientRequest),
             callback,
             root);
     }

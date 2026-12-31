@@ -9,6 +9,7 @@
 #include "SecondaryReplicatorTraceInfo.h"
 #include "SecondaryReplicatorTraceHandler.h"
 
+import std;
 import boost.ut;
 import opensf.fabrictypes;
 import opensf.common.tracing;
@@ -19,7 +20,6 @@ using boost::ut::fatal;
 namespace ReplicationUnitTest
 {
     using namespace Common;
-    using namespace std;
     using namespace Reliability::ReplicationComponent;
     static Common::StringLiteral const SecondaryTraceHandlerTestSource("SecondaryTraceHandlerTest");
     int const BatchMessageLength = 4;
@@ -44,7 +44,7 @@ namespace ReplicationUnitTest
         }
 
         // Trace all pending messages, clear the std::vector in traceHandler_
-        void TracePendingMessages(wstring caller)
+        void TracePendingMessages(std::wstring caller)
         {
             std::vector<SecondaryReplicatorTraceInfo> msgs;
             msgs = traceHandler_->GetTraceMessages();
@@ -153,7 +153,7 @@ namespace ReplicationUnitTest
         this->CreateAndEnqueueOp(1);
         ASSERT_IFNOT(traceHandler_->Size == 1, "Expected 1 element in pending trace messages");
 
-        this->TracePendingMessages(wstring(L"Single operation"));
+        this->TracePendingMessages(std::wstring(L"Single operation"));
 
         // Add operations less than maximum size and confirm vector status
         auto numPendingTraceMessages = config_->SecondaryReplicatorBatchTracingArraySize / 2;

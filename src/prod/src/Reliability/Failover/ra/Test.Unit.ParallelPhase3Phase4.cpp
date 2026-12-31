@@ -5,6 +5,7 @@
 
 #include "Test.Utility.ReaderTypes.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -13,7 +14,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -21,11 +21,11 @@ using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest:
 class TestStateMachine_ParallelPhase3Phase4
 {
 protected:
-    void RunAndVerify(wstring const & replicaStr, bool expected, wstring const & tag)
+    void RunAndVerify(std::wstring const & replicaStr, bool expected, std::wstring const & tag)
     {
         auto v = Reader::ReadVector<Replica>(L'[', L']', replicaStr);
 
-        holder_ = ReplicaStoreHolder(move(v));
+        holder_ = ReplicaStoreHolder(std::move(v));
 
         auto actual = FailoverUnit::ShouldSkipPhase3Deactivate(holder_.ReplicaStoreObj);
 

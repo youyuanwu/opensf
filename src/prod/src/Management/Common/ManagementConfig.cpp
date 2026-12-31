@@ -12,13 +12,14 @@
 #include "ServiceModel/ClusterUpgradeHealthPolicy.h"
 #include "ManagementConfig.h"
 
+import std;
+
 using namespace Common;
 using namespace Management;
-using namespace std;
 
 DEFINE_SINGLETON_COMPONENT_CONFIG(ManagementConfig)
 
-GlobalWString const ManagementConfig::ApplicationTypeMaxPercentUnhealthyApplicationsPrefix = make_global<wstring>(L"ApplicationTypeMaxPercentUnhealthyApplications-");
+GlobalWString const ManagementConfig::ApplicationTypeMaxPercentUnhealthyApplicationsPrefix = make_global<std::wstring>(L"ApplicationTypeMaxPercentUnhealthyApplications-");
 
 ServiceModel::ClusterHealthPolicy ManagementConfig::GetClusterHealthPolicy() const
 {
@@ -32,11 +33,11 @@ ServiceModel::ClusterHealthPolicy ManagementConfig::GetClusterHealthPolicy() con
     this->GetKeyValues(L"HealthManager/ClusterHealthPolicy", clusterHealthPolicyEntries);
     for (auto it = clusterHealthPolicyEntries.begin(); it != clusterHealthPolicyEntries.end(); ++it)
     {
-        if (StringUtility::StartsWithCaseInsensitive<wstring>(it->first, *ApplicationTypeMaxPercentUnhealthyApplicationsPrefix))
+        if (StringUtility::StartsWithCaseInsensitive<std::wstring>(it->first, *ApplicationTypeMaxPercentUnhealthyApplicationsPrefix))
         {
             // Get the application type name and the value
-            wstring appTypeName = it->first;
-            StringUtility::Replace<wstring>(appTypeName, *ApplicationTypeMaxPercentUnhealthyApplicationsPrefix, L"");
+            std::wstring appTypeName = it->first;
+            StringUtility::Replace<std::wstring>(appTypeName, *ApplicationTypeMaxPercentUnhealthyApplicationsPrefix, L"");
             
             int value;
             if (!StringUtility::TryFromWString<int>(it->second, value))
@@ -44,7 +45,7 @@ ServiceModel::ClusterHealthPolicy ManagementConfig::GetClusterHealthPolicy() con
                 Assert::CodingError("Cluster manifest validation error: {0}: Error parsing app type MaxPercentUnhealthyApplication {1} as int", it->first, it->second);
             }
 
-            auto error = clusterHealthPolicy.AddApplicationTypeHealthPolicy(move(appTypeName), static_cast<unsigned char>(value));
+            auto error = clusterHealthPolicy.AddApplicationTypeHealthPolicy(std::move(appTypeName), static_cast<unsigned char>(value));
             ASSERT_IFNOT(error.IsSuccess(), "Cluster manifest validation error: {0}: Error parsing app type MaxPercentUnhealthyApplication {1}", it->first, it->second);
         }
     }

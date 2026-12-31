@@ -10,17 +10,16 @@ import std;
 import opensf.common.formatting;
 import opensf.loadbalancing.loads;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
 LoadMetric::LoadMetric(std::wstring && name, unsigned int value)
-    : name_(move(name)), value_(value)
+    : name_(std::move(name)), value_(value)
 {
 }
 
 LoadMetric::LoadMetric(LoadMetric && other)
-    : name_(move(other.name_)), value_(other.value_)
+    : name_(std::move(other.name_)), value_(other.value_)
 {
 }
 
@@ -33,7 +32,7 @@ LoadMetric & LoadMetric::operator = (LoadMetric && other)
 {
     if (this != &other) 
     {
-        name_ = move(other.name_);
+        name_ = std::move(other.name_);
         value_ = other.value_;
     }
 

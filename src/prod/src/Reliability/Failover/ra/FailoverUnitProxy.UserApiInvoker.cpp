@@ -13,7 +13,6 @@ import opensf.fabrictypes;
 import opensf.common.formatting;
 import opensf.failover.ra.proxy;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -27,7 +26,7 @@ ProxyErrorCode FailoverUnitProxy::UserApiInvoker::GetError(ErrorCode && userApiE
     }
     else
     {
-        return ProxyErrorCode::Create(move(userApiError), move(description_));
+        return ProxyErrorCode::Create(std::move(userApiError), std::move(description_));
     }
 }
 

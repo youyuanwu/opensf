@@ -13,7 +13,6 @@ import opensf.common.xml;
 import opensf.fabrictypes;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -42,14 +41,14 @@ CodePackageDescription::CodePackageDescription(CodePackageDescription const & ot
 }
 
 CodePackageDescription::CodePackageDescription(CodePackageDescription && other) :
-    Name(move(other.Name)),
-    Version(move(other.Version)),
+    Name(std::move(other.Name)),
+    Version(std::move(other.Version)),
     IsActivator(other.IsActivator),
     IsShared(other.IsShared),
-    SetupEntryPoint(move(other.SetupEntryPoint)),
+    SetupEntryPoint(std::move(other.SetupEntryPoint)),
     HasSetupEntryPoint(other.HasSetupEntryPoint),
-    EntryPoint(move(other.EntryPoint)),
-    EnvironmentVariables(move(other.EnvironmentVariables))
+    EntryPoint(std::move(other.EntryPoint)),
+    EnvironmentVariables(std::move(other.EnvironmentVariables))
 {
 }
 
@@ -74,14 +73,14 @@ CodePackageDescription const & CodePackageDescription::operator = (CodePackageDe
 {
     if (this != & other)
     {
-        this->Name = move(other.Name);
-        this->Version = move(other.Version);
+        this->Name = std::move(other.Name);
+        this->Version = std::move(other.Version);
         this->IsActivator = other.IsActivator;
         this->IsShared = other.IsShared;
-        this->SetupEntryPoint = move(other.SetupEntryPoint);
+        this->SetupEntryPoint = std::move(other.SetupEntryPoint);
         this->HasSetupEntryPoint = other.HasSetupEntryPoint;
-        this->EntryPoint = move(other.EntryPoint);
-        this->EnvironmentVariables = move(other.EnvironmentVariables);
+        this->EntryPoint = std::move(other.EntryPoint);
+        this->EnvironmentVariables = std::move(other.EnvironmentVariables);
     }
 
     return *this;
@@ -152,7 +151,7 @@ void CodePackageDescription::ReadFromXml(
         
         if (xmlReader->HasAttribute(*SchemaNames::Attribute_IsShared))
         {
-            wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_IsShared);
+            std::wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_IsShared);
             if (!StringUtility::TryFromWString<bool>(
                 attrValue, 
                 this->IsShared))
@@ -330,7 +329,7 @@ ErrorCode CodePackageDescription::FromPublicApi(FABRIC_CODE_PACKAGE_DESCRIPTION 
 void CodePackageDescription::ToPublicApi(
     /* [in] */ ScopedHeap & heap,
     /* [in] */ std::wstring const& serviceManifestName,
-    /* [in] */ wstring const& serviceManifestVersion,
+    /* [in] */ std::wstring const& serviceManifestVersion,
     /* [out] */ FABRIC_CODE_PACKAGE_DESCRIPTION & publicDescription) const
 {
     publicDescription.Name = heap.AddString(this->Name);

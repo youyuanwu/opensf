@@ -24,7 +24,6 @@ import opensf.asio;
 import opensf.common.strings;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 
 ErrorCode IpUtility::GetDnsServers(
@@ -286,7 +285,7 @@ ErrorCode IpUtility::GetAdapterAddressOnTheSameNetwork(
 }
 
 ErrorCode IpUtility::GetGatewaysPerAdapter(
-    /* [out] */ map<wstring, vector<wstring>> &map
+    /* [out] */ std::map<std::wstring, std::vector<std::wstring>> &map
     )
 {
 #if !defined(PLATFORM_UNIX)
@@ -342,14 +341,14 @@ ErrorCode IpUtility::GetGatewaysPerAdapter(
 
 ErrorCode IpUtility::GetFirstNonLoopbackAddress(
     std::map<std::wstring, std::vector<Common::IPPrefix>> addressesPerAdapter,
-    /* [out] */ wstring & nonLoopbackIp)
+    /* [out] */ std::wstring & nonLoopbackIp)
 {
     std::wregex loopbackaddrIPv4(L"(127.0.0.)(.*)", std::regex::ECMAScript);
     std::wregex loopbackaddrIPv6(L"(0000:0000:0000:0000:0000:0000:0000)(.*)", std::regex::ECMAScript);
 
-    for (map<wstring, vector<Common::IPPrefix>>::const_iterator it = addressesPerAdapter.begin(); it != addressesPerAdapter.end(); ++it)
+    for (std::map<std::wstring, std::vector<Common::IPPrefix>>::const_iterator it = addressesPerAdapter.begin(); it != addressesPerAdapter.end(); ++it)
     {
-        for (vector<Common::IPPrefix>::const_iterator iit = it->second.begin(); iit != it->second.end(); ++iit)
+        for (std::vector<Common::IPPrefix>::const_iterator iit = it->second.begin(); iit != it->second.end(); ++iit)
         {
             auto address = iit->GetAddress().GetIpString();
             if (!regex_match(address, loopbackaddrIPv4) && !regex_match(address, loopbackaddrIPv6))

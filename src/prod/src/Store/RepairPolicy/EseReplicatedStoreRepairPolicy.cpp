@@ -40,7 +40,6 @@ import opensf.common.tracing;
 using namespace Api;
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 namespace Store
 {
@@ -69,8 +68,8 @@ namespace Store
         {
         }
 
-        __declspec(property(get=get_TraceId)) wstring const & TraceId;
-        wstring const & get_TraceId() const { return dynamic_cast<PartitionedReplicaTraceComponent&>(owner_).TraceId; }
+        __declspec(property(get=get_TraceId)) std::wstring const & TraceId;
+        std::wstring const & get_TraceId() const { return dynamic_cast<PartitionedReplicaTraceComponent&>(owner_).TraceId; }
 
         void OnStart(AsyncOperationSPtr const & thisSPtr)
         {
@@ -151,7 +150,7 @@ namespace Store
 
             auto const & thisSPtr = operation->Parent;
 
-            vector<ServicePartitionQueryResult> partitionList;
+            std::vector<ServicePartitionQueryResult> partitionList;
             PagingStatusUPtr pagingStatus;
             auto error = owner_.queryClientPtr_->EndGetPartitionList(operation, partitionList, pagingStatus);
 
@@ -168,7 +167,7 @@ namespace Store
                 return;
             }
 
-            auto findIt = find_if(partitionList.begin(), partitionList.end(),
+            auto findIt = std::find_if(partitionList.begin(), partitionList.end(),
                 [&](ServicePartitionQueryResult const & item)
                 {
                     return (item.PartitionId == owner_.PartitionId);
@@ -243,7 +242,7 @@ namespace Store
 
             auto const & thisSPtr = operation->Parent;
 
-            vector<ServiceReplicaQueryResult> replicaList;
+            std::vector<ServiceReplicaQueryResult> replicaList;
             PagingStatusUPtr pagingStatus;
             auto error = owner_.queryClientPtr_->EndGetReplicaList(operation, replicaList, pagingStatus);
 
@@ -290,7 +289,7 @@ namespace Store
                 return;
             }
 
-            auto findIt = find_if(replicaList.begin(), replicaList.end(),
+            auto findIt = std::find_if(replicaList.begin(), replicaList.end(),
                 [&](ServiceReplicaQueryResult const & item)
                 {
                     return (item.ReplicaRole == ::FABRIC_REPLICA_ROLE_PRIMARY);
@@ -375,14 +374,14 @@ namespace Store
         NamingUri const & serviceName,
         bool allowRepairUpToQuorum,
         PartitionedReplicaTraceComponent const & traceComponent,
-        /* [out] */ shared_ptr<IRepairPolicy> & result)
+        /* [out] */ std::shared_ptr<IRepairPolicy> & result)
     {
         IQueryClientPtr queryClientPtr;
         auto error = clientFactoryPtr->CreateQueryClient(queryClientPtr);
 
         if (error.IsSuccess())
         {
-            result = shared_ptr<EseReplicatedStoreRepairPolicy>(new EseReplicatedStoreRepairPolicy(
+            result = std::shared_ptr<EseReplicatedStoreRepairPolicy>(new EseReplicatedStoreRepairPolicy(
                 queryClientPtr,
                 serviceName,
                 allowRepairUpToQuorum,

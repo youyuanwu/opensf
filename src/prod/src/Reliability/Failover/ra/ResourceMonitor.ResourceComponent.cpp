@@ -13,7 +13,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;
@@ -68,10 +67,10 @@ bool Reliability::ReconfigurationAgentComponent::ResourceMonitor::ResourceCompon
                             lockedFT->LocalReplica.CurrentConfigurationRole, lockedFT->LocalReplica.ReplicaId,
                             itResourceUsage->second.CpuUsage, itResourceUsage->second.MemoryUsage,
                             itResourceUsage->second.CpuUsageRaw, itResourceUsage->second.MemoryUsageRaw);
-                        ra_.EventWriter.Trace(move(resourceEvent));
+                        ra_.EventWriter.Trace(std::move(resourceEvent));
                     }
 
-                    loadReportVector.push_back(move(loadDescription));
+                    loadReportVector.push_back(std::move(loadDescription));
                 }
             }
         }
@@ -80,7 +79,7 @@ bool Reliability::ReconfigurationAgentComponent::ResourceMonitor::ResourceCompon
 
     if (loadReportVector.size() > 0)
     {
-        ra_.ProcessLoadReport(ReportLoadMessageBody(move(loadReportVector), Stopwatch::Now()));
+        ra_.ProcessLoadReport(ReportLoadMessageBody(std::move(loadReportVector), Stopwatch::Now()));
     }
 
     return true;

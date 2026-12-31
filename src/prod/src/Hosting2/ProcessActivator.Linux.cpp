@@ -23,7 +23,6 @@ import opensf.hosting.process;
 import opensf.common.components;
 import opensf.servicemodel.deployment;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace ServiceModel;
@@ -47,7 +46,7 @@ public:
         /* [in] */ ProcessActivator & owner,
         SecurityUserSPtr const & runAs,
         ProcessDescription const & processDescription,
-        wstring const & fabricbinPath,
+        std::wstring const & fabricbinPath,
         ProcessWait::WaitCallback const & processExitCallback,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -76,13 +75,13 @@ public:
 
             ProcessActivationContext::CreateProcessActivationContext(thisPtr->processId_, thisPtr->processDescription_.CgroupName, context);
 
-            activationContext = move(context);
+            activationContext = std::move(context);
         }
         //it might happen that something fails after the cgroup setup
         //therefore we clean it up here
         else if (!thisPtr->processDescription_.CgroupName.empty())
         {
-            string cgroupName;
+            std::string cgroupName;
             StringUtility::Utf16ToUtf8(thisPtr->processDescription_.CgroupName, cgroupName);
             int error = ProcessActivator::RemoveCgroup(cgroupName);
             WriteTrace(error ? Common::LogLevel::Warning : Common::LogLevel::Info,
@@ -110,12 +109,12 @@ private:
             this->processDescription_);
 
         // retrieve arguments
-        string arguments;
+        std::string arguments;
         StringUtility::Utf16ToUtf8(this->processDescription_.Arguments, arguments);
         arguments_ = SplitProcessArguments(arguments);
 
         // retrieve environment variables
-        vector<wchar_t> envBlock = processDescription_.EnvironmentBlock;
+        std::vector<wchar_t> envBlock = processDescription_.EnvironmentBlock;
         Environment::FromEnvironmentBlock(envBlock.data(), envMap_);
 
         auto error = DecryptEnvironmentVariables();
@@ -138,7 +137,7 @@ private:
     ErrorCode DecryptEnvironmentVariables()
     {
         ErrorCode error(ErrorCodeValue::Success);
-        wstring value;
+        std::wstring value;
         for (auto const& setting : processDescription_.EncryptedEnvironmentVariables)
         {
             error = ContainerConfigHelper::DecryptValue(setting.second, value);
@@ -161,12 +160,12 @@ private:
         if (!envMap_.empty())
         {
             const char* libpathNameA = "LD_LIBRARY_PATH";
-            const wstring libpathNameW = L"LD_LIBRARY_PATH";
+            const std::wstring libpathNameW = L"LD_LIBRARY_PATH";
             const char* hostEnvLibpathValueA = getenv(libpathNameA);
             if (hostEnvLibpathValueA)
             {
-                wstring& envMapLibpathValueW = envMap_[libpathNameW];
-                wstring hostEnvLibpathValueW;
+                std::wstring& envMapLibpathValueW = envMap_[libpathNameW];
+                std::wstring hostEnvLibpathValueW;
                 StringUtility::Utf8ToUtf16(hostEnvLibpathValueA, hostEnvLibpathValueW);
                 if (envMapLibpathValueW.empty())
                 {
@@ -186,8 +185,8 @@ private:
             int envIndex = 0;
             env = new char *[envMap_.size() + 1];
             for (EnvironmentMap::iterator it = envMap_.begin(); it != envMap_.end(); it++) {
-                wstring envVariableW = it->first + L"=" + it->second;
-                string envVariableA;
+                std::wstring envVariableW = it->first + L"=" + it->second;
+                std::string envVariableA;
                 StringUtility::Utf16ToUtf8(envVariableW, envVariableA);
                 env[envIndex] = new char[envVariableA.length() + 1];
                 memcpy(env[envIndex], envVariableA.c_str(), envVariableA.length());
@@ -197,7 +196,7 @@ private:
             env[envIndex] = 0;
         }
 
-        string exeA;
+        std::string exeA;
         StringUtility::Utf16ToUtf8(processDescription_.ExePath, exeA);
 
         struct stat sb;
@@ -210,7 +209,7 @@ private:
         int argIndex = 0;
         arg = new char *[arguments_.size() + 2];
         arg[argIndex++] = (char*)exeA.c_str();
-        for (string &argument : arguments_) {
+        for (std::string &argument : arguments_) {
             arg[argIndex] = new char[argument.length() + 1];
             memcpy(arg[argIndex], argument.c_str(), argument.length());
             arg[argIndex][argument.length()] = 0;
@@ -219,13 +218,13 @@ private:
         arg[argIndex] = 0;
 
         // set work directory
-        string workdir;
+        std::string workdir;
         if(!processDescription_.StartInDirectory.empty())
         {
             StringUtility::Utf16ToUtf8(processDescription_.StartInDirectory, workdir);
         }
 
-        string cgroupName;
+        std::string cgroupName;
         if (!processDescription_.CgroupName.empty())
         {
             StringUtility::Utf16ToUtf8(processDescription_.CgroupName, cgroupName);
@@ -251,8 +250,8 @@ private:
     TimeoutHelper timeoutHelper_;
     pid_t processId_;
     EnvironmentMap envMap_;
-    vector<string> arguments_;
-    wstring fabricBinFolder_;
+    std::vector<std::string> arguments_;
+    std::wstring fabricBinFolder_;
 
     int stdoutHandle_;
     int stderrHandle_;
@@ -377,7 +376,7 @@ ProcessActivator::~ProcessActivator()
 AsyncOperationSPtr ProcessActivator::BeginActivate(
     SecurityUserSPtr const & runAs,
     ProcessDescription const & processDescription,
-    wstring const & fabricbinPath,
+    std::wstring const & fabricbinPath,
     ProcessWait::WaitCallback const & processExitCallback,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -484,7 +483,7 @@ int ProcessActivator::CreateCgroup(std::string const & cgroupName, const Resourc
             {   
                 if (resourceGovernanceDescription->MemoryInMB > 0)
                 {
-                    string memoryLimit = to_string(resourceGovernanceDescription->MemoryInMB) + "M";
+                    std::string memoryLimit = std::to_string(resourceGovernanceDescription->MemoryInMB) + "M";
                     cgroup_add_value_string(memoryController, "memory.limit_in_bytes", memoryLimit.c_str());
                 }
             }
@@ -498,9 +497,9 @@ int ProcessActivator::CreateCgroup(std::string const & cgroupName, const Resourc
             {
                 if (resourceGovernanceDescription->CpuQuota > 0)
                 {
-                    string cpuQuota = to_string(resourceGovernanceDescription->CpuQuota);
+                    std::string cpuQuota = std::to_string(resourceGovernanceDescription->CpuQuota);
                     cgroup_add_value_string(cpuController, "cpu.cfs_quota_us", cpuQuota.c_str());
-                    string cpuPeriod = to_string(Constants::CgroupsCpuPeriod);
+                    std::string cpuPeriod = std::to_string(Constants::CgroupsCpuPeriod);
                     cgroup_add_value_string(cpuController, "cpu.cfs_period_us", cpuPeriod.c_str());
                 }
             }
@@ -540,7 +539,7 @@ int ProcessActivator::CreateCgroup(std::string const & cgroupName, const Resourc
                 auto memoryController = cgroup_add_controller(cgroupSP, "memory"); 
                 if (memoryController)
                 {
-                    string memoryLimit = to_string(servicePackageResourceDescription->MemoryInMB) + "M";
+                    std::string memoryLimit = std::to_string(servicePackageResourceDescription->MemoryInMB) + "M";
                     cgroup_add_value_string(memoryController, "memory.limit_in_bytes", memoryLimit.c_str());
                 }
                 else
@@ -554,9 +553,9 @@ int ProcessActivator::CreateCgroup(std::string const & cgroupName, const Resourc
                 auto cpuController = cgroup_add_controller(cgroupSP, "cpu");
                 if (cpuController)
                 {
-                    string cpuLimit = to_string((unsigned int)(servicePackageResourceDescription->CpuCores * Constants::CgroupsCpuPeriod));
+                    std::string cpuLimit = std::to_string((unsigned int)(servicePackageResourceDescription->CpuCores * Constants::CgroupsCpuPeriod));
                     cgroup_add_value_string(cpuController, "cpu.cfs_quota_us", cpuLimit.c_str());
-                    string cpuPeriod = to_string(Constants::CgroupsCpuPeriod);
+                    std::string cpuPeriod = std::to_string(Constants::CgroupsCpuPeriod);
                     cgroup_add_value_string(cpuController, "cpu.cfs_period_us", cpuPeriod.c_str());
                 }
                 else

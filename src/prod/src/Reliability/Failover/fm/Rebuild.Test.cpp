@@ -11,6 +11,7 @@
 #include "InBuildFailoverUnit.h"
 #include "Reliability/LoadBalancing/PLBConfig.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -24,7 +25,6 @@ namespace FailoverManagerUnitTest
     using namespace Federation;
     using namespace Reliability;
     using namespace Reliability::FailoverManagerComponent;
-    using namespace std;
 
 
     class RebuildTest
@@ -38,9 +38,9 @@ namespace FailoverManagerUnitTest
         bool ClassCleanup();
 
         void TestRebuild(
-			wstring const & testName,
-            wstring expectedFailoverUnitStr,
-            vector<wstring> reports);
+			std::wstring const & testName,
+            std::wstring expectedFailoverUnitStr,
+            std::vector<std::wstring> reports);
 
         ComponentRootSPtr root_;
         FailoverManagerSPtr fm_;
@@ -49,26 +49,26 @@ namespace FailoverManagerUnitTest
 
 
     void RebuildTest::TestRebuild(
-		wstring const & testName,
-        wstring expectedFailoverUnitStr,
-        vector<wstring> reports)
+		std::wstring const & testName,
+        std::wstring expectedFailoverUnitStr,
+        std::vector<std::wstring> reports)
     {
 		Trace.WriteInfo("RebuildTestSource", "{0}", testName);
 
         // Remove extra spaces.
-        StringUtility::Replace<wstring>(expectedFailoverUnitStr, L"   ", L" ");
-        StringUtility::Replace<wstring>(expectedFailoverUnitStr, L"  ", L" ");
-        for (size_t i = 0; i < reports.size(); ++i)
+        StringUtility::Replace<std::wstring>(expectedFailoverUnitStr, L"   ", L" ");
+        StringUtility::Replace<std::wstring>(expectedFailoverUnitStr, L"  ", L" ");
+        for (std::size_t i = 0; i < reports.size(); ++i)
         {
-            StringUtility::Replace<wstring>(reports[i], L"   ", L" ");
-            StringUtility::Replace<wstring>(reports[i], L"  ", L" ");
+            StringUtility::Replace<std::wstring>(reports[i], L"   ", L" ");
+            StringUtility::Replace<std::wstring>(reports[i], L"  ", L" ");
         }
 
         std::vector<NodeInfoSPtr> nodes;
         NodeCache nodeCache(*fm_, nodes);
 
         // Generate the first report.
-        unique_ptr<FailoverUnitInfo> failoverUnitInfo;
+        std::unique_ptr<FailoverUnitInfo> failoverUnitInfo;
         NodeInstance orign = TestHelper::FailoverUnitInfoFromString(reports[0], failoverUnitInfo);
 
         FabricVersionInstance versionInstance;
@@ -78,7 +78,7 @@ namespace FailoverManagerUnitTest
         if (failoverUnitInfo)
         {
             // Create the InBuildFailoverUnit.
-            inBuildFailoverUnit = make_unique<InBuildFailoverUnit>(
+            inBuildFailoverUnit = std::make_unique<InBuildFailoverUnit>(
                 failoverUnitInfo->FailoverUnitDescription.FailoverUnitId,
                 failoverUnitInfo->FailoverUnitDescription.ConsistencyUnitDescription,
                 failoverUnitInfo->ServiceDescription);
@@ -88,7 +88,7 @@ namespace FailoverManagerUnitTest
         }
 
         // Add the rest of the reports.
-        for (size_t i = 1; i < reports.size(); ++i)
+        for (std::size_t i = 1; i < reports.size(); ++i)
         {
             failoverUnitInfo = nullptr;
             orign = TestHelper::FailoverUnitInfoFromString(reports[i], failoverUnitInfo);
@@ -104,13 +104,13 @@ namespace FailoverManagerUnitTest
 
         if (actualFailoverUnit)
         {
-            vector<ApplicationInfoSPtr> applications;
-            vector<ServiceTypeSPtr> serviceTypes;
-            vector<ServiceInfoSPtr> services;
+            std::vector<ApplicationInfoSPtr> applications;
+            std::vector<ServiceTypeSPtr> serviceTypes;
+            std::vector<ServiceInfoSPtr> services;
 
-            applications.push_back(make_shared<ApplicationInfo>(ServiceModel::ApplicationIdentifier(L"TestApp", 0), NamingUri(L"fabric:/TestApp"), 0));
-            serviceTypes.push_back(make_shared<ServiceType>(inBuildFailoverUnit->Description.Type, nullptr));
-            services.push_back(make_shared<ServiceInfo>(inBuildFailoverUnit->Description, nullptr, FABRIC_INVALID_SEQUENCE_NUMBER, false));
+            applications.push_back(std::make_shared<ApplicationInfo>(ServiceModel::ApplicationIdentifier(L"TestApp", 0), NamingUri(L"fabric:/TestApp"), 0));
+            serviceTypes.push_back(std::make_shared<ServiceType>(inBuildFailoverUnit->Description.Type, nullptr));
+            services.push_back(std::make_shared<ServiceInfo>(inBuildFailoverUnit->Description, nullptr, FABRIC_INVALID_SEQUENCE_NUMBER, false));
 
             ServiceCache serviceCache(*fm_, fm_->Store, fm_->PLB, applications, serviceTypes, services);
 
@@ -131,7 +131,7 @@ namespace FailoverManagerUnitTest
         }
         else if (expectedFailoverUnitStr != L"")
         {
-            wstring result;
+            std::wstring result;
             StringWriter w(result);
 
             w.Write("\n{0}\nExpected:\n{1}\nActual: NotGenerated.  InBuildFT:\n{2}\n", testName, expectedFailoverUnitStr, inBuildFailoverUnit);
@@ -152,7 +152,7 @@ namespace FailoverManagerUnitTest
 
     void Cases::TestRebuildStateless()
     {
-        vector<wstring> reports;
+        std::vector<std::wstring> reports;
         reports.push_back(L"0|3 0 - 000/111 F [0 N/N RD - Up]                                ");
         reports.push_back(L"1|3 0 - 000/111 F                 [1 N/N RD - Up]                ");
         reports.push_back(L"2|3 0 - 000/111 F                                 [2 N/N RD - Up]");
@@ -164,7 +164,7 @@ namespace FailoverManagerUnitTest
 
     void Cases::TestRebuildPrimaryUpAndReady()
     {
-        vector<wstring> reports;
+        std::vector<std::wstring> reports;
         reports.push_back(L"0|3 2 S 000/122 T [0 N/P RD - Up]");
         TestRebuild(
             L"One primary",
@@ -481,7 +481,7 @@ namespace FailoverManagerUnitTest
 
     void Cases::TestRebuildPrimaryDownOrStandBy()
     {
-        vector<wstring> reports;
+        std::vector<std::wstring> reports;
         reports.push_back(L"1|2 1 S 000/123 F [1 N/I RD - Up]");
         TestRebuild(
             L"Only Idle replica is reporting",
@@ -610,7 +610,7 @@ namespace FailoverManagerUnitTest
 
     void Cases::TestRebuildConfiguration()
     {
-        vector<wstring> reports;
+        std::vector<std::wstring> reports;
         reports.push_back(L"4:1|3 2 SP 000/111 F [0     N/P RD - Up  ] [4     N/S SB - Up] [5     N/S RD - Up]");
         reports.push_back(L"2:2|3 2 SP 121/122 F [0:2:2 P/P RD - Up  ] [1     S/S RD - Up] [2:2:2 I/S SB - Up]");
         reports.push_back(L"1:2|3 2 SP 121/133 F [0:2:2 P/S RD - Down] [1:2:2 S/P SB - Up] [2     I/S RD - Up]");
@@ -781,7 +781,7 @@ namespace FailoverManagerUnitTest
 
     void Cases::TestRebuildReplicaDownOrDropped()
     {
-        vector<wstring> reports;
+        std::vector<std::wstring> reports;
         reports.push_back(L"1:2|3 2 SP 000/122 F [1:2   N/P RD - Down] [2     N/S RD - Up]");
         reports.push_back(L"2:2|3 2 SP 000/122 F [1     N/P RD - Up  ] [2:2:2 N/S RD - Up]");
         reports.push_back(L"1:2|3 2 SP 000/122 T [1:2:2 N/P RD - Up  ] [2     N/S RD - Up]");
@@ -942,7 +942,7 @@ namespace FailoverManagerUnitTest
         config_plb.PLBRefreshInterval = (TimeSpan::MaxValue);
         config_plb.ProcessPendingUpdatesInterval = (TimeSpan::MaxValue);
 
-        root_ = make_shared<ComponentRoot>();
+        root_ = std::make_shared<ComponentRoot>();
         fm_ = TestHelper::CreateFauxFM(*root_);
 
         return true;

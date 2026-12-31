@@ -1,6 +1,7 @@
 #include "KtlUtf.h"
 #include <opensf/utf16.h>
-#include <stdexcept>
+
+import std;
 
 std::optional<size_t> ktl::utf::decode(std::string_view input, std::span<wchar_t> output) noexcept
 {

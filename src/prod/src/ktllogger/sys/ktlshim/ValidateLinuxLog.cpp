@@ -24,6 +24,8 @@
 
 #include "ValidateLinuxLog.h"
 
+import std;
+
 ktl::StatusCode AsyncValidateLinuxLogForDDContext::Create(
 	/* [out] */ AsyncValidateLinuxLogForDDContext::SPtr& Context,
 	/* [in] */ KAllocator& Allocator,

@@ -12,7 +12,6 @@
 import std;
 import opensf.failover.fm.services;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Reliability;
@@ -20,7 +19,7 @@ using namespace Reliability::FailoverManagerComponent;
 
 ServiceCache::UpdateServiceTypesAsyncOperation::UpdateServiceTypesAsyncOperation(
     ServiceCache & serviceCache,
-    vector<ServiceTypeIdentifier> && serviceTypeIds,
+    std::vector<ServiceTypeIdentifier> && serviceTypeIds,
     std::uint64_t sequenceNumber,
     Federation::NodeId const& nodeId,
     ServiceTypeUpdateKind::Enum serviceTypeUpdateEvent,
@@ -28,7 +27,7 @@ ServiceCache::UpdateServiceTypesAsyncOperation::UpdateServiceTypesAsyncOperation
     AsyncOperationSPtr const& parent)
     : AsyncOperation(callback, parent)
     , serviceCache_(serviceCache)
-    , serviceTypeIds_(move(serviceTypeIds))
+    , serviceTypeIds_(std::move(serviceTypeIds))
     , sequenceNumber_(sequenceNumber)
     , nodeId_(nodeId)
     , serviceTypeUpdateEvent_(serviceTypeUpdateEvent)

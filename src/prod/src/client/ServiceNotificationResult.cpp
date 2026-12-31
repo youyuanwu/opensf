@@ -14,7 +14,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Api;
 using namespace Common;
 using namespace Reliability;
@@ -135,8 +134,8 @@ void ServiceNotificationResult::GetNotification(
 IServiceEndpointsVersionPtr ServiceNotificationResult::GetVersion() const
 {
     auto sPtr = rsp_
-        ? make_shared<Version>(rsp_->Generation, rsp_->FMVersion)
-        : make_shared<Version>(generation_, ste_->Version);
+        ? std::make_shared<Version>(rsp_->Generation, rsp_->FMVersion)
+        : std::make_shared<Version>(generation_, ste_->Version);
 
     return IServiceEndpointsVersionPtr(sPtr.get(), sPtr->CreateComponentRoot());
 }

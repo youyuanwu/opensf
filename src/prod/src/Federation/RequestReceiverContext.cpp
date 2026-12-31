@@ -13,7 +13,6 @@ import std;
 using namespace Transport;
 using namespace Common;
 using namespace Federation;
-using namespace std;
 
 RequestReceiverContext::RequestReceiverContext(
     SiteNodeSPtr const & siteNode,
@@ -33,7 +32,7 @@ void RequestReceiverContext::Reply(MessageUPtr && reply)
 {
     reply->Headers.Add(RelatesToHeader(this->RelatesToId));
     // 'from' is the original sender
-    this->siteNode_->GetPointToPointManager().PToPSend(move(reply), this->From, true, PToPActor::Direct);
+    this->siteNode_->GetPointToPointManager().PToPSend(std::move(reply), this->From, true, PToPActor::Direct);
 }
 
 void RequestReceiverContext::Reject(ErrorCode const & error, ActivityId const & activityId)

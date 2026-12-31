@@ -11,7 +11,6 @@ import opensf.fabrictypes;
 import opensf.store.records;
 
 using namespace Common;
-using namespace std;
 
 namespace Store
 {
@@ -44,8 +43,8 @@ namespace Store
     { 
     }
 
-    ProgressVectorData::ProgressVectorData(vector<ProgressVectorEntry> && entries) 
-        : progressVector_(move(entries)) 
+    ProgressVectorData::ProgressVectorData(std::vector<ProgressVectorEntry> && entries)
+        : progressVector_(std::move(entries))
     { 
     }
 

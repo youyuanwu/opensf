@@ -3,7 +3,6 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 //------------------------------------------------------------------------------
 
-#include <memory>
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 
@@ -15,7 +14,6 @@ import opensf.servicemodel.chaos;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 using namespace Management::FaultAnalysisService;
 
@@ -40,7 +38,7 @@ ErrorCode ChaosDescription::FromPublicApi(
         return error;
     }
 
-    chaosParametersUPtr_ = make_unique<ChaosParameters>(move(chaosParameters));
+    chaosParametersUPtr_ = std::make_unique<ChaosParameters>(std::move(chaosParameters));
 
     error = ChaosStatus::FromPublicApi(publicDescription.Status, status_);
     if (!error.IsSuccess())

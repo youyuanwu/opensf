@@ -14,7 +14,6 @@ import opensf.common.error;
 import opensf.common.tracing;
 import opensf.hosting.proxies;
 
-using namespace std;
 using namespace Hosting2;
 using namespace Common;
 using namespace ServiceModel;
@@ -83,7 +82,7 @@ ErrorCode ContainerHelper::GetContainerImageName(ImageOverridesDescription const
 #endif
 }
 
-ErrorCode ContainerHelper::GetCurrentOsBuildNumber(/* [out] */ wstring & os)
+ErrorCode ContainerHelper::GetCurrentOsBuildNumber(/* [out] */ std::wstring & os)
 {
 #ifdef PLATFORM_UNIX
     os = L"";
@@ -120,9 +119,9 @@ ErrorCode ContainerHelper::GetCurrentOsBuildNumber(/* [out] */ wstring & os)
 #endif
 }
 
-ErrorCode ContainerHelper::GetContainerLogRoot(wstring & containerLogRoot)
+ErrorCode ContainerHelper::GetContainerLogRoot(std::wstring & containerLogRoot)
 {
-    wstring fabricLogRoot;
+    std::wstring fabricLogRoot;
     auto error = Common::FabricEnvironment::GetFabricLogRoot(fabricLogRoot);
     if (!error.IsSuccess())
     {
@@ -148,7 +147,7 @@ ErrorCode ContainerHelper::GetContainerLogRoot(wstring & containerLogRoot)
 }
 
 void ContainerHelper::MarkContainerLogFolder(
-    wstring const & appServiceId,
+    std::wstring const & appServiceId,
     bool forProcessing,
     bool markAllDirectories)
 {
@@ -166,7 +165,7 @@ void ContainerHelper::MarkContainerLogFolder(
         forProcessing,
         markAllDirectories);
 
-    wstring containerLogRoot;
+    std::wstring containerLogRoot;
     auto error = GetContainerLogRoot(containerLogRoot);
     if (!error.IsSuccess())
     {
@@ -177,7 +176,7 @@ void ContainerHelper::MarkContainerLogFolder(
         return;
     }
 
-    vector<wstring> appServiceLogRoot;
+    std::vector<std::wstring> appServiceLogRoot;
     if (markAllDirectories)
     {
         appServiceLogRoot = Directory::GetSubDirectories(containerLogRoot, L"*.*", true, true);
@@ -208,8 +207,8 @@ void ContainerHelper::MarkContainerLogFolder(
         containerLogRoot,
         logDirectoriesCount);
 
-    wstring markerFile = forProcessing ? Constants::ContainerLogProcessMarkerFile : Constants::ContainerLogRemovalMarkerFile;
-    wstring markerFileText = forProcessing ? L"ProcessContainerLog = true" : L"RemoveContainerLog = true";
+    std::wstring markerFile = forProcessing ? Constants::ContainerLogProcessMarkerFile : Constants::ContainerLogRemovalMarkerFile;
+    std::wstring markerFileText = forProcessing ? L"ProcessContainerLog = true" : L"RemoveContainerLog = true";
 
     for (auto const& logRoot : appServiceLogRoot)
     {

@@ -37,6 +37,7 @@ Revision History:
 #include <sys/stat.h>
 #include <fcntl.h>
 
+import std;
 
 ktl::StatusCode KAWIpcServerPipeEndpoint::CreateServerPipe(
     /* [out] */ KSharedPtr<KAWIpcServerPipe>& Context

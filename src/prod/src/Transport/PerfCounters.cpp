@@ -9,6 +9,5 @@
 
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
 INITIALIZE_COUNTER_SET(PerfCounters);

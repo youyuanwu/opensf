@@ -14,7 +14,6 @@ import std;
 import opensf.common.tracing;
 import opensf.failover.ra.state;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -294,7 +293,7 @@ void FMMessageState::EnqueueFMMessageRetryAction(
     if (messageStage_ != FMMessageStage::None)
     {
         queue.Enqueue(
-            make_unique<RequestFMMessageRetryAction>(fmMessageRetryPendingFlag_.Id.FailoverManager));
+            std::make_unique<RequestFMMessageRetryAction>(fmMessageRetryPendingFlag_.Id.FailoverManager));
     }
 }
 
@@ -374,17 +373,17 @@ void FMMessageState::AssertInvariants(FailoverUnit const & ft) const
     TESTASSERT_IF(isRetryExpected != retryState_.IsPending, "FMmessage state {0}. Retry: {1}", messageStage_, retryState_.IsPending);
 }
 
-vector<SetMembershipFlag const*> FMMessageState::Test_GetAllSets() const
+std::vector<SetMembershipFlag const*> FMMessageState::Test_GetAllSets() const
 {
-    vector<SetMembershipFlag const*> v;
+    std::vector<SetMembershipFlag const*> v;
     v.push_back(&fmMessageRetryPendingFlag_);
     return v;
 }
 
 std::string FMMessageState::AddField(Common::TraceEvent& traceEvent, std::string const& name)
 {
-    string format = "{0}";
-    size_t index = 0;
+    std::string format = "{0}";
+    std::size_t index = 0;
 
     traceEvent.AddEventField<FMMessageStage::Trace>(format, name + ".fmMessageStage", index);
 
@@ -403,12 +402,12 @@ void FMMessageState::WriteTo(Common::TextWriter& w, Common::FormatOptions const&
 
 void FMMessageState::AssertIfMessageStageIsNot(std::initializer_list<FMMessageStage::Enum> const & values, Common::StringLiteral const & tag) const
 {
-    TESTASSERT_IF(find(values.begin(), values.end(), messageStage_) == values.end(), "MessageStage {0} at {1} not allowed", messageStage_, tag);
+    TESTASSERT_IF(std::find(values.begin(), values.end(), messageStage_) == values.end(), "MessageStage {0} at {1} not allowed", messageStage_, tag);
 }
 
 void FMMessageState::AssertIfMessageStageIs(std::initializer_list<FMMessageStage::Enum> const & values, Common::StringLiteral const & tag) const
 {
-    TESTASSERT_IF(find(values.begin(), values.end(), messageStage_) != values.end(), "MessageStage {0} at {1} not allowed", messageStage_, tag);
+    TESTASSERT_IF(std::find(values.begin(), values.end(), messageStage_) != values.end(), "MessageStage {0} at {1} not allowed", messageStage_, tag);
 }
 
 void FMMessageState::AssertIfInstanceIsNotSet() const

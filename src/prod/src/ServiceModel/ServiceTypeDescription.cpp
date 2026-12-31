@@ -15,7 +15,6 @@ import opensf.common.xml;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -45,12 +44,12 @@ ServiceTypeDescription::ServiceTypeDescription(ServiceTypeDescription const & ot
 
 ServiceTypeDescription::ServiceTypeDescription(ServiceTypeDescription && other)
     : IsStateful(other.IsStateful),
-    ServiceTypeName(move(other.ServiceTypeName)),
-    PlacementConstraints(move(other.PlacementConstraints)),
+    ServiceTypeName(std::move(other.ServiceTypeName)),
+    PlacementConstraints(std::move(other.PlacementConstraints)),
     HasPersistedState(other.HasPersistedState),
     UseImplicitHost(other.UseImplicitHost),
-    Extensions(move(other.Extensions)),
-    LoadMetrics(move(other.LoadMetrics)),
+    Extensions(std::move(other.Extensions)),
+    LoadMetrics(std::move(other.LoadMetrics)),
     ServicePlacementPolicies(other.ServicePlacementPolicies)
 {
 }
@@ -77,13 +76,13 @@ ServiceTypeDescription const & ServiceTypeDescription::operator = (ServiceTypeDe
     if (this != & other)
     {
         this->IsStateful = other.IsStateful;
-        this->ServiceTypeName = move(other.ServiceTypeName);
-        this->PlacementConstraints = move(other.PlacementConstraints);
+        this->ServiceTypeName = std::move(other.ServiceTypeName);
+        this->PlacementConstraints = std::move(other.PlacementConstraints);
         this->HasPersistedState = other.HasPersistedState;
         this->UseImplicitHost = other.UseImplicitHost;
-        this->Extensions = move(other.Extensions);
-        this->LoadMetrics = move(other.LoadMetrics);
-        this->ServicePlacementPolicies = move(other.ServicePlacementPolicies);
+        this->Extensions = std::move(other.Extensions);
+        this->LoadMetrics = std::move(other.LoadMetrics);
+        this->ServicePlacementPolicies = std::move(other.ServicePlacementPolicies);
     }
 
     return *this;
@@ -117,23 +116,23 @@ bool ServiceTypeDescription::operator == (ServiceTypeDescription const & other) 
     equals = this->Extensions.size() == other.Extensions.size();
     if (!equals) { return equals; }
 
-    for (size_t ix = 0; ix < this->Extensions.size(); ++ix)
+    for (std::size_t ix = 0; ix < this->Extensions.size(); ++ix)
     {
-        auto it = find(other.Extensions.begin(), other.Extensions.end(), this->Extensions[ix]);
+        auto it = std::find(other.Extensions.begin(), other.Extensions.end(), this->Extensions[ix]);
         equals = it != other.Extensions.end();
         if (!equals) { return equals; }
     }
 
-    for (size_t ix = 0; ix < this->LoadMetrics.size(); ++ix)
+    for (std::size_t ix = 0; ix < this->LoadMetrics.size(); ++ix)
     {
-        auto it = find(other.LoadMetrics.begin(), other.LoadMetrics.end(), this->LoadMetrics[ix]);
+        auto it = std::find(other.LoadMetrics.begin(), other.LoadMetrics.end(), this->LoadMetrics[ix]);
         equals = it != other.LoadMetrics.end();
         if (!equals) { return equals; }
     }
 
-    for (size_t ix = 0; ix < this->ServicePlacementPolicies.size(); ++ix)
+    for (std::size_t ix = 0; ix < this->ServicePlacementPolicies.size(); ++ix)
     {
-        auto it = find(other.ServicePlacementPolicies.begin(), other.ServicePlacementPolicies.end(), this->ServicePlacementPolicies[ix]);
+        auto it = std::find(other.ServicePlacementPolicies.begin(), other.ServicePlacementPolicies.end(), this->ServicePlacementPolicies[ix]);
         equals = it != other.ServicePlacementPolicies.end();
         if (!equals) { return equals; }
     }
@@ -192,7 +191,7 @@ void ServiceTypeDescription::ReadFromXml(Common::XmlReaderUPtr const & xmlReader
             *SchemaNames::Namespace);
         if (xmlReader->HasAttribute(*SchemaNames::Attribute_HasPersistedState))
         {
-            wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_HasPersistedState);
+            std::wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_HasPersistedState);
             if (!StringUtility::TryFromWString<bool>(
                 attrValue,
                 this->HasPersistedState))
@@ -203,7 +202,7 @@ void ServiceTypeDescription::ReadFromXml(Common::XmlReaderUPtr const & xmlReader
 
         if (xmlReader->HasAttribute(*SchemaNames::Attribute_UseImplicitHost))
         {
-            wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_UseImplicitHost);
+            std::wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_UseImplicitHost);
             if (!StringUtility::TryFromWString<bool>(
                 attrValue,
                 this->UseImplicitHost))
@@ -222,7 +221,7 @@ void ServiceTypeDescription::ReadFromXml(Common::XmlReaderUPtr const & xmlReader
 
         if (xmlReader->HasAttribute(*SchemaNames::Attribute_UseImplicitHost))
         {
-            wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_UseImplicitHost);
+            std::wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_UseImplicitHost);
             if (!StringUtility::TryFromWString<bool>(
                 attrValue, 
                 this->UseImplicitHost))
@@ -382,7 +381,7 @@ void ServiceTypeDescription::ParseServicePlacementPolicies(Common::XmlReaderUPtr
 
 
 ErrorCode ServiceTypeDescription::WriteToXml(XmlWriterUPtr const & xmlWriter){
-	wstring type = *(this->IsStateful ? SchemaNames::Element_StatefulServiceType : SchemaNames::Element_StatelessServiceType);
+	std::wstring type = *(this->IsStateful ? SchemaNames::Element_StatefulServiceType : SchemaNames::Element_StatelessServiceType);
 	// <StatefulServiceType or stateless>
 	ErrorCode er = xmlWriter->WriteStartElement(type, L"", *SchemaNames::Namespace);
 	if (!er.IsSuccess())
@@ -449,7 +448,7 @@ Common::ErrorCode ServiceTypeDescription::WriteLoadBalancingMetics(Common::XmlWr
 	{
 		return er;
 	}
-	for (vector<ServiceLoadMetricDescription>::iterator it = this->LoadMetrics.begin(); it != LoadMetrics.end(); ++it){
+	for (std::vector<ServiceLoadMetricDescription>::iterator it = this->LoadMetrics.begin(); it != LoadMetrics.end(); ++it){
 		er = (*it).WriteToXml(xmlWriter);
 		if (!er.IsSuccess())
 		{
@@ -481,7 +480,7 @@ Common::ErrorCode ServiceTypeDescription::WriteExtensions(Common::XmlWriterUPtr 
 	{
 		return er;
 	}
-	for (vector<DescriptionExtension>::iterator it = this->Extensions.begin(); it != Extensions.end(); ++it){
+	for (std::vector<DescriptionExtension>::iterator it = this->Extensions.begin(); it != Extensions.end(); ++it){
 		er = (*it).WriteToXml(xmlWriter);
 		if (!er.IsSuccess())
 		{
@@ -505,7 +504,7 @@ Common::ErrorCode ServiceTypeDescription::WriteServicePlacementPolicies(Common::
 	{
 		return er;
 	}
-	for (vector<ServicePlacementPolicyDescription>::iterator it = this->ServicePlacementPolicies.begin(); it != ServicePlacementPolicies.end(); ++it)
+	for (std::vector<ServicePlacementPolicyDescription>::iterator it = this->ServicePlacementPolicies.begin(); it != ServicePlacementPolicies.end(); ++it)
 	{
 		er = it->WriteToXml(xmlWriter);
 		if (!er.IsSuccess())
@@ -521,7 +520,7 @@ Common::ErrorCode ServiceTypeDescription::WriteServicePlacementPolicies(Common::
 
 void ServiceTypeDescription::ToPublicApi(
     /* [in] */ ScopedHeap & heap,
-    /* [in] */ vector<ServiceTypeDescription> const & serviceTypes,
+    /* [in] */ std::vector<ServiceTypeDescription> const & serviceTypes,
     /* [out] */ FABRIC_SERVICE_TYPE_DESCRIPTION_LIST & publicServiceTypes)
 {
     ToPublicApiListWithNullableItems(heap, serviceTypes, publicServiceTypes);
@@ -586,7 +585,7 @@ Common::ErrorCode ServiceTypeDescription::FromPublicApi(/* [in] */ FABRIC_SERVIC
         PlacementConstraints = publicStatefulServiceTypeDescription->PlacementConstraints;
         HasPersistedState = publicStatefulServiceTypeDescription->HasPersistedState;
 
-        this->Extensions = vector<DescriptionExtension>(publicStatefulServiceTypeDescription->Extensions->Count);
+        this->Extensions = std::vector<DescriptionExtension>(publicStatefulServiceTypeDescription->Extensions->Count);
         for (std::uint32_t i = 0; i < publicStatefulServiceTypeDescription->Extensions->Count; ++i)
         {
             FABRIC_SERVICE_TYPE_DESCRIPTION_EXTENSION *publicServiceTypeDescriptionExtension =
@@ -599,7 +598,7 @@ Common::ErrorCode ServiceTypeDescription::FromPublicApi(/* [in] */ FABRIC_SERVIC
             }
         }
 
-        this->LoadMetrics = vector<ServiceLoadMetricDescription>(publicStatefulServiceTypeDescription->LoadMetrics->Count);
+        this->LoadMetrics = std::vector<ServiceLoadMetricDescription>(publicStatefulServiceTypeDescription->LoadMetrics->Count);
         for (std::uint32_t i = 0; i < publicStatefulServiceTypeDescription->LoadMetrics->Count; ++i)
         {
             FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION *publicServiceTypeDescriptionLoadMetric =
@@ -623,7 +622,7 @@ Common::ErrorCode ServiceTypeDescription::FromPublicApi(/* [in] */ FABRIC_SERVIC
                     std::wstring domainName;
                     FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION & policyDesc = pList->Policies[i];
                     ServicePlacementPolicyHelper::PolicyDescriptionToDomainName(policyDesc, domainName);
-                    ServicePlacementPolicies.push_back(ServiceModel::ServicePlacementPolicyDescription(move(domainName), policyDesc.Type));
+                    ServicePlacementPolicies.push_back(ServiceModel::ServicePlacementPolicyDescription(std::move(domainName), policyDesc.Type));
                 }
             }
         }
@@ -635,7 +634,7 @@ Common::ErrorCode ServiceTypeDescription::FromPublicApi(/* [in] */ FABRIC_SERVIC
         this->PlacementConstraints = publicStatelessServiceTypeDescription->PlacementConstraints;
         this->UseImplicitHost = publicStatelessServiceTypeDescription->UseImplicitHost;
 
-        this->Extensions = vector<DescriptionExtension>(publicStatelessServiceTypeDescription->Extensions->Count);
+        this->Extensions = std::vector<DescriptionExtension>(publicStatelessServiceTypeDescription->Extensions->Count);
         for (std::uint32_t i = 0; i < publicStatelessServiceTypeDescription->Extensions->Count; ++i)
         {
             FABRIC_SERVICE_TYPE_DESCRIPTION_EXTENSION *publicServiceTypeDescriptionExtension =
@@ -648,7 +647,7 @@ Common::ErrorCode ServiceTypeDescription::FromPublicApi(/* [in] */ FABRIC_SERVIC
             }
         }
 
-        this->LoadMetrics = vector<ServiceLoadMetricDescription>(publicStatelessServiceTypeDescription->LoadMetrics->Count);
+        this->LoadMetrics = std::vector<ServiceLoadMetricDescription>(publicStatelessServiceTypeDescription->LoadMetrics->Count);
         for (std::uint32_t i = 0; i < publicStatelessServiceTypeDescription->LoadMetrics->Count; ++i)
         {
             FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION *publicServiceTypeDescriptionLoadMetric =
@@ -672,7 +671,7 @@ Common::ErrorCode ServiceTypeDescription::FromPublicApi(/* [in] */ FABRIC_SERVIC
                     std::wstring domainName;
                     FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION & policyDesc = pList->Policies[i];
                     ServicePlacementPolicyHelper::PolicyDescriptionToDomainName(policyDesc, domainName);
-                    ServicePlacementPolicies.push_back(ServiceModel::ServicePlacementPolicyDescription(move(domainName), policyDesc.Type));
+                    ServicePlacementPolicies.push_back(ServiceModel::ServicePlacementPolicyDescription(std::move(domainName), policyDesc.Type));
                 }
             }
         }
@@ -689,12 +688,12 @@ void ServiceTypeDescription::clear()
     this->ServicePlacementPolicies.clear();
 }
 
-wstring ServiceTypeDescription::ToString() const
+std::wstring ServiceTypeDescription::ToString() const
 {
-    wstring serviceKind;
+    std::wstring serviceKind;
     serviceKind = (this->IsStateful ? L"Stateful" : L"Stateless");
 
-    wstring extensions = L"";
+    std::wstring extensions = L"";
     for (auto it = this->Extensions.begin();
         it != this->Extensions.end();
         ++it)
@@ -703,7 +702,7 @@ wstring ServiceTypeDescription::ToString() const
         extensions.append(L":");
     }
 
-    wstring loadMetrics = L"";
+    std::wstring loadMetrics = L"";
     for (auto it = this->LoadMetrics.begin();
         it != this->LoadMetrics.end();
         ++it)
@@ -712,7 +711,7 @@ wstring ServiceTypeDescription::ToString() const
         loadMetrics.append(L":");
     }
 
-    wstring policies = L"";
+    std::wstring policies = L"";
     for (auto it = this->ServicePlacementPolicies.begin();
         it != this->ServicePlacementPolicies.end();
         ++it)

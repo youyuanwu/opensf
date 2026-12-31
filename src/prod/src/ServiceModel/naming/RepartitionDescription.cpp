@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <memory>
 #include "Common/AssertWF.h"
 #include "Common/FormatHandler.h"
 #include "Common/StringLiteral.h"
@@ -16,21 +15,20 @@ import opensf.servicemodel.naming;
 
 using namespace Common;
 using namespace Naming;
-using namespace std;
 
 StringLiteral const TraceComponent("RepartitionDescription");
 
 // JSON activation
 //
-shared_ptr<RepartitionDescription> RepartitionDescription::CreateSPtr(PartitionKind::Enum kind)
+std::shared_ptr<RepartitionDescription> RepartitionDescription::CreateSPtr(PartitionKind::Enum kind)
 {
     switch (kind)
     {
     case PartitionKind::Named:
-        return make_shared<NamedRepartitionDescription>();
+        return std::make_shared<NamedRepartitionDescription>();
 
     default:
-        return make_shared<RepartitionDescription>(kind);
+        return std::make_shared<RepartitionDescription>(kind);
     }
 }
 

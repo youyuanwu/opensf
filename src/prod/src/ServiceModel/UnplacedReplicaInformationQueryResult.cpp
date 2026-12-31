@@ -15,7 +15,6 @@ import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -27,9 +26,9 @@ UnplacedReplicaInformationQueryResult::UnplacedReplicaInformationQueryResult(
     std::wstring serviceName,
     Common::Guid partitionId,
     std::vector<std::wstring> && unplacedReplicaDetails)
-    : serviceName_(move(serviceName))
+    : serviceName_(std::move(serviceName))
     , partitionId_(partitionId)
-    , unplacedReplicaDetails_(move(unplacedReplicaDetails))
+    , unplacedReplicaDetails_(std::move(unplacedReplicaDetails))
 {
 }
 
@@ -42,9 +41,9 @@ UnplacedReplicaInformationQueryResult::UnplacedReplicaInformationQueryResult(Unp
 }
 
 UnplacedReplicaInformationQueryResult::UnplacedReplicaInformationQueryResult(UnplacedReplicaInformationQueryResult && other) :
-    serviceName_(move(other.serviceName_)),
-    partitionId_(move(other.partitionId_)),
-    unplacedReplicaDetails_(move(other.unplacedReplicaDetails_))
+    serviceName_(std::move(other.serviceName_)),
+    partitionId_(std::move(other.partitionId_)),
+    unplacedReplicaDetails_(std::move(other.unplacedReplicaDetails_))
 {
 }
 
@@ -64,9 +63,9 @@ UnplacedReplicaInformationQueryResult const & UnplacedReplicaInformationQueryRes
 {
     if (&other != this)
     {
-        serviceName_ = move(other.serviceName_);
-        partitionId_ = move(other.partitionId_);
-        unplacedReplicaDetails_ = move(other.unplacedReplicaDetails_);
+        serviceName_ = std::move(other.serviceName_);
+        partitionId_ = std::move(other.partitionId_);
+        unplacedReplicaDetails_ = std::move(other.unplacedReplicaDetails_);
     }
 
     return *this;
@@ -120,11 +119,11 @@ void UnplacedReplicaInformationQueryResult::WriteTo(Common::TextWriter& w, Commo
 
 std::wstring UnplacedReplicaInformationQueryResult::ToString() const
 {
-    wstring objectString;
+    std::wstring objectString;
     auto error = opensf::serialize_json(const_cast<UnplacedReplicaInformationQueryResult&>(*this), objectString);
     if (!error.IsSuccess())
     {
-        return wstring();
+        return std::wstring();
     }
 
     return objectString;

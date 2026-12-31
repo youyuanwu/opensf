@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <string>
+
 // Defines for things specific to this test dll
 namespace Reliability
 {

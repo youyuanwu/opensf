@@ -22,7 +22,6 @@ import std;
 import opensf.common.tracing;
 import opensf.os.error;
 
-using namespace std;
 using namespace Common;
 
 namespace
@@ -107,25 +106,25 @@ AsyncOperationSPtr AsyncWaitHandle<ManualReset>::WaiterQueue::PopFront()
     AsyncOperationSPtr front;
     if (queue_.empty()) return front;
 
-    front = move(queue_.front());
+    front = std::move(queue_.front());
     queue_.pop_front();
     return front;
 }
  
 template <bool ManualReset> 
-deque<AsyncOperationSPtr> AsyncWaitHandle<ManualReset>::WaiterQueue::PopAll()
+std::deque<AsyncOperationSPtr> AsyncWaitHandle<ManualReset>::WaiterQueue::PopAll()
 {
     AcquireWriteLock grab(lock_);
 
-    auto queue = move(queue_);
+    auto queue = std::move(queue_);
     return queue;
 }
 
 template <bool ManualReset> 
-AsyncWaitHandle<ManualReset>::AsyncWaitHandle(bool initialState, wstring const &eventName)
+AsyncWaitHandle<ManualReset>::AsyncWaitHandle(bool initialState, std::wstring const &eventName)
     : WaitHandle<ManualReset>(initialState, eventName)
     , evtLoop_(&(EventLoopPool::GetDefault()->Assign()))
-    , waiters_(make_shared<WaiterQueue>())
+    , waiters_(std::make_shared<WaiterQueue>())
 {
     eventFd_ = eventfd(0, EFD_CLOEXEC|EFD_NONBLOCK);
     Invariant2(eventFd_ > 0, "eventfd failed: errno = {0}", opensf::os::errno_code().value());
@@ -142,7 +141,7 @@ AsyncWaitHandle<ManualReset>::~AsyncWaitHandle()
 template <bool ManualReset> 
 ErrorCode AsyncWaitHandle<ManualReset>::TryAddWaitOperation(AsyncOperationSPtr const & wop)
 {
-    deque<AsyncOperationSPtr> opsToComplete;
+    std::deque<AsyncOperationSPtr> opsToComplete;
     ErrorCode err;
     {
         std::lock_guard lock(__super::mutex_);
@@ -176,7 +175,7 @@ void AsyncWaitHandle<ManualReset>::EventFdReadCallback(int fd, unsigned int evts
 {
     __super::WriteNoise(TraceType, "{0}: enter EventFdReadCallback, fd = {1:x}, evts = {2:x}", TextTracePtrAs(this, WaitHandle<ManualReset>), fd, evts);
 
-    deque<AsyncOperationSPtr> opsToComplete;
+    std::deque<AsyncOperationSPtr> opsToComplete;
     {
         std::lock_guard lock(__super::mutex_);
 
@@ -217,15 +216,15 @@ void AsyncWaitHandle<ManualReset>::EventFdReadCallback(int fd, unsigned int evts
         }
     }
 
-    Threadpool::Post([opsToComplete = move(opsToComplete)] { FinishComplete(opsToComplete); });
+    Threadpool::Post([opsToComplete = std::move(opsToComplete)] { FinishComplete(opsToComplete); });
 
     __super::WriteNoise(TraceType, "{0}: leave EventFdReadCallback, eventFd_ = {1:x}", TextTracePtrAs(this, WaitHandle<ManualReset>), eventFd_);
 }
 
 template <bool ManualReset> 
-deque<AsyncOperationSPtr> AsyncWaitHandle<ManualReset>::TryStartComplete_MutexHeld()
+std::deque<AsyncOperationSPtr> AsyncWaitHandle<ManualReset>::TryStartComplete_MutexHeld()
 {
-    deque<AsyncOperationSPtr> ops;
+    std::deque<AsyncOperationSPtr> ops;
 
     if (!__super::signaled_) return ops;
 
@@ -243,7 +242,7 @@ deque<AsyncOperationSPtr> AsyncWaitHandle<ManualReset>::TryStartComplete_MutexHe
     {
         if (op->TryStartComplete())
         {
-            ops.emplace_back(move(op));
+            ops.emplace_back(std::move(op));
             __super::signaled_ = false;
             break;
         }
@@ -253,7 +252,7 @@ deque<AsyncOperationSPtr> AsyncWaitHandle<ManualReset>::TryStartComplete_MutexHe
 }
 
 template <bool ManualReset> 
-void AsyncWaitHandle<ManualReset>::FinishComplete(deque<AsyncOperationSPtr> const & ops)
+void AsyncWaitHandle<ManualReset>::FinishComplete(std::deque<AsyncOperationSPtr> const & ops)
 {
     for(auto const & op : ops)
     {

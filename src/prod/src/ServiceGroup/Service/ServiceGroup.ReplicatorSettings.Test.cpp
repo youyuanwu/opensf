@@ -16,6 +16,7 @@ import opensf.common.json;
 #include "Common/StringUtility.h"
 #include "Common/WaitHandle.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -53,7 +54,6 @@ HRESULT FabricGetNodeContext(void ** nodeContext)
 
 namespace ServiceGroupTests
 {
-    using namespace std;
     using namespace Common;
     using namespace ServiceGroup;
 
@@ -81,7 +81,7 @@ namespace ServiceGroupTests
 
     public:
 
-        DummyConfig(wstring const & sectionName) :
+        DummyConfig(std::wstring const & sectionName) :
             sectionName_(sectionName),
             endpointList_(nullptr)
         {
@@ -129,12 +129,12 @@ namespace ServiceGroupTests
                 Common::Assert::CodingError("Parameters must not be null");
             }
 
-            if (wstring(sectionName) != sectionName_)
+            if (std::wstring(sectionName) != sectionName_)
             {
                 return FABRIC_E_CONFIGURATION_SECTION_NOT_FOUND;
             }
 
-            auto entry = settings_.find(wstring(parameterName));
+            auto entry = settings_.find(std::wstring(parameterName));
             if (settings_.end() == entry)
             {
                 return FABRIC_E_CONFIGURATION_PARAMETER_NOT_FOUND;
@@ -156,7 +156,7 @@ namespace ServiceGroupTests
                 Common::Assert::CodingError("Parameters must not be null");
             }
 
-            if (wstring(sectionName) != sectionName_)
+            if (std::wstring(sectionName) != sectionName_)
             {
                 return FABRIC_E_CONFIGURATION_SECTION_NOT_FOUND;
             }
@@ -164,7 +164,7 @@ namespace ServiceGroupTests
             std::list<ConfigParameter> values;
             for (auto it = settings_.begin(); it != settings_.end(); ++it)
             {
-                if (StringUtility::StartsWithCaseInsensitive<wstring>(it->first, parameterPrefix))
+                if (StringUtility::StartsWithCaseInsensitive<std::wstring>(it->first, parameterPrefix))
                 {
                     ConfigParameter param;
                     param.Name = it->first;
@@ -206,12 +206,12 @@ namespace ServiceGroupTests
         }
 
 
-       void AddValue(wstring const & name, wstring const & value)
+       void AddValue(std::wstring const & name, std::wstring const & value)
         {
-            settings_.insert(make_pair(name, value));
+            settings_.insert(std::make_pair(name, value));
         }
 
-       void RemoveValue(wstring const & name)
+       void RemoveValue(std::wstring const & name)
         {
             settings_.erase(name);
         }
@@ -276,8 +276,8 @@ namespace ServiceGroupTests
             endpointList->Count = (ULONG)endpoints_.size();
             auto endpoints = endpointHeap_.AddArray<FABRIC_ENDPOINT_RESOURCE_DESCRIPTION>(endpoints_.size());
 
-            size_t cnt = 0;
-            for (auto it = begin(endpoints_); it != end(endpoints_); ++it, ++cnt)
+            std::size_t cnt = 0;
+            for (auto it = std::begin(endpoints_); it != std::end(endpoints_); ++it, ++cnt)
             {
                 endpoints[cnt].Name = endpointHeap_.AddString(it->first);
                 endpoints[cnt].Type = endpointHeap_.AddString(it->second.Type);
@@ -398,7 +398,7 @@ namespace ServiceGroupTests
             Common::Assert::CodingError("Unexpected call");
         }
 
-        void AddEndpoint(wstring const & name, wstring const & protocol, wstring const & type, ULONG port, wstring const & certname)
+        void AddEndpoint(std::wstring const & name, std::wstring const & protocol, std::wstring const & type, ULONG port, std::wstring const & certname)
         {
             endpointList_ = nullptr;
 
@@ -408,10 +408,10 @@ namespace ServiceGroupTests
             resource.Port = port;
             resource.CertificateName = certname;
 
-            endpoints_.insert(make_pair(name, resource));
+            endpoints_.insert(std::make_pair(name, resource));
         }
 
-        void RemoveEndpoint(wstring const & name)
+        void RemoveEndpoint(std::wstring const & name)
         {
             endpointList_ = nullptr;
 
@@ -422,19 +422,19 @@ namespace ServiceGroupTests
 
         struct EndpointResource
         {
-            wstring Protocol;
-            wstring Type;
+            std::wstring Protocol;
+            std::wstring Type;
             ULONG Port;
-            wstring CertificateName;
+            std::wstring CertificateName;
         };
 
-        map<wstring, wstring> settings_;
-        map<wstring, EndpointResource> endpoints_;
+        std::map<std::wstring, std::wstring> settings_;
+        std::map<std::wstring, EndpointResource> endpoints_;
 
         Common::ScopedHeap endpointHeap_;
         FABRIC_ENDPOINT_RESOURCE_DESCRIPTION_LIST* endpointList_;
 
-        wstring sectionName_;
+        std::wstring sectionName_;
         ScopedHeap heap_;
     };
 
@@ -514,7 +514,7 @@ namespace ServiceGroupTests
         expect(result != nullptr) << fatal;
         VERIFY_HAS_FLAG(result, FABRIC_REPLICATOR_ADDRESS);
         expect(result->ReplicatorAddress != nullptr) << fatal;
-        expect(wstring(result->ReplicatorAddress) == L"127.0.0.1:40000");
+        expect(std::wstring(result->ReplicatorAddress) == L"127.0.0.1:40000");
     }
 #endif
 
@@ -629,9 +629,9 @@ namespace ServiceGroupTests
         expect(credentials->FindValue != nullptr) << fatal;
         expect(FABRIC_PROTECTION_LEVEL_ENCRYPTANDSIGN == credentials->ProtectionLevel) << fatal;
         expect(X509Default::StoreLocation_Public() == credentials->StoreLocation) << fatal;
-        expect(X509Default::StoreName() == wstring(credentials->StoreName)) << fatal;
-        expect(wstring(L"CN=WinFabric-Test-SAN1-Alice") == wstring((LPCWSTR)credentials->FindValue)) << fatal;
-        expect(wstring(L"CN=WinFabric-Test-SAN1-Bob") == wstring((LPCWSTR)x509Ex2->FindValueSecondary)) << fatal;
+        expect(X509Default::StoreName() == std::wstring(credentials->StoreName)) << fatal;
+        expect(std::wstring(L"CN=WinFabric-Test-SAN1-Alice") == std::wstring((LPCWSTR)credentials->FindValue)) << fatal;
+        expect(std::wstring(L"CN=WinFabric-Test-SAN1-Bob") == std::wstring((LPCWSTR)x509Ex2->FindValueSecondary)) << fatal;
         expect(FABRIC_X509_FIND_TYPE_FINDBYSUBJECTNAME == credentials->FindType) << fatal;
     }
 
@@ -679,8 +679,8 @@ namespace ServiceGroupTests
         expect(credentials->FindValue != nullptr) << fatal;
         expect(FABRIC_PROTECTION_LEVEL_ENCRYPTANDSIGN == credentials->ProtectionLevel) << fatal;
         expect(X509Default::StoreLocation_Public() == credentials->StoreLocation) << fatal;
-        expect(X509Default::StoreName() == wstring(credentials->StoreName)) << fatal;
-        expect(wstring(L"WinFabric-Test-SAN1-Alice") == wstring((LPCWSTR)credentials->FindValue)) << fatal;
+        expect(X509Default::StoreName() == std::wstring(credentials->StoreName)) << fatal;
+        expect(std::wstring(L"WinFabric-Test-SAN1-Alice") == std::wstring((LPCWSTR)credentials->FindValue)) << fatal;
         expect(FABRIC_X509_FIND_TYPE_FINDBYSUBJECTNAME == credentials->FindType) << fatal;
         expect(x509Ex2->RemoteX509NameCount == 1) << fatal;
 

@@ -38,20 +38,19 @@ import opensf.os.error;
 import opensf.os.process;
 
 using namespace Common;
-using namespace std;
 
 static StringLiteral const TraceType = "ProcessWait";
 
 namespace Common
 {
-    class ProcessExitCache : public enable_shared_from_this<ProcessExitCache>, TextTraceComponent<TraceTaskCodes::Common>
+    class ProcessExitCache : public std::enable_shared_from_this<ProcessExitCache>, TextTraceComponent<TraceTaskCodes::Common>
     {
     public:
         void AddEvent(pid_t pid, int status);
         bool FindEvent(pid_t pid, int& status);
         void RemoveEvent(pid_t pid);
 
-        size_t Test_Size() const;
+        std::size_t Test_Size() const;
         void Test_Reset();
 
     private:
@@ -68,7 +67,7 @@ namespace Common
             int Status;
             StopwatchTime Time;
         };
-        map<pid_t, ProcessExitEvent> exitEvents_; 
+        std::map<pid_t, ProcessExitEvent> exitEvents_;
 
         struct CompareExitByTime
         {
@@ -77,8 +76,8 @@ namespace Common
                 return e1.Time > e2.Time;
             }
         };
-        using ProcessEventPair = pair<pid_t, ProcessExitEvent>;
-        using PurgeQueue = priority_queue<ProcessExitEvent, vector<ProcessExitEvent>, CompareExitByTime>;
+        using ProcessEventPair = std::pair<pid_t, ProcessExitEvent>;
+        using PurgeQueue = std::priority_queue<ProcessExitEvent, std::vector<ProcessExitEvent>, CompareExitByTime>;
         PurgeQueue purgeQueue_; 
     };
 
@@ -91,7 +90,7 @@ namespace Common
         static void InitOnce();
         static Global<RwLock> Lock;
 
-        static size_t Test_CacheSize();
+        static std::size_t Test_CacheSize();
         static void Test_Reset();
 
     protected:
@@ -108,8 +107,8 @@ namespace Common
         static std::error_code TryGetExitCode(pid_t pid, int & status);
         static void AddWaiter(pid_t pid, AsyncOperationSPtr const & thisSPtr);
         static void RemoveWaiter(pid_t pid, AsyncOperationSPtr const & thisSPtr);
-        static size_t TryCompleteWaiters();
-        static Global<map<pid_t, set<AsyncOperationSPtr>>> waiters_;
+        static std::size_t TryCompleteWaiters();
+        static Global<std::map<pid_t, std::set<AsyncOperationSPtr>>> waiters_;
         static Global<ProcessExitCache> processExitCache_;
 
         Handle handle_;
@@ -134,12 +133,12 @@ namespace Common
 #endif
 
     int ProcessWaitImpl::pipeFd_[2];
-    decltype(ProcessWaitImpl::waiters_) ProcessWaitImpl::waiters_ = make_global<map<pid_t, set<AsyncOperationSPtr>>>();
+    decltype(ProcessWaitImpl::waiters_) ProcessWaitImpl::waiters_ = make_global<std::map<pid_t, std::set<AsyncOperationSPtr>>>();
     Global<ProcessExitCache> ProcessWaitImpl::processExitCache_ = make_global<ProcessExitCache>();
     Global<RwLock> ProcessWaitImpl::Lock = make_global<RwLock>();
 }
 
-size_t ProcessExitCache::Test_Size() const
+std::size_t ProcessExitCache::Test_Size() const
 {
     Invariant(exitEvents_.size() == purgeQueue_.size());
     return exitEvents_.size();
@@ -218,7 +217,7 @@ void ProcessExitCache::ReconstructPurgeQueue()
         newQueue.emplace(e.second);
     }
 
-    purgeQueue_ = move(newQueue);
+    purgeQueue_ = std::move(newQueue);
 }
 
 void ProcessExitCache::PurgeIfOverSizeLimit()
@@ -262,12 +261,12 @@ void ProcessExitCache::ScheduleToPurgeOldEvents()
 }
 
 ProcessWaitImpl::ProcessWaitImpl(Handle && handle, pid_t pid, ProcessWait::WaitCallback const & waitCallback, TimeSpan timeout)
-    : TimedAsyncOperation(timeout, nullptr, nullptr), handle_(move(handle)), pid_(pid), callback_(waitCallback), exitCode_(0)
+    : TimedAsyncOperation(timeout, nullptr, nullptr), handle_(std::move(handle)), pid_(pid), callback_(waitCallback), exitCode_(0)
 {
     Invariant(pid_ > 0);
 }
 
-size_t ProcessWaitImpl::Test_CacheSize()
+std::size_t ProcessWaitImpl::Test_CacheSize()
 {
     AcquireReadLock grab(*Lock);
     return processExitCache_->Test_Size();
@@ -325,7 +324,7 @@ void* ProcessWaitImpl::WaitLoop(void*)
         }
 #endif
 
-        size_t completed = 0;
+        std::size_t completed = 0;
         {
             AcquireWriteLock grab(*Lock);
             completed = TryCompleteWaiters();
@@ -346,9 +345,9 @@ void ProcessWaitImpl::AddWaiter(pid_t pid, AsyncOperationSPtr const & thisSPtr)
         return;
     }
 
-    set<AsyncOperationSPtr> opSet;
+    std::set<AsyncOperationSPtr> opSet;
     opSet.emplace(thisSPtr);
-    waiters_->emplace(pid, move(opSet));
+    waiters_->emplace(pid, std::move(opSet));
     WriteNoise(TraceType, "added {0} as waiter for process {1}, new waiter set", TextTracePtr(thisSPtr.get()), pid);
 }
 
@@ -374,10 +373,10 @@ void ProcessWaitImpl::RemoveWaiter(pid_t pid, AsyncOperationSPtr const & thisSPt
     }
 }
 
-size_t ProcessWaitImpl::TryCompleteWaiters()
+std::size_t ProcessWaitImpl::TryCompleteWaiters()
 {
     // Need to go through all entries as there may be SIGCHLD loss
-    size_t completed = 0;
+    std::size_t completed = 0;
     for(auto iter = waiters_->cbegin(); iter != waiters_->cend(); )
     {
         int status = 0;
@@ -386,7 +385,7 @@ size_t ProcessWaitImpl::TryCompleteWaiters()
         {
             for(auto & op : iter->second)
             {
-                auto waiter = move(op);
+                auto waiter = std::move(op);
                 AsyncOperation::Get<ProcessWaitImpl>(waiter)->TryCompleteAsync(waiter, status);
                 ++completed;
             }
@@ -595,7 +594,7 @@ void ProcessWaitImpl::OnCompleted()
 
 ProcessWaitSPtr ProcessWait::Create()
 {
-    return make_shared<ProcessWait>();
+    return std::make_shared<ProcessWait>();
 }
 
 ProcessWaitSPtr ProcessWait::CreateAndStart(pid_t pid, WaitCallback const & callback, TimeSpan timeout)
@@ -605,7 +604,7 @@ ProcessWaitSPtr ProcessWait::CreateAndStart(pid_t pid, WaitCallback const & call
 
 ProcessWaitSPtr ProcessWait::CreateAndStart(Handle&& handle, pid_t pid, WaitCallback const & callback, TimeSpan timeout)
 {
-    auto pw = make_shared<ProcessWait>(move(handle), pid, callback, timeout);
+    auto pw = std::make_shared<ProcessWait>(std::move(handle), pid, callback, timeout);
     pw->StartWait();
     return pw;
 }
@@ -621,7 +620,7 @@ ProcessWait::ProcessWait(pid_t pid, WaitCallback const & waitCallback, TimeSpan 
 
 ProcessWait::ProcessWait(Handle && handle, pid_t pid, WaitCallback const & waitCallback, TimeSpan timeout)
 {
-    CreateImpl(move(handle), pid, waitCallback, timeout);
+    CreateImpl(std::move(handle), pid, waitCallback, timeout);
 }
 
 ProcessWait::~ProcessWait()
@@ -637,14 +636,14 @@ void ProcessWait::StartWait(pid_t pid, WaitCallback const & callback, Common::Ti
 
 void ProcessWait::StartWait(Handle && handle, pid_t pid, WaitCallback const & callback, Common::TimeSpan timeout)
 {
-    CreateImpl(move(handle), pid, callback, timeout); 
+    CreateImpl(std::move(handle), pid, callback, timeout);
     StartWait();
 }
 
 void ProcessWait::CreateImpl(Handle && handle, pid_t pid, WaitCallback const & callback, Common::TimeSpan timeout)
 {
     Invariant(!impl_);
-    impl_ = make_shared<ProcessWaitImpl>(move(handle), pid, callback, timeout);
+    impl_ = std::make_shared<ProcessWaitImpl>(std::move(handle), pid, callback, timeout);
 }
 
 void ProcessWait::StartWait()
@@ -666,7 +665,7 @@ void ProcessWait::Setup()
     ProcessWaitImpl::InitOnce();
 }
 
-size_t ProcessWait::Test_CacheSize()
+std::size_t ProcessWait::Test_CacheSize()
 {
     return ProcessWaitImpl::Test_CacheSize();
 }

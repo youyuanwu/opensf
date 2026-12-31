@@ -23,7 +23,6 @@ import opensf.os.error;
 import opensf.federation.events;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Federation;
@@ -68,7 +67,7 @@ VoteManager::VoteManager(SiteNode & siteNode)
 
 VoteEntry* VoteManager::GetVote(NodeId voteId) const
 {
-    auto it = lower_bound(entries_.begin(), entries_.end(), voteId, CompareEntryId());
+    auto it = std::lower_bound(entries_.begin(), entries_.end(), voteId, CompareEntryId());
     if (it != entries_.end() && (*it)->VoteId == voteId)
     {
         return it->get();
@@ -85,18 +84,18 @@ bool VoteManager::AddVote(VoteEntryUPtr && vote, bool isUpdate)
         return false;
     }
 
-    auto it = lower_bound(entries_.begin(), entries_.end(), vote->VoteId, CompareEntryId());
-    entries_.insert(it, move(vote));
+    auto it = std::lower_bound(entries_.begin(), entries_.end(), vote->VoteId, CompareEntryId());
+    entries_.insert(it, std::move(vote));
 
     return true;
 }
 
 void VoteManager::RemoveVote(NodeId voteId)
 {
-    auto it = lower_bound(entries_.begin(), entries_.end(), voteId, CompareEntryId());
+    auto it = std::lower_bound(entries_.begin(), entries_.end(), voteId, CompareEntryId());
     if (!(*it)->CanRemove())
     {
-        staleEntries_.push_back(move(*it));
+        staleEntries_.push_back(std::move(*it));
     }
 
     entries_.erase(it);
@@ -124,9 +123,9 @@ bool VoteManager::LoadConfig(bool isUpdate)
         for (VoteEntryConfig const & vote : votes)
         {
             auto voteId = vote.Id;
-            wstring const & type = vote.Type;
-            wstring const & connectionString = vote.ConnectionString;
-            wstring const & ringName = vote.RingName;
+            std::wstring const & type = vote.Type;
+            std::wstring const & connectionString = vote.ConnectionString;
+            std::wstring const & ringName = vote.RingName;
 
             WriteInfo(TraceConfig, "load vote: {0} {1} {2} {3}", voteId, ringName, type, connectionString);
 
@@ -178,7 +177,7 @@ bool VoteManager::LoadConfig(bool isUpdate)
             VoteProxySPtr proxy;
             if (type == Constants::SeedNodeVoteType)
             {
-                proxy = make_shared<SeedNodeProxy>(NodeConfig(voteId, connectionString, L"", siteNode_.WorkingDir, ringName), siteNode_.Id);
+                proxy = std::make_shared<SeedNodeProxy>(NodeConfig(voteId, connectionString, L"", siteNode_.WorkingDir, ringName), siteNode_.Id);
             }
             else if (type == Constants::SqlServerVoteType)
             {
@@ -193,11 +192,11 @@ bool VoteManager::LoadConfig(bool isUpdate)
                 auto error = factory->CreateLocalStore(parameters, store);
                 ASSERT_IF(!error.IsSuccess(), "Create of sql store cannot fail {0}", error);
 
-                proxy = make_shared<SharableProxy>(move(store), ringName, voteId, siteNode_.Id);
+                proxy = std::make_shared<SharableProxy>(std::move(store), ringName, voteId, siteNode_.Id);
             }
             else if (type == Constants::WindowsAzureVoteType)
             {
-                proxy = make_shared<WindowsAzureProxy>(voteId, connectionString, ringName, siteNode_.Id);
+                proxy = std::make_shared<WindowsAzureProxy>(voteId, connectionString, ringName, siteNode_.Id);
             }
             else 
             {
@@ -206,7 +205,7 @@ bool VoteManager::LoadConfig(bool isUpdate)
                 return false;
             }
 
-            if (!AddVote(make_unique<VoteEntry>(type, connectionString, move(proxy), siteNode_), isUpdate))
+            if (!AddVote(std::make_unique<VoteEntry>(type, connectionString, std::move(proxy), siteNode_), isUpdate))
             {
                 return false;
             }
@@ -233,7 +232,7 @@ bool VoteManager::LoadConfig(bool isUpdate)
 
                     if (!(*it)->CanRemove())
                     {
-                        staleEntries_.push_back(move(*it));
+                        staleEntries_.push_back(std::move(*it));
                     }
 
                     it = entries_.erase(it);
@@ -381,13 +380,13 @@ void VoteManager::WriteGlobalLeaseExpirationToLeaseAgentCallerHoldingLock()
 
 void VoteManager::UpdateGlobalLeaseExpirationCallerHoldingLock()
 {
-    vector<StopwatchTime> expirations;
+    std::vector<StopwatchTime> expirations;
     for (VoteEntryUPtr const & entry : entries_)
     {
         expirations.push_back(entry->GlobalTicket);
     }
 
-    sort(expirations.begin(), expirations.end());
+    std::sort(expirations.begin(), expirations.end());
     globalLeaseExpiration_ = expirations[expirations.size() - quorumCount_];
     VoteManagerEventSource::Events->TTL(
         siteNode_.Id,
@@ -450,10 +449,10 @@ bool VoteManager::UpdateGlobalTickets(GlobalLease & globalLease, NodeInstance co
         result = UpdateDeltaTable(globalLease.BaseTime, now, from);
     }
 
-    size_t i = 0;
-    size_t j = 0;
+    std::size_t i = 0;
+    std::size_t j = 0;
 
-    vector<VoteTicket> const & tickets = globalLease.Tickets;
+    std::vector<VoteTicket> const & tickets = globalLease.Tickets;
     while (i < entries_.size() && j < tickets.size())
     {
         if (entries_[i]->VoteId == tickets[j].VoteId)
@@ -503,7 +502,7 @@ bool VoteManager::UpdateGlobalTickets(GlobalLease & globalLease, NodeInstance co
 
 GlobalLease VoteManager::GenerateGlobalLease(NodeInstance const & target)
 {
-    vector<VoteTicket> tickets;
+    std::vector<VoteTicket> tickets;
 
     AcquireExclusiveLock grab(lock_);
 
@@ -513,16 +512,16 @@ GlobalLease VoteManager::GenerateGlobalLease(NodeInstance const & target)
         InternalGenerateGlobalLease(tickets);
     }
 
-    return GlobalLease(move(tickets), delta);
+    return GlobalLease(std::move(tickets), delta);
 }
 
-void VoteManager::GenerateGlobalLease(vector<VoteTicket> & tickets)
+void VoteManager::GenerateGlobalLease(std::vector<VoteTicket> & tickets)
 {
     AcquireExclusiveLock grab(lock_);
     InternalGenerateGlobalLease(tickets);
 }
 
-void VoteManager::InternalGenerateGlobalLease(vector<VoteTicket> & tickets)
+void VoteManager::InternalGenerateGlobalLease(std::vector<VoteTicket> & tickets)
 {
     StopwatchTime now = Stopwatch::Now();
 
@@ -592,7 +591,7 @@ void VoteManager::VotePingReplyHandler(/* [in] */ Message &, OneWayReceiverConte
     RunStateMachine();
 }
 
-void VoteManager::PrepareTicketsForTransfer(VoteRequest const & request, /* [out] */ vector<TicketTransfer> & transfers, /* [in] */ NodeInstance const & destination)
+void VoteManager::PrepareTicketsForTransfer(VoteRequest const & request, /* [out] */ std::vector<TicketTransfer> & transfers, /* [in] */ NodeInstance const & destination)
 {
     TimeSpan delta = Stopwatch::Now() - request.RequestTime;
     AcquireExclusiveLock grab(lock_);
@@ -622,7 +621,7 @@ void VoteManager::VoteTransferRequestHandler(/* [in] */ Message & message, OneWa
     VoteRequest request;
     if (message.GetBody(request))
     {
-        vector<TicketTransfer> transfers;
+        std::vector<TicketTransfer> transfers;
         PrepareTicketsForTransfer(request, transfers, oneWayReceiverContext.From->Instance);
         TicketTransferBody body(std::move(transfers));
         siteNode_.Send(FederationMessage::GetVoteTransferReply().CreateMessage(body), oneWayReceiverContext.From);
@@ -643,13 +642,13 @@ void VoteManager::VoteRenewRequestHandler(/* [in] */ Message & message, OneWayRe
             MessageUPtr reply = entry->ExtendSuperTicket(delta);
             if (reply)
             {
-                siteNode_.Send(move(reply), oneWayReceiverContext.From);
+                siteNode_.Send(std::move(reply), oneWayReceiverContext.From);
             }
 		}
 	}
 }
 
-void VoteManager::AcceptTransferredTickets(vector<TicketTransfer> transfers, /* [in] */ NodeInstance const & from)
+void VoteManager::AcceptTransferredTickets(std::vector<TicketTransfer> transfers, /* [in] */ NodeInstance const & from)
 {
     AcquireExclusiveLock grab(lock_);
     OnMessageReceived(from);
@@ -673,7 +672,7 @@ void VoteManager::VoteTransferReplyHandler(/* [in] */ Message & message, OneWayR
 {
     oneWayReceiverContext.Accept();
 
-    vector<TicketTransfer> transfers;
+    std::vector<TicketTransfer> transfers;
     if (TicketTransferBody::ReadFromMessage(message, transfers))
     {
         AcceptTransferredTickets(transfers, oneWayReceiverContext.From->Instance);
@@ -771,12 +770,12 @@ Common::TimeSpan VoteManager::CheckBootstrapState(StateMachineActionCollection &
                 {
                     if (entry->CanSendRenewRequest())
                     {
-                        actions.Add(make_unique<SendMessageAction>(FederationMessage::GetVoteRenewRequest().CreateMessage(VoteRequest(entry->VoteId)), entry->Owner));
+                        actions.Add(std::make_unique<SendMessageAction>(FederationMessage::GetVoteRenewRequest().CreateMessage(VoteRequest(entry->VoteId)), entry->Owner));
                         entry->UpdateLastSend();
                     }
                     else if (entry->CanSendVoteTransferRequest())
                     {
-                        actions.Add(make_unique<SendMessageAction>(FederationMessage::GetVoteTransferRequest().CreateMessage(VoteRequest(requestId)), entry->Owner));
+                        actions.Add(std::make_unique<SendMessageAction>(FederationMessage::GetVoteTransferRequest().CreateMessage(VoteRequest(requestId)), entry->Owner));
                         entry->UpdateLastSend();
                     }
                 }
@@ -784,11 +783,11 @@ Common::TimeSpan VoteManager::CheckBootstrapState(StateMachineActionCollection &
                 {
                     if (entry->CanSendVoteTransferRequest())
                     {
-                        actions.Add(make_unique<SendMessageAction>(FederationMessage::GetVoteTransferRequest().CreateMessage(VoteRequest(requestId)), entry->Owner));
+                        actions.Add(std::make_unique<SendMessageAction>(FederationMessage::GetVoteTransferRequest().CreateMessage(VoteRequest(requestId)), entry->Owner));
                     }
                     else
                     {
-                        actions.Add(make_unique<SendMessageAction>(FederationMessage::GetVotePing().CreateMessage(), entry->Owner));
+                        actions.Add(std::make_unique<SendMessageAction>(FederationMessage::GetVotePing().CreateMessage(), entry->Owner));
                     }
 
                     entry->UpdateLastSend();
@@ -813,7 +812,7 @@ Common::TimeSpan VoteManager::CheckBootstrapState(StateMachineActionCollection &
 
     if (candidate)
     {
-        actions.Add(make_unique<SendMessageAction>(FederationMessage::GetVotePing().CreateMessage(), candidate->Owner));
+        actions.Add(std::make_unique<SendMessageAction>(FederationMessage::GetVotePing().CreateMessage(), candidate->Owner));
         candidate->UpdateLastSend();
     }
 
@@ -823,7 +822,7 @@ Common::TimeSpan VoteManager::CheckBootstrapState(StateMachineActionCollection &
 TimeSpan VoteManager::CheckRoutingState(StateMachineActionCollection &)
 {
     RoutingToken token = siteNode_.Table.GetRoutingToken();
-    TimeSpan interval = max(TimeSpan::Zero, globalLeaseExpiration_ - Stopwatch::Now());
+    TimeSpan interval = std::max(TimeSpan::Zero, globalLeaseExpiration_ - Stopwatch::Now());
     
     for (VoteEntryUPtr const & entry : entries_)
     {
@@ -855,7 +854,7 @@ struct TicketUpdate
 void VoteManager::RunStateMachine()
 {
     StateMachineActionCollection actions;
-    vector<TicketUpdate> updates;
+    std::vector<TicketUpdate> updates;
     {
         TimeSpan interval;
 
@@ -920,8 +919,8 @@ void VoteManager::RunStateMachine()
             }
         }
 
-        interval = min(interval, arbitrationTable_.Compact(siteNode_));
-        interval = min(interval, FederationConfig::GetConfig().GlobalTicketRenewInterval);
+        interval = std::min(interval, arbitrationTable_.Compact(siteNode_));
+        interval = std::min(interval, FederationConfig::GetConfig().GlobalTicketRenewInterval);
 
         timer_->ChangeWithLowerBoundDelay(interval);
     }
@@ -972,7 +971,7 @@ void VoteManager::ArbitrateRequestHandler(/* [in] */ Message & message, RequestR
         MessageUPtr reply = arbitrationTable_.ProcessRequest(siteNode_, request, requestReceiverContext.From);
         if (reply)
         {
-            requestReceiverContext.Reply(move(reply));
+            requestReceiverContext.Reply(std::move(reply));
         }
         else
         {
@@ -1009,7 +1008,7 @@ void VoteManager::Arbitrate(
     FederationConfig const & config = FederationConfig::GetConfig();
     TimeSpan delay = TimeSpan::Zero;
     ArbitrationOperationSPtr operation;
-    vector<VoteProxySPtr> votes;
+    std::vector<VoteProxySPtr> votes;
     {
         AcquireExclusiveLock grab(lock_);
 
@@ -1051,7 +1050,7 @@ void VoteManager::Arbitrate(
             }
             else
             {
-                delay = min(config.LeaseSuspendTimeout + TimeSpan::FromTicks(config.ArbitrationRequestDelay.get_Ticks() * (continousArbitrations_ - 3)), config.ArbitrationTimeout - config.ArbitrationRequestDelay);
+                delay = std::min(config.LeaseSuspendTimeout + TimeSpan::FromTicks(config.ArbitrationRequestDelay.get_Ticks() * (continousArbitrations_ - 3)), config.ArbitrationTimeout - config.ArbitrationRequestDelay);
             }
         }
 
@@ -1062,9 +1061,9 @@ void VoteManager::Arbitrate(
             votes.push_back(entry->Proxy);
         }
 
-        operation = make_shared<ArbitrationOperation>(
+        operation = std::make_shared<ArbitrationOperation>(
             siteNode_.GetSiteNodeSPtr(),
-            move(votes),
+            std::move(votes),
             local,
             remote,
             remoteTTL,
@@ -1127,17 +1126,17 @@ void VoteManager::TicketGapRequestHandler(/* [in] */ Message & message, RequestR
         }
     }
 
-    vector<VoteTicket> tickets;
+    std::vector<VoteTicket> tickets;
     GenerateGlobalLease(tickets);
 
     TimeSpan delta = Stopwatch::Now() - request.RequestTime;
-    requestReceiverContext.Reply(FederationMessage::GetTicketGapReply().CreateMessage(GlobalLease(move(tickets), delta)));
+    requestReceiverContext.Reply(FederationMessage::GetTicketGapReply().CreateMessage(GlobalLease(std::move(tickets), delta)));
 }
 
-bool VoteManager::CheckGapRecovery(NodeIdRange const & range, vector<NodeId> & pendingVotes)
+bool VoteManager::CheckGapRecovery(NodeIdRange const & range, std::vector<NodeId> & pendingVotes)
 {
-    vector<TimeRange> effectiveGaps;
-	wstring gaps;
+    std::vector<TimeRange> effectiveGaps;
+	std::wstring gaps;
 	StringWriter w(gaps);
 
     AcquireExclusiveLock grab(lock_);
@@ -1166,8 +1165,8 @@ bool VoteManager::CheckGapRecovery(NodeIdRange const & range, vector<NodeId> & p
         return false;
     }
 
-    vector<StopwatchTime> timeRanges;
-    vector<int> counts;
+    std::vector<StopwatchTime> timeRanges;
+    std::vector<int> counts;
 
     for (TimeRange const & gap : effectiveGaps)
     {
@@ -1177,12 +1176,12 @@ bool VoteManager::CheckGapRecovery(NodeIdRange const & range, vector<NodeId> & p
         counts.push_back(0);
     }
 
-    sort(timeRanges.begin(), timeRanges.end());
+    std::sort(timeRanges.begin(), timeRanges.end());
 
     for (TimeRange const & gap : effectiveGaps)
     {
-        int startIndex = static_cast<int>(find(timeRanges.begin(), timeRanges.end(), gap.Begin) - timeRanges.begin());
-        int endIndex = static_cast<int>(find(timeRanges.begin(), timeRanges.end(), gap.End) - timeRanges.begin());
+        int startIndex = static_cast<int>(std::find(timeRanges.begin(), timeRanges.end(), gap.Begin) - timeRanges.begin());
+        int endIndex = static_cast<int>(std::find(timeRanges.begin(), timeRanges.end(), gap.End) - timeRanges.begin());
 
         for (int i = startIndex; i < endIndex; i++)
         {
@@ -1292,13 +1291,13 @@ void VoteManager::WriteToEtw(std::uint16_t contextSequenceId) const
         entries_);
 }
 
-int VoteManager::GetSeedNodes(vector<NodeId> & seedNodes) const
+int VoteManager::GetSeedNodes(std::vector<NodeId> & seedNodes) const
 {
     AcquireReadLock grab(lock_);
     return GetSeedNodesCallerHoldingLock(seedNodes);
 }
 
-int VoteManager::GetSeedNodesCallerHoldingLock(vector<NodeId> & seedNodes) const
+int VoteManager::GetSeedNodesCallerHoldingLock(std::vector<NodeId> & seedNodes) const
 {
     for (VoteEntryUPtr const & entry : entries_)
     {
@@ -1311,7 +1310,7 @@ int VoteManager::GetSeedNodesCallerHoldingLock(vector<NodeId> & seedNodes) const
     return count_;
 }
 
-bool VoteManager::IsSeedNode(NodeId nodeId, wstring const & ringName)
+bool VoteManager::IsSeedNode(NodeId nodeId, std::wstring const & ringName)
 {
     auto votes = FederationConfig::GetConfig().Votes;
     for (auto it = votes.begin(); it != votes.end(); ++it)
@@ -1380,7 +1379,7 @@ bool VoteManager::UpdateDeltaTable(StopwatchTime requestTime, StopwatchTime now,
     auto it = deltaTable_.find(from.Id);
     if (it == deltaTable_.end())
     {
-        deltaTable_.insert(make_pair(from.Id, DeltaTableEntry(from.InstanceId, adjustedTime, now)));
+        deltaTable_.insert(std::make_pair(from.Id, DeltaTableEntry(from.InstanceId, adjustedTime, now)));
         result = true;
     }
     else if (it->second.Instance > from.InstanceId)

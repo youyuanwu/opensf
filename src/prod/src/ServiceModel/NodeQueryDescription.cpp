@@ -17,7 +17,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -39,14 +38,14 @@ Common::ErrorCode NodeQueryDescription::FromPublicApi(FABRIC_NODE_QUERY_DESCRIPT
     if (nodeQueryDescription.Reserved != nullptr)
     {
         QueryPagingDescription pagingDescription;
-        wstring continuationToken;
+        std::wstring continuationToken;
 
         auto ex1 = reinterpret_cast<FABRIC_NODE_QUERY_DESCRIPTION_EX1*>(nodeQueryDescription.Reserved);
         TRY_PARSE_PUBLIC_STRING_ALLOW_NULL(ex1->ContinuationToken, continuationToken)
 
         if (!continuationToken.empty())
         {
-            pagingDescription.ContinuationToken = move(continuationToken);
+            pagingDescription.ContinuationToken = std::move(continuationToken);
         }
 
         // Node status filter
@@ -71,7 +70,7 @@ Common::ErrorCode NodeQueryDescription::FromPublicApi(FABRIC_NODE_QUERY_DESCRIPT
             }
         }
 
-        queryPagingDescription_ = make_unique<QueryPagingDescription>(move(pagingDescription));
+        queryPagingDescription_ = std::make_unique<QueryPagingDescription>(std::move(pagingDescription));
     }
 
     return ErrorCode::Success();

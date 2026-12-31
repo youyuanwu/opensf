@@ -15,7 +15,6 @@ using namespace Reliability;
 using namespace Transport;
 using namespace Common;
 using namespace Federation;
-using namespace std;
 
 StringLiteral const TraceSend("Send");
 StringLiteral const TraceFMLocation("FMLocation");
@@ -55,7 +54,7 @@ void FederationWrapper::SendToFM(MessageUPtr && message)
         if (node->Instance.InstanceId == fmInstance.InstanceId)
         {
             message->Idempotent = false;
-            federation_.PToPSend(move(message), node);
+            federation_.PToPSend(std::move(message), node);
         }
         else
         {
@@ -67,7 +66,7 @@ void FederationWrapper::SendToFM(MessageUPtr && message)
 
     auto action = message->Action;
     federation_.BeginRoute(
-        move(message),
+        std::move(message),
         fmInstance.Id,
         fmInstance.InstanceId,
         true,
@@ -210,7 +209,7 @@ void FederationWrapper::SendToNode(MessageUPtr && message, NodeInstance const & 
         if (node->Instance.InstanceId == target.InstanceId)
         {
             message->Idempotent = false;
-            federation_.PToPSend(move(message), node);
+            federation_.PToPSend(std::move(message), node);
         }
 
         return;
@@ -238,7 +237,7 @@ void FederationWrapper::SendToNode(MessageUPtr && message, NodeInstance const & 
 
 void FederationWrapper::RouteCallback(
     AsyncOperationSPtr const& routeOperation,
-    wstring const & action,
+    std::wstring const & action,
     NodeInstance const & target)
 {
     ErrorCode error = federation_.EndRoute(routeOperation);
@@ -302,7 +301,7 @@ public:
         AsyncOperationSPtr const & asyncOperationParent)
         : AsyncOperation(callback, asyncOperationParent),
         federationWrapper_(federationWrapper),
-        message_(move(message)),
+        message_(std::move(message)),
         retryInterval_(retryInterval),
         timeout_(timeout)
     {
@@ -311,7 +310,7 @@ public:
     static ErrorCode End(AsyncOperationSPtr const& operation, MessageUPtr & reply)
     {
         auto thisPtr = AsyncOperation::End<FMRequestAsyncOperation>(operation);
-        reply = move(thisPtr->reply_);
+        reply = std::move(thisPtr->reply_);
         return thisPtr->Error;
     }
 
@@ -321,7 +320,7 @@ protected:
         if (federationWrapper_.TryGetFMPrimary(fmInstance_))
         {
             federationWrapper_.BeginRequestToNode(
-                move(message_),
+                std::move(message_),
                 fmInstance_,
                 true,
                 retryInterval_,
@@ -389,7 +388,7 @@ AsyncOperationSPtr FederationWrapper::BeginRequestToFM(
     AsyncOperationSPtr const & parent)
 {
     // TODO: when not in reliable master mode, no need to create the context.
-    return AsyncOperation::CreateAndStart<FMRequestAsyncOperation>(*this, move(message), retryInterval, timeout, callback, parent);
+    return AsyncOperation::CreateAndStart<FMRequestAsyncOperation>(*this, std::move(message), retryInterval, timeout, callback, parent);
 }
 
 ErrorCode FederationWrapper::EndRequestToFM(AsyncOperationSPtr const & operation, MessageUPtr & reply)
@@ -442,7 +441,7 @@ ErrorCode FederationWrapper::EndRequestToNode(AsyncOperationSPtr const & operati
 
 void FederationWrapper::CompleteRequestReceiverContext(Federation::RequestReceiverContext & context, Transport::MessageUPtr && reply)
 {
-    context.Reply(move(reply));
+    context.Reply(std::move(reply));
 }
 
 void FederationWrapper::CompleteRequestReceiverContext(Federation::RequestReceiverContext & context, Common::ErrorCode const & error)

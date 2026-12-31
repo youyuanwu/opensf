@@ -13,7 +13,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -28,10 +27,10 @@ NetworkInformation::NetworkInformation()
 }
 
 NetworkInformation::NetworkInformation(NetworkInformation && other)
-    : networkType_(move(other.networkType_))
-    , networkName_(move(other.networkName_))
-    , networkAddressPrefix_(move(other.networkAddressPrefix_))
-    , networkStatus_(move(other.networkStatus_))
+    : networkType_(std::move(other.networkType_))
+    , networkName_(std::move(other.networkName_))
+    , networkAddressPrefix_(std::move(other.networkAddressPrefix_))
+    , networkStatus_(std::move(other.networkStatus_))
 {
 }
 
@@ -50,10 +49,10 @@ NetworkInformation const & NetworkInformation::operator = (NetworkInformation &&
 {
     if (this != &other)
     {
-        networkType_ = move(other.networkType_);
-        networkName_ = move(other.networkName_);
-        networkAddressPrefix_ = move(other.networkAddressPrefix_);
-        networkStatus_ = move(other.networkStatus_);
+        networkType_ = std::move(other.networkType_);
+        networkName_ = std::move(other.networkName_);
+        networkAddressPrefix_ = std::move(other.networkAddressPrefix_);
+        networkStatus_ = std::move(other.networkStatus_);
     }
 
     return *this;

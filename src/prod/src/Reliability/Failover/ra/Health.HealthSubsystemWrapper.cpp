@@ -15,8 +15,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
-
 using namespace Common;
 using namespace Federation;
 using namespace ServiceModel;
@@ -112,21 +110,21 @@ void IHealthSubsystemWrapper::EnqueueReplicaHealthAction(
     StateMachineActionQueue & queue,
     IHealthDescriptorSPtr const & reportDescriptor)
 {
-    auto reportHealthAction = make_unique<Health::ReportReplicaHealthStateMachineAction>(
+    auto reportHealthAction = std::make_unique<Health::ReportReplicaHealthStateMachineAction>(
         type,
         ftId,
         isStateful,
         replicaId,
         instanceId,
-        move(reportDescriptor));
-    queue.Enqueue(move(reportHealthAction));
+        std::move(reportDescriptor));
+    queue.Enqueue(std::move(reportHealthAction));
 }
 
 HealthSubsystemWrapper::HealthSubsystemWrapper(
     IReliabilitySubsystemWrapperSPtr const & reliability, 
     IFederationWrapper & federation,
     bool isHealthReportingEnabled,
-    wstring const nodeName) : 
+    std::wstring const nodeName) :
     reliability_(reliability),
     federation_(federation),
     isHealthReportingEnabled_(isHealthReportingEnabled),
@@ -141,7 +139,7 @@ ErrorCode HealthSubsystemWrapper::ReportStoreProviderEvent(HealthReport && healt
         return ErrorCodeValue::Success;
     }
 
-    return reliability_->AddHealthReport(move(healthReport));
+    return reliability_->AddHealthReport(std::move(healthReport));
 }
 
 ErrorCode HealthSubsystemWrapper::ReportReplicaEvent(
@@ -180,114 +178,114 @@ ErrorCode HealthSubsystemWrapper::ReportReplicaEvent(
     case ReplicaHealthEvent::OK:
         healthReport = HealthReport::CreateSystemHealthReport(
             SystemHealthReportCode::RA_ReplicaCreated,
-            move(entityInformation),
+            std::move(entityInformation),
             description,
-            move(attributeList));
+            std::move(attributeList));
         break;
 
     case ReplicaHealthEvent::Restart:
         ASSERT_IFNOT(isStateful, "Cannot have a restart event for stateless {0}", ftId);
         healthReport = HealthReport::CreateSystemHealthReport(
             SystemHealthReportCode::RA_ReplicaCreated,
-            move(entityInformation),
+            std::move(entityInformation),
             description,
-            move(attributeList));
+            std::move(attributeList));
         break;
 
     case ReplicaHealthEvent::OpenWarning:
         healthReport = HealthReport::CreateSystemHealthReport(
             SystemHealthReportCode::RA_ReplicaOpenStatusWarning,
-            move(entityInformation),
+            std::move(entityInformation),
             description,
-            move(attributeList));
+            std::move(attributeList));
         break;
 
     case ReplicaHealthEvent::ClearOpenWarning:
         healthReport = HealthReport::CreateSystemHealthReport(
             SystemHealthReportCode::RA_ReplicaOpenStatusHealthy,
-            move(entityInformation),
+            std::move(entityInformation),
             L""/*dynamicProperty*/,
             description,
             ClearErrorHealthReportTTL,
-            move(attributeList));
+            std::move(attributeList));
         break;
 
     case ReplicaHealthEvent::CloseWarning:
         healthReport = HealthReport::CreateSystemHealthReport(
             SystemHealthReportCode::RA_ReplicaCloseStatusWarning,
-            move(entityInformation),
+            std::move(entityInformation),
             description,
-            move(attributeList));
+            std::move(attributeList));
         break;
 
     case ReplicaHealthEvent::ClearCloseWarning:
         healthReport = HealthReport::CreateSystemHealthReport(
             SystemHealthReportCode::RA_ReplicaCloseStatusHealthy,
-            move(entityInformation),
+            std::move(entityInformation),
             L""/*dynamicProperty*/,
             description,
             ClearErrorHealthReportTTL,
-            move(attributeList));
+            std::move(attributeList));
         break;
 
     case ReplicaHealthEvent::ServiceTypeRegistrationWarning:
         healthReport = HealthReport::CreateSystemHealthReport(
             SystemHealthReportCode::RA_ReplicaServiceTypeRegistrationStatusWarning,
-            move(entityInformation),
+            std::move(entityInformation),
             description,
-            move(attributeList));
+            std::move(attributeList));
         break;
 
     case ReplicaHealthEvent::ClearServiceTypeRegistrationWarning:
         healthReport = HealthReport::CreateSystemHealthReport(
             SystemHealthReportCode::RA_ReplicaServiceTypeRegistrationStatusHealthy,
-            move(entityInformation),
+            std::move(entityInformation),
             L""/*dynamicProperty*/,
             description,
             ClearErrorHealthReportTTL,
-            move(attributeList));
+            std::move(attributeList));
         break;
 
     case ReplicaHealthEvent::Error:
         healthReport = HealthReport::CreateSystemHealthReport(
             SystemHealthReportCode::RA_ReplicaChangeRoleStatusError,
-            move(entityInformation),
+            std::move(entityInformation),
             description,
-            move(attributeList));
+            std::move(attributeList));
         break;
 
     case ReplicaHealthEvent::ClearError:
         healthReport = HealthReport::CreateSystemHealthReport(
             SystemHealthReportCode::RA_ReplicaChangeRoleStatusHealthy,
-            move(entityInformation),
+            std::move(entityInformation),
             L""/*dynamicProperty*/,
             description,
             ClearErrorHealthReportTTL,
-            move(attributeList));
+            std::move(attributeList));
         break;
 
     case ReplicaHealthEvent::Close:
         healthReport = HealthReport::CreateSystemDeleteEntityHealthReport(
             SystemHealthReportCode::RA_DeleteReplica, 
-            move(entityInformation));
+            std::move(entityInformation));
         break;
 
     case ReplicaHealthEvent::ReconfigurationStuckWarning:
         healthReport = HealthReport::CreateSystemHealthReport(
             SystemHealthReportCode::RA_ReconfigurationStuckWarning,
-            move(entityInformation),
+            std::move(entityInformation),
             description,
-            move(attributeList));
+            std::move(attributeList));
         break;
 
     case ReplicaHealthEvent::ClearReconfigurationStuckWarning:
         healthReport = HealthReport::CreateSystemHealthReport(
             SystemHealthReportCode::RA_ReconfigurationHealthy,
-            move(entityInformation),
+            std::move(entityInformation),
             L""/*dynamicProperty*/,
             description,
             ClearErrorHealthReportTTL,
-            move(attributeList));
+            std::move(attributeList));
         break;
         
 
@@ -295,12 +293,12 @@ ErrorCode HealthSubsystemWrapper::ReportReplicaEvent(
         Assert::CodingError("unknown replica health event {0}", type);
     }
 
-    return reliability_->AddHealthReport(move(healthReport));
+    return reliability_->AddHealthReport(std::move(healthReport));
 }
 
 void HealthSubsystemWrapper::SendToHealthManager(
     MessageUPtr && messagePtr,
     IpcReceiverContextUPtr && ipcTransportContext)
 {
-    reliability_->ForwardHealthReportFromRAPToHealthManager(move(messagePtr), move(ipcTransportContext));
+    reliability_->ForwardHealthReportFromRAPToHealthManager(std::move(messagePtr), std::move(ipcTransportContext));
 }

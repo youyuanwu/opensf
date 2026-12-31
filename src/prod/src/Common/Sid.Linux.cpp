@@ -23,7 +23,6 @@ import std;
 import opensf.common.strings;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 
 StringLiteral TraceType_Sid = "Sid";
@@ -68,18 +67,18 @@ DWORD Sid::GetSubAuthority(DWORD subAuthority) const
     return ((PLSID)pSid_)->SubAuthority[subAuthority];
 }
 
-ErrorCode Sid::ToString(/* [out] */ wstring & stringSid) const
+ErrorCode Sid::ToString(/* [out] */ std::wstring & stringSid) const
 {
     return ToString(pSid_, stringSid);
 }
 
-ErrorCode Sid::GetAllowDacl(/* [out] */ wstring & allowDacl) const
+ErrorCode Sid::GetAllowDacl(/* [out] */ std::wstring & allowDacl) const
 {
-    wstring stringSid;
+    std::wstring stringSid;
     auto error = ToString(stringSid);
     if (!error.IsSuccess()) { return error; }
 
-    wstringstream sddlstream;
+    std::wstringstream sddlstream;
     sddlstream << L"D:(A;;GX;;;" << stringSid << L")";
     allowDacl = sddlstream.str();
 
@@ -104,7 +103,7 @@ ErrorCode Sid::LookupAccount(PSID pSid, /* [out] */ std::wstring & domainName, /
     struct passwd *pw = getpwuid(uid);
     if(pw)
     {
-        string domainNameA = ".", userNameA = pw->pw_name;
+        std::string domainNameA = ".", userNameA = pw->pw_name;
         StringUtility::Utf8ToUtf16(domainNameA, domainName);
         StringUtility::Utf8ToUtf16(userNameA, userName);
         err = ErrorCodeValue::Success;
@@ -112,7 +111,7 @@ ErrorCode Sid::LookupAccount(PSID pSid, /* [out] */ std::wstring & domainName, /
     return err;
 }
 
-ErrorCode Sid::ToString(PSID pSid, /* [out] */ wstring & stringSid)
+ErrorCode Sid::ToString(PSID pSid, /* [out] */ std::wstring & stringSid)
 {
     PLSID plSid = (PLSID)pSid;
     stringSid = wformatString("S-{0}-{1}-{2}-{3}",
@@ -126,7 +125,7 @@ ErrorCode Sid::ToString(PSID pSid, /* [out] */ wstring & stringSid)
 
 BufferedSid::BufferedSid(ByteBuffer && buffer)
     : Sid(GetPSID(buffer)),
-    buffer_(move(buffer))
+    buffer_(std::move(buffer))
 {
 }
 
@@ -140,7 +139,7 @@ ErrorCode BufferedSid::CreateUPtr(/* [in] */ PSID pSid, /* [out] */ SidUPtr & si
     auto error = Create(pSid, buffer);
     if (!error.IsSuccess()) { return error; }
 
-    sid = make_unique<BufferedSid>(move(buffer));
+    sid = std::make_unique<BufferedSid>(std::move(buffer));
     return ErrorCode(ErrorCodeValue::Success);
 }
 
@@ -150,7 +149,7 @@ ErrorCode BufferedSid::CreateSPtr(/* [in] */ PSID pSid, /* [out] */ SidSPtr & si
     auto error = Create(pSid, buffer);
     if (!error.IsSuccess()) { return error; }
 
-    sid = make_shared<BufferedSid>(move(buffer));
+    sid = std::make_shared<BufferedSid>(std::move(buffer));
     return ErrorCode(ErrorCodeValue::Success);
 }
 
@@ -160,10 +159,10 @@ ErrorCode BufferedSid::CreateGroupSPtr(std::wstring const & accountName, /* [out
     sidbuf.resize(opensf::win32::MaxSidSize, 0);
     PLSID plSid = (PLSID)GetPSID(sidbuf);
 
-    string accountNameA;
+    std::string accountNameA;
     StringUtility::Utf16ToUtf8(accountName, accountNameA);
     long buflen = 16384; // large enough
-    unique_ptr<char[]> buf(new char[buflen]);
+    std::unique_ptr<char[]> buf(new char[buflen]);
     struct group grbuf, *grbufp;
     auto result = getgrnam_r(accountNameA.c_str(), &grbuf, buf.get(), buflen, &grbufp);
     if (result == 0 && grbufp) {
@@ -174,7 +173,7 @@ ErrorCode BufferedSid::CreateGroupSPtr(std::wstring const & accountName, /* [out
         plSid->SubAuthority[0] = opensf::win32::GroupDomainId;
         plSid->SubAuthority[1] = gid;
 
-        sid = make_shared<BufferedSid>(move(sidbuf));
+        sid = std::make_shared<BufferedSid>(std::move(sidbuf));
         return ErrorCodeValue::Success;
     }
     TraceError(
@@ -186,13 +185,13 @@ ErrorCode BufferedSid::CreateGroupSPtr(std::wstring const & accountName, /* [out
     return ErrorCodeValue::NotFound;
 }
 
-ErrorCode BufferedSid::CreateUPtrFromStringSid(wstring const & stringSid, /* [out] */ SidUPtr & sid)
+ErrorCode BufferedSid::CreateUPtrFromStringSid(std::wstring const & stringSid, /* [out] */ SidUPtr & sid)
 {
     PSID pSid = NULL;
     try
     {
-        vector<wstring> tokens;
-        StringUtility::Split<wstring>(stringSid, tokens, L"-");
+        std::vector<std::wstring> tokens;
+        StringUtility::Split<std::wstring>(stringSid, tokens, L"-");
         int uid;
         if(StringUtility::TryFromWString<int>(tokens.back(), uid))
         {
@@ -218,13 +217,13 @@ ErrorCode BufferedSid::CreateUPtrFromStringSid(wstring const & stringSid, /* [ou
     }
 }
 
-ErrorCode BufferedSid::CreateSPtrFromStringSid(wstring const & stringSid, /* [out] */ SidSPtr & sid)
+ErrorCode BufferedSid::CreateSPtrFromStringSid(std::wstring const & stringSid, /* [out] */ SidSPtr & sid)
 {
     PSID pSid = NULL;
     try
     {
-        vector<wstring> tokens;
-        StringUtility::Split<wstring>(stringSid, tokens, L"-");
+        std::vector<std::wstring> tokens;
+        StringUtility::Split<std::wstring>(stringSid, tokens, L"-");
         int utype, uid;
         if(StringUtility::TryFromWString<int>(tokens[tokens.size()-2], utype)
            && StringUtility::TryFromWString<int>(tokens[tokens.size()-1], uid))
@@ -251,23 +250,23 @@ ErrorCode BufferedSid::CreateSPtrFromStringSid(wstring const & stringSid, /* [ou
     }
 }
 
-ErrorCode BufferedSid::CreateUPtr(wstring const & accountName, /* [out] */ SidUPtr & sid)
+ErrorCode BufferedSid::CreateUPtr(std::wstring const & accountName, /* [out] */ SidUPtr & sid)
 {
     ByteBuffer buffer;
     auto error = Create(accountName, buffer);
     if (!error.IsSuccess()) { return error; }
 
-    sid = make_unique<BufferedSid>(move(buffer));
+    sid = std::make_unique<BufferedSid>(std::move(buffer));
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode BufferedSid::CreateSPtr(wstring const & accountName, /* [out] */ SidSPtr & sid)
+ErrorCode BufferedSid::CreateSPtr(std::wstring const & accountName, /* [out] */ SidSPtr & sid)
 {
     ByteBuffer buffer;
     auto error = Create(accountName, buffer);
     if (!error.IsSuccess()) { return error; }
 
-    sid = make_shared<BufferedSid>(move(buffer));
+    sid = std::make_shared<BufferedSid>(std::move(buffer));
     return ErrorCode(ErrorCodeValue::Success);
 }
 
@@ -277,7 +276,7 @@ ErrorCode BufferedSid::CreateUPtr(WELL_KNOWN_SID_TYPE wellKnownSid, /* [out] */ 
     auto error = Create(wellKnownSid, buffer);
     if (!error.IsSuccess()) { return error; }
 
-    sid = make_unique<BufferedSid>(move(buffer));
+    sid = std::make_unique<BufferedSid>(std::move(buffer));
     return ErrorCode(ErrorCodeValue::Success);
 }
 
@@ -287,27 +286,27 @@ ErrorCode BufferedSid::CreateSPtr(WELL_KNOWN_SID_TYPE wellKnownSid, /* [out] */ 
     auto error = Create(wellKnownSid, buffer);
     if (!error.IsSuccess()) { return error; }
 
-    sid = make_shared<BufferedSid>(move(buffer));
+    sid = std::make_shared<BufferedSid>(std::move(buffer));
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode BufferedSid::CreateUPtr(SID_IDENTIFIER_AUTHORITY const & identifierAuthority, vector<DWORD> const & subAuthority, /* [out] */ SidUPtr & sid)
+ErrorCode BufferedSid::CreateUPtr(SID_IDENTIFIER_AUTHORITY const & identifierAuthority, std::vector<DWORD> const & subAuthority, /* [out] */ SidUPtr & sid)
 {
     ByteBuffer buffer;
     auto error = Create(identifierAuthority, subAuthority, buffer);
     if (!error.IsSuccess()) { return error; }
 
-    sid = make_unique<BufferedSid>(move(buffer));
+    sid = std::make_unique<BufferedSid>(std::move(buffer));
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode BufferedSid::CreateSPtr(SID_IDENTIFIER_AUTHORITY const & identifierAuthority, vector<DWORD> const & subAuthority, /* [out] */ SidSPtr & sid)
+ErrorCode BufferedSid::CreateSPtr(SID_IDENTIFIER_AUTHORITY const & identifierAuthority, std::vector<DWORD> const & subAuthority, /* [out] */ SidSPtr & sid)
 {
     ByteBuffer buffer;
     auto error = Create(identifierAuthority, subAuthority, buffer);
     if (!error.IsSuccess()) { return error; }
 
-    sid = make_shared<BufferedSid>(move(buffer));
+    sid = std::make_shared<BufferedSid>(std::move(buffer));
     return ErrorCode(ErrorCodeValue::Success);
 }
 
@@ -324,7 +323,7 @@ ErrorCode BufferedSid::Create(/* [in] */ PSID pSid, /* [in][out] */ ByteBuffer &
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode BufferedSid::Create(wstring const & accountName,  /* [in][out] */ ByteBuffer & buffer)
+ErrorCode BufferedSid::Create(std::wstring const & accountName,  /* [in][out] */ ByteBuffer & buffer)
 {
     ASSERT_IF(accountName.empty(), "Account name cannot be empty"); 
 
@@ -333,15 +332,15 @@ ErrorCode BufferedSid::Create(wstring const & accountName,  /* [in][out] */ Byte
     buffer.resize(sidLength, 0);
     PLSID plSid = (PLSID)GetPSID(buffer);
 
-    string accountNameA;
+    std::string accountNameA;
     StringUtility::Utf16ToUtf8(accountName, accountNameA);
 
-    long buflen = max(sysconf(_SC_GETPW_R_SIZE_MAX), sysconf(_SC_GETGR_R_SIZE_MAX));
+    long buflen = std::max(sysconf(_SC_GETPW_R_SIZE_MAX), sysconf(_SC_GETGR_R_SIZE_MAX));
 
     while(true)
     {
         int err = 0;
-        unique_ptr<char[]> buf(new char[buflen]);
+        std::unique_ptr<char[]> buf(new char[buflen]);
         struct passwd pwbuf, *pwbufp;
         struct group grbuf, *grbufp;
         if (0 == (err = getpwnam_r(accountNameA.c_str(), &pwbuf, buf.get(), buflen, &pwbufp)) && pwbufp) {
@@ -391,7 +390,7 @@ ErrorCode BufferedSid::Create(WELL_KNOWN_SID_TYPE wellKnownSid,  /* [in][out] */
     case WinAnonymousSid:
     case WinWorldSid:
     {
-        vector<char> storage(16384);
+        std::vector<char> storage(16384);
         passwd entry{}, *user = nullptr;
         int error;
         do
@@ -410,7 +409,7 @@ ErrorCode BufferedSid::Create(WELL_KNOWN_SID_TYPE wellKnownSid,  /* [in][out] */
     return Create(&sid, buffer);
 }
 
-ErrorCode BufferedSid::Create(SID_IDENTIFIER_AUTHORITY const & identifierAuthority, vector<DWORD> const & subAuthority,  /* [in][out] */ ByteBuffer & buffer)
+ErrorCode BufferedSid::Create(SID_IDENTIFIER_AUTHORITY const & identifierAuthority, std::vector<DWORD> const & subAuthority,  /* [in][out] */ ByteBuffer & buffer)
 {
     ASSERT_IF(subAuthority.empty(), "SubAuthorities cannot be empty");
 

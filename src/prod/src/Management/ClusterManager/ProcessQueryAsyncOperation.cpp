@@ -29,7 +29,7 @@ ErrorCode ProcessQueryAsyncOperation::End(Common::AsyncOperationSPtr const & asy
     {
         if (casted->reply_)
         {
-            reply = move(casted->reply_);
+            reply = std::move(casted->reply_);
         }
     }
 

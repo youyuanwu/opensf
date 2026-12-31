@@ -9,7 +9,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;
@@ -181,7 +180,7 @@ UpgradeStateDescription const & FabricUpgrade::GetStateDescription(UpgradeStateN
 
 RollbackSnapshotUPtr FabricUpgrade::CreateRollbackSnapshot(UpgradeStateName::Enum state) const
 {
-    return make_unique<RollbackSnapshot>(state, shouldRestartReplica_);
+    return std::make_unique<RollbackSnapshot>(state, shouldRestartReplica_);
 }
 
 void FabricUpgrade::SendReply()
@@ -276,7 +275,7 @@ UpgradeStateName::Enum FabricUpgrade::Rollback(AsyncStateActionCompleteCallback 
         return UpgradeStateName::FabricUpgrade_Download;
     }
 
-    auto work = make_shared<MultipleEntityWork>(
+    auto work = std::make_shared<MultipleEntityWork>(
         GetActivityId(),
         [this, callback](MultipleEntityWork const & inner, ReconfigurationAgent &)
     {
@@ -299,9 +298,9 @@ UpgradeStateName::Enum FabricUpgrade::Rollback(AsyncStateActionCompleteCallback 
                 handler,
                 JobItemCheck::DefaultAndOpen,
                 *JobItemDescription::FabricUpgradeRollback,
-                move(JobItemContextBase()));
+                std::move(JobItemContextBase()));
 
-            return make_shared<FabricUpgradeRollbackJobItem>(move(jobItemParameters));
+            return std::make_shared<FabricUpgradeRollbackJobItem>(std::move(jobItemParameters));
         });
 
     return UpgradeStateName::Invalid;
@@ -382,19 +381,19 @@ Common::AsyncOperationSPtr FabricUpgrade::CloseReplicas(Common::AsyncCallback co
     MultipleReplicaCloseAsyncOperation::Parameters parameters;
     parameters.Clock = ra_.ClockSPtr;
     parameters.ActivityId = GetActivityId();
-    parameters.Callback = [](wstring const & activityId, Infrastructure::EntityEntryBaseList const & pendingCloseFT, ReconfigurationAgent & ra)
+    parameters.Callback = [](std::wstring const & activityId, Infrastructure::EntityEntryBaseList const & pendingCloseFT, ReconfigurationAgent & ra)
     {
         RAEventSource::Events->UpgradeCloseCompletionCheckResult(ra.NodeInstanceIdStr, activityId, pendingCloseFT.size(), pendingCloseFT, EntityEntryBaseList());
     };
     parameters.CloseMode = ReplicaCloseMode::Close;
-    parameters.FTsToClose = move(fts);
+    parameters.FTsToClose = std::move(fts);
     parameters.JobItemCheck = JobItemCheck::DefaultAndOpen;
     parameters.MaxWaitBeforeTerminationEntry = &ra_.Config.FabricUpgradeMaxReplicaCloseDurationEntry;
     parameters.MonitoringIntervalEntry = &ra_.Config.FabricUpgradeReplicaCloseCompleteCheckIntervalEntry;
     parameters.RA = &ra_;
     parameters.TerminateReason = Hosting::TerminateServiceHostReason::FabricUpgrade;
 
-    return AsyncOperation::CreateAndStart<MultipleReplicaCloseAsyncOperation>(move(parameters), callback, ra_.Root.CreateAsyncOperationRoot());
+    return AsyncOperation::CreateAndStart<MultipleReplicaCloseAsyncOperation>(std::move(parameters), callback, ra_.Root.CreateAsyncOperationRoot());
 }
 
 UpgradeStateName::Enum FabricUpgrade::EndCloseReplicas(Common::AsyncOperationSPtr const & op)
@@ -416,13 +415,13 @@ UpgradeStateName::Enum FabricUpgrade::UpdateEntitiesOnCodeUpgrade(AsyncStateActi
 
     auto fts = ra_.LocalFailoverUnitMapObj.GetAllFailoverUnitEntries(false);
 
-    auto work = make_shared<MultipleFailoverUnitWorkWithInput<FabricCodeVersionProperties>>(
+    auto work = std::make_shared<MultipleFailoverUnitWorkWithInput<FabricCodeVersionProperties>>(
         GetActivityId(),
         [this, callback](MultipleEntityWork const & inner, ReconfigurationAgent &)
         {
             OnUpdateEntitiesOnCodeUpgradeCompleted(inner, callback);
         },
-        move(newVersionProperties));
+        std::move(newVersionProperties));
 
     auto handler = [this](HandlerParameters & handlerParameters, JobItemContextBase & context)
     {
@@ -441,7 +440,7 @@ UpgradeStateName::Enum FabricUpgrade::UpdateEntitiesOnCodeUpgrade(AsyncStateActi
                 static_cast<JobItemCheck::Enum>(JobItemCheck::RAIsOpen | JobItemCheck::FTIsNotNull),
                 *JobItemDescription::FabricUpgradeUpdateEntity);
 
-            return make_shared<UpdateEntitiesOnCodeUpgradeJobItem>(move(jobItemParameters));
+            return std::make_shared<UpdateEntitiesOnCodeUpgradeJobItem>(std::move(jobItemParameters));
         });
 
     // async execution will occur

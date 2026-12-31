@@ -7,6 +7,7 @@
 #include <cstdint>
 #include "Common/ConfigEntry.h"
 
+import std;
 import boost.ut;
 import opensf.failover.ra.retry;
 import opensf.failover.ra.testing;
@@ -15,7 +16,6 @@ using namespace Common;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 
@@ -94,7 +94,7 @@ protected:
 };
 
 TestRetryState::TestRetryState() :
-policy_ (make_shared<LinearRetryPolicy>(config_)),
+policy_ (std::make_shared<LinearRetryPolicy>(config_)),
 start_(Stopwatch::Now()),
 state_(policy_)
 {

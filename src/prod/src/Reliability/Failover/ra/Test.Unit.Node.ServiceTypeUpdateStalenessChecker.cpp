@@ -6,6 +6,7 @@
 #include "Node.ServiceTypeUpdateTypes.h"
 #include <cstdint>
 
+import std;
 import boost.ut;
 import opensf.failover.ra.testing;
 
@@ -17,7 +18,6 @@ using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Reliability::ReconfigurationAgentComponent::Node;
 using namespace ServiceModel;
 using namespace Common;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 
@@ -42,7 +42,7 @@ protected:
 
     TestClock clock_;
     TimeSpanConfigEntry keepDuration_;
-    unique_ptr<ServiceTypeUpdateStalenessChecker> stalenessChecker_;
+    std::unique_ptr<ServiceTypeUpdateStalenessChecker> stalenessChecker_;
 
     int KeepDuration;
 
@@ -62,7 +62,7 @@ bool TestServiceTypeUpdateStalenessChecker::TestSetup()
     SL1 = ServiceTypeIdentifier(package, L"SL1_ST");
     clock_.SetManualMode();
     keepDuration_.Test_SetValue(TimeSpan::FromSeconds(KeepDuration));
-    stalenessChecker_ = make_unique<ServiceTypeUpdateStalenessChecker>(clock_, keepDuration_);
+    stalenessChecker_ = std::make_unique<ServiceTypeUpdateStalenessChecker>(clock_, keepDuration_);
 
     return true;
 }

@@ -11,7 +11,6 @@ import opensf.clustermanager.rollout;
 #include "IApplicationDeploymentTypeNameVersionGenerator.h"
 #include "ContainerGroupAppTypeNameVersionGenerator.h"
 
-using namespace std;
 using namespace Common;
 using namespace Management::ClusterManager;
 
@@ -28,7 +27,7 @@ ErrorCode ContainerGroupAppTypeNameVersionGenerator::GetTypeNameAndVersion(
 
 ErrorCode ContainerGroupAppTypeNameVersionGenerator::GetNextVersion(
     Store::StoreTransaction const &,
-    wstring const &,
+    std::wstring const &,
     ServiceModelVersion const & currentTypeVersion,
     /* [out] */ ServiceModelVersion & typeVersion)
 {

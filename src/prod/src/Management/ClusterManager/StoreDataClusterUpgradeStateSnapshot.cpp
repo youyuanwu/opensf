@@ -8,7 +8,6 @@ import opensf.common.tracing;
 import opensf.clustermanager.rollout;
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::HealthManager;
 using namespace Management::ClusterManager;
@@ -21,24 +20,24 @@ StoreDataClusterUpgradeStateSnapshot::StoreDataClusterUpgradeStateSnapshot()
 
 StoreDataClusterUpgradeStateSnapshot::StoreDataClusterUpgradeStateSnapshot(
     StoreDataClusterUpgradeStateSnapshot && other)
-    : StoreData(move(other))
-    , stateSnapshot_(move(other.stateSnapshot_))
+    : StoreData(std::move(other))
+    , stateSnapshot_(std::move(other.stateSnapshot_))
 {
 }
 
 StoreDataClusterUpgradeStateSnapshot::StoreDataClusterUpgradeStateSnapshot(
     ClusterUpgradeStateSnapshot && snapshot)
     : StoreData()
-    , stateSnapshot_(move(snapshot))
+    , stateSnapshot_(std::move(snapshot))
 {
 }
 
-wstring const & StoreDataClusterUpgradeStateSnapshot::get_Type() const
+std::wstring const & StoreDataClusterUpgradeStateSnapshot::get_Type() const
 {
     return Constants::StoreType_FabricUpgradeStateSnapshot;
 }
 
-wstring StoreDataClusterUpgradeStateSnapshot::ConstructKey() const
+std::wstring StoreDataClusterUpgradeStateSnapshot::ConstructKey() const
 {
     return Constants::StoreKey_FabricUpgradeStateSnapshot;
 }

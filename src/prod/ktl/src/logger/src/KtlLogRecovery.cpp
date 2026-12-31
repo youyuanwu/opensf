@@ -16,6 +16,8 @@
 
 #include "ktrace.h"
 
+import std;
+
 //*** RvdLogRecoveryBase implementation
 RvdLogRecoveryBase::RvdLogRecoveryBase()
 {

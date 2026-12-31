@@ -11,13 +11,12 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
 BalanceCheckerCreator::BalanceCheckerCreator(
     PartitionClosure const& partitionClosure,
-    vector<Node> const& nodes,
+    std::vector<Node> const& nodes,
     std::map<std::wstring, ServiceDomainMetric> const& serviceDomainMetrics,
     BalancingDiagnosticsDataSPtr balancingDiagnosticsDataSPtr,
     std::set<std::wstring> const& upgradeCompletedUDs,
@@ -49,12 +48,12 @@ void BalanceCheckerCreator::CreateNodes()
 
     bool createFaultDomainStructure = settings_.FaultDomainEnabled;
     bool createUpgradeDomainStructure = settings_.UpgradeDomainEnabled;
-    size_t fdMaxLen = 0;
+    std::size_t fdMaxLen = 0;
     if (createFaultDomainStructure || createUpgradeDomainStructure)
     {
-        set<wstring> fdHeadSet;
-        set<wstring> udSet;
-        size_t nodeCount = 0;
+        std::set<std::wstring> fdHeadSet;
+        std::set<std::wstring> udSet;
+        std::size_t nodeCount = 0;
 
         for (auto const& node : nodes_)
         {
@@ -69,7 +68,7 @@ void BalanceCheckerCreator::CreateNodes()
             {
                 fdHeadSet.insert(nd.FaultDomainId[0]);
 
-                size_t len = nd.FaultDomainId.size();
+                std::size_t len = nd.FaultDomainId.size();
                 if (fdMaxLen < len)
                 {
                     fdMaxLen = len;
@@ -84,12 +83,12 @@ void BalanceCheckerCreator::CreateNodes()
 
         if (createFaultDomainStructure && fdHeadSet.size() < nodeCount)
         {
-            faultDomainStructure_.SetRoot(make_unique<DomainTree::Node>(DomainData()));
+            faultDomainStructure_.SetRoot(std::make_unique<DomainTree::Node>(DomainData()));
         }
 
         if (createUpgradeDomainStructure)
         {
-            upgradeDomainStructure_.SetRoot(make_unique<DomainTree::Node>(DomainData()));
+            upgradeDomainStructure_.SetRoot(std::make_unique<DomainTree::Node>(DomainData()));
         }
     }
 
@@ -101,9 +100,9 @@ void BalanceCheckerCreator::CreateNodes()
     {
         NodeDescription const& nd = node.NodeDescriptionObj;
 
-        capacityRatios_.push_back(map<wstring, unsigned int>(nd.CapacityRatios));
-        totalCapacities_.push_back(map<wstring, unsigned int>(nd.Capacities));
-        bufferedCapacities_.push_back(map<wstring, unsigned int>(nd.Capacities));
+        capacityRatios_.push_back(std::map<std::wstring, unsigned int>(nd.CapacityRatios));
+        totalCapacities_.push_back(std::map<std::wstring, unsigned int>(nd.Capacities));
+        bufferedCapacities_.push_back(std::map<std::wstring, unsigned int>(nd.Capacities));
 
         for (auto it = bufferedCapacities_.back().begin(); it != bufferedCapacities_.back().end(); ++it)
         {
@@ -147,13 +146,13 @@ TreeNodeIndex BalanceCheckerCreator::AddDomainId(NodeDescription::DomainId const
     DomainTree::Node * currentNode = &(domainStructure.RootRef);
     ++(currentNode->DataRef.NodeCount);
 
-    for (size_t i = 0; i < domainId.size(); i++)
+    for (std::size_t i = 0; i < domainId.size(); i++)
     {
-        wstring const& segment = domainId[i];
+        std::wstring const& segment = domainId[i];
 
         DomainTree::Node * subNode = nullptr;
 
-        for (size_t j = 0; j < currentNode->Children.size(); j++)
+        for (std::size_t j = 0; j < currentNode->Children.size(); j++)
         {
             DomainTree::Node & tempNode = currentNode->ChildrenRef[j];
             if (tempNode.Data.Segment == segment)
@@ -166,7 +165,7 @@ TreeNodeIndex BalanceCheckerCreator::AddDomainId(NodeDescription::DomainId const
 
         if (subNode == nullptr)
         {
-            currentNode->ChildrenRef.push_back(DomainTree::Node(DomainData(wstring(segment), 0)));
+            currentNode->ChildrenRef.push_back(DomainTree::Node(DomainData(std::wstring(segment), 0)));
             subNode = &(currentNode->ChildrenRef.back());
             index.Append(currentNode->ChildrenRef.size() - 1);
         }
@@ -183,12 +182,12 @@ TreeNodeIndex BalanceCheckerCreator::GetDomainIndex(NodeDescription::DomainId co
     TreeNodeIndex index;
 
     DomainTree::Node const* currentNode = &(domainStructure.Root);
-    for (size_t i = 0; i < domainId.size(); i++)
+    for (std::size_t i = 0; i < domainId.size(); i++)
     {
-        wstring const& segment = domainId[i];
+        std::wstring const& segment = domainId[i];
         DomainTree::Node const* subNode = nullptr;
 
-        for (size_t j = 0; j < currentNode->Children.size(); j++)
+        for (std::size_t j = 0; j < currentNode->Children.size(); j++)
         {
             DomainTree::Node const& tempNode = currentNode->Children[j];
             if (tempNode.Data.Segment == segment)
@@ -212,8 +211,8 @@ TreeNodeIndex BalanceCheckerCreator::GetDomainIndex(NodeDescription::DomainId co
 
 void BalanceCheckerCreator::CreateLoadBalancingDomainEntries()
 {
-    size_t totalMetricCount = 0;
-    vector<Service const*> const& services = partitionClosure_.Services;
+    std::size_t totalMetricCount = 0;
+    std::vector<Service const*> const& services = partitionClosure_.Services;
 
     // Maps aren't initialised, but first access to field will set it to 0
     std::map<std::wstring, unsigned int> metricsBufferedCapacities;
@@ -225,7 +224,7 @@ void BalanceCheckerCreator::CreateLoadBalancingDomainEntries()
 
     TESTASSERT_IFNOT(nodes_.size() == bufferedCapacities_.size() && nodes_.size() == totalCapacities_.size(),
         "Nodes vector size doesn't match capacity vectors");
-    for (size_t i = 0; i < nodes_.size(); i++)
+    for (std::size_t i = 0; i < nodes_.size(); i++)
     {
         // We should not count Down or DeactivationComplete nodes with intent RemoveData or RemoveNode
         // towards total cluster capacity because no replicas can be placed on them
@@ -252,7 +251,7 @@ void BalanceCheckerCreator::CreateLoadBalancingDomainEntries()
     }
 
     // create local load balancing domains for services which are not singleton and positive metric weights
-    for (size_t i = 0; i < services.size(); i++)
+    for (std::size_t i = 0; i < services.size(); i++)
     {
         Service const& service = *services[i];
         if (service.IsSingleton)
@@ -260,9 +259,9 @@ void BalanceCheckerCreator::CreateLoadBalancingDomainEntries()
             continue;
         }
 
-        vector<ServiceMetric> const& metrics = service.ServiceDesc.Metrics;
+        std::vector<ServiceMetric> const& metrics = service.ServiceDesc.Metrics;
 
-        vector<Metric> lbDomainMetrics;
+        std::vector<Metric> lbDomainMetrics;
         double metricWeightSum = 0.0;
         for (auto itServiceMetric = metrics.begin(); itServiceMetric != metrics.end(); ++itServiceMetric)
         {
@@ -285,7 +284,7 @@ void BalanceCheckerCreator::CreateLoadBalancingDomainEntries()
 
             std::int32_t numberOfEmptyNodes = -1;
             Metric::DefragDistributionType emptyNodeDistribution = Metric::DefragDistributionType::SpreadAcrossFDs_UDs;
-            size_t defragEmptyNodeLoadThreshold = 0;
+            std::size_t defragEmptyNodeLoadThreshold = 0;
             std::int64_t reservationLoad = 0;
             if (isMetricDefrag)
             {
@@ -339,7 +338,7 @@ void BalanceCheckerCreator::CreateLoadBalancingDomainEntries()
             }
 
             lbDomainMetrics.push_back(Metric(
-                wstring(itServiceMetric->Name),
+                std::wstring(itServiceMetric->Name),
                 itServiceMetric->Weight,
                 settings_.LocalBalancingThreshold,
                 DynamicBitSet(service.BlockList),
@@ -366,17 +365,17 @@ void BalanceCheckerCreator::CreateLoadBalancingDomainEntries()
         // only create local balancing domains for those with positive metric weight sum
         if (metricWeightSum > 0.0)
         {
-            lbDomainEntries_.push_back(LoadBalancingDomainEntry(move(lbDomainMetrics), metricWeightSum, totalMetricCount, static_cast<int>(i)));
+            lbDomainEntries_.push_back(LoadBalancingDomainEntry(std::move(lbDomainMetrics), metricWeightSum, totalMetricCount, static_cast<int>(i)));
             totalMetricCount += lbDomainEntries_.back().MetricCount;
         }
     }
 
     // always create the global load balancing domain
-    vector<Metric> globalMetrics;
+    std::vector<Metric> globalMetrics;
     double globalMetricWeightSum = 0.0;
     for (auto it = serviceDomainMetrics_.begin(); it != serviceDomainMetrics_.end(); ++it)
     {
-        wstring metricName(it->first);
+        std::wstring metricName(it->first);
 
         double balancingThreshold = 1.0;
         auto itBalancingThreshold = settings_.MetricBalancingThresholds.find(metricName);
@@ -420,7 +419,7 @@ void BalanceCheckerCreator::CreateLoadBalancingDomainEntries()
         
         std::int32_t numberOfEmptyNodes = -1;
         Metric::DefragDistributionType emptyNodeDistribution = Metric::DefragDistributionType::SpreadAcrossFDs_UDs;
-        size_t defragEmptyNodeLoadThreshold = 0;
+        std::size_t defragEmptyNodeLoadThreshold = 0;
         std::int64_t reservationLoad = 0;
         if (isMetricDefrag)
         {
@@ -447,7 +446,7 @@ void BalanceCheckerCreator::CreateLoadBalancingDomainEntries()
         std::int64_t clusterTotalCapacity = metricsTotalCapacities[metricName];
 
         globalMetrics.push_back(Metric(
-            move(metricName),
+            std::move(metricName),
             weight,
             balancingThreshold,
             it->second.GetBlockNodeList(),
@@ -469,7 +468,7 @@ void BalanceCheckerCreator::CreateLoadBalancingDomainEntries()
             balancingByPercentage));
     }
 
-    lbDomainEntries_.push_back(LoadBalancingDomainEntry(move(globalMetrics), globalMetricWeightSum, totalMetricCount, -1));
+    lbDomainEntries_.push_back(LoadBalancingDomainEntry(std::move(globalMetrics), globalMetricWeightSum, totalMetricCount, -1));
 }
 
 void BalanceCheckerCreator::CreateLoadsPerLBDomainList()
@@ -489,15 +488,15 @@ void BalanceCheckerCreator::CreateLoadsPerLBDomainListInternal(
     loadsPerLBDomainList.reserve(nodes_.size());
     auto &globalDomain = lbDomainEntries_.back();
 
-    vector<Service const*> const& services = partitionClosure_.Services;
+    std::vector<Service const*> const& services = partitionClosure_.Services;
 
-    for (size_t i = 0; i < nodes_.size(); i++)
+    for (std::size_t i = 0; i < nodes_.size(); i++)
     {
         NodeDescription const& nodeDescription = nodes_[i].NodeDescriptionObj;
-        vector<LoadEntry> loadsPerLBDomain;
+        std::vector<LoadEntry> loadsPerLBDomain;
         loadsPerLBDomain.reserve(lbDomainEntries_.size());
 
-        for (size_t j = 0; j < lbDomainEntries_.size() - 1; j++)
+        for (std::size_t j = 0; j < lbDomainEntries_.size() - 1; j++)
         {
             loadsPerLBDomain.push_back(services[lbDomainEntries_[j].ServiceIndex]->GetNodeLoad(nodeDescription.NodeId, shouldDisappear));
         }
@@ -505,17 +504,17 @@ void BalanceCheckerCreator::CreateLoadsPerLBDomainListInternal(
         // get global lb domain loads from serviceDomainMetrics
         loadsPerLBDomain.push_back(LoadEntry(globalDomain.MetricCount, 0));
         LoadEntry & globalLoads = loadsPerLBDomain.back();
-        size_t globalMetricCount = globalLoads.Values.size();
+        std::size_t globalMetricCount = globalLoads.Values.size();
 
         int metricIndex = 0;
         for (auto it = serviceDomainMetrics_.begin(); it != serviceDomainMetrics_.end(); ++it)
         {
-            ASSERT_IF(static_cast<size_t>(metricIndex) >= globalMetricCount,
+            ASSERT_IF(static_cast<std::size_t>(metricIndex) >= globalMetricCount,
                 "metricIndex {0} out of bound: [{1}, {2})", metricIndex, 0, globalMetricCount);
             globalLoads.Set(metricIndex++, it->second.GetLoad(nodeDescription.NodeId, shouldDisappear));
         }
 
-        loadsPerLBDomainList.push_back(move(loadsPerLBDomain));
+        loadsPerLBDomainList.push_back(std::move(loadsPerLBDomain));
     }
 }
 
@@ -528,14 +527,14 @@ void BalanceCheckerCreator::CreateNodeEntries()
     deactivatingNodesAllowServiceOnEveryNode_.reserve(nodes_.size());
 
     int nodeCount = static_cast<int>(nodes_.size());
-    for (size_t i = 0; i < nodeCount; i++)
+    for (std::size_t i = 0; i < nodeCount; i++)
     {
         bool isNodeValid = false;
         LoadEntry capacityRatio(globalLBDomainEntry.MetricCount, 1);
         LoadEntry bufferedCapacity(globalLBDomainEntry.MetricCount, -1LL);
         LoadEntry totalCapacity(globalLBDomainEntry.MetricCount, -1LL);
 
-        for (size_t j = 0; j < globalLBDomainEntry.MetricCount; j++)
+        for (std::size_t j = 0; j < globalLBDomainEntry.MetricCount; j++)
         {
             auto &globalMetricName = globalLBDomainEntry.Metrics[j].Name;
             auto itCapacityRatio = capacityRatios_[i].find(globalMetricName);
@@ -574,7 +573,7 @@ void BalanceCheckerCreator::CreateNodeEntries()
                 auto fdIt = faultDomainNodeSet_.find(fdIndex);
                 if (fdIt == faultDomainNodeSet_.end())
                 {
-                    fdIt = faultDomainNodeSet_.insert(make_pair(fdIndex, NodeSet(nodeCount))).first;
+                    fdIt = faultDomainNodeSet_.insert(std::make_pair(fdIndex, NodeSet(nodeCount))).first;
                 }
 
                 fdIt->second.Add(static_cast<int>(i));
@@ -587,7 +586,7 @@ void BalanceCheckerCreator::CreateNodeEntries()
                 auto udIt = upgradeDomainNodeSet_.find(udIndex);
                 if (udIt == upgradeDomainNodeSet_.end())
                 {
-                    udIt = upgradeDomainNodeSet_.insert(make_pair(udIndex, NodeSet(nodeCount))).first;
+                    udIt = upgradeDomainNodeSet_.insert(std::make_pair(udIndex, NodeSet(nodeCount))).first;
                 }
 
                 udIt->second.Add(static_cast<int>(i));
@@ -598,7 +597,7 @@ void BalanceCheckerCreator::CreateNodeEntries()
             isNodeValid = false;
         }
 
-        wstring nodeTypeName = L"";
+        std::wstring nodeTypeName = L"";
         auto const& typeNamePropertyIt = nodeDescription.NodeProperties.find(*Constants::ImplicitNodeType);
         if (typeNamePropertyIt != nodeDescription.NodeProperties.end())
         {
@@ -610,16 +609,16 @@ void BalanceCheckerCreator::CreateNodeEntries()
             nodeDescription.NodeId,
             NodeEntry::ConvertToFlatEntries(loadsPerLBDomainList_[i]),
             NodeEntry::ConvertToFlatEntries(shouldDisappearLoadsPerLBDomainList_[i]),
-            move(capacityRatio),
-            move(bufferedCapacity),
-            move(totalCapacity),
-            faultDomainIndices_.empty() ? TreeNodeIndex() : move(faultDomainIndices_[i]),
-            upgradeDomainIndices_.empty() ? TreeNodeIndex() : move(upgradeDomainIndices_[i]),
+            std::move(capacityRatio),
+            std::move(bufferedCapacity),
+            std::move(totalCapacity),
+            faultDomainIndices_.empty() ? TreeNodeIndex() : std::move(faultDomainIndices_[i]),
+            upgradeDomainIndices_.empty() ? TreeNodeIndex() : std::move(upgradeDomainIndices_[i]),
             nodeDescription.IsDeactivated,
             nodeDescription.IsUp,
-            move(nodeImages),
+            std::move(nodeImages),
             isNodeValid,
-            move(nodeTypeName)));
+            std::move(nodeTypeName)));
 
         if (!nodeDescription.IsUp)
         {
@@ -666,7 +665,7 @@ void BalanceCheckerCreator::CreateApplicationUpgradedUDs()
         return;
     }
 
-    vector<Application const*> const& application = partitionClosure_.Applications;
+    std::vector<Application const*> const& application = partitionClosure_.Applications;
     for (auto itApp = application.begin(); itApp != application.end(); ++itApp)
     {
         Application const* app = *itApp;
@@ -679,7 +678,7 @@ void BalanceCheckerCreator::CreateApplicationUpgradedUDs()
         std::set<Common::TreeNodeIndex> UDsIndex;
         GetUpgradedUDsIndex(app->UpgradeCompletedUDs, UDsIndex);
 
-        applicationUpgradedUDs_.insert(make_pair(app->ApplicationDesc.ApplicationId, move(UDsIndex)));
+        applicationUpgradedUDs_.insert(std::make_pair(app->ApplicationDesc.ApplicationId, std::move(UDsIndex)));
     }
 
 }
@@ -701,7 +700,7 @@ BalanceCheckerUPtr BalanceCheckerCreator::Create()
 
     if (!faultDomainStructure_.IsEmpty)
     {
-        fdStructure.SetRoot(make_unique<BalanceChecker::DomainTree::Node>(
+        fdStructure.SetRoot(std::make_unique<BalanceChecker::DomainTree::Node>(
             BalanceChecker::DomainTree::Node::Create<BalanceCheckerCreator::DomainData>(
                 faultDomainStructure_.Root,
                 [](BalanceCheckerCreator::DomainData const& d) -> BalanceChecker::DomainData
@@ -713,7 +712,7 @@ BalanceCheckerUPtr BalanceCheckerCreator::Create()
     BalanceChecker::DomainTree udStructure;
     if (!upgradeDomainStructure_.IsEmpty)
     {
-        udStructure.SetRoot(make_unique<BalanceChecker::DomainTree::Node>(
+        udStructure.SetRoot(std::make_unique<BalanceChecker::DomainTree::Node>(
             BalanceChecker::DomainTree::Node::Create<BalanceCheckerCreator::DomainData>(
                 upgradeDomainStructure_.Root,
                 [](BalanceCheckerCreator::DomainData const& d) -> BalanceChecker::DomainData
@@ -728,27 +727,27 @@ BalanceCheckerUPtr BalanceCheckerCreator::Create()
         balancingDiagnosticsDataSPtr_->servicesListPtr_ = &(partitionClosure_.Services);
     }
 
-    return make_unique<BalanceChecker>(
-        move(fdStructure),
-        move(udStructure),
-        move(lbDomainEntries_),
-        move(nodeEntries_),
-        move(deactivatedNodes_),
-        move(deactivatingNodesAllowPlacement_),
-        move(deactivatingNodesAllowServiceOnEveryNode_),
-        move(downNodes_),
+    return std::make_unique<BalanceChecker>(
+        std::move(fdStructure),
+        std::move(udStructure),
+        std::move(lbDomainEntries_),
+        std::move(nodeEntries_),
+        std::move(deactivatedNodes_),
+        std::move(deactivatingNodesAllowPlacement_),
+        std::move(deactivatingNodesAllowServiceOnEveryNode_),
+        std::move(downNodes_),
         existDefragMetric_,
         existScopedDefragMetric_,
         balancingDiagnosticsDataSPtr_,
-        move(UDsIndex),
-        move(applicationUpgradedUDs_),
-        move(faultDomainMappings_),
-        move(upgradeDomainMappings_),
+        std::move(UDsIndex),
+        std::move(applicationUpgradedUDs_),
+        std::move(faultDomainMappings_),
+        std::move(upgradeDomainMappings_),
         settings_,
         partitionClosure_.Type,
-        move(metricsWithNodeCapacity_),
-        move(faultDomainNodeSet_),
-        move(upgradeDomainNodeSet_)
+        std::move(metricsWithNodeCapacity_),
+        std::move(faultDomainNodeSet_),
+        std::move(upgradeDomainNodeSet_)
         );
 
 }
@@ -786,7 +785,7 @@ std::int32_t BalanceCheckerCreator::GetDefragEmptyNodesCount(std::wstring const&
     {
         // calculate number of nodes that are eligible for placement of at least one service that reports defrag metric
         // (if a node is black-listed for all services which report defrag metric, then that node won't be included while calculating percentage of free nodes for defrag)
-        size_t numberOfNodesWithDefragMetric = 0;
+        std::size_t numberOfNodesWithDefragMetric = 0;
         numberOfNodesWithDefragMetric = nodes_.size();
 
         if (this->serviceDomainMetrics_.find(metricName) != this->serviceDomainMetrics_.end())

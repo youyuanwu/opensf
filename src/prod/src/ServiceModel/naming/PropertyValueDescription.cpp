@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <memory>
-
 import std;
 import opensf.common.error;
 import opensf.common.strings;
@@ -13,7 +11,6 @@ import opensf.servicemodel.naming;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
 
     PropertyValueDescription::PropertyValueDescription()

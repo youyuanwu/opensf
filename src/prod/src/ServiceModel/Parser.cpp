@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/AssertWF.h"
 #include "Common/FormatHandler.h"
 #include "Common/Global.h"
@@ -23,14 +22,13 @@ import opensf.servicemodel.events;
 import opensf.servicemodel.manifest;
 import opensf.servicemodel.replication;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
 StringLiteral const TraceType_Parser("Parser");
 
 ErrorCode Parser::ParseServicePackage(
-    wstring const & fileName, 
+    std::wstring const & fileName,
     /* [out] */ ServicePackageDescription & servicePackage)
 {
     return ParseElement<ServicePackageDescription>(
@@ -40,7 +38,7 @@ ErrorCode Parser::ParseServicePackage(
 }
 
 ErrorCode Parser::ParseServiceManifest(
-    wstring const & fileName,
+    std::wstring const & fileName,
     /* [out] */ ServiceManifestDescription & serviceManifest)
 {
     return ParseElement<ServiceManifestDescription>(
@@ -50,7 +48,7 @@ ErrorCode Parser::ParseServiceManifest(
 }
 
 ErrorCode Parser::ParseConfigSettings(
-    wstring const & fileName, 
+    std::wstring const & fileName,
     /* [out] */ ConfigSettings & configSettings)
 {
     return ParseElement<ConfigSettings>(
@@ -113,8 +111,8 @@ ErrorCode Parser::ParseTargetInformationFileDescription(
 
 void Parser::ThrowInvalidContent(
     XmlReaderUPtr const & xmlReader,
-    wstring const & expectedContent, 
-    wstring const & actualContent)
+    std::wstring const & expectedContent,
+    std::wstring const & actualContent)
 {
     auto lineNo = xmlReader->GetLineNumber();
     auto linePos = xmlReader->GetLinePosition();
@@ -133,9 +131,9 @@ void Parser::ThrowInvalidContent(
 
 void Parser::ThrowInvalidContent(
     XmlReaderUPtr const & xmlReader,
-    wstring const & expectedContent, 
-    wstring const & actualContent,
-    wstring const & reason)
+    std::wstring const & expectedContent,
+    std::wstring const & actualContent,
+    std::wstring const & reason)
 {
     auto lineNo = xmlReader->GetLineNumber();
     auto linePos = xmlReader->GetLinePosition();
@@ -155,8 +153,8 @@ void Parser::ThrowInvalidContent(
 
 template <typename ElementType>
 ErrorCode Parser::ParseElement(
-    wstring const & fileName,
-    wstring const & elementTypeName,
+    std::wstring const & fileName,
+    std::wstring const & elementTypeName,
     /* [out] */ ElementType & element)
 {
     auto error = ErrorCode(ErrorCodeValue::Success);
@@ -189,10 +187,10 @@ ErrorCode Parser::ParseElement(
 
 void Parser::Utility::ReadPercentageAttribute(
     XmlReaderUPtr const & xmlReader, 
-    wstring const & attrName,
+    std::wstring const & attrName,
     byte & value)
 {
-    wstring attrValue = xmlReader->ReadAttributeValue(attrName);
+    std::wstring attrValue = xmlReader->ReadAttributeValue(attrName);
     int intValue = 0;
     
     if (!StringUtility::TryFromWString<int>(attrValue, intValue))
@@ -212,7 +210,7 @@ ErrorCode Parser::ReadSettingsValue(
     /* [in] */ ComPointer<IFabricConfigurationPackage> configPackageCPtr,
     /* [in] */ std::wstring const & sectionName,
     /* [in] */ std::wstring const & paramName,
-    /* [out] */ wstring & value,
+    /* [out] */ std::wstring & value,
     /* [out] */ bool & hasValue)
 {
     wchar_t const * configValue = nullptr;
@@ -232,7 +230,7 @@ ErrorCode Parser::ReadSettingsValue(
     {
         if (hr == FABRIC_E_CONFIGURATION_SECTION_NOT_FOUND)
         {
-            wstring errorMessage;
+            std::wstring errorMessage;
             StringWriter messageWriter(errorMessage);
 
             messageWriter.Write("Failed to find section {0} in configuration package name = {1}", sectionName, configPackageCPtr->get_Description()->Name);
@@ -241,7 +239,7 @@ ErrorCode Parser::ReadSettingsValue(
         return ErrorCode::FromHResult(hr);
     }
 
-    value = wstring(configValue);
+    value = std::wstring(configValue);
     hasValue = true;
 
     return ErrorCode::Success();
@@ -254,7 +252,7 @@ ErrorCode Parser::ReadSettingsValue(
     /* [out] */ std::int64_t & value,
     /* [out] */ bool & hasValue)
 {
-    wstring configValue;
+    std::wstring configValue;
     hasValue = false;
     value = 0;
 
@@ -264,7 +262,7 @@ ErrorCode Parser::ReadSettingsValue(
 
     if (!Config::TryParse<std::int64_t>(value, configValue))
     {
-        wstring errorMessage;
+        std::wstring errorMessage;
         StringWriter messageWriter(errorMessage);
 
         messageWriter.Write("Failed to parse config entry {0} with value {1} in section {2}. Config Package Name = {3}", paramName, configValue, sectionName, configPackageCPtr->get_Description()->Name);
@@ -284,7 +282,7 @@ ErrorCode Parser::ReadSettingsValue(
     /* [out] */ int & value,
     /* [out] */ bool & hasValue)
 {
-    wstring configValue;
+    std::wstring configValue;
     hasValue = false;
     value = 0;
 
@@ -294,7 +292,7 @@ ErrorCode Parser::ReadSettingsValue(
 
     if (!Config::TryParse<int>(value, configValue))
     {
-        wstring errorMessage;
+        std::wstring errorMessage;
         StringWriter messageWriter(errorMessage);
 
         messageWriter.Write("Failed to parse config entry {0} with value {1} in section {2}. Config Package Name = {3}", paramName, configValue, sectionName, configPackageCPtr->get_Description()->Name);
@@ -314,7 +312,7 @@ ErrorCode Parser::ReadSettingsValue(
     /* [out] */ TimeSpan & value,
     /* [out] */ bool & hasValue)
 {
-    wstring configValue;
+    std::wstring configValue;
     hasValue = false;
     value = TimeSpan::Zero;
 
@@ -327,7 +325,7 @@ ErrorCode Parser::ReadSettingsValue(
     
     if (!Config::TryParse<TimeSpan>(value, configValue))
     {
-        wstring errorMessage;
+        std::wstring errorMessage;
         StringWriter messageWriter(errorMessage);
 
         messageWriter.Write("Failed to parse config entry {0} with value {1} in section {2}. Config Package Name = {3}", paramName, configValue, sectionName, configPackageCPtr->get_Description()->Name);
@@ -347,7 +345,7 @@ ErrorCode Parser::ReadSettingsValue(
     /* [out] */ bool & value,
     /* [out] */ bool & hasValue)
 {
-    wstring configValue;
+    std::wstring configValue;
     hasValue = false;
     value = false;
 
@@ -370,7 +368,7 @@ ErrorCode Parser::ReadSettingsValue(
     }
     else
     {
-        wstring errorMessage;
+        std::wstring errorMessage;
         StringWriter messageWriter(errorMessage);
 
         messageWriter.Write("Failed to parse config entry {0} with value {1} in section {2}. Config Package Name = {3}", paramName, configValue, sectionName, configPackageCPtr->get_Description()->Name);
@@ -386,7 +384,7 @@ ErrorCode Parser::ReadSettingsValue(
     /* [in] */ ComPointer<IFabricConfigurationPackage2> configPackageCPtr,
     /* [in] */ std::wstring const & sectionName,
     /* [in] */ std::wstring const & paramPrefix,
-    /* [out] */ std::map<wstring, wstring> & values,
+    /* [out] */ std::map<std::wstring, std::wstring> & values,
     /* [out] */ bool & hasValue)
 {
     FABRIC_CONFIGURATION_PARAMETER_LIST *configValues;
@@ -403,7 +401,7 @@ ErrorCode Parser::ReadSettingsValue(
     {
         if (hr == FABRIC_E_CONFIGURATION_SECTION_NOT_FOUND)
         {
-            wstring errorMessage;
+            std::wstring errorMessage;
             StringWriter messageWriter(errorMessage);
 
             messageWriter.Write("Failed to find section {0} in configuration package name = {1}", sectionName, configPackageCPtr->get_Description()->Name);
@@ -412,12 +410,12 @@ ErrorCode Parser::ReadSettingsValue(
         return ErrorCode::FromHResult(hr);
     }
 
-    for (size_t ix = 0; ix < configValues->Count; ++ix)
+    for (std::size_t ix = 0; ix < configValues->Count; ++ix)
     {
         ASSERT_IF(configValues->Items[ix].IsEncrypted == 1, "ReplicatorSettings value cannot be encrypted");
 
-        wstring parameterNameWithoutPrefix = wstring(configValues->Items[ix].Name).substr(paramPrefix.size());
-        values.insert(std::pair<wstring, wstring>(parameterNameWithoutPrefix, wstring(configValues->Items[ix].Value)));
+        std::wstring parameterNameWithoutPrefix = std::wstring(configValues->Items[ix].Name).substr(paramPrefix.size());
+        values.insert(std::pair<std::wstring, std::wstring>(parameterNameWithoutPrefix, std::wstring(configValues->Items[ix].Value)));
     }
 
     hasValue = true;
@@ -425,7 +423,7 @@ ErrorCode Parser::ReadSettingsValue(
 }
 
 ErrorCode Parser::IsServiceManifestFile(
-    wstring const & fileName,
+    std::wstring const & fileName,
     /* [out] */ bool & result)
 {
     result = false;
@@ -457,7 +455,7 @@ Common::ErrorCode Parser::ParseContinuationToken(
     /* [out] */ T & continuationTokenObj)
 {
     // url decode the continuation token string
-    wstring continuationTokenDecoded;
+    std::wstring continuationTokenDecoded;
     auto error = Common::NamingUri::UnescapeString(continuationToken, continuationTokenDecoded);
 
     if (!error.IsSuccess)
@@ -499,7 +497,7 @@ ErrorCode Parser::ParseContinuationToken<ApplicationTypeQueryContinuationToken>(
     /* [out] */ ApplicationTypeQueryContinuationToken & continuationTokenObj)
 {
     // url decode the continuation token string
-    wstring continuationTokenDecoded;
+    std::wstring continuationTokenDecoded;
     auto error = NamingUri::UnescapeString(continuationToken, continuationTokenDecoded);
 
     if (!error.IsSuccess())
@@ -522,7 +520,7 @@ ErrorCode Parser::ParseContinuationToken<ApplicationTypeQueryContinuationToken>(
     {
         // If the code has reached here, then we know that we don't have a JSON object
         // Take care of the "+" case
-        vector<std::wstring> continuationTokenList;
+        std::vector<std::wstring> continuationTokenList;
         StringUtility::Split(continuationToken, continuationTokenList, Constants::ContinuationTokenParserDelimiter);
 
         // Continuation tokens that are passed in here should not be empty
@@ -534,7 +532,7 @@ ErrorCode Parser::ParseContinuationToken<ApplicationTypeQueryContinuationToken>(
                 wformatString(GET_COMMON_RC(Invalid_Continuation_Token), continuationTokenDecoded));
         }
 
-        continuationTokenObj = move(ApplicationTypeQueryContinuationToken(move(continuationTokenList[0]), move(continuationTokenList[1])));
+        continuationTokenObj = std::move(ApplicationTypeQueryContinuationToken(std::move(continuationTokenList[0]), std::move(continuationTokenList[1])));
 
         return ErrorCode(ErrorCodeValue::Success);
     }

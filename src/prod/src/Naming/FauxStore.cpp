@@ -14,7 +14,6 @@ namespace Naming
 {
     using ::byte;
     using namespace Common;
-    using namespace std;
     using namespace Transport;
     using namespace Federation;
     using namespace ClientServerTransport;
@@ -32,13 +31,13 @@ namespace Naming
             AsyncOperationSPtr const & parent) :
             AsyncOperation(callback, parent),
             store_(store),
-            message_(move(message))
+            message_(std::move(message))
         {
         }
 
         static ErrorCode End(AsyncOperationSPtr const & asyncOperation, MessageUPtr & reply) 
         {            
-            reply = move(AsyncOperation::Get<FauxStoreAsyncOperation>(asyncOperation)->reply_);
+            reply = std::move(AsyncOperation::Get<FauxStoreAsyncOperation>(asyncOperation)->reply_);
             return AsyncOperation::End<FauxStoreAsyncOperation>(asyncOperation)->Error;
         }
 
@@ -111,8 +110,8 @@ namespace Naming
                 NamingUri name = body.NamingUri;
                 if (error.IsSuccess() && store_.NameExists(name))
                 {
-                    vector<size_t> putIndexes;
-                    for (size_t i = 0; i < body.Operations.size(); ++i)
+                    std::vector<std::size_t> putIndexes;
+                    for (std::size_t i = 0; i < body.Operations.size(); ++i)
                     {
                         if (!result.Error.IsSuccess())
                         {
@@ -136,7 +135,7 @@ namespace Naming
                                 name,
                                 body.Operations[i].PropertyName, 
                                 body.Operations[i].PropertyTypeId,
-                                move(body.Operations[i].TakeBytesParam()),
+                                std::move(body.Operations[i].TakeBytesParam()),
                                 body.Operations[i].CustomTypeId);
                             break;
                         case NamePropertyOperationType::DeleteProperty:
@@ -153,15 +152,15 @@ namespace Naming
                                 if (body.Operations[i].BoolParam)
                                 {
                                     // IncludeValues
-                                    vector<byte> valueCopy = data.PropertyValue;
+                                    std::vector<byte> valueCopy = data.PropertyValue;
                                     result.AddProperty(NamePropertyResult(
-                                        NamePropertyMetadataResult(name, move(metadata), DateTime::Now(), data.SequenceNumber, i),
-                                        move(valueCopy)));
+                                        NamePropertyMetadataResult(name, std::move(metadata), DateTime::Now(), data.SequenceNumber, i),
+                                        std::move(valueCopy)));
                                 }
                                 else
                                 {
                                     result.AddMetadata(
-                                        NamePropertyMetadataResult(name, move(metadata), DateTime::Now(), data.SequenceNumber, i));
+                                        NamePropertyMetadataResult(name, std::move(metadata), DateTime::Now(), data.SequenceNumber, i));
                                 }
                             }                        
                             }
@@ -177,7 +176,7 @@ namespace Naming
                             }
                             else
                             {
-                                for (size_t ix = 0; ix != data.PropertyValue.size(); ++ix)
+                                for (std::size_t ix = 0; ix != data.PropertyValue.size(); ++ix)
                                 {
                                     if (data.PropertyValue[ix] != body.Operations[i].BytesParam[ix])
                                     {
@@ -197,7 +196,7 @@ namespace Naming
 
                     if (!result.Error.IsSuccess())
                     {
-                        for (size_t ix = 0; ix < putIndexes.size(); ++ix)
+                        for (std::size_t ix = 0; ix < putIndexes.size(); ++ix)
                         {
                             store_.RemoveProperty(name, body.Operations[ix].PropertyName);
                         }
@@ -266,7 +265,7 @@ namespace Naming
                         {
                             PartitionedServiceDescriptor psd(store_.GetService(body.Name));
                             psd.Version = store_.GetStoreVersion();
-                            reply_ = NamingMessage::GetServiceCheckReply(ServiceCheckReplyBody(move(psd)));
+                            reply_ = NamingMessage::GetServiceCheckReply(ServiceCheckReplyBody(std::move(psd)));
                         }
                         else
                         {
@@ -309,7 +308,7 @@ namespace Naming
         }
         else
         {
-            stuff_.insert(pair<NamingUri, vector<PropertyData>>(name, vector<PropertyData>()));
+            stuff_.insert(std::pair<NamingUri, std::vector<PropertyData>>(name, std::vector<PropertyData>()));
             return true;
         }
     }
@@ -339,7 +338,7 @@ namespace Naming
         return stuff_.find(name) != stuff_.end();
     }
 
-    bool FauxStore::AddProperty(NamingUri const & name, wstring const & prop, ::FABRIC_PROPERTY_TYPE_ID typeId, vector<byte> && value, std::wstring const & customTypeId)
+    bool FauxStore::AddProperty(NamingUri const & name, std::wstring const & prop, ::FABRIC_PROPERTY_TYPE_ID typeId, std::vector<byte> && value, std::wstring const & customTypeId)
     {
         AcquireWriteLock lock(lock_);
         if (PropertyExistsCallerHoldsLock(name, prop))
@@ -348,18 +347,18 @@ namespace Naming
         }
         else
         {
-            stuff_[name].push_back(PropertyData(prop, customTypeId, OperationSequenceNumber++, typeId, move(value)));
+            stuff_[name].push_back(PropertyData(prop, customTypeId, OperationSequenceNumber++, typeId, std::move(value)));
             return true;
         }
     }
 
-    bool FauxStore::RemoveProperty(NamingUri const & name, wstring const & prop)
+    bool FauxStore::RemoveProperty(NamingUri const & name, std::wstring const & prop)
     {
         AcquireWriteLock lock(lock_);
         if (PropertyExistsCallerHoldsLock(name, prop))
         {
             stuff_[name].erase(
-                find_if(stuff_[name].begin(), stuff_[name].end(), [&prop] (PropertyData const & propData) -> bool { return propData.Name == prop; }));
+                std::find_if(stuff_[name].begin(), stuff_[name].end(), [&prop] (PropertyData const & propData) -> bool { return propData.Name == prop; }));
             return true;
         }
         else
@@ -368,16 +367,16 @@ namespace Naming
         }
     }
 
-    bool FauxStore::PropertyExists(NamingUri const & name, wstring const & prop)
+    bool FauxStore::PropertyExists(NamingUri const & name, std::wstring const & prop)
     {
         AcquireReadLock lock(lock_);
         return PropertyExistsCallerHoldsLock(name, prop);
     }
 
-    bool FauxStore::PropertyExistsCallerHoldsLock(NamingUri const & name, wstring const & prop)
+    bool FauxStore::PropertyExistsCallerHoldsLock(NamingUri const & name, std::wstring const & prop)
     {
         return (NameExistsCallerHoldsLock(name) && 
-            find_if(stuff_[name].begin(), stuff_[name].end(), [&prop] (PropertyData const & propData) -> bool { return propData.Name == prop; }) != stuff_[name].end());
+            std::find_if(stuff_[name].begin(), stuff_[name].end(), [&prop] (PropertyData const & propData) -> bool { return propData.Name == prop; }) != stuff_[name].end());
     }
 
     bool FauxStore::TryGetProperty(
@@ -388,7 +387,7 @@ namespace Naming
         AcquireReadLock lock(lock_);
         if (NameExistsCallerHoldsLock(name))
         {
-            auto it = find_if(stuff_[name].begin(), stuff_[name].end(), [&propName] (PropertyData const & propData) -> bool { return propData.Name == propName; });
+            auto it = std::find_if(stuff_[name].begin(), stuff_[name].end(), [&propName] (PropertyData const & propData) -> bool { return propData.Name == propName; });
             if (it != stuff_[name].end())
             {
                 propData.Name = it->Name;
@@ -475,7 +474,7 @@ namespace Naming
         AsyncOperationSPtr const & parent)
     {
         Trace.WriteNoise(Constants::TestSource, "FauxStore received a client operation message {0}", message);
-        return AsyncOperation::CreateAndStart<FauxStoreAsyncOperation>(*this, move(message), callback, parent);
+        return AsyncOperation::CreateAndStart<FauxStoreAsyncOperation>(*this, std::move(message), callback, parent);
     }
 
     ErrorCode FauxStore::EndProcessRequest(AsyncOperationSPtr const & operation, MessageUPtr & reply)

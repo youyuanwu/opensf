@@ -12,7 +12,6 @@ import opensf.common.tracing;
 
 using namespace Common;
 using namespace Reliability;
-using namespace std;
 using namespace Store;
 using namespace SystemServices;
 using namespace Transport;
@@ -60,9 +59,9 @@ namespace Naming
     }
 
     ErrorCode StoreServiceFactory::CreateReplica(
-        wstring const & serviceType,
+        std::wstring const & serviceType,
         NamingUri const & serviceName,
-        vector<byte> const & initializationData, 
+        std::vector<byte> const & initializationData,
         Guid const & partitionId,
         FABRIC_REPLICA_ID replicaId,
         /* [out] */ Api::IStatefulServiceReplicaPtr & serviceReplica)
@@ -82,11 +81,11 @@ namespace Naming
             replicatorSettings);
         if (!error.IsSuccess()) { return error; }
 
-        shared_ptr<StoreService> storeServiceSPtr;
+        std::shared_ptr<StoreService> storeServiceSPtr;
         {
             AcquireWriteLock lock(storeServicesLock_);
 
-            storeServiceSPtr = make_shared<StoreService>(
+            storeServiceSPtr = std::make_shared<StoreService>(
                 partitionId,
                 replicaId,
                 federation_.Federation.Instance,
@@ -105,7 +104,7 @@ namespace Naming
                 // Naming Service partitions will share a common shared log
                 //
                 Reliability::ConsistencyUnitId::NamingIdRange->CreateReservedGuid(0),
-                move(replicatorSettings),
+                std::move(replicatorSettings),
                 Store::ReplicatedStoreSettings(
                     Store::StoreConfig::GetConfig().EnableSystemServiceFlushOnDrain),
                 Store::EseLocalStoreSettings(
@@ -171,7 +170,7 @@ namespace Naming
 
                 if (replica)
                 {
-                    error = replica->UpdateReplicatorSettings(move(clonedReplicatorSettings));
+                    error = replica->UpdateReplicatorSettings(std::move(clonedReplicatorSettings));
                     if (!error.IsSuccess())
                     {
                         WriteError(

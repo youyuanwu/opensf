@@ -6,7 +6,6 @@ import opensf.common.tracing;
 
 using namespace Common;
 using namespace Management::ClusterManager;
-using namespace std;
 
 namespace
 {
@@ -20,19 +19,19 @@ namespace
 
 void ImageBuilderProcesses::Enable()
 {
-    lock_guard guard(lock_);
+    std::lock_guard guard(lock_);
     enabled_ = true;
 }
 
 bool ImageBuilderProcesses::IsEnabled() const
 {
-    lock_guard guard(lock_);
+    std::lock_guard guard(lock_);
     return enabled_;
 }
 
 void ImageBuilderProcesses::Disable()
 {
-    lock_guard guard(lock_);
+    std::lock_guard guard(lock_);
     enabled_ = false;
     for (auto process : active_) Terminate(process, DisabledExitCode);
     active_.clear();
@@ -40,14 +39,14 @@ void ImageBuilderProcesses::Disable()
 
 void ImageBuilderProcesses::Abort(NativeHandle process)
 {
-    lock_guard guard(lock_);
+    std::lock_guard guard(lock_);
     if (erase(active_, process)) Terminate(process, AbortedExitCode);
 }
 
-ErrorCode ImageBuilderProcesses::Start(wstring const & commandLine, vector<wchar_t> & environment,
+ErrorCode ImageBuilderProcesses::Start(std::wstring const & commandLine, std::vector<wchar_t> & environment,
     HandleUPtr & process, pid_t & pid)
 {
-    lock_guard guard(lock_);
+    std::lock_guard guard(lock_);
     if (!enabled_) return ErrorCodeValue::ObjectClosed;
 
     // Allocate the registration before launching. The primary thread handle is not needed.
@@ -62,7 +61,7 @@ ErrorCode ImageBuilderProcesses::Start(wstring const & commandLine, vector<wchar
 void ImageBuilderProcesses::Finish(HandleUPtr & process, pid_t pid, bool waitFailed)
 {
     {
-        lock_guard guard(lock_);
+        std::lock_guard guard(lock_);
         if (erase(active_, process->Value) && waitFailed) Terminate(process->Value, AbortedExitCode);
     }
     if (waitFailed) ReapAfterFailedWait(pid);

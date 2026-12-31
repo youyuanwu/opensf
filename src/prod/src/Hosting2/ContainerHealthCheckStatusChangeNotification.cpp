@@ -12,13 +12,12 @@ import std;
 import opensf.common.formatting;
 import opensf.hosting.ipc;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
 DateTime ContainerHealthStatusInfo::OffsetTimeStamp = DateTime(L"1970-01-01T00:00:00.000Z");
-GlobalWString ContainerHealthStatusInfo::DockerHealthCheckStatusHealthy = make_global<wstring>(L"healthy");
-GlobalWString ContainerHealthStatusInfo::DockerHealthCheckStatusUnhealthy = make_global<wstring>(L"unhealthy");
+GlobalWString ContainerHealthStatusInfo::DockerHealthCheckStatusHealthy = make_global<std::wstring>(L"healthy");
+GlobalWString ContainerHealthStatusInfo::DockerHealthCheckStatusUnhealthy = make_global<std::wstring>(L"unhealthy");
 
 ContainerHealthStatusInfo::ContainerHealthStatusInfo()
     : hostId_()
@@ -47,7 +46,7 @@ DateTime ContainerHealthStatusInfo::GetTimeStampAsUtc() const
     return (OffsetTimeStamp + elapsedTime);
 }
 
-wstring ContainerHealthStatusInfo::GetDockerHealthStatusString() const
+std::wstring ContainerHealthStatusInfo::GetDockerHealthStatusString() const
 {
     return (isHealthy_ ? *DockerHealthCheckStatusHealthy : *DockerHealthCheckStatusUnhealthy);
 }
@@ -75,8 +74,8 @@ ContainerHealthCheckStatusChangeNotification::ContainerHealthCheckStatusChangeNo
 }
 
 ContainerHealthCheckStatusChangeNotification::ContainerHealthCheckStatusChangeNotification(
-    wstring const & nodeId,
-    vector<ContainerHealthStatusInfo> const & healthStatusInfoList)
+    std::wstring const & nodeId,
+    std::vector<ContainerHealthStatusInfo> const & healthStatusInfoList)
     : nodeId_(nodeId)
     , healthStatusInfoList_(healthStatusInfoList)
 {
@@ -84,7 +83,7 @@ ContainerHealthCheckStatusChangeNotification::ContainerHealthCheckStatusChangeNo
 
 std::vector<ContainerHealthStatusInfo> && ContainerHealthCheckStatusChangeNotification::TakeHealthStatusInfoList()
 {
-    return move(healthStatusInfoList_);
+    return std::move(healthStatusInfoList_);
 }
 
 void ContainerHealthCheckStatusChangeNotification::WriteTo(TextWriter & w, FormatOptions const &) const

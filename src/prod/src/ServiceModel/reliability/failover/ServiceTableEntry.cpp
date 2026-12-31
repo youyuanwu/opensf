@@ -15,7 +15,6 @@ import opensf.servicemodel.failover;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;
-using namespace std;
 using namespace ServiceModel;
 
 INITIALIZE_SIZE_ESTIMATION(ServiceTableEntry)
@@ -118,10 +117,10 @@ void ServiceTableEntry::EnsureEmpty(std::int64_t version)
         serviceReplicaSet_.get_IsStateful(),
         serviceReplicaSet_.get_IsPrimaryLocationValid(),
         L"",
-        vector<wstring>(),
+        std::vector<std::wstring>(),
         serviceReplicaSet_.get_Version() > 0 ? serviceReplicaSet_.get_Version() : version);
 
-    serviceReplicaSet_ = move(empty);
+    serviceReplicaSet_ = std::move(empty);
 }
 
 void ServiceTableEntry::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const

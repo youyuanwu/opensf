@@ -14,7 +14,6 @@ import opensf.common.tracing;
 import opensf.clustermanager.rollout;
 
 using namespace Common;
-using namespace std;
 using namespace Naming;
 using namespace ServiceModel;
 using namespace Store;
@@ -42,20 +41,20 @@ ComposeDeploymentUpgradeContext::ComposeDeploymentUpgradeContext()
 ComposeDeploymentUpgradeContext::ComposeDeploymentUpgradeContext(
     ComposeDeploymentUpgradeContext && other)
     : RolloutContext(ComposeDeploymentUpgradeContextType)
-    , deploymentName_(move(other.deploymentName_))
-    , applicationName_(move(other.applicationName_))
-    , upgradeDescription_(move(other.upgradeDescription_))
-    , appTypeName_(move(other.appTypeName_))
-    , currentTypeVersion_(move(other.currentTypeVersion_))
-    , targetTypeVersion_(move(other.targetTypeVersion_))
-    , versionToUnprovision_(move(other.versionToUnprovision_))
+    , deploymentName_(std::move(other.deploymentName_))
+    , applicationName_(std::move(other.applicationName_))
+    , upgradeDescription_(std::move(other.upgradeDescription_))
+    , appTypeName_(std::move(other.appTypeName_))
+    , currentTypeVersion_(std::move(other.currentTypeVersion_))
+    , targetTypeVersion_(std::move(other.targetTypeVersion_))
+    , versionToUnprovision_(std::move(other.versionToUnprovision_))
     , currentStatus_(other.currentStatus_)
     , statusDetails_(other.statusDetails_)
     , isInterrupted_(other.isInterrupted_)
 {
 }
 
-ComposeDeploymentUpgradeContext::ComposeDeploymentUpgradeContext(wstring const &deploymentName)
+ComposeDeploymentUpgradeContext::ComposeDeploymentUpgradeContext(std::wstring const &deploymentName)
     : RolloutContext(ComposeDeploymentUpgradeContextType)
     , deploymentName_(deploymentName)
     , applicationName_()
@@ -73,9 +72,9 @@ ComposeDeploymentUpgradeContext::ComposeDeploymentUpgradeContext(wstring const &
 ComposeDeploymentUpgradeContext::ComposeDeploymentUpgradeContext(
     ComponentRoot const & replica,
     ClientRequestSPtr const & request,
-    wstring const &deploymentName,
+    std::wstring const &deploymentName,
     NamingUri const &applicationName,
-    shared_ptr<ApplicationUpgradeDescription> const &upgradeDescription,
+    std::shared_ptr<ApplicationUpgradeDescription> const &upgradeDescription,
     ServiceModelTypeName const &typeName,
     ServiceModelVersion const &currentVersion,
     ServiceModelVersion const &targetVersion)
@@ -99,14 +98,14 @@ ComposeDeploymentUpgradeContext & ComposeDeploymentUpgradeContext::operator=(
 {
     if (this != &other)
     {
-        __super::operator = (move(other));
-        deploymentName_ = move(other.deploymentName_);
-        applicationName_ = move(other.applicationName_);
-        upgradeDescription_ = move(other.upgradeDescription_);
-        appTypeName_ = move(other.appTypeName_);
-        currentTypeVersion_ = move(other.currentTypeVersion_);
-        targetTypeVersion_ = move(other.targetTypeVersion_);
-        versionToUnprovision_ = move(other.versionToUnprovision_);
+        __super::operator = (std::move(other));
+        deploymentName_ = std::move(other.deploymentName_);
+        applicationName_ = std::move(other.applicationName_);
+        upgradeDescription_ = std::move(other.upgradeDescription_);
+        appTypeName_ = std::move(other.appTypeName_);
+        currentTypeVersion_ = std::move(other.currentTypeVersion_);
+        targetTypeVersion_ = std::move(other.targetTypeVersion_);
+        versionToUnprovision_ = std::move(other.versionToUnprovision_);
         currentStatus_ = other.currentStatus_;
         statusDetails_ = other.statusDetails_;
         isInterrupted_ = other.isInterrupted_;
@@ -122,7 +121,7 @@ std::wstring const & ComposeDeploymentUpgradeContext::get_Type() const
 
 std::wstring ComposeDeploymentUpgradeContext::ConstructKey() const
 {
-    wstring temp;
+    std::wstring temp;
     StringWriter writer(temp);
     writer.Write("{0}", deploymentName_);
     return temp;
@@ -163,7 +162,7 @@ ErrorCode ComposeDeploymentUpgradeContext::StartUnprovision(Store::StoreTransact
     return storeTx.Update(*this);
 }
 
-ErrorCode ComposeDeploymentUpgradeContext::StartUnprovisionTarget(Store::StoreTransaction const &storeTx, wstring const & statusDetails)
+ErrorCode ComposeDeploymentUpgradeContext::StartUnprovisionTarget(Store::StoreTransaction const &storeTx, std::wstring const & statusDetails)
 {
     InnerUpdateUpgradeStatus(ComposeDeploymentUpgradeState::Enum::UnprovisioningTarget);
     statusDetails_ = statusDetails;
@@ -207,7 +206,7 @@ ErrorCode ComposeDeploymentUpgradeContext::TryInterrupt(StoreTransaction const &
     }
     else if (currentStatus_ == ComposeDeploymentUpgradeState::Enum::RollingForward)
     {
-        auto appUpgradeContext = make_unique<ApplicationUpgradeContext>(this->ApplicationName);
+        auto appUpgradeContext = std::make_unique<ApplicationUpgradeContext>(this->ApplicationName);
         auto error = storeTx.ReadExact(*appUpgradeContext);
         if (!error.IsSuccess())
         {

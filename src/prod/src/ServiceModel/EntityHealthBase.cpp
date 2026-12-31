@@ -15,7 +15,6 @@ import opensf.fabrictypes;
 import opensf.servicemodel.events;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Management::HealthManager;
@@ -39,10 +38,10 @@ EntityHealthBase::EntityHealthBase(
     FABRIC_HEALTH_STATE aggregatedHealthState,
     std::vector<HealthEvaluation> && unhealthyEvaluations,
     HealthStatisticsUPtr && healthStats)
-    : events_(move(events))
+    : events_(std::move(events))
     , aggregatedHealthState_(aggregatedHealthState)
-    , unhealthyEvaluations_(move(unhealthyEvaluations))
-    , healthStats_(move(healthStats))
+    , unhealthyEvaluations_(std::move(unhealthyEvaluations))
+    , healthStats_(std::move(healthStats))
 {
 }
 
@@ -50,13 +49,13 @@ EntityHealthBase::~EntityHealthBase()
 {
 }
 
-Common::ErrorCode EntityHealthBase::UpdateUnhealthyEvalautionsPerMaxAllowedSize(size_t maxAllowedSize)
+Common::ErrorCode EntityHealthBase::UpdateUnhealthyEvalautionsPerMaxAllowedSize(std::size_t maxAllowedSize)
 {
     // Take the unhealthy evaluations and check the size.
-    auto unhealthyEvals = move(unhealthyEvaluations_);
+    auto unhealthyEvals = std::move(unhealthyEvaluations_);
 
     // Estimate size without unhealthy evaluations (if any originally)
-    size_t estimatedSize = EstimateSize();
+    std::size_t estimatedSize = EstimateSize();
 
     if (unhealthyEvals.empty())
     {
@@ -86,7 +85,7 @@ Common::ErrorCode EntityHealthBase::UpdateUnhealthyEvalautionsPerMaxAllowedSize(
     }
 
     // Populate the unhealthy evaluations
-    unhealthyEvaluations_ = move(unhealthyEvals);
+    unhealthyEvaluations_ = std::move(unhealthyEvals);
     return ErrorCode::Success();
 }
 
@@ -97,7 +96,7 @@ std::wstring EntityHealthBase::GetStatsString() const
         return *Constants::EmptyString;
     }
 
-    wstring description;
+    std::wstring description;
     StringWriter writer(description);
     for (auto const & entry : healthStats_->HealthCounts)
     {
@@ -154,9 +153,9 @@ std::wstring EntityHealthBase::ToString() const
     return wformatString(*this);
 }
 
-wstring EntityHealthBase::GetUnhealthyEvaluationDescription() const
+std::wstring EntityHealthBase::GetUnhealthyEvaluationDescription() const
 {
-    wstring ret;
+    std::wstring ret;
     StringWriter writer(ret);
     for (auto const & eval : unhealthyEvaluations_)
     {

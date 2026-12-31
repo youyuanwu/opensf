@@ -9,7 +9,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Client;
 using namespace ClientServerTransport;
 using namespace Common;
@@ -73,7 +72,7 @@ AsyncOperationSPtr LruClientCacheManager::BeginResolveService(
         name,
         request,
         previousResultMetadata,
-        move(activityHeader),
+        std::move(activityHeader),
         timeout,
         callback,
         parent);
@@ -103,7 +102,7 @@ AsyncOperationSPtr LruClientCacheManager::BeginPrefixResolveService(
         request,
         previousResultMetadata,
         bypassCache,
-        move(activityHeader),
+        std::move(activityHeader),
         timeout,
         callback,
         parent);
@@ -148,9 +147,9 @@ void LruClientCacheManager::EnsureCacheCallback(
     auto it = callbacks_.find(name);
     if (it == callbacks_.end())
     {
-        auto handler = make_shared<LruClientCacheCallback>(callback);
+        auto handler = std::make_shared<LruClientCacheCallback>(callback);
 
-        auto inner = callbacks_.insert(make_pair(
+        auto inner = callbacks_.insert(std::make_pair(
             name,
             handler));
 
@@ -201,13 +200,13 @@ bool LruClientCacheManager::TryUpdateOrGetPsdCacheEntry(
     ActivityId const &,
     /* [out] */ LruClientCacheEntrySPtr & cacheEntry)
 {
-    cacheEntry = make_shared<LruClientCacheEntry>(name, psd);
+    cacheEntry = std::make_shared<LruClientCacheEntry>(name, psd);
 
     return cache_.TryPutOrGet(cacheEntry);
 }
 
 AsyncOperationSPtr LruClientCacheManager::BeginUpdateCacheEntries(
-    multimap<NamingUri, ResolvedServicePartitionSPtr> && rsps,
+    std::multimap<NamingUri, ResolvedServicePartitionSPtr> && rsps,
     ActivityId const & activityId,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -215,7 +214,7 @@ AsyncOperationSPtr LruClientCacheManager::BeginUpdateCacheEntries(
 {
     return AsyncOperation::CreateAndStart<ParallelUpdateCacheEntriesAsyncOperation>(
         *this,
-        move(rsps),
+        std::move(rsps),
         activityId,
         timeout,
         callback,
@@ -224,7 +223,7 @@ AsyncOperationSPtr LruClientCacheManager::BeginUpdateCacheEntries(
 
 ErrorCode LruClientCacheManager::EndUpdateCacheEntries(
     AsyncOperationSPtr const & operation,
-    /* [out] */ vector<Naming::ResolvedServicePartitionSPtr> & result)
+    /* [out] */ std::vector<Naming::ResolvedServicePartitionSPtr> & result)
 {
     return ParallelUpdateCacheEntriesAsyncOperation::End(operation, result);
 }
@@ -248,7 +247,7 @@ bool LruClientCacheManager::TryGetEntry(
 
 void LruClientCacheManager::GetAllEntriesForName(
     NamingUri const & name, 
-    /* [out] */ vector<ResolvedServicePartitionSPtr> & result)
+    /* [out] */ std::vector<ResolvedServicePartitionSPtr> & result)
 {
     LruClientCacheEntrySPtr cacheEntry;
     if (cache_.TryGet(name, cacheEntry))
@@ -307,7 +306,7 @@ AsyncOperationSPtr LruClientCacheManager::BeginUpdateCacheEntries(
 
 ErrorCode LruClientCacheManager::EndUpdateCacheEntries(
     AsyncOperationSPtr const & operation,
-    /* [out] */ vector<ServiceNotificationResultSPtr> & results)
+    /* [out] */ std::vector<ServiceNotificationResultSPtr> & results)
 {
     return ProcessServiceNotificationAsyncOperation::End(operation, results);
 }

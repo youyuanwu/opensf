@@ -12,7 +12,6 @@ import std;
 import opensf.common.tracing;
 import opensf.failover.fm.events;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace ServiceModel;
@@ -20,9 +19,9 @@ using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
 
 FabricUpgradeContext::FabricUpgradeContext(
-    wstring const& fmId,
+    std::wstring const& fmId,
     FabricUpgrade const& upgrade,
-    wstring const & currentDomain)
+    std::wstring const & currentDomain)
     : UpgradeContext(wformatString("UpgradeContext.{0}.{1}", fmId, upgrade.Description.InstanceId), currentDomain),
       fmId_(fmId),
       upgrade_(upgrade),
@@ -32,9 +31,9 @@ FabricUpgradeContext::FabricUpgradeContext(
 }
 
 FabricUpgradeContext::FabricUpgradeContext(
-    wstring const& fmId,
+    std::wstring const& fmId,
     FabricUpgrade const& upgrade,
-    wstring const & currentDomain,
+    std::wstring const & currentDomain,
     int voterCount)
     : UpgradeContext(wformatString("UpgradeContext.{0}", fmId), currentDomain),
     fmId_(fmId),
@@ -46,12 +45,12 @@ FabricUpgradeContext::FabricUpgradeContext(
 
 BackgroundThreadContextUPtr FabricUpgradeContext::CreateNewContext() const
 {
-    return make_unique<FabricUpgradeContext>(fmId_, upgrade_, currentDomain_, voterCount_);
+    return std::make_unique<FabricUpgradeContext>(fmId_, upgrade_, currentDomain_, voterCount_);
 }
 
 bool FabricUpgradeContext::Initialize(FailoverManager & fm)
 {
-    vector<NodeInfoSPtr> nodeInfos;
+    std::vector<NodeInfoSPtr> nodeInfos;
     fm.NodeCacheObj.GetNodes(nodeInfos);
 
     for (NodeInfoSPtr const& nodeInfo : nodeInfos)
@@ -107,7 +106,7 @@ void FabricUpgradeContext::ProcessSeedNodes(FailoverManager & fm)
     FederationConfig const & federationConfig = FederationConfig::GetConfig();
     TimeSpan seedNodeWaitInterval = TimeSpan::FromTicks((federationConfig.LeaseDuration + federationConfig.ArbitrationTimeout).Ticks * FailoverConfig::GetConfig().SeedNodeWaitSafetyFactor);
 
-    vector<NodeId> seedNodeIds;
+    std::vector<NodeId> seedNodeIds;
     voterCount_ = fm.Federation.GetSeedNodes(seedNodeIds);
 
     ASSERT_IF(voterCount_ < 1, "Voter count cannot be less than 1. Current count is {0}.", voterCount_);
@@ -127,8 +126,8 @@ void FabricUpgradeContext::ProcessSeedNodes(FailoverManager & fm)
 
     int upCount = voterCount_ - static_cast<int>(seedNodeIds.size());
     int minRequired = voterCount_ / 2 + 1;
-    vector<NodeInfoSPtr> candidates;
-	wstring nodes = L"(";
+    std::vector<NodeInfoSPtr> candidates;
+	std::wstring nodes = L"(";
 
     for (NodeId const& seedNodeId : seedNodeIds)
     {
@@ -170,7 +169,7 @@ void FabricUpgradeContext::ProcessSeedNodes(FailoverManager & fm)
 		nodes.pop_back();
 		nodes += L")";
 
-        sort(candidates.begin(), candidates.end(), [](NodeInfoSPtr const& left, NodeInfoSPtr const& right) { return left->Id < right->Id; });
+        std::sort(candidates.begin(), candidates.end(), [](NodeInfoSPtr const& left, NodeInfoSPtr const& right) { return left->Id < right->Id; });
 
         int readyCount = upCount - minRequired;
 
@@ -182,7 +181,7 @@ void FabricUpgradeContext::ProcessSeedNodes(FailoverManager & fm)
                 candidates, nodes, voterCount_, upCount);
         }
 
-        for (size_t i = 0; i < candidates.size(); i++)
+        for (std::size_t i = 0; i < candidates.size(); i++)
         {
             if (static_cast<int>(i) >= readyCount)
             {
@@ -285,9 +284,9 @@ void FabricUpgradeContext::Complete(FailoverManager & fm, bool isContextComplete
     {
         fm.FabricUpgradeManager.UpdateFabricUpgradeProgress(
             upgrade_,
-            move(pendingNodes_),
-            move(readyNodes_),
-            move(waitingNodes_),
+            std::move(pendingNodes_),
+            std::move(readyNodes_),
+            std::move(waitingNodes_),
             isContextCompleted && isSafeToUpgrade_);
     }
 
@@ -303,7 +302,7 @@ void FabricUpgradeContext::Complete(FailoverManager & fm, bool isContextComplete
             GenerationHeader header(fm.Generation, false);
             message->Headers.Add(header);
 
-            fm.SendToNodeAsync(move(message), nodeInfo->NodeInstance);
+            fm.SendToNodeAsync(std::move(message), nodeInfo->NodeInstance);
         }
     }
 }

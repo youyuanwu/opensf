@@ -4,12 +4,12 @@
 // ------------------------------------------------------------
 
 #include <cstdint>
-#include <iostream>
 #include "Common/FormatHandler.h"
 #include "Common/Global.h"
 #include "Common/ScopedHeap.h"
 #include "ServiceModel/Query/QueryResourceProperties.h"
 
+import std;
 import boost.ut;
 import opensf.common.error;
 import opensf.fabrictypes;
@@ -20,7 +20,6 @@ extern template class boost::ut::reporter_junit<boost::ut::printer>;
 using boost::ut::expect;
 using boost::ut::fatal;
 
-using namespace std;
 using namespace Common;
 using namespace ::Query;
 using namespace ServiceModel;
@@ -29,14 +28,14 @@ class TestQueryRequestParameterParserUtility
 {
 protected:
     void Insert(
-        wstring key,
-        wstring value)
+        std::wstring key,
+        std::wstring value)
     {
         queryArgumentMap_.Insert(key, value);
     }
 
     void Insert(
-        wstring fieldName,
+        std::wstring fieldName,
         std::int64_t value)
     {
         auto stringValue = wformatString(value);
@@ -44,24 +43,24 @@ protected:
     }
 
     void Insert(
-        wstring fieldName,
+        std::wstring fieldName,
         Guid value)
     {
         auto stringValue = wformatString(value);
         queryArgumentMap_.Insert(fieldName, stringValue);
     }
 
-    bool TryGetValue(wstring key, wstring & outVal) const
+    bool TryGetValue(std::wstring key, std::wstring & outVal) const
     {
         return queryArgumentMap_.TryGetValue(key, outVal);
     }
 
-    bool TryGetValue(wstring key, std::int64_t & outVal) const
+    bool TryGetValue(std::wstring key, std::int64_t & outVal) const
     {
         return queryArgumentMap_.TryGetValue(key, outVal);
     }
 
-    bool TryGetValue(wstring key, Guid & outVal) const
+    bool TryGetValue(std::wstring key, Guid & outVal) const
     {
         return queryArgumentMap_.TryGetValue(key, outVal);
     }
@@ -106,7 +105,7 @@ void Cases::WithStringValue()
     auto inputVal = L"applicationName";
     Insert(key, inputVal);
 
-    wstring outVal;
+    std::wstring outVal;
     expect(TryGetValue(key, outVal)) << fatal;
     expect(inputVal == outVal) << fatal;
 }
@@ -114,7 +113,7 @@ void Cases::WithStringValue()
 void Cases::WithMissingStringValue()
 {
     auto key = L"key";
-    wstring outVal;
+    std::wstring outVal;
 
     expect(!(TryGetValue(key, outVal))) << fatal;
     expect(outVal.empty()) << fatal;
@@ -142,7 +141,7 @@ void Cases::WithMissingInt64Value()
 void Cases::WithInvalidInt64FormatValue()
 {
     auto key = L"key";
-    wstring inputVal = L"invalidFormatValue";
+    std::wstring inputVal = L"invalidFormatValue";
     Insert(key, inputVal);
     std::int64_t outVal;
      
@@ -171,7 +170,7 @@ void Cases::WithMissingGuidValue()
 void Cases::WithEmptyStringGuidValue()
 {
     auto key = L"key";
-    wstring inputVal = L"";
+    std::wstring inputVal = L"";
     Insert(key, inputVal);
     Guid outVal;
 

@@ -10,7 +10,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -19,7 +18,7 @@ void ApplicationHostRegistrationStatus::WriteToTextWriter(TextWriter & w, Enum c
     w << ToString(val);
 }
 
-wstring ApplicationHostRegistrationStatus::ToString(Enum const & val)
+std::wstring ApplicationHostRegistrationStatus::ToString(Enum const & val)
 {
     switch(val)
     {

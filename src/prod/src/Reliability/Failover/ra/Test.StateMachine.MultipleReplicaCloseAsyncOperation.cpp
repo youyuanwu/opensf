@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <iostream>
 #include "Common/Config.h"
 #include "Common/AsyncOperation.h"
 #include "Common/FormatHandler.h"
 #include "Common/ConfigEntry.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
@@ -20,7 +20,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -28,8 +27,8 @@ using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest:
 
 namespace
 {
-    wstring const FT1 = L"SP1";
-    wstring const FT2 = L"SP2";    
+    std::wstring const FT1 = L"SP1";
+    std::wstring const FT2 = L"SP2";
 }
 
 class TestMultipleReplicaCloseAsyncOperation : public StateMachineTestBase
@@ -44,15 +43,15 @@ protected:
     }
 
     void SetupAndStart(
-        initializer_list<wstring> const & ftsToClose)
+        std::initializer_list<std::wstring> const & ftsToClose)
     {
         SetupAndStart(ftsToClose, true, [](MultipleReplicaCloseAsyncOperation::Parameters) {});
     }
 
     void SetupAndStart(
-        initializer_list<wstring> const & ftsToClose, 
+        std::initializer_list<std::wstring> const & ftsToClose,
         bool shouldDrain,
-        function<void (MultipleReplicaCloseAsyncOperation::Parameters&)> modifier)
+        std::function<void (MultipleReplicaCloseAsyncOperation::Parameters&)> modifier)
     {
         TestLog::WriteInfo(L"SetupAndStart");
 
@@ -73,11 +72,11 @@ protected:
         }
 
         auto op = AsyncOperation::CreateAndStart<MultipleReplicaCloseAsyncOperation>(
-            move(parameters),
+            std::move(parameters),
             [](Common::AsyncOperationSPtr const &) {},
             Test.RA.Root.CreateAsyncOperationRoot());
 
-        operation_ = dynamic_pointer_cast<MultipleReplicaCloseAsyncOperation>(op);
+        operation_ = std::dynamic_pointer_cast<MultipleReplicaCloseAsyncOperation>(op);
 
         if (shouldDrain)
         {
@@ -85,17 +84,17 @@ protected:
         }
     }
 
-    void AddOpenFT(wstring const & shortName)
+    void AddOpenFT(std::wstring const & shortName)
     {
         Test.AddFT(shortName, L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]");
     }
 
-    void AddDownFT(wstring const & shortName)
+    void AddDownFT(std::wstring const & shortName)
     {
         Test.AddFT(shortName, L"O None 000/000/411 1:1 - [N/N/P SB D N F 1:1]");
     }
 
-    void AppHostDown(wstring const & shortName)
+    void AppHostDown(std::wstring const & shortName)
     {
         Test.ProcessAppHostClosedAndDrain(shortName);
     }

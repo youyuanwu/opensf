@@ -13,7 +13,6 @@ import opensf.common.formatting;
 import opensf.common.serialization;
 import opensf.servicemodel.storage;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Management::FileStoreService;
@@ -24,7 +23,7 @@ StorePagedContentInfo::StorePagedContentInfo()
     : storeFiles_()
     , storeFolders_()
     , continuationToken_()
-    , maxAllowedSize_(static_cast<size_t>(
+    , maxAllowedSize_(static_cast<std::size_t>(
         static_cast<double>(ServiceModelConfig::GetConfig().MaxMessageSize) *
         ServiceModelConfig::GetConfig().MessageContentBufferRatio *
         ServiceModelConfig::GetConfig().QueryPagerContentRatio))
@@ -38,7 +37,7 @@ StorePagedContentInfo::StorePagedContentInfo(
     std::wstring && continuationToken)
     : storeFiles_(storeFiles)
     , storeFolders_(storeFolders)
-    , continuationToken_(move(continuationToken))
+    , continuationToken_(std::move(continuationToken))
 {
 }
 
@@ -46,9 +45,9 @@ StorePagedContentInfo & StorePagedContentInfo::operator = (StorePagedContentInfo
 {
     if (this != &other)
     {
-        this->storeFiles_ = move(other.storeFiles_);
-        this->storeFolders_ = move(other.storeFolders_);
-        this->continuationToken_ = move(other.continuationToken_);
+        this->storeFiles_ = std::move(other.storeFiles_);
+        this->storeFolders_ = std::move(other.storeFolders_);
+        this->continuationToken_ = std::move(other.continuationToken_);
     }
 
     return *this;
@@ -59,7 +58,7 @@ void StorePagedContentInfo::WriteTo(TextWriter & w, FormatOptions const &) const
     w.Write(ToString());
 }
 
-wstring StorePagedContentInfo::ToString() const
+std::wstring StorePagedContentInfo::ToString() const
 {
     return wformatString("StoreFilesCount={0}, StoreFoldersCount={1}, ContinuationToken={2}",this->storeFiles_.size(), this->storeFolders_.size(), this->continuationToken_);
 }
@@ -69,7 +68,7 @@ ErrorCode StorePagedContentInfo::TryAdd(StoreFileInfo && file)
     auto error = CheckEstimatedSize(file.EstimateSize(), file.StoreRelativePath);
     if (error.IsSuccess())
     {
-        storeFiles_.push_back(move(file));
+        storeFiles_.push_back(std::move(file));
     }
 
     return error;
@@ -80,7 +79,7 @@ ErrorCode StorePagedContentInfo::TryAdd(StoreFolderInfo && folder)
     auto error = CheckEstimatedSize(folder.EstimateSize(), folder.StoreRelativePath);
     if (error.IsSuccess())
     {
-        storeFolders_.push_back(move(folder));
+        storeFolders_.push_back(std::move(folder));
     }
 
     return error;
@@ -88,7 +87,7 @@ ErrorCode StorePagedContentInfo::TryAdd(StoreFolderInfo && folder)
 
 ErrorCode StorePagedContentInfo::EscapeContinuationToken()
 {
-    wstring escapedContinuationToken;
+    std::wstring escapedContinuationToken;
     auto error = NamingUri::EscapeString(this->continuationToken_, escapedContinuationToken);
     if (error.IsSuccess())
     {
@@ -98,9 +97,9 @@ ErrorCode StorePagedContentInfo::EscapeContinuationToken()
     return error;
 }
 
-ErrorCode StorePagedContentInfo::CheckEstimatedSize(size_t contentSize, wstring const & storeRelativePath)
+ErrorCode StorePagedContentInfo::CheckEstimatedSize(std::size_t contentSize, std::wstring const & storeRelativePath)
 {
-    size_t estimatedSize = currentSize_ + contentSize;
+    std::size_t estimatedSize = currentSize_ + contentSize;
     if (estimatedSize >= maxAllowedSize_)
     {
         auto error = ErrorCode(

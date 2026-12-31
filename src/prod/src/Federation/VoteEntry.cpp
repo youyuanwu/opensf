@@ -13,16 +13,15 @@ import opensf.federation.events;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Transport;
 using namespace Federation;
 
 StringLiteral const TraceGap("Gap");
 
-VoteEntry::VoteEntry(wstring const & type, wstring const & connectionString, VoteProxySPtr && proxy, SiteNode & siteNode)
+VoteEntry::VoteEntry(std::wstring const & type, std::wstring const & connectionString, VoteProxySPtr && proxy, SiteNode & siteNode)
     :   type_(type),
         connectionString_(connectionString),
-        proxy_(move(proxy)),
+        proxy_(std::move(proxy)),
         siteNode_(siteNode),
         globalTicket_(0),
         superTicket_(0),
@@ -213,7 +212,7 @@ void VoteEntry::UpdateGlobalTicket(VoteTicket const & ticket)
             "{0} super ticket {1} consumed, global ticket {2}/{3}",
             *this, proxy_->GetSuperTicket(), expireTime, proxy_->GetGlobalTicket());
 
-        StopwatchTime newGlobalTicket = max(proxy_->GetSuperTicket(), now + config.GlobalTicketLeaseDuration);
+        StopwatchTime newGlobalTicket = std::max(proxy_->GetSuperTicket(), now + config.GlobalTicketLeaseDuration);
 
         bool updated = SetGlobalTicket(newGlobalTicket);
         // If update failed, we can still update in-memory ticket based on propagation.
@@ -278,7 +277,7 @@ void VoteEntry::IssueGlobalTicket()
 
 void VoteEntry::UpdateGaps()
 {
-    auto end = remove_if(gaps_.begin(), gaps_.end(), [](TicketGap const & gap) { return gap.IsExpired(); });
+    auto end = std::remove_if(gaps_.begin(), gaps_.end(), [](TicketGap const & gap) { return gap.IsExpired(); });
     if (end != gaps_.end())
     {
         for (auto it = end; it != gaps_.end(); it++)

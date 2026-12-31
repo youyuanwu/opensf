@@ -15,6 +15,8 @@ import opensf.fabrictokenvalidationservice.internal;
 #include "api/wrappers/ComTokenValidationServiceAgentFactory.h"
 #include "Management/TokenValidationService/TokenValidationServiceAgentFactory.h"
 
+import std;
+
 //
 // WARNING: 
 //

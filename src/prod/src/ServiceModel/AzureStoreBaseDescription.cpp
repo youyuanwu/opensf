@@ -9,7 +9,6 @@ import opensf.common.formatting;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -35,12 +34,12 @@ AzureStoreBaseDescription::AzureStoreBaseDescription(
 }
 
 AzureStoreBaseDescription::AzureStoreBaseDescription(AzureStoreBaseDescription && other) 
-    : IsEnabled(move(other.IsEnabled)),
-    ConnectionString(move(other.ConnectionString)),
-    ConnectionStringIsEncrypted(move(other.ConnectionStringIsEncrypted)),
-    UploadIntervalInMinutes(move(other.UploadIntervalInMinutes)),
-    DataDeletionAgeInDays(move(other.DataDeletionAgeInDays)),
-    Parameters(move(other.Parameters))
+    : IsEnabled(std::move(other.IsEnabled)),
+    ConnectionString(std::move(other.ConnectionString)),
+    ConnectionStringIsEncrypted(std::move(other.ConnectionStringIsEncrypted)),
+    UploadIntervalInMinutes(std::move(other.UploadIntervalInMinutes)),
+    DataDeletionAgeInDays(std::move(other.DataDeletionAgeInDays)),
+    Parameters(std::move(other.Parameters))
 {
 }
 
@@ -62,12 +61,12 @@ AzureStoreBaseDescription const & AzureStoreBaseDescription::operator = (AzureSt
 {
     if (this != &other)
     {
-        this->IsEnabled = move(other.IsEnabled);
-        this->ConnectionString = move(other.ConnectionString);
-        this->ConnectionStringIsEncrypted = move(other.ConnectionStringIsEncrypted);
-        this->UploadIntervalInMinutes = move(other.UploadIntervalInMinutes);
-        this->DataDeletionAgeInDays = move(other.DataDeletionAgeInDays);
-        this->Parameters = move(other.Parameters);
+        this->IsEnabled = std::move(other.IsEnabled);
+        this->ConnectionString = std::move(other.ConnectionString);
+        this->ConnectionStringIsEncrypted = std::move(other.ConnectionStringIsEncrypted);
+        this->UploadIntervalInMinutes = std::move(other.UploadIntervalInMinutes);
+        this->DataDeletionAgeInDays = std::move(other.DataDeletionAgeInDays);
+        this->Parameters = std::move(other.Parameters);
     }
     return *this;
 }

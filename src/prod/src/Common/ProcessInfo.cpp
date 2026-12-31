@@ -16,26 +16,25 @@ import opensf.os.error;
 import opensf.os.process;
 
 using namespace Common;
-using namespace std;
 
 namespace
 {
-    size_t ReadNumber(string_view & fields)
+    std::size_t ReadNumber(std::string_view & fields)
     {
         auto start = fields.find_first_not_of(" \t");
-        Invariant(start != string_view::npos);
-        size_t value = 0;
-        auto [end, error] = from_chars(fields.data() + start, fields.data() + fields.size(), value);
-        Invariant(error == errc{});
+        Invariant(start != std::string_view::npos);
+        std::size_t value = 0;
+        auto [end, error] = std::from_chars(fields.data() + start, fields.data() + fields.size(), value);
+        Invariant(error == std::errc{});
         fields.remove_prefix(end - fields.data());
         return value;
     }
 
     struct PageCounts
     {
-        size_t vm;
-        size_t rss;
-        size_t data;
+        std::size_t vm;
+        std::size_t rss;
+        std::size_t data;
     };
 
     PageCounts ReadStatm(int fd)
@@ -43,7 +42,7 @@ namespace
         char buf[256];
         auto len = pread(fd, buf, sizeof(buf), 0);
         Invariant(len > 0);
-        string_view fields(buf, static_cast<size_t>(len));
+        std::string_view fields(buf, static_cast<std::size_t>(len));
         auto vm = ReadNumber(fields);
         auto rss = ReadNumber(fields);
         // /proc/self/statm: size resident shared text lib data dt
@@ -84,7 +83,7 @@ ProcessInfo::~ProcessInfo()
     close(proc_self_statm_fd_);
 }
 
-size_t ProcessInfo::RefreshDataSize()
+std::size_t ProcessInfo::RefreshDataSize()
 {
     dataSize_ = ReadStatm(proc_self_statm_fd_).data * pageSize_;
     return dataSize_;
@@ -102,14 +101,14 @@ void ProcessInfo::RefreshAll()
 
 void ProcessInfo::read_proc_self_status()
 {
-    ifstream status("/proc/self/status");
-    string line;
+    std::ifstream status("/proc/self/status");
+    std::string line;
     bool haveVmPeak = false, haveRssPeak = false, haveThreads = false;
     while (getline(status, line))
     {
-        string_view fields(line);
+        std::string_view fields(line);
         auto colon = fields.find(':');
-        if (colon == string_view::npos) continue;
+        if (colon == std::string_view::npos) continue;
         auto key = fields.substr(0, colon);
         fields.remove_prefix(colon + 1);
         if (key == "VmPeak")
@@ -132,7 +131,7 @@ void ProcessInfo::read_proc_self_status()
     Assert::CodingError("Failed to read memory and thread counts from /proc/self/status");
 }
 
-size_t ProcessInfo::GetRssAndSummary(string& summary)
+std::size_t ProcessInfo::GetRssAndSummary(std::string& summary)
 {
     RefreshAll();
     auto rss = rss_;
@@ -141,7 +140,7 @@ size_t ProcessInfo::GetRssAndSummary(string& summary)
     return rss; 
 }
 
-size_t ProcessInfo::GetDataSizeAndSummary(string & summary)
+std::size_t ProcessInfo::GetDataSizeAndSummary(std::string & summary)
 {
     RefreshAll();
     auto dataSize = dataSize_;
@@ -150,15 +149,15 @@ size_t ProcessInfo::GetDataSizeAndSummary(string & summary)
     return dataSize;
 }
 
-string ProcessInfo::GenerateSummaryString(
+std::string ProcessInfo::GenerateSummaryString(
     unsigned int thrCount,
-    size_t dataSize,
-    size_t vmSize,
-    size_t vmPeak,
-    size_t rss,
-    size_t rssPeak)
+    std::size_t dataSize,
+    std::size_t vmSize,
+    std::size_t vmPeak,
+    std::size_t rss,
+    std::size_t rssPeak)
 {
-    string summary;
+    std::string summary;
     StringWriterA sw(summary);
     sw.WriteLine(
         "threads = {0}, virtual memory: data = {1}, vmSize = {2}, vmPeak = {3}, rss = {4}, rssPeak = {5}",

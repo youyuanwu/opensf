@@ -13,7 +13,6 @@ import opensf.failover.fm.operations;
 
 #include "ServiceCache.ProcessPLBSafetyCheckAsyncOperation.h"
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Reliability;
@@ -26,7 +25,7 @@ ServiceCache::ProcessPLBSafetyCheckAsyncOperation::ProcessPLBSafetyCheckAsyncOpe
     Common::AsyncOperationSPtr const& parent)
     : AsyncOperation(callback, parent)
     , serviceCache_(serviceCache)
-    , appId(move(appId))
+    , appId(std::move(appId))
 {
 }
 
@@ -56,13 +55,13 @@ void ServiceCache::ProcessPLBSafetyCheckAsyncOperation::OnStart(AsyncOperationSP
     if (upgrade)
     {
         //plb safety check is done
-        ApplicationUpgradeUPtr newUpgrade = make_unique<ApplicationUpgrade>(*upgrade, true);
+        ApplicationUpgradeUPtr newUpgrade = std::make_unique<ApplicationUpgrade>(*upgrade, true);
         ApplicationUpgradeUPtr newRollback =
-            (lockedAppInfo->Rollback ? make_unique<ApplicationUpgrade>(*lockedAppInfo->Rollback) : nullptr);
-        ApplicationInfoSPtr newAppInfo = make_shared<ApplicationInfo>(*lockedAppInfo, move(newUpgrade), move(newRollback));
+            (lockedAppInfo->Rollback ? std::make_unique<ApplicationUpgrade>(*lockedAppInfo->Rollback) : nullptr);
+        ApplicationInfoSPtr newAppInfo = std::make_shared<ApplicationInfo>(*lockedAppInfo, std::move(newUpgrade), std::move(newRollback));
         serviceCache_.BeginUpdateApplication(
-            move(lockedAppInfo),
-            move(newAppInfo),
+            std::move(lockedAppInfo),
+            std::move(newAppInfo),
             false,
             [this](AsyncOperationSPtr const& operation)
             {

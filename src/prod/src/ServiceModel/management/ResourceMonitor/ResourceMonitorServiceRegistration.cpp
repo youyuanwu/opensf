@@ -9,11 +9,10 @@ import std;
 import opensf.common.formatting;
 import opensf.servicemodel.resourcemonitor;
 
-using namespace std;
 using namespace Common;
 using namespace Management::ResourceMonitor;
 
-GlobalWString ResourceMonitorServiceRegistration::ResourceMonitorServiceRegistrationAction = make_global<wstring>(L"ResourceMonitorServiceRegistrationAction");
+GlobalWString ResourceMonitorServiceRegistration::ResourceMonitorServiceRegistrationAction = make_global<std::wstring>(L"ResourceMonitorServiceRegistrationAction");
 
 ResourceMonitorServiceRegistration::ResourceMonitorServiceRegistration(std::wstring const & hostId)
     : id_(hostId)

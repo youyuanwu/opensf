@@ -9,7 +9,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -18,14 +17,14 @@ using namespace Infrastructure;
 
 namespace
 {
-    wstring CreateId(ReconfigurationAgent & ra, FailoverManagerId const & fm)
+    std::wstring CreateId(ReconfigurationAgent & ra, FailoverManagerId const & fm)
     {
         return wformatString("{0}_{1}_{2}", ra.NodeInstanceIdStr, EntitySetName::ReplicaUploadPending, fm.ToDisplayString());
     }
 
     EntitySet::Parameters CreateSetParameters(ReconfigurationAgent & ra, FailoverManagerId const & fm)
     {
-        wstring name = CreateId(ra, fm);
+        std::wstring name = CreateId(ra, fm);
         return EntitySet::Parameters(name, EntitySetIdentifier(EntitySetName::ReplicaUploadPending, fm), nullptr);
     }
 }
@@ -134,7 +133,7 @@ void PendingReplicaUploadStateProcessor::TrySendLastReplicaUp(
         return;
     }
 
-    ReplicaUpMessageBody body(vector<FailoverUnitInfo>(), vector<FailoverUnitInfo>(), true, Owner.IsFmm);
+    ReplicaUpMessageBody body(std::vector<FailoverUnitInfo>(), std::vector<FailoverUnitInfo>(), true, Owner.IsFmm);
     ra_.FMTransportObj.SendMessageToFM(Owner, RSMessage::GetReplicaUp(), activityId, body);    
 }
 
@@ -165,12 +164,12 @@ void PendingReplicaUploadStateProcessor::TryRequestUploadOnEntities(
             handler,
             JobItemCheck::DefaultAndOpen,
             *JobItemDescription::UploadForReplicaDiscovery,
-            move(JobItemContextBase()));
+            std::move(JobItemContextBase()));
 
-        return make_shared<UploadForReplicaDiscoveryJobItem>(move(jobItemParameters));
+        return std::make_shared<UploadForReplicaDiscoveryJobItem>(std::move(jobItemParameters));
     };
 
-    auto work = make_shared<MultipleEntityWork>(activityId);
+    auto work = std::make_shared<MultipleEntityWork>(activityId);
 
     ra_.JobQueueManager.CreateJobItemsAndStartMultipleFailoverUnitWork(work, action.Entities, factory);
 }

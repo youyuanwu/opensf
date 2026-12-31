@@ -11,7 +11,6 @@ import opensf.common.formatting;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -32,10 +31,10 @@ RolloutVersionValue(other.RolloutVersionValue),
 }
 
 DigestedEnvironmentDescription::DigestedEnvironmentDescription(DigestedEnvironmentDescription && other) :
-RolloutVersionValue(move(other.RolloutVersionValue)),
-    Principals(move(other.Principals)),
-    Policies(move(other.Policies)),
-    Diagnostics(move(other.Diagnostics))
+RolloutVersionValue(std::move(other.RolloutVersionValue)),
+    Principals(std::move(other.Principals)),
+    Policies(std::move(other.Policies)),
+    Diagnostics(std::move(other.Diagnostics))
 {
 }
 
@@ -56,10 +55,10 @@ DigestedEnvironmentDescription const & DigestedEnvironmentDescription::operator 
 {
     if (this != & other)
     {
-        this->RolloutVersionValue = move(other.RolloutVersionValue);
-        this->Principals = move(other.Principals);
-        this->Policies = move(other.Policies);
-        this->Diagnostics = move(other.Diagnostics);
+        this->RolloutVersionValue = std::move(other.RolloutVersionValue);
+        this->Principals = std::move(other.Principals);
+        this->Policies = std::move(other.Policies);
+        this->Diagnostics = std::move(other.Diagnostics);
     }
 
     return *this;
@@ -119,7 +118,7 @@ void DigestedEnvironmentDescription::ReadFromXml(
         *SchemaNames::Element_DigestedEnvironment,
         *SchemaNames::Namespace);
 
-    wstring rolloutVersionString = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_RolloutVersion);    
+    std::wstring rolloutVersionString = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_RolloutVersion);
     if(!RolloutVersion::FromString(rolloutVersionString, this->RolloutVersionValue).IsSuccess())
     {
         Assert::CodingError("Format of RolloutVersion is invalid. RolloutVersion: {0}", rolloutVersionString);

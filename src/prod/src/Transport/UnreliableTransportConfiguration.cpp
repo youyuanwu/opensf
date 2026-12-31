@@ -15,7 +15,6 @@ import opensf.common.strings;
 import opensf.common.tracing;
 
 using namespace Transport;
-using namespace std;
 using namespace Common;
 
 void UnreliableTransportConfiguration::Initialize()
@@ -42,7 +41,7 @@ TimeSpan UnreliableTransportConfiguration::GetDelay(std::wstring const & source,
     return delay > MaxAllowedDelayInSeconds ? TimeSpan::MaxValue : delay;
 }
 
-TimeSpan ParseTimeSpan(wstring const & data)
+TimeSpan ParseTimeSpan(std::wstring const & data)
 {
     if (StringUtility::AreEqualCaseInsensitive(data, L"Max"))
     {
@@ -57,7 +56,7 @@ bool UnreliableTransportConfiguration::AddSpecification(UnreliableTransportSpeci
     RemoveSpecification(spec->GetName());
 
     AcquireExclusiveLock lock(specsTableLock_);
-    specifications_.push_back(move(spec));
+    specifications_.push_back(std::move(spec));
 
     return true;
 }
@@ -65,24 +64,24 @@ bool UnreliableTransportConfiguration::AddSpecification(UnreliableTransportSpeci
 bool UnreliableTransportConfiguration::AddSpecification(std::wstring const & name, std::wstring const & data)
 {
     StringCollection params;
-    StringUtility::Split<wstring>(data, params, L" ");
+    StringUtility::Split<std::wstring>(data, params, L" ");
 
-    wstring source = (params.size() > 0 ? params[0] : wstring());
-    wstring destination = (params.size() > 1 ? params[1] : wstring());
-    wstring action = (params.size() > 2 ? params[2] : wstring());
+    std::wstring source = (params.size() > 0 ? params[0] : std::wstring());
+    std::wstring destination = (params.size() > 1 ? params[1] : std::wstring());
+    std::wstring action = (params.size() > 2 ? params[2] : std::wstring());
     double probability = (params.size() > 3 ? Common::Double_Parse(params[3]) : 1.0);
     TimeSpan delay = (params.size() > 4 ? ParseTimeSpan(params[4]) : TimeSpan::MaxValue);
     TimeSpan delaySpan = (params.size() > 5 ? ParseTimeSpan(params[5]) : TimeSpan::Zero);
     int priority = (params.size() > 6 ? Common::Int32_Parse(params[6]) : 0);
     int applyCount = (params.size() > 7 ? Common::Int32_Parse(params[7]) : -1);
 
-    return AddSpecification(make_unique<UnreliableTransportSpecification>(name, source, destination, action, probability, delay, delaySpan, priority, applyCount));
+    return AddSpecification(std::make_unique<UnreliableTransportSpecification>(name, source, destination, action, probability, delay, delaySpan, priority, applyCount));
 }
 
 bool UnreliableTransportConfiguration::RemoveSpecification(std::wstring const & name)
 {
     AcquireExclusiveLock lock(specsTableLock_);
-    auto it = remove_if(specifications_.begin(), specifications_.end(),
+    auto it = std::remove_if(specifications_.begin(), specifications_.end(),
         [&name](UnreliableTransportSpecificationUPtr const & spec) { return spec->GetName() == name; });
 
     if (it == specifications_.end())
@@ -96,14 +95,14 @@ bool UnreliableTransportConfiguration::RemoveSpecification(std::wstring const & 
 
 void UnreliableTransportConfiguration::LoadConfiguration(Config & config)
 {
-    wstring section(L"UnreliableTransport");
+    std::wstring section(L"UnreliableTransport");
     StringCollection specKeys;
     config.GetKeys(section, specKeys);
 
-    for(wstring const & key : specKeys)
+    for(std::wstring const & key : specKeys)
     {
         bool isEncrypted = false;
-        wstring value = config.ReadString(section, key, isEncrypted);
+        std::wstring value = config.ReadString(section, key, isEncrypted);
 
         ASSERT_IF(
             isEncrypted, 

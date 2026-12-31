@@ -12,7 +12,6 @@ import std;
 import opensf.fabrictypes;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 
 namespace Store

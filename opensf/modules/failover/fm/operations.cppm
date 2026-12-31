@@ -18,6 +18,7 @@ module;
 #include "ServiceModel/SystemServiceApplicationNameHelper.h"
 
 export module opensf.failover.fm.operations;
+import std;
 
 // Parse the delayed completion and operation-context templates in their provider.
 template Common::AsyncOperation * Common::AsyncOperation::End<Common::AsyncOperation>(

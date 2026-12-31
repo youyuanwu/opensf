@@ -9,6 +9,7 @@
 #include "Transport/RequestTable.h"
 #include "Transport/RequestAsyncOperation.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -17,11 +18,10 @@ using boost::ut::fatal;
 
 namespace TransportUnitTest
 {
-    using namespace std;
     using namespace Common;
     using namespace Transport;
 
-    class TestClient : public enable_shared_from_this<TestClient>
+    class TestClient : public std::enable_shared_from_this<TestClient>
     {
         DENY_COPY(TestClient)
 
@@ -31,16 +31,16 @@ namespace TransportUnitTest
         {
         }
 
-        shared_ptr<AsyncOperation> BeginSendRequest(
+        std::shared_ptr<AsyncOperation> BeginSendRequest(
             MessageUPtr && message,
-            wstring const &,
+            std::wstring const &,
             TimeSpan const & timeout,
             AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent)
         {
             MessageId id = message->MessageId;
 
-            auto operation = make_shared<RequestAsyncOperation>(
+            auto operation = std::make_shared<RequestAsyncOperation>(
                 this->table_,
                 id,
                 timeout,
@@ -66,7 +66,7 @@ namespace TransportUnitTest
             return operation;
         }
 
-        ErrorCode EndSendRequest(shared_ptr<AsyncOperation> const & operation, MessageUPtr & message)
+        ErrorCode EndSendRequest(std::shared_ptr<AsyncOperation> const & operation, MessageUPtr & message)
         {
             return RequestAsyncOperation::End(operation, message);
         }
@@ -79,7 +79,7 @@ namespace TransportUnitTest
                 // we removed it from the table so complete with a reply message
                 expect(operation) << fatal;
 
-                operation->SetReply(make_unique<Message>());
+                operation->SetReply(std::make_unique<Message>());
                 operation->TryComplete(operation, ErrorCode());
             }
             else
@@ -104,11 +104,11 @@ namespace TransportUnitTest
     static void BasicTest()
     {
         TestClient siteNode;
-        vector<MessageId> messageIds;
+        std::vector<MessageId> messageIds;
 
         for (int i = 0; i < 10; ++i)
         {
-            auto request = make_unique<Message>();
+            auto request = std::make_unique<Message>();
             request->Headers.Add(MessageIdHeader());
 
             messageIds.push_back(request->MessageId);
@@ -133,8 +133,8 @@ namespace TransportUnitTest
 
     static void BasicTest2()
     {
-        auto siteNode = make_shared<TestClient>();
-        auto request = make_unique<Message>();
+        auto siteNode = std::make_shared<TestClient>();
+        auto request = std::make_unique<Message>();
 
         // create a message
         request->Headers.Add(MessageIdHeader());
@@ -159,7 +159,7 @@ namespace TransportUnitTest
     static void BasicAsyncTest()
     {
         TestClient siteNode;
-        auto request = make_unique<Message>();
+        auto request = std::make_unique<Message>();
 
         // create a message
         request->Headers.Add(MessageIdHeader());
@@ -191,7 +191,7 @@ namespace TransportUnitTest
     static void TimeoutTest()
     {
         TestClient siteNode;
-        auto request = make_unique<Message>();
+        auto request = std::make_unique<Message>();
 
         // create a message
         request->Headers.Add(MessageIdHeader());
@@ -222,7 +222,7 @@ namespace TransportUnitTest
     static void CloseTest()
     {
         TestClient siteNode;
-        auto request = make_unique<Message>();
+        auto request = std::make_unique<Message>();
 
         // create a message
         request->Headers.Add(MessageIdHeader());

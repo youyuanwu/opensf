@@ -13,7 +13,6 @@ import opensf.common.xml;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -25,7 +24,7 @@ ServiceLoadMetricDescription::ServiceLoadMetricDescription() :
 {
 }
 
-ServiceLoadMetricDescription::ServiceLoadMetricDescription(wstring name, 
+ServiceLoadMetricDescription::ServiceLoadMetricDescription(std::wstring name,
             WeightType::Enum weight,
             unsigned int primaryDefaultLoad,
             unsigned int secondaryDefaultLoad) :
@@ -48,8 +47,8 @@ ServiceLoadMetricDescription::ServiceLoadMetricDescription(ServiceLoadMetricDesc
 ServiceLoadMetricDescription::ServiceLoadMetricDescription(ServiceLoadMetricDescription && other) :
     PrimaryDefaultLoad(other.PrimaryDefaultLoad),
 	SecondaryDefaultLoad(other.SecondaryDefaultLoad),
-    Name(move(other.Name)),
-    Weight(move(other.Weight))
+    Name(std::move(other.Name)),
+    Weight(std::move(other.Weight))
 {
 }
 
@@ -72,8 +71,8 @@ ServiceLoadMetricDescription const & ServiceLoadMetricDescription::operator = (S
     {
         this->PrimaryDefaultLoad = other.PrimaryDefaultLoad;
         this->SecondaryDefaultLoad = other.SecondaryDefaultLoad;
-        this->Name = move(other.Name);
-        this->Weight = move(other.Weight);
+        this->Name = std::move(other.Name);
+        this->Weight = std::move(other.Weight);
     }
 
     return *this;
@@ -122,7 +121,7 @@ void ServiceLoadMetricDescription::ReadFromXml(Common::XmlReaderUPtr const & xml
 
     if(xmlReader->HasAttribute(*SchemaNames::Attribute_PrimaryDefaultLoad))
     {
-        wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_PrimaryDefaultLoad);
+        std::wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_PrimaryDefaultLoad);
         if (!StringUtility::TryFromWString<unsigned int>(
             attrValue, 
             this->PrimaryDefaultLoad))
@@ -133,7 +132,7 @@ void ServiceLoadMetricDescription::ReadFromXml(Common::XmlReaderUPtr const & xml
 
     if(xmlReader->HasAttribute(*SchemaNames::Attribute_DefaultLoad))
     {
-        wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_DefaultLoad);
+        std::wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_DefaultLoad);
         if (!StringUtility::TryFromWString<unsigned int>(
             attrValue, 
             this->PrimaryDefaultLoad))
@@ -144,7 +143,7 @@ void ServiceLoadMetricDescription::ReadFromXml(Common::XmlReaderUPtr const & xml
 
     if(xmlReader->HasAttribute(*SchemaNames::Attribute_SecondaryDefaultLoad))
     {
-        wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_SecondaryDefaultLoad);
+        std::wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_SecondaryDefaultLoad);
         if (!StringUtility::TryFromWString<unsigned int>(
             attrValue, 
             this->SecondaryDefaultLoad))
@@ -155,7 +154,7 @@ void ServiceLoadMetricDescription::ReadFromXml(Common::XmlReaderUPtr const & xml
 
     if(xmlReader->HasAttribute(*SchemaNames::Attribute_Weight))
     {
-        wstring weight = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_Weight);
+        std::wstring weight = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_Weight);
         this->Weight = WeightType::GetWeightType(weight);
 
     }

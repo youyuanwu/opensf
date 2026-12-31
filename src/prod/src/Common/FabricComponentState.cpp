@@ -13,7 +13,6 @@ import std;
 import opensf.common.formatting;
 
 using namespace Common;
-using namespace std;
 
 FabricComponentState::FabricComponentState()
     : state_(Created), abortCalled_(false), closeCalled_(false)
@@ -199,7 +198,7 @@ std::wstring FabricComponentState::ToString(std::int32_t state)
         std::wstring invalidStateString;
         StringWriter writer(invalidStateString);
         writer.Write("Invalid state: {0}", state);
-        return move(invalidStateString);
+        return std::move(invalidStateString);
     }
 }
 

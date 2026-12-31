@@ -7,7 +7,6 @@ import std;
 import opensf.common.formatting;
 import opensf.hosting.ipc;
 
-using namespace std;
 using namespace Common;
 
 using namespace Hosting2;
@@ -20,8 +19,8 @@ CleanupSecurityPrincipalRequest::CleanupSecurityPrincipalRequest()
 }
 
 CleanupSecurityPrincipalRequest::CleanupSecurityPrincipalRequest(
-    wstring const & nodeId,
-    vector<wstring> const & applicationIds,
+    std::wstring const & nodeId,
+    std::vector<std::wstring> const & applicationIds,
     bool const cleanupForNode)
     : nodeId_(nodeId),
     applicationIds_(applicationIds),

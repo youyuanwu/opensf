@@ -13,7 +13,6 @@ using namespace Common;
 using namespace Client;
 using namespace Transport;
 using namespace Reliability;
-using namespace std;
 using namespace Naming;
 
 StringLiteral const TraceComponent("CacheManager.CacheAsyncOperationBase");
@@ -33,7 +32,7 @@ LruClientCacheManager::CacheAsyncOperationBase::CacheAsyncOperationBase(
   , nameWithoutMembersSPtr_()
   , nameWithoutMembersLock_()
   , timeoutHelper_(timeout)
-  , activityHeader_(move(activityHeader))
+  , activityHeader_(std::move(activityHeader))
   , traceId_(activityHeader_.ActivityId.ToString())
 {
 }
@@ -58,7 +57,7 @@ LruClientCacheManager::CacheAsyncOperationBase::CacheAsyncOperationBase(
 {
 }
 
-wstring const & LruClientCacheManager::CacheAsyncOperationBase::get_ClientContextId() const
+std::wstring const & LruClientCacheManager::CacheAsyncOperationBase::get_ClientContextId() const
 {
     return client_.TraceContext;
 }
@@ -103,7 +102,7 @@ NamingUri const & LruClientCacheManager::CacheAsyncOperationBase::GetNameWithout
 
         if (nameWithoutMembersSPtr_.get() == nullptr)
         {
-            nameWithoutMembersSPtr_ = make_shared<NamingUri>(name_.GetTrimQueryAndFragmentName());
+            nameWithoutMembersSPtr_ = std::make_shared<NamingUri>(name_.GetTrimQueryAndFragmentName());
 
             this->WriteInfo(
                 TraceComponent, 

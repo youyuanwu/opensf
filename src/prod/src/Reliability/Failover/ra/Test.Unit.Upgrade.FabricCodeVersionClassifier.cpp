@@ -5,6 +5,7 @@
 
 #include "Common/FabricCodeVersion.h"
 
+import std;
 import boost.ut;
 import opensf.common.formatting;
 import opensf.failover.ra.lifecycle;
@@ -18,16 +19,15 @@ using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::Upgrade;
-using namespace std;
 
 
 class TestFabricCodeVersionClassifier
 {
 protected:
-    void TestDeactivationInfo(wstring const & versionStr, bool expected);
+    void TestDeactivationInfo(std::wstring const & versionStr, bool expected);
 };
 
-void TestFabricCodeVersionClassifier::TestDeactivationInfo(wstring const & versionStr, bool expected)
+void TestFabricCodeVersionClassifier::TestDeactivationInfo(std::wstring const & versionStr, bool expected)
 {
 	FabricCodeVersionClassifier classifier;
     FabricCodeVersion version;

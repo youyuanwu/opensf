@@ -9,7 +9,6 @@ import std;
 import opensf.common.formatting;
 import opensf.loadbalancing.metrics;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -18,13 +17,13 @@ LoadEntry::LoadEntry()
 {
 }
 
-LoadEntry::LoadEntry(size_t metricCount, std::int64_t value)
+LoadEntry::LoadEntry(std::size_t metricCount, std::int64_t value)
 {
     values_.resize(metricCount, value);
 }
 
-LoadEntry::LoadEntry(vector<std::int64_t> && values)
-    : values_(move(values))
+LoadEntry::LoadEntry(std::vector<std::int64_t> && values)
+    : values_(std::move(values))
 {
 }
 
@@ -34,7 +33,7 @@ LoadEntry::LoadEntry(LoadEntry const& other)
 }
 
 LoadEntry::LoadEntry(LoadEntry && other)
-    : values_(move(other.values_))
+    : values_(std::move(other.values_))
 {
 }
 
@@ -42,7 +41,7 @@ LoadEntry & LoadEntry::operator = (LoadEntry && other)
 {
     if (this != &other)
     {
-        values_ = move(other.values_);
+        values_ = std::move(other.values_);
     }
 
     return *this;
@@ -52,7 +51,7 @@ LoadEntry & LoadEntry::operator +=(LoadEntry const & other)
 {
     ASSERT_IFNOT(values_.size() == other.values_.size(), "Cannot add a LoadEntry with different size");
 
-    for (size_t i = 0; i < values_.size(); i++)
+    for (std::size_t i = 0; i < values_.size(); i++)
     {
         AddLoadValue(values_[i], other.values_[i], i);
     }
@@ -64,7 +63,7 @@ LoadEntry & LoadEntry::operator -=(LoadEntry const & other)
 {
     ASSERT_IFNOT(values_.size() == other.values_.size(), "Cannot subtract a LoadEntry with different size");
 
-    for (size_t i = 0; i < values_.size(); i++)
+    for (std::size_t i = 0; i < values_.size(); i++)
     {
         AddLoadValue(values_[i], -other.values_[i], i);
     }
@@ -76,7 +75,7 @@ bool LoadEntry::operator >= (LoadEntry const & other) const
 {
     ASSERT_IFNOT(values_.size() == other.values_.size(), "Cannot compare two LoadEntry with different size");
     bool ret = true;
-    for (size_t i = 0; i < values_.size(); ++i)
+    for (std::size_t i = 0; i < values_.size(); ++i)
     {
         if (values_[i] < other.values_[i])
         {
@@ -92,7 +91,7 @@ bool LoadEntry::operator <= (LoadEntry const & other) const
 {
     ASSERT_IFNOT(values_.size() == other.values_.size(), "Cannot compare two LoadEntry with different size");
     bool ret = true;
-    for (size_t i = 0; i < values_.size(); ++i)
+    for (std::size_t i = 0; i < values_.size(); ++i)
     {
         if (values_[i] > other.values_[i])
         {
@@ -108,7 +107,7 @@ bool LoadEntry::operator == (LoadEntry const & other) const
 {
     ASSERT_IFNOT(values_.size() == other.values_.size(), "Cannot compare two LoadEntry with different size");
     bool ret = true;
-    for (size_t i = 0; i < values_.size(); ++i)
+    for (std::size_t i = 0; i < values_.size(); ++i)
     {
         if (values_[i] != other.values_[i])
         {
@@ -130,11 +129,11 @@ void LoadEntry::WriteTo(TextWriter& writer, FormatOptions const&) const
         writer.Write(this->ToString());
 }
 
-wstring LoadEntry::ToString() const
+std::wstring LoadEntry::ToString() const
 {
-    wstring output;
+    std::wstring output;
     StringWriter writer(output);
-    for (size_t i = 0; i < values_.size(); ++i)
+    for (std::size_t i = 0; i < values_.size(); ++i)
     {
         writer.Write("{0}:{1} ", i, values_[i]);
     }

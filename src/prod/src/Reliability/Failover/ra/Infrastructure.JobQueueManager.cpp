@@ -12,7 +12,6 @@ import opensf.common.formatting;
 import opensf.failover.ra.agent;
 import opensf.failover.ra.infrastructure;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -40,7 +39,7 @@ void RAJobQueueManager::ScheduleJobItem(EntityJobItemBaseSPtr const & job)
         ra_,
         [this, entry](AsyncOperationSPtr const & inner)
         {
-            vector<MultipleEntityWorkSPtr> completedWork;
+            std::vector<MultipleEntityWorkSPtr> completedWork;
             auto error = entry->EndExecuteJobItem(inner, completedWork);
             ASSERT_IF(!error.IsSuccess(), "Op must complete with success");
 
@@ -54,7 +53,7 @@ void RAJobQueueManager::ScheduleJobItem(EntityJobItemBaseSPtr const & job)
 
 void RAJobQueueManager::ScheduleJobItem(EntityJobItemBaseSPtr && job)
 {
-    auto innerJob = move(job);
+    auto innerJob = std::move(job);
     ScheduleJobItem(innerJob);
 }
 
@@ -78,7 +77,7 @@ void RAJobQueueManager::AddJobItemsAndStartMultipleFailoverUnitWork(
 {
     for (auto const & item : jobItems)
     {
-        work->AddFailoverUnitJob(get<1>(item));
+        work->AddFailoverUnitJob(std::get<1>(item));
     }
 
     multipleEntityWorkManager_.Execute(work);
@@ -91,7 +90,7 @@ void RAJobQueueManager::ExecuteMultipleFailoverUnitWork(MultipleEntityWorkSPtr c
 
 void RAJobQueueManager::ExecuteMultipleFailoverUnitWork(MultipleEntityWorkSPtr && work)
 {
-    multipleEntityWorkManager_.Execute(move(work));
+    multipleEntityWorkManager_.Execute(std::move(work));
 }
 
 void RAJobQueueManager::Close()

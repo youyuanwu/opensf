@@ -9,7 +9,6 @@ import std;
 import opensf.common.tracing;
 import opensf.servicemodel.federation;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;
@@ -26,7 +25,7 @@ StringLiteral const TraceComponent("NotificationCacheIndex");
 
 class NotificationCacheIndex::NameIndexEntry 
     : public ICachedServiceTableEntryOwner
-    , public enable_shared_from_this<ICachedServiceTableEntryOwner>
+    , public std::enable_shared_from_this<ICachedServiceTableEntryOwner>
 {
     DENY_COPY(NameIndexEntry)
 
@@ -69,12 +68,12 @@ public:
         auto findIt = cachedEntriesByCuid_.find(entry->ConsistencyUnitId);
         if (findIt == cachedEntriesByCuid_.end())
         {
-            cachedEntry = make_shared<CachedServiceTableEntry>(
+            cachedEntry = std::make_shared<CachedServiceTableEntry>(
                 activityId,
                 entry,
                 shared_from_this());
 
-            cachedEntriesByCuid_.insert(make_pair(
+            cachedEntriesByCuid_.insert(std::make_pair(
                 entry->ConsistencyUnitId,
                 cachedEntry));
         }
@@ -90,12 +89,12 @@ public:
         return cachedEntry;
     }
 
-    vector<CachedServiceTableEntrySPtr> TryGetCachedServiceTableEntries(
+    std::vector<CachedServiceTableEntrySPtr> TryGetCachedServiceTableEntries(
         ActivityId const & activityId,
         VersionRangeCollectionSPtr const & clientVersions,
         bool primaryChangeOnly)
     {
-        vector<CachedServiceTableEntrySPtr> results;
+        std::vector<CachedServiceTableEntrySPtr> results;
 
         for (auto const & it : cachedEntriesByCuid_)
         {
@@ -130,7 +129,7 @@ private:
 // NotificationCacheIndex
 //
 
-NotificationCacheIndex::NotificationCacheIndex(wstring const & traceId)
+NotificationCacheIndex::NotificationCacheIndex(std::wstring const & traceId)
     : traceId_(traceId)
     , indexEntriesByName_()
     , emptyPartitionsByVersion_()
@@ -159,11 +158,11 @@ void NotificationCacheIndex::Clear()
     lastDeletedEmptyPartitionVersion_ = 0;
 }
 
-vector<CachedServiceTableEntrySPtr> NotificationCacheIndex::AddOrUpdateEntries(
+std::vector<CachedServiceTableEntrySPtr> NotificationCacheIndex::AddOrUpdateEntries(
     ActivityId const & activityId,
-    vector<ServiceTableEntrySPtr> const & entries)
+    std::vector<ServiceTableEntrySPtr> const & entries)
 {
-    vector<CachedServiceTableEntrySPtr> results;
+    std::vector<CachedServiceTableEntrySPtr> results;
 
     for (auto const & entry : entries)
     {
@@ -194,9 +193,9 @@ CachedServiceTableEntrySPtr NotificationCacheIndex::AddOrUpdateEntry(
         auto findIt = indexEntriesByName_.find(uri);
         if (findIt == indexEntriesByName_.end())
         {
-            indexEntry = make_shared<NameIndexEntry>(uri);
+            indexEntry = std::make_shared<NameIndexEntry>(uri);
 
-            indexEntriesByName_.insert(make_pair(
+            indexEntriesByName_.insert(std::make_pair(
                     uri, 
                     indexEntry));
         }
@@ -216,7 +215,7 @@ CachedServiceTableEntrySPtr NotificationCacheIndex::AddOrUpdateEntry(
 MatchedServiceTableEntryMap NotificationCacheIndex::GetMatches(
     ActivityId const & activityId,
     IClientRegistration const & clientRegistration,
-    vector<ServiceNotificationFilterSPtr> const & filters,
+    std::vector<ServiceNotificationFilterSPtr> const & filters,
     VersionRangeCollectionSPtr const & clientVersions)
 {
     MatchedServiceTableEntryMap results;
@@ -271,13 +270,13 @@ void NotificationCacheIndex::UpdateVersionMapAndTrimEmptyPartitions(
         return;
     }
 
-    size_t emptyPartitionLimit = ServiceModelConfig::GetConfig().MaxIndexedEmptyPartitions;
+    std::size_t emptyPartitionLimit = ServiceModelConfig::GetConfig().MaxIndexedEmptyPartitions;
 
-    emptyPartitionsByVersion_.insert(make_pair(
+    emptyPartitionsByVersion_.insert(std::make_pair(
         updatedEntry->Version,
         updatedEntry));
 
-    vector<CachedServiceTableEntrySPtr> deletedEntries;
+    std::vector<CachedServiceTableEntrySPtr> deletedEntries;
 
     while (emptyPartitionsByVersion_.size() > emptyPartitionLimit)
     {
@@ -336,21 +335,21 @@ std::int64_t NotificationCacheIndex::GetLastDeletedEmptyPartitionVersion()
     return lastDeletedEmptyPartitionVersion_;
 }
 
-size_t NotificationCacheIndex::GetEmptyPartitionsCount()
+std::size_t NotificationCacheIndex::GetEmptyPartitionsCount()
 {
     return emptyPartitionsByVersion_.size();
 }
 
-size_t NotificationCacheIndex::GetAllPartitionsCount()
+std::size_t NotificationCacheIndex::GetAllPartitionsCount()
 {
     return allPartitionsByCuid_.size();
 }
 
 
-vector<std::int64_t> NotificationCacheIndex::GetDeletedVersions(
-    vector<VersionedConsistencyUnitId> const & partitionsTocheck)
+std::vector<std::int64_t> NotificationCacheIndex::GetDeletedVersions(
+    std::vector<VersionedConsistencyUnitId> const & partitionsTocheck)
 {
-    vector<std::int64_t> deletedVersions;
+    std::vector<std::int64_t> deletedVersions;
 
     for (auto partition : partitionsTocheck)
     {
@@ -431,7 +430,7 @@ void NotificationCacheIndex::GetPrefixMatches(
     auto it = std::lower_bound(
         indexEntriesByName_.begin(), 
         indexEntriesByName_.end(), 
-        make_pair(prefixName, NameIndexEntrySPtr()),
+        std::make_pair(prefixName, NameIndexEntrySPtr()),
         [](NameEntryPair const & left, NameEntryPair const & right) -> bool
         {
             return (left.first < right.first);
@@ -513,7 +512,7 @@ void NotificationCacheIndex::AddMatchedEntryResult(
             cachedEntry, 
             matchedPrimaryOnly);
                 
-        results.insert(make_pair(
+        results.insert(std::make_pair(
             matchedEntry->Version,
             matchedEntry));
     }

@@ -3,11 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <iostream>
 #include "Common/Config.h"
 #include "Common/DateTime.h"
 #include "Common/ConfigEntry.h"
 
+import std;
 import boost.ut;
 import opensf.common.formatting;
 import opensf.failover.ra.scenarios;
@@ -17,7 +17,6 @@ extern template class boost::ut::reporter_junit<boost::ut::printer>;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -26,7 +25,7 @@ namespace
 {
     const int DeletedDurationSeconds = 5;
     const int DroppedDurationSeconds = 10;
-    wstring ShortName = L"SP1";
+    std::wstring ShortName = L"SP1";
 }
 
 class TestStateMachine_StateCleanup : public StateMachineTestBase
@@ -48,7 +47,7 @@ protected:
 
     void AddFT(bool isDeleted, bool isCleanupPending)
     {
-        wstring flags = L"";
+        std::wstring flags = L"";
         if (isDeleted)
         {
             flags += L"L";
@@ -86,7 +85,7 @@ protected:
         Drain();
     }
 
-    wstring state_;
+    std::wstring state_;
     Common::DateTime start_;
 };
 

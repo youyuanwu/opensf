@@ -14,7 +14,6 @@ import opensf.naming.gateway;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace Transport;
     using namespace Reliability;
@@ -69,7 +68,7 @@ namespace Naming
             }
             else
             {
-                vector<VersionedCuid> partitionIdVector;
+                std::vector<VersionedCuid> partitionIdVector;
                 partitionIdVector.push_back(VersionedCuid(cuid));
                 auto inner = Properties.Resolver.BeginResolveServicePartition(
                     partitionIdVector,
@@ -127,7 +126,7 @@ namespace Naming
         if (error.IsSuccess())
         {
             ASSERT_IFNOT(
-                entries.size() == static_cast<size_t>(1),
+                entries.size() == static_cast<std::size_t>(1),
                 "entries.size() == static_cast<size_t>(1)");
 
             Reply = NamingMessage::GetResolvePartitionReply(entries[0]);

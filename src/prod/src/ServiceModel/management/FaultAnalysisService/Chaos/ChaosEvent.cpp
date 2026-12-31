@@ -10,7 +10,6 @@ import opensf.common.error;
 import opensf.fabrictypes;
 import opensf.servicemodel.chaos;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Management::FaultAnalysisService;
@@ -22,7 +21,7 @@ ChaosEvent::ChaosEvent()
 
 ChaosEvent::ChaosEvent(
     ChaosEventBaseSPtr && chaosEvent)
-    : chaosEvent_(move(chaosEvent))
+    : chaosEvent_(std::move(chaosEvent))
 {
 }
 
@@ -33,7 +32,7 @@ ChaosEvent::ChaosEvent(
 }
 
 ChaosEvent::ChaosEvent(ChaosEvent && other)
-: chaosEvent_(move(other.chaosEvent_))
+: chaosEvent_(std::move(other.chaosEvent_))
 {
 }
 
@@ -41,7 +40,7 @@ ChaosEvent & ChaosEvent::operator = (ChaosEvent && other)
 {
     if (this != &other)
     {
-        chaosEvent_ = move(other.chaosEvent_);
+        chaosEvent_ = std::move(other.chaosEvent_);
     }
 
     return *this;

@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/TimeoutHelper.h"
 #include "Common/CompletedAsyncOperation.h"
 #include "Common/ComponentRoot.h"
@@ -23,7 +22,6 @@ import opensf.fabrictypes;
 import opensf.hosting.process;
 import opensf.hosting.subsystem;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -331,8 +329,8 @@ public:
     GetContainerInfoAsyncOperation(
         CodePackage & codePackage,
         std::int64_t const instanceIdOfCodePackageInstance,
-        wstring const & containerInfoType,
-        wstring const & containerInfoArgs,
+        std::wstring const & containerInfoType,
+        std::wstring const & containerInfoArgs,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -346,7 +344,7 @@ public:
     }
 
     static ErrorCode GetContainerInfoAsyncOperation::End(
-        AsyncOperationSPtr const & operation, /* [out] */ wstring & containerInfo)
+        AsyncOperationSPtr const & operation, /* [out] */ std::wstring & containerInfo)
     {
         auto thisPtr = AsyncOperation::End<GetContainerInfoAsyncOperation>(operation);
         containerInfo = thisPtr->containerInfo_;
@@ -411,11 +409,11 @@ private:
 
 private:
     std::int64_t const instanceIdOfCodePackageInstance_;
-    wstring const & containerInfoType_;
-    wstring const & containerInfoArgs_;
+    std::wstring const & containerInfoType_;
+    std::wstring const & containerInfoArgs_;
     TimeoutHelper timeoutHelper_;
     CodePackage & owner_;
-    wstring containerInfo_;
+    std::wstring containerInfo_;
 };
 
 class CodePackage::DeactivateAsyncOperation
@@ -478,7 +476,7 @@ private:
         {
             AcquireWriteLock lock(owner_.Lock);
 
-            this->mainCodePackageInstance_ = move(owner_.mainEntryPointCodePackageInstance_);
+            this->mainCodePackageInstance_ = std::move(owner_.mainEntryPointCodePackageInstance_);
             if(owner_.setupEntryPointCodePackageInstance_)
             {
                 owner_.setupEntryPointCodePackageInstance_.reset();
@@ -683,8 +681,8 @@ CodePackage::RunStats::RunStats(
     stats_(),
     statsLock_(),
     codePackage_(codePackage),
-    activationHealthPropertyId_(move(wformatString("CodePackageActivation:{0}:{1}:{2}", codePackage.id_.CodePackageName, isSetupEntryPoint ? L"SetupEntryPoint" : L"EntryPoint", codePackage.instanceId_))),
-    healthCheckStatusHealthPropertyId_(move(wformatString("DockerHealthCheckStatus:{0}:{1}:{2}", codePackage.id_.CodePackageName, isSetupEntryPoint ? L"SetupEntryPoint" : L"EntryPoint", codePackage.instanceId_))),
+    activationHealthPropertyId_(std::move(wformatString("CodePackageActivation:{0}:{1}:{2}", codePackage.id_.CodePackageName, isSetupEntryPoint ? L"SetupEntryPoint" : L"EntryPoint", codePackage.instanceId_))),
+    healthCheckStatusHealthPropertyId_(std::move(wformatString("DockerHealthCheckStatus:{0}:{1}:{2}", codePackage.id_.CodePackageName, isSetupEntryPoint ? L"SetupEntryPoint" : L"EntryPoint", codePackage.instanceId_))),
     lastReportedActivationHealth_(FABRIC_HEALTH_STATE_INVALID),
     lastReportedHealthCheckStatusHealth_(FABRIC_HEALTH_STATE_INVALID),
     lastReportedHealthCheckStatusTimeInSec_(0),
@@ -757,8 +755,8 @@ void CodePackage::RunStats::UpdateDockerHealthCheckStatusStats(
             SystemHealthReportCode::Hosting_DockerHealthCheckStatusHealthy : 
             SystemHealthReportCode::Hosting_DockerHealthCheckStatusUnhealthy;
 
-        wstring healthDescription(
-            move(wformatString(
+        std::wstring healthDescription(
+            std::move(wformatString(
                 "Docker HEALTHCHECK reported health_status={0}. ContainerName={1}, TimeStamp={2}.",
                 healthStatusInfo.GetDockerHealthStatusString(),
                 healthStatusInfo.ContainerName,
@@ -1067,18 +1065,18 @@ CodePackage::CodePackage(
     ServicePackageInstanceIdentifier const & servicePackageInstanceId,
     std::int64_t const servicePackageInstanceSeqNum,
     ServicePackageVersionInstance const & servicePackageVersionInstance,
-    wstring const & applicationName,
+    std::wstring const & applicationName,
     RolloutVersion rolloutVersion,
     ServicePackageInstanceEnvironmentContextSPtr const & envContext,
     std::int64_t activatorCodePackageInstanceId,
     Common::EnvironmentMap && onDemandActivationEnvironment,
-    wstring const & runAsId,
-    wstring const & setupRunas,
+    std::wstring const & runAsId,
+    std::wstring const & setupRunas,
     bool isShared,
     ProcessDebugParameters const & debugParameters,
-    map<wstring,wstring> const & portBindings,
+    std::map<std::wstring,std::wstring> const & portBindings,
     bool removeServiceFabricRuntimeAccess,
-    vector<GuestServiceTypeInfo> const & guestServiceTypes)
+    std::vector<GuestServiceTypeInfo> const & guestServiceTypes)
     : ComponentRoot(),
     StateMachine(Inactive),
     hostingHolder_(hostingHolder),
@@ -1089,7 +1087,7 @@ CodePackage::CodePackage(
     description_(description),
     envContext_(envContext),
     activatorCodePackageInstanceId_(activatorCodePackageInstanceId),
-    onDemandActivationEnvironment_(move(onDemandActivationEnvironment)),
+    onDemandActivationEnvironment_(std::move(onDemandActivationEnvironment)),
     runAsId_(runAsId),
     setupRunas_(setupRunas),
     rollOutVersion_(rolloutVersion),
@@ -1226,7 +1224,7 @@ DeployedCodePackageQueryResult CodePackage::GetDeployedCodePackageQueryResult()
     HostIsolationMode::Enum hostIsolationMode;
     this->GetHostTypeAndIsolationMode(hostType, hostIsolationMode);
 
-    wstring serviceName;
+    std::wstring serviceName;
 
     if (this->ServicePackageInstanceId.ActivationContext.IsExclusive)
     {
@@ -1250,8 +1248,8 @@ DeployedCodePackageQueryResult CodePackage::GetDeployedCodePackageQueryResult()
             status,
             static_cast<std::uint32_t>(mainEntryPointRunInterval_.TotalSeconds()),
             this->description_.CodePackage.HasSetupEntryPoint,
-            move(mainEntryPoint),
-            move(setupEntryPoint),
+            std::move(mainEntryPoint),
+            std::move(setupEntryPoint),
             serviceName);
     }
     else
@@ -1266,8 +1264,8 @@ DeployedCodePackageQueryResult CodePackage::GetDeployedCodePackageQueryResult()
             status,
             static_cast<std::uint32_t>(mainEntryPointRunInterval_.TotalSeconds()),
             this->description_.CodePackage.HasSetupEntryPoint,
-            move(mainEntryPoint),
-            move(setupEntryPoint),
+            std::move(mainEntryPoint),
+            std::move(setupEntryPoint),
             serviceName);
     }
 }
@@ -1348,7 +1346,7 @@ std::uint32_t CodePackage::GetMaxContinuousFailureCount()
 {
     auto maxSetupEntryPointFailure = this->setupEntryPointStats_.GetMaxContinuousFailureCount();
     auto maxMainEntryPointFailure = this->mainEntryPointStats_.GetMaxContinuousFailureCount();
-    return  max(maxSetupEntryPointFailure, maxMainEntryPointFailure);
+    return  std::max(maxSetupEntryPointFailure, maxMainEntryPointFailure);
 }
 
 AsyncOperationSPtr CodePackage::BeginActivate(
@@ -1443,8 +1441,8 @@ ErrorCode CodePackage::EndRestartCodePackageInstance(AsyncOperationSPtr const & 
 
 AsyncOperationSPtr CodePackage::BeginGetContainerInfo(
     std::int64_t instanceIdOfCodePackageInstance,
-    wstring const & containerInfoTypeArgument,
-    wstring const & containerInfoArgsArgument,
+    std::wstring const & containerInfoTypeArgument,
+    std::wstring const & containerInfoArgsArgument,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -1459,7 +1457,7 @@ AsyncOperationSPtr CodePackage::BeginGetContainerInfo(
         parent);
 }
 
-ErrorCode CodePackage::EndGetContainerInfo(AsyncOperationSPtr const & operation, /* [out] */ wstring & containerInfo)
+ErrorCode CodePackage::EndGetContainerInfo(AsyncOperationSPtr const & operation, /* [out] */ std::wstring & containerInfo)
 {
     return GetContainerInfoAsyncOperation::End(operation, containerInfo);
 }
@@ -1509,8 +1507,8 @@ void CodePackage::OnAbort()
 
     {
         AcquireWriteLock lock(this->Lock);
-        setupCodePackageInstance = move(setupEntryPointCodePackageInstance_);
-        mainCodePackageInstance = move(mainEntryPointCodePackageInstance_);
+        setupCodePackageInstance = std::move(setupEntryPointCodePackageInstance_);
+        mainCodePackageInstance = std::move(mainEntryPointCodePackageInstance_);
     }
 
     if(setupCodePackageInstance)
@@ -1557,7 +1555,7 @@ ErrorCode CodePackage::InitializeSetupEntryPoint()
         setupEntryPoint.EntryPointType = EntryPointType::Exe;
         setupEntryPoint.ExeEntryPoint = description_.CodePackage.SetupEntryPoint;
 
-        auto setupEntryPointCodePackageInstance = make_shared<CodePackageInstance>(
+        auto setupEntryPointCodePackageInstance = std::make_shared<CodePackageInstance>(
             CodePackageHolder(*this, this->CreateComponentRoot()),
             setupEntryPoint,
             [this](ErrorCode error, std::int64_t instanceId) { this->OnSetupEntryPointStarted(error, instanceId); },
@@ -1571,7 +1569,7 @@ ErrorCode CodePackage::InitializeSetupEntryPoint()
 
         {
             AcquireWriteLock lock(this->Lock);
-            setupEntryPointCodePackageInstance_ = move(setupEntryPointCodePackageInstance);
+            setupEntryPointCodePackageInstance_ = std::move(setupEntryPointCodePackageInstance);
         }
 
         setupEntryPointCodePackageInstance_->BeginStart(
@@ -1640,7 +1638,7 @@ ErrorCode CodePackage::InitializeMainEntryPoint()
         setupEntryPointCodePackageInstance_.reset();
     }
 
-    auto mainEntryPointCodePackageInstance = make_shared<CodePackageInstance>(
+    auto mainEntryPointCodePackageInstance = std::make_shared<CodePackageInstance>(
         CodePackageHolder(*this, this->CreateComponentRoot()),
         description_.CodePackage.EntryPoint,
         [this](ErrorCode error, std::int64_t instanceId) { this->OnMainEntryPointStarted(error, instanceId); },
@@ -1654,7 +1652,7 @@ ErrorCode CodePackage::InitializeMainEntryPoint()
 
     {
         AcquireWriteLock lock(this->Lock);
-        mainEntryPointCodePackageInstance_ = move(mainEntryPointCodePackageInstance);
+        mainEntryPointCodePackageInstance_ = std::move(mainEntryPointCodePackageInstance);
 
         if (this->IsActivator)
         {
@@ -1844,17 +1842,17 @@ void CodePackage::OnMainEntryPointStarted(ErrorCode error, std::int64_t instance
         return;
     }
 
-    map<wstring, wstring> properties;
-    properties.insert(make_pair(CodePackageEventProperties::Version, this->Version));
+    std::map<std::wstring, std::wstring> properties;
+    properties.insert(std::make_pair(CodePackageEventProperties::Version, this->Version));
 
     auto eventType = CodePackageEventType::Started;
     if (!error.IsSuccess())
     {
         eventType = CodePackageEventType::StartFailed;
-        properties.insert(make_pair(CodePackageEventProperties::ErrorMessage, error.TakeMessage()));
+        properties.insert(std::make_pair(CodePackageEventProperties::ErrorMessage, error.TakeMessage()));
 
         auto failureCount = this->VersionedServicePackageObj.GetFailureCount();
-        properties.insert(make_pair(CodePackageEventProperties::FailureCount, wformatString("{0}", failureCount)));
+        properties.insert(std::make_pair(CodePackageEventProperties::FailureCount, wformatString("{0}", failureCount)));
     }
 
     CodePackageEventDescription eventDesc(
@@ -1867,7 +1865,7 @@ void CodePackage::OnMainEntryPointStarted(ErrorCode error, std::int64_t instance
         properties);
 
     this->VersionedServicePackageObj.ProcessDependentCodePackageEvent(
-        move(eventDesc),
+        std::move(eventDesc),
         this->ActivatorCodePackageInstanceId);
 }
 
@@ -1950,8 +1948,8 @@ void CodePackage::NotifyMainEntryPointDeactivation(CodePackageInstanceSPtr mainE
         return;
     }
 
-    map<wstring, wstring> properties;
-    properties.insert(make_pair(CodePackageEventProperties::Version, this->Version));
+    std::map<std::wstring, std::wstring> properties;
+    properties.insert(std::make_pair(CodePackageEventProperties::Version, this->Version));
 
     CodePackageEventDescription eventDesc(
         this->CodePackageInstanceId.CodePackageName,
@@ -1963,7 +1961,7 @@ void CodePackage::NotifyMainEntryPointDeactivation(CodePackageInstanceSPtr mainE
         properties);
 
     this->VersionedServicePackageObj.ProcessDependentCodePackageEvent(
-        move(eventDesc),
+        std::move(eventDesc),
         this->ActivatorCodePackageInstanceId);
 }
 
@@ -1997,12 +1995,12 @@ void CodePackage::NotifyMainEntryPointTermination(std::uint32_t exitCode, std::i
     }
     else
     {
-        map<wstring, wstring> properties;
-        properties.insert(make_pair(CodePackageEventProperties::Version, this->Version));
-        properties.insert(make_pair(CodePackageEventProperties::ExitCode, wformatString("{0}", exitCode)));
+        std::map<std::wstring, std::wstring> properties;
+        properties.insert(std::make_pair(CodePackageEventProperties::Version, this->Version));
+        properties.insert(std::make_pair(CodePackageEventProperties::ExitCode, wformatString("{0}", exitCode)));
 
         auto failureCount = this->VersionedServicePackageObj.GetFailureCount();
-        properties.insert(make_pair(CodePackageEventProperties::FailureCount, wformatString("{0}", failureCount)));
+        properties.insert(std::make_pair(CodePackageEventProperties::FailureCount, wformatString("{0}", failureCount)));
 
         CodePackageEventDescription eventDesc(
             this->CodePackageInstanceId.CodePackageName,
@@ -2014,7 +2012,7 @@ void CodePackage::NotifyMainEntryPointTermination(std::uint32_t exitCode, std::i
             properties);
 
         this->VersionedServicePackageObj.ProcessDependentCodePackageEvent(
-            move(eventDesc),
+            std::move(eventDesc),
             this->ActivatorCodePackageInstanceId);
 
         this->RestartTerminatedCodePackageInstance(instanceId);
@@ -2167,12 +2165,12 @@ ErrorCode CodePackage::WriteConfigPackagePolicies(bool update)
     }
 
     //Create Directory inside settiings and mount paths for the config packages
-    map<wstring, vector<wstring>> mtPoints;
-    wstring settingsDirectory = this->Hosting.RunLayout.GetApplicationSettingsFolder(this->id_.ServicePackageInstanceId.ApplicationId.ToString());
+    std::map<std::wstring, std::vector<std::wstring>> mtPoints;
+    std::wstring settingsDirectory = this->Hosting.RunLayout.GetApplicationSettingsFolder(this->id_.ServicePackageInstanceId.ApplicationId.ToString());
 
     for (auto configPackagePolicy : description_.ConfigPackagePolicy.ConfigPackages)
     {
-        wstring mountPoint = configPackagePolicy.MountPoint;
+        std::wstring mountPoint = configPackagePolicy.MountPoint;
         if (mountPoint.empty())
         {
             if (this->description_.CodePackage.EntryPoint.EntryPointType != EntryPointType::Enum::ContainerHost)
@@ -2185,7 +2183,7 @@ ErrorCode CodePackage::WriteConfigPackagePolicies(bool update)
             }
         }
 
-        wstring configPackageVerison;
+        std::wstring configPackageVerison;
         for (auto digestedConfigPackage : this->VersionedServicePackageObj.PackageDescription.DigestedConfigPackages)
         {
             if (StringUtility::AreEqualCaseInsensitive(digestedConfigPackage.Name, configPackagePolicy.Name))
@@ -2194,9 +2192,9 @@ ErrorCode CodePackage::WriteConfigPackagePolicies(bool update)
             }
         }
 
-        wstring configPackagNameVersion = wformatString("{0}{1}", configPackagePolicy.Name, configPackageVerison);
+        std::wstring configPackagNameVersion = wformatString("{0}{1}", configPackagePolicy.Name, configPackageVerison);
 
-        wstring relativeSectionPath = Path::Combine(this->id_.ServicePackageInstanceId.ServicePackageName, configPackagNameVersion);
+        std::wstring relativeSectionPath = Path::Combine(this->id_.ServicePackageInstanceId.ServicePackageName, configPackagNameVersion);
         relativeSectionPath = Path::Combine(relativeSectionPath, configPackagePolicy.SectionName);
 
         auto it = mtPoints.find(mountPoint);
@@ -2206,9 +2204,9 @@ ErrorCode CodePackage::WriteConfigPackagePolicies(bool update)
         }
         else
         {
-            vector<wstring> configSections;
+            std::vector<std::wstring> configSections;
             configSections.push_back(relativeSectionPath);
-            mtPoints[mountPoint] = move(configSections);
+            mtPoints[mountPoint] = std::move(configSections);
         }
 
         auto iter = conifgPackagePoliciesBindMounts_.find(mountPoint);
@@ -2223,7 +2221,7 @@ ErrorCode CodePackage::WriteConfigPackagePolicies(bool update)
         else
         {
             auto guid = Guid::NewGuid().ToString();
-            wstring pathInHost;
+            std::wstring pathInHost;
             if (iter == conifgPackagePoliciesBindMounts_.end())
             {
                 bool isContainerHost = (this->description_.CodePackage.EntryPoint.EntryPointType == EntryPointType::Enum::ContainerHost);
@@ -2268,7 +2266,7 @@ ErrorCode CodePackage::WriteConfigPackagePolicies(bool update)
    //Copy the settings for each of the conifgPolicy to a single directory to be mounted
     for (auto const& mountPointDirectory : conifgPackagePoliciesBindMounts_)
     {
-        wstring copyTo = mountPointDirectory.second;
+        std::wstring copyTo = mountPointDirectory.second;
 
         if (update)
         {
@@ -2293,7 +2291,7 @@ ErrorCode CodePackage::WriteConfigPackagePolicies(bool update)
 
         for (auto section : it->second)
         {
-            wstring copyfrom = Path::Combine(settingsDirectory, section);
+            std::wstring copyfrom = Path::Combine(settingsDirectory, section);
 
             if (!Directory::Exists(copyfrom))
             {

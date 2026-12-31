@@ -40,7 +40,7 @@ namespace Naming
     {
         if (this->TryGetNameFromRequest(request))
         {       
-            this->ProcessRecoveryHeader(move(request));
+            this->ProcessRecoveryHeader(std::move(request));
             return ErrorCodeValue::Success;
         }
         else

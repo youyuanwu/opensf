@@ -15,7 +15,6 @@ namespace Reliability
 {
     namespace ReplicationComponent
     {
-        using namespace std;
         using namespace Common;
 
         namespace MustCatchup

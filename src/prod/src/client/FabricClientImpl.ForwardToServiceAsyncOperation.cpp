@@ -11,7 +11,6 @@ import opensf.common.tracing;
 
 namespace Client
 {
-    using namespace std;
     using namespace Common;
     using namespace Transport;
     using namespace ClientServerTransport;
@@ -27,12 +26,12 @@ namespace Client
         : ClientAsyncOperationBase(
             client,
             message ? FabricActivityHeader(message->ActivityId) : FabricActivityHeader(Guid::Empty()),
-            move(passThroughError), 
+            std::move(passThroughError),
             timeout, 
             callback, 
             parent)
-        , message_(move(message))
-        , action_(message_? message_->Action : wstring())
+        , message_(std::move(message))
+        , action_(message_? message_->Action : std::wstring())
         , name_(name)
     {
     }
@@ -40,7 +39,7 @@ namespace Client
     void FabricClientImpl::ForwardToServiceAsyncOperation::OnStartOperation(AsyncOperationSPtr const & thisSPtr)
     {
         auto operation = this->Client.BeginInternalForwardToService(
-            move(message_),
+            std::move(message_),
             this->RemainingTime,
             [this](AsyncOperationSPtr const & operation) 
             {

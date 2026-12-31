@@ -19,17 +19,16 @@ using namespace Common;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
 using namespace Management::NetworkInventoryManager;
-using namespace std;
 using namespace Store;
 
-template ErrorCode FailoverManagerStore::LoadAll<vector<NodeInfoSPtr>>(vector<NodeInfoSPtr> & data) const;
-template ErrorCode FailoverManagerStore::LoadAll<vector<FailoverUnitUPtr>>(vector<FailoverUnitUPtr> & data) const;
-template ErrorCode FailoverManagerStore::LoadAll<vector<ApplicationInfoSPtr>>(vector<ApplicationInfoSPtr> & data) const;
-template ErrorCode FailoverManagerStore::LoadAll<vector<ServiceTypeSPtr>>(vector<ServiceTypeSPtr> & data) const;
-template ErrorCode FailoverManagerStore::LoadAll<vector<ServiceInfoSPtr>>(vector<ServiceInfoSPtr> & data) const;
-template ErrorCode FailoverManagerStore::LoadAll<vector<LoadInfoSPtr>>(vector<LoadInfoSPtr> & data) const;
-template ErrorCode FailoverManagerStore::LoadAll<vector<InBuildFailoverUnitUPtr>>(vector<InBuildFailoverUnitUPtr> & data) const;
-template ErrorCode FailoverManagerStore::LoadAll<vector<NodeInfoSPtr>>(vector<NodeInfoSPtr> & data) const;
+template ErrorCode FailoverManagerStore::LoadAll<std::vector<NodeInfoSPtr>>(std::vector<NodeInfoSPtr> & data) const;
+template ErrorCode FailoverManagerStore::LoadAll<std::vector<FailoverUnitUPtr>>(std::vector<FailoverUnitUPtr> & data) const;
+template ErrorCode FailoverManagerStore::LoadAll<std::vector<ApplicationInfoSPtr>>(std::vector<ApplicationInfoSPtr> & data) const;
+template ErrorCode FailoverManagerStore::LoadAll<std::vector<ServiceTypeSPtr>>(std::vector<ServiceTypeSPtr> & data) const;
+template ErrorCode FailoverManagerStore::LoadAll<std::vector<ServiceInfoSPtr>>(std::vector<ServiceInfoSPtr> & data) const;
+template ErrorCode FailoverManagerStore::LoadAll<std::vector<LoadInfoSPtr>>(std::vector<LoadInfoSPtr> & data) const;
+template ErrorCode FailoverManagerStore::LoadAll<std::vector<InBuildFailoverUnitUPtr>>(std::vector<InBuildFailoverUnitUPtr> & data) const;
+template ErrorCode FailoverManagerStore::LoadAll<std::vector<NodeInfoSPtr>>(std::vector<NodeInfoSPtr> & data) const;
 
 template ErrorCode FailoverManagerStore::UpdateData<ApplicationInfo>(ApplicationInfo & data, /* [out] */ std::int64_t & commitDuration) const;
 template ErrorCode FailoverManagerStore::UpdateData<ServiceInfo>(ServiceInfo & data, /* [out] */ std::int64_t & commitDuration) const;
@@ -52,10 +51,10 @@ template ErrorCode FailoverManagerStore::EndUpdateData<FailoverUnit>(FailoverUni
 template ErrorCode FailoverManagerStore::EndUpdateData<NodeInfo>(NodeInfo & data, AsyncOperationSPtr const& updateOperation, /* [out] */ std::int64_t & commitDuration) const;
 
 
-template ErrorCode FailoverManagerStore::LoadAll<vector<std::shared_ptr<NIMNetworkNodeAllocationStoreData>>>(vector<std::shared_ptr<NIMNetworkNodeAllocationStoreData>> & data) const;
-template ErrorCode FailoverManagerStore::LoadAll<vector<std::shared_ptr<NIMNetworkDefinitionStoreData>>>(vector<std::shared_ptr<NIMNetworkDefinitionStoreData>> & data) const;
-template ErrorCode FailoverManagerStore::LoadAll<vector<NIMNetworkMACAddressPoolStoreDataSPtr>>(vector<NIMNetworkMACAddressPoolStoreDataSPtr> & data) const;
-template ErrorCode FailoverManagerStore::LoadAll<vector<NIMNetworkIPv4AddressPoolStoreDataSPtr>>(vector<NIMNetworkIPv4AddressPoolStoreDataSPtr> & data) const;
+template ErrorCode FailoverManagerStore::LoadAll<std::vector<std::shared_ptr<NIMNetworkNodeAllocationStoreData>>>(std::vector<std::shared_ptr<NIMNetworkNodeAllocationStoreData>> & data) const;
+template ErrorCode FailoverManagerStore::LoadAll<std::vector<std::shared_ptr<NIMNetworkDefinitionStoreData>>>(std::vector<std::shared_ptr<NIMNetworkDefinitionStoreData>> & data) const;
+template ErrorCode FailoverManagerStore::LoadAll<std::vector<NIMNetworkMACAddressPoolStoreDataSPtr>>(std::vector<NIMNetworkMACAddressPoolStoreDataSPtr> & data) const;
+template ErrorCode FailoverManagerStore::LoadAll<std::vector<NIMNetworkIPv4AddressPoolStoreDataSPtr>>(std::vector<NIMNetworkIPv4AddressPoolStoreDataSPtr> & data) const;
 
 template ErrorCode FailoverManagerStore::UpdateData<NIMNetworkNodeAllocationStoreData>(NIMNetworkNodeAllocationStoreData & data, /* [out] */ std::int64_t & commitDuration) const;
 template ErrorCode FailoverManagerStore::UpdateData<NIMNetworkDefinitionStoreData>(NIMNetworkDefinitionStoreData & data, /* [out] */ std::int64_t & commitDuration) const;
@@ -65,26 +64,26 @@ template ErrorCode FailoverManagerStore::UpdateData<NIMNetworkIPv4AddressPoolSto
 
 StringLiteral const TraceStore("Store");
 
-size_t const FailoverManagerStore::StoreDataBufferSize(Reliability::Constants::FMStoreBufferSize);
+std::size_t const FailoverManagerStore::StoreDataBufferSize(Reliability::Constants::FMStoreBufferSize);
 
-wstring const FailoverManagerStore::ApplicationType(L"ApplicationType");
-wstring const FailoverManagerStore::ServiceInfoType(L"ServiceInfoType");
-wstring const FailoverManagerStore::ServiceTypeType(L"ServiceTypeType");
-wstring const FailoverManagerStore::FailoverUnitType(L"FailoverUnitType");
-wstring const FailoverManagerStore::NodeInfoType(L"NodeInfoType");
-wstring const FailoverManagerStore::LoadInfoType(L"LoadInfoType");
-wstring const FailoverManagerStore::InBuildFailoverUnitType(L"InBuildFailoverUnitType");
-wstring const FailoverManagerStore::FabricVersionInstanceType(L"FabricVersionInstanceType");
-wstring const FailoverManagerStore::FabricUpgradeType(L"FabricUpgradeType");
-wstring const FailoverManagerStore::StringType(L"StringType");
+std::wstring const FailoverManagerStore::ApplicationType(L"ApplicationType");
+std::wstring const FailoverManagerStore::ServiceInfoType(L"ServiceInfoType");
+std::wstring const FailoverManagerStore::ServiceTypeType(L"ServiceTypeType");
+std::wstring const FailoverManagerStore::FailoverUnitType(L"FailoverUnitType");
+std::wstring const FailoverManagerStore::NodeInfoType(L"NodeInfoType");
+std::wstring const FailoverManagerStore::LoadInfoType(L"LoadInfoType");
+std::wstring const FailoverManagerStore::InBuildFailoverUnitType(L"InBuildFailoverUnitType");
+std::wstring const FailoverManagerStore::FabricVersionInstanceType(L"FabricVersionInstanceType");
+std::wstring const FailoverManagerStore::FabricUpgradeType(L"FabricUpgradeType");
+std::wstring const FailoverManagerStore::StringType(L"StringType");
 
-wstring const FailoverManagerStore::FabricVersionInstanceKey(L"FabricVersionInstanceKey");
-wstring const FailoverManagerStore::FabricUpgradeKey(L"FabricUpgradeKey");
+std::wstring const FailoverManagerStore::FabricVersionInstanceKey(L"FabricVersionInstanceKey");
+std::wstring const FailoverManagerStore::FabricUpgradeKey(L"FabricUpgradeKey");
 
-wstring const FailoverManagerStore::NetworkDefinitionType(L"NetworkDefinitionType");
-wstring const FailoverManagerStore::NetworkNodeType(L"NetworkNodeType");
-wstring const FailoverManagerStore::NetworkMACAddressPoolType(L"NetworkMACAddressPoolType");
-wstring const FailoverManagerStore::NetworkIPv4AddressPoolType(L"NetworkIPv4AddressPoolType");
+std::wstring const FailoverManagerStore::NetworkDefinitionType(L"NetworkDefinitionType");
+std::wstring const FailoverManagerStore::NetworkNodeType(L"NetworkNodeType");
+std::wstring const FailoverManagerStore::NetworkMACAddressPoolType(L"NetworkMACAddressPoolType");
+std::wstring const FailoverManagerStore::NetworkIPv4AddressPoolType(L"NetworkIPv4AddressPoolType");
 
 
 
@@ -94,7 +93,7 @@ struct BasicStringKeyBody : public Serialization::FabricSerializable
 
     FABRIC_FIELDS_01(key_);
 
-    wstring key_;
+    std::wstring key_;
 };
 
 class FailoverManagerStore::IReplicatedStoreHolder : public ComponentRoot
@@ -102,7 +101,7 @@ class FailoverManagerStore::IReplicatedStoreHolder : public ComponentRoot
 private:
     IReplicatedStoreHolder(IReplicatedStoreUPtr && replicatedStore)
         : ComponentRoot()
-        , replicatedStore_(move(replicatedStore))
+        , replicatedStore_(std::move(replicatedStore))
     {
     }
 
@@ -110,7 +109,7 @@ public:
 
     static RootedObjectPointer<IReplicatedStore> CreateRootedObjectPointer(IReplicatedStoreUPtr && replicatedStore)
     {
-        auto holder = shared_ptr<IReplicatedStoreHolder>(new IReplicatedStoreHolder(move(replicatedStore)));
+        auto holder = std::shared_ptr<IReplicatedStoreHolder>(new IReplicatedStoreHolder(std::move(replicatedStore)));
         return RootedObjectPointer<IReplicatedStore>(holder->replicatedStore_.get(), holder->CreateComponentRoot());
     }
 
@@ -119,13 +118,13 @@ private:
 };
 
 FailoverManagerStore::FailoverManagerStore(RootedObjectPointer<IReplicatedStore> && replicatedStore)
-    : storeSPtr_(make_shared<RootedStore>(move(replicatedStore)))
+    : storeSPtr_(std::make_shared<RootedStore>(std::move(replicatedStore)))
     , storeWPtr_(storeSPtr_)
 {
 }
 
 FailoverManagerStore::FailoverManagerStore(IReplicatedStoreUPtr && replicatedStore)
-    : storeSPtr_(make_shared<RootedStore>(IReplicatedStoreHolder::CreateRootedObjectPointer(move(replicatedStore))))
+    : storeSPtr_(std::make_shared<RootedStore>(IReplicatedStoreHolder::CreateRootedObjectPointer(std::move(replicatedStore))))
     , storeWPtr_(storeSPtr_)
 {
 }
@@ -168,7 +167,7 @@ ErrorCode FailoverManagerStore::LoadAll(T & data) const
     if (!error.IsSuccess()) { return error; }
     auto rootedStore = *rootedStoreSPtr;
 
-    wstring type = GetCollectionTraits<T>::GetStoreType();
+    std::wstring type = GetCollectionTraits<T>::GetStoreType();
 
     IStoreBase::TransactionSPtr tx;
     error = BeginTransaction(tx);
@@ -291,7 +290,7 @@ AsyncOperationSPtr FailoverManagerStore::BeginUpdateData(
         if (error.IsSuccess())
         {
             auto transaction = tx.get();
-            return transaction->BeginCommit(TimeSpan::MaxValue, OperationContextCallback<pair<IStoreBase::TransactionSPtr, Stopwatch>>(callback, make_pair(move(tx), stopwatch)), state);
+            return transaction->BeginCommit(TimeSpan::MaxValue, OperationContextCallback<std::pair<IStoreBase::TransactionSPtr, Stopwatch>>(callback, std::make_pair(std::move(tx), stopwatch)), state);
         }
 
         tx->Rollback();
@@ -303,7 +302,7 @@ AsyncOperationSPtr FailoverManagerStore::BeginUpdateData(
 template <typename TData>
 ErrorCode FailoverManagerStore::EndUpdateData(TData & data, AsyncOperationSPtr const& updateOperation, /* [out] */ std::int64_t & commitDuration) const
 {
-    unique_ptr<OperationContext<pair<IStoreBase::TransactionSPtr, Stopwatch>>> context = updateOperation->PopOperationContext<pair<IStoreBase::TransactionSPtr, Stopwatch>>();
+    std::unique_ptr<OperationContext<std::pair<IStoreBase::TransactionSPtr, Stopwatch>>> context = updateOperation->PopOperationContext<std::pair<IStoreBase::TransactionSPtr, Stopwatch>>();
     if (context)
     {
         std::int64_t operationLSN = 0;
@@ -324,7 +323,7 @@ ErrorCode FailoverManagerStore::EndUpdateData(TData & data, AsyncOperationSPtr c
     return CompletedAsyncOperation::End(updateOperation);
 }
 
-ErrorCode FailoverManagerStore::GetKeyValues(/* [out] */ map<wstring, wstring>& keyValues) const
+ErrorCode FailoverManagerStore::GetKeyValues(/* [out] */ std::map<std::wstring, std::wstring>& keyValues) const
 {
     RootedStoreSPtr rootedStoreSPtr;
     auto error = this->TryGetStore(rootedStoreSPtr);
@@ -348,7 +347,7 @@ ErrorCode FailoverManagerStore::GetKeyValues(/* [out] */ map<wstring, wstring>& 
             error = enumSPtr->MoveNext();
             if (error.IsSuccess())
             {
-                wstring key;
+                std::wstring key;
                 if (!(error = enumSPtr->CurrentKey(key)).IsSuccess())
                 {
                     break;
@@ -359,7 +358,7 @@ ErrorCode FailoverManagerStore::GetKeyValues(/* [out] */ map<wstring, wstring>& 
                 {
                     break;
                 }
-                keyValues.insert(pair<wstring, wstring>(key, body.key_));
+                keyValues.insert(std::pair<std::wstring, std::wstring>(key, body.key_));
             }
             else
             {
@@ -381,7 +380,7 @@ ErrorCode FailoverManagerStore::GetKeyValues(/* [out] */ map<wstring, wstring>& 
     return error;
 }
 
-ErrorCode FailoverManagerStore::UpdateKeyValue(wstring const& key, wstring const& value) const
+ErrorCode FailoverManagerStore::UpdateKeyValue(std::wstring const& key, std::wstring const& value) const
 {
     IStoreBase::TransactionSPtr txSPtr;
     ErrorCode error = BeginTransaction(txSPtr);
@@ -439,7 +438,7 @@ ErrorCode FailoverManagerStore::InternalGetFailoverUnit(
     FailoverUnitId const& failoverUnitId,
     FailoverUnitUPtr & failoverUnit) const
 {
-    wstring idString;
+    std::wstring idString;
     StringWriter(idString).Write(failoverUnitId);
 
     FailoverUnit data;
@@ -447,13 +446,13 @@ ErrorCode FailoverManagerStore::InternalGetFailoverUnit(
 
     if (error.IsSuccess())
     {
-        failoverUnit = make_unique<FailoverUnit>(move(data));
+        failoverUnit = std::make_unique<FailoverUnit>(std::move(data));
     }
 
     return error;
 }
 
-ErrorCode FailoverManagerStore::UpdateFailoverUnits(IStoreBase::TransactionSPtr const& txSPtr, vector<FailoverUnitUPtr> const& failoverUnits) const
+ErrorCode FailoverManagerStore::UpdateFailoverUnits(IStoreBase::TransactionSPtr const& txSPtr, std::vector<FailoverUnitUPtr> const& failoverUnits) const
 {
     ErrorCode error(ErrorCodeValue::Success);
 
@@ -473,7 +472,7 @@ AsyncOperationSPtr FailoverManagerStore::BeginUpdateServiceAndFailoverUnits(
     ApplicationInfoSPtr const& applicationInfo,
     ServiceTypeSPtr const& serviceType,
     ServiceInfo & serviceInfo,
-    vector<FailoverUnitUPtr> const& failoverUnits,
+    std::vector<FailoverUnitUPtr> const& failoverUnits,
     AsyncCallback const& callback,
     AsyncOperationSPtr const& state) const
 {
@@ -506,7 +505,7 @@ AsyncOperationSPtr FailoverManagerStore::BeginUpdateServiceAndFailoverUnits(
                 if (error.IsSuccess())
                 {
                     auto transaction = tx.get();
-                    return transaction->BeginCommit(TimeSpan::MaxValue, OperationContextCallback<pair<IStoreBase::TransactionSPtr, Stopwatch>>(callback, make_pair(move(tx), stopwatch)), state);
+                    return transaction->BeginCommit(TimeSpan::MaxValue, OperationContextCallback<std::pair<IStoreBase::TransactionSPtr, Stopwatch>>(callback, std::make_pair(std::move(tx), stopwatch)), state);
                 }
             }
         }
@@ -525,10 +524,10 @@ ErrorCode FailoverManagerStore::EndUpdateServiceAndFailoverUnits(
     ApplicationInfoSPtr const& applicationInfo,
     ServiceTypeSPtr const& serviceType,
     ServiceInfo & serviceInfo,
-    vector<FailoverUnitUPtr> const& failoverUnits,
+    std::vector<FailoverUnitUPtr> const& failoverUnits,
     /* [out] */ std::int64_t & commitDuration) const
 {
-    unique_ptr<OperationContext<pair<IStoreBase::TransactionSPtr, Stopwatch>>> context = operation->PopOperationContext<pair<IStoreBase::TransactionSPtr, Stopwatch>>();
+    std::unique_ptr<OperationContext<std::pair<IStoreBase::TransactionSPtr, Stopwatch>>> context = operation->PopOperationContext<std::pair<IStoreBase::TransactionSPtr, Stopwatch>>();
 
     if (context)
     {
@@ -574,7 +573,7 @@ ErrorCode FailoverManagerStore::DeleteInBuildFailoverUnitAndUpdateFailoverUnit(I
     {
         if (inBuildFailoverUnit)
         {
-            wstring failoverUnitId = inBuildFailoverUnit->IdString;
+            std::wstring failoverUnitId = inBuildFailoverUnit->IdString;
             error = TryDeleteData(tx, InBuildFailoverUnitType, failoverUnitId, inBuildFailoverUnit->OperationLSN);
         }
 
@@ -729,7 +728,7 @@ ErrorCode FailoverManagerStore::GetFabricUpgrade(FabricUpgradeUPtr & upgrade) co
     
     if (error.IsSuccess())
     {
-        upgrade = make_unique<FabricUpgrade>(move(fabricUpgrade));
+        upgrade = std::make_unique<FabricUpgrade>(std::move(fabricUpgrade));
         tx->Commit();
     }
     else
@@ -745,7 +744,7 @@ ErrorCode FailoverManagerStore::GetFabricUpgrade(IStoreBase::TransactionSPtr con
     return this->InternalGetData(tx, FabricUpgradeType, FabricUpgradeKey, upgrade);
 }
 
-ErrorCode FailoverManagerStore::UpdateNodes(vector<NodeInfoSPtr> & nodes) const
+ErrorCode FailoverManagerStore::UpdateNodes(std::vector<NodeInfoSPtr> & nodes) const
 {
     if (nodes.empty())
     {
@@ -793,8 +792,8 @@ ErrorCode FailoverManagerStore::UpdateNodes(vector<NodeInfoSPtr> & nodes) const
 template <class T>
 ErrorCode FailoverManagerStore::InternalGetData(
     IStoreBase::TransactionSPtr const& tx,
-    wstring const & type,
-    wstring const & key,
+    std::wstring const & type,
+    std::wstring const & key,
     T & result) const
 {
     RootedStoreSPtr rootedStoreSPtr;
@@ -802,7 +801,7 @@ ErrorCode FailoverManagerStore::InternalGetData(
     if (!error.IsSuccess()) { return error; }
     auto rootedStore = *rootedStoreSPtr;
 
-    vector<::byte> buffer;
+    std::vector<::byte> buffer;
     FABRIC_SEQUENCE_NUMBER operationLsn;
     error = rootedStore->ReadExact(tx, type, key, buffer, operationLsn);
 
@@ -831,8 +830,8 @@ template <class T>
 ErrorCode FailoverManagerStore::TryInsertData(
     IStoreBase::TransactionSPtr const & tx, 
     T const & data, 
-    wstring const & type,
-    wstring const & key) const
+    std::wstring const & type,
+    std::wstring const & key) const
 {                       
     RootedStoreSPtr rootedStoreSPtr;
     auto error = this->TryGetStore(rootedStoreSPtr);
@@ -840,7 +839,7 @@ ErrorCode FailoverManagerStore::TryInsertData(
     auto rootedStore = *rootedStoreSPtr;
 
     // TODO: Consider creating a buffer pool for performance
-    vector<::byte> buffer;
+    std::vector<::byte> buffer;
     buffer.reserve(StoreDataBufferSize);
 
     error = FabricSerializer::Serialize(&data, buffer);
@@ -861,8 +860,8 @@ template <class T>
 ErrorCode FailoverManagerStore::TryUpdateData(
     IStoreBase::TransactionSPtr const & tx, 
     T const & data, 
-    wstring const & type, 
-    wstring const & key, 
+    std::wstring const & type,
+    std::wstring const & key,
     std::int64_t currentSequenceNumber) const
 {                       
     RootedStoreSPtr rootedStoreSPtr;
@@ -871,7 +870,7 @@ ErrorCode FailoverManagerStore::TryUpdateData(
     auto rootedStore = *rootedStoreSPtr;
 
     // TODO: Consider creating a buffer pool for performance
-    vector<::byte> buffer;
+    std::vector<::byte> buffer;
     buffer.reserve(StoreDataBufferSize);
 
     error = FabricSerializer::Serialize(&data, buffer);
@@ -891,8 +890,8 @@ ErrorCode FailoverManagerStore::TryUpdateData(
 
 ErrorCode FailoverManagerStore::TryDeleteData(
     IStoreBase::TransactionSPtr const & tx, 
-    wstring const & type, 
-    wstring const & key, 
+    std::wstring const & type,
+    std::wstring const & key,
     std::int64_t currentSequenceNumber) const
 {                       
     RootedStoreSPtr rootedStoreSPtr;
@@ -910,7 +909,7 @@ ErrorCode FailoverManagerStore::TryDeleteData(
 template <class T>
 ErrorCode FailoverManagerStore::ReadCurrentData(IStoreBase::EnumerationSPtr const & enumeration, /* [out] */ T & result)
 {
-    vector<::byte> bytes;
+    std::vector<::byte> bytes;
     bytes.reserve(StoreDataBufferSize);
     ErrorCode error;
     if (!(error = enumeration->CurrentValue(bytes)).IsSuccess())
@@ -937,9 +936,9 @@ ErrorCode FailoverManagerStore::ReadCurrentData(IStoreBase::EnumerationSPtr cons
     return error;
 }
 
-ErrorCode FailoverManagerStore::DeleteStore(unique_ptr<ILocalStore> & localStore)
+ErrorCode FailoverManagerStore::DeleteStore(std::unique_ptr<ILocalStore> & localStore)
 {
-    wstring emptyKey = L"";
+    std::wstring emptyKey = L"";
     FABRIC_SEQUENCE_NUMBER checkSequenceNumber = 0;
     IStoreBase::TransactionSPtr txSPtr;
     ErrorCode error = localStore->CreateTransaction(txSPtr);

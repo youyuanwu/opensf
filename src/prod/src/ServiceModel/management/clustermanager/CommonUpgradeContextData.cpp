@@ -8,7 +8,6 @@ import opensf.common.formatting;
 import opensf.servicemodel.upgrades;
 
 using namespace Common;
-using namespace std;
 using namespace Management::ClusterManager;
 
 CommonUpgradeContextData::CommonUpgradeContextData()
@@ -25,15 +24,15 @@ CommonUpgradeContextData::CommonUpgradeContextData()
 }
 
 CommonUpgradeContextData::CommonUpgradeContextData(CommonUpgradeContextData && other)
-    : isPostUpgradeHealthCheckComplete_(move(other.isPostUpgradeHealthCheckComplete_))
-    , startTime_(move(other.startTime_))
-    , failureTime_(move(other.failureTime_))
-    , failureReason_(move(other.failureReason_))
-    , upgradeProgressAtFailure_(move(other.upgradeProgressAtFailure_))
-    , upgradeStatusDetails_(move(other.upgradeStatusDetails_))
-    , upgradeStatusDetailsAtFailure_(move(other.UpgradeStatusDetailsAtFailure))
-    , isRollbackAllowed_(move(other.isRollbackAllowed_))
-    , isSkipRollbackUD_(move(other.isSkipRollbackUD_))
+    : isPostUpgradeHealthCheckComplete_(std::move(other.isPostUpgradeHealthCheckComplete_))
+    , startTime_(std::move(other.startTime_))
+    , failureTime_(std::move(other.failureTime_))
+    , failureReason_(std::move(other.failureReason_))
+    , upgradeProgressAtFailure_(std::move(other.upgradeProgressAtFailure_))
+    , upgradeStatusDetails_(std::move(other.upgradeStatusDetails_))
+    , upgradeStatusDetailsAtFailure_(std::move(other.UpgradeStatusDetailsAtFailure))
+    , isRollbackAllowed_(std::move(other.isRollbackAllowed_))
+    , isSkipRollbackUD_(std::move(other.isSkipRollbackUD_))
 {
 }
 
@@ -41,15 +40,15 @@ CommonUpgradeContextData & CommonUpgradeContextData::operator=(CommonUpgradeCont
 {
     if (this != &other)
     {
-        isPostUpgradeHealthCheckComplete_ = move(other.isPostUpgradeHealthCheckComplete_);
-        startTime_ = move(other.startTime_);
-        failureTime_ = move(other.failureTime_);
-        failureReason_ = move(other.failureReason_);
-        upgradeProgressAtFailure_ = move(other.upgradeProgressAtFailure_);
-        upgradeStatusDetails_ = move(other.upgradeStatusDetails_);
-        upgradeStatusDetailsAtFailure_ = move(other.upgradeStatusDetailsAtFailure_);
-        isRollbackAllowed_ = move(other.isRollbackAllowed_);
-        isSkipRollbackUD_ = move(other.isSkipRollbackUD_);
+        isPostUpgradeHealthCheckComplete_ = std::move(other.isPostUpgradeHealthCheckComplete_);
+        startTime_ = std::move(other.startTime_);
+        failureTime_ = std::move(other.failureTime_);
+        failureReason_ = std::move(other.failureReason_);
+        upgradeProgressAtFailure_ = std::move(other.upgradeProgressAtFailure_);
+        upgradeStatusDetails_ = std::move(other.upgradeStatusDetails_);
+        upgradeStatusDetailsAtFailure_ = std::move(other.upgradeStatusDetailsAtFailure_);
+        isRollbackAllowed_ = std::move(other.isRollbackAllowed_);
+        isSkipRollbackUD_ = std::move(other.isSkipRollbackUD_);
     }
 
     return *this;

@@ -13,7 +13,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.naming;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ServiceModel;
@@ -30,7 +29,7 @@ void ServiceEndpointsUtility::SetEndpoints(
 {
     if (endpointsResult == nullptr)
     { 
-        wstring msg(L"NULL FABRIC_RESOLVED_SERVICE_ENDPOINT");
+        std::wstring msg(L"NULL FABRIC_RESOLVED_SERVICE_ENDPOINT");
 
         Trace.WriteError(TraceComponent, "{0}", msg);
 
@@ -49,7 +48,7 @@ void ServiceEndpointsUtility::SetEndpoints(
     {
         auto array = heap.AddArray<FABRIC_RESOLVED_SERVICE_ENDPOINT>(endpointsCount);
 
-        size_t index = 0;
+        std::size_t index = 0;
         if (replicaSet.IsStateful && replicaSet.IsPrimaryLocationValid)
         {
             array[index].Address = heap.AddString(replicaSet.PrimaryLocation);
@@ -113,7 +112,7 @@ void ServiceEndpointsUtility::SetPartitionInfo(
         break;
 
         default:
-            wstring msg = wformatString(
+            std::wstring msg = wformatString(
                 "Unknown FABRIC_PARTITION_SCHEME {0}", 
                 static_cast<unsigned int>(partition.PartitionScheme));
 

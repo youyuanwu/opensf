@@ -11,7 +11,6 @@ import opensf.common.tracing;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace Transport;
     using namespace Reliability;
@@ -48,7 +47,7 @@ namespace Naming
                 request.Partition, 
                 error.ReadValue(), 
                 entry.StoreVersion);
-            return TryAdd(request, move(failure));
+            return TryAdd(request, std::move(failure));
         }
 
         // If the entry is already in the vector or rsps, do not add it again
@@ -61,7 +60,7 @@ namespace Naming
                     traceId_, 
                     entry, 
                     static_cast<std::uint64_t>(currentReplyEstimateSize_));
-                partitions_.push_back(move(entry));
+                partitions_.push_back(std::move(entry));
                 currentCuids_.insert(entry.Locations.ConsistencyUnitId);
                 return true;
             }
@@ -112,7 +111,7 @@ namespace Naming
                 failure,
                 ErrorCode(request.PreviousError).ErrorCodeValueToString(),
                 request.PreviousErrorVersion);
-            failures_.push_back(move(failure));
+            failures_.push_back(std::move(failure));
             return true;
         }
         else
@@ -126,7 +125,7 @@ namespace Naming
         }
     }
 
-    Transport::MessageUPtr GatewayNotificationReplyBuilder::CreateMessage(size_t firstNonProcessedRequestIndex) 
+    Transport::MessageUPtr GatewayNotificationReplyBuilder::CreateMessage(std::size_t firstNonProcessedRequestIndex)
     {
         trace_.NotificationSendReply(
             traceId_,
@@ -140,7 +139,7 @@ namespace Naming
             firstNonProcessedRequestIndex));
     }
 
-    bool GatewayNotificationReplyBuilder::CanFitRequestReply(size_t estimateSize)
+    bool GatewayNotificationReplyBuilder::CanFitRequestReply(std::size_t estimateSize)
     {
         int maxConfigEntries = NamingConfig::GetConfig().MaxNotificationReplyEntryCount;
         if ((maxConfigEntries > 0 && replyEntries_ >= maxConfigEntries) ||

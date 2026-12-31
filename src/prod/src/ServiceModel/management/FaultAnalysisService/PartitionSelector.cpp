@@ -13,7 +13,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
-using namespace std;
 using namespace Common;
 
 using namespace Management::FaultAnalysisService;
@@ -29,7 +28,7 @@ PartitionSelector::PartitionSelector()
 }
 
 PartitionSelector::PartitionSelector(Common::NamingUri && serviceName, PartitionSelectorType::Enum partitionSelectorType, std::wstring const & partitionKey)
-    : serviceName_(move(serviceName))
+    : serviceName_(std::move(serviceName))
     , partitionSelectorType_(partitionSelectorType)
     , partitionKey_(partitionKey)
 {
@@ -67,9 +66,9 @@ PartitionSelector & PartitionSelector::operator = (PartitionSelector const & oth
 }
 
 PartitionSelector::PartitionSelector(PartitionSelector && other)
-    : serviceName_(move(other.serviceName_))
-    , partitionSelectorType_(move(other.partitionSelectorType_))
-    , partitionKey_(move(other.partitionKey_))
+    : serviceName_(std::move(other.serviceName_))
+    , partitionSelectorType_(std::move(other.partitionSelectorType_))
+    , partitionKey_(std::move(other.partitionKey_))
 {
 }
 
@@ -77,9 +76,9 @@ PartitionSelector & PartitionSelector::operator = (PartitionSelector && other)
 {
     if (this != &other)
     {
-        serviceName_ = move(other.serviceName_);
-        partitionSelectorType_ = move(other.partitionSelectorType_);
-        partitionKey_ = move(other.partitionKey_);
+        serviceName_ = std::move(other.serviceName_);
+        partitionSelectorType_ = std::move(other.partitionSelectorType_);
+        partitionKey_ = std::move(other.partitionKey_);
     }
 
     return *this;
@@ -88,7 +87,7 @@ PartitionSelector & PartitionSelector::operator = (PartitionSelector && other)
 Common::ErrorCode PartitionSelector::FromPublicApi(
     FABRIC_PARTITION_SELECTOR const & publicPartitionSelector)
 {
-    wstring name(publicPartitionSelector.ServiceName);
+    std::wstring name(publicPartitionSelector.ServiceName);
 
     // ServiceName
     {

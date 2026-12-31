@@ -23,12 +23,11 @@ Revision History:
 
 --*/
 
-#include <chrono>
-#include <thread>
 #include <ktl.h>
 #include <ktrace.h>
 #include <kawipc.h>
 
+import std;
 
 KAWIpcRing::KAWIpcRing()
 {

@@ -26,7 +26,6 @@ import opensf.common.tracing;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Fabric;
-using namespace std;
 
 StringLiteral const TraceTag("FabricExe");
 
@@ -41,7 +40,7 @@ const unsigned int ExitCodeVersionNotMatch = opensf::win32::ClusterIncompatibleV
 FabricNodeSPtr fabricNodeSPtr;
 RealConsole console;
 
-void TraceErrorAndExitProcess(string const error, unsigned int exitCode)
+void TraceErrorAndExitProcess(std::string const error, unsigned int exitCode)
 {
     console.WriteLine(error);
 
@@ -89,7 +88,7 @@ unsigned int OpenFabricNode()
 {
     console.WriteLine(FabricServiceResource::GetResources().Opening);
 
-    FabricNodeConfigSPtr config = make_shared<FabricNodeConfig>();
+    FabricNodeConfigSPtr config = std::make_shared<FabricNodeConfig>();
     FabricCodeVersion codeVersion = config->NodeVersion.Version.CodeVersion;
 
 #if defined(SF_PROCESS_ONLY_HOSTING)
@@ -121,7 +120,7 @@ unsigned int OpenFabricNode()
 #else
     if (codeVersion != *FabricCodeVersion::Default)
     {
-        wstring currentVersion;
+        std::wstring currentVersion;
         auto error = FabricEnvironment::GetFabricVersion(currentVersion);
         if (!error.IsSuccess())
         {
@@ -263,7 +262,7 @@ int main(int argc, char* argv[])
 #if !defined(PLATFORM_UNIX)
         SetConsoleCtrlHandler(CtrlHandler, true);
         wchar_t singleChar;
-        wcin.getline(&singleChar, 1);
+        std::wcin.getline(&singleChar, 1);
 #else
         if (!ShutdownSignal::Wait())
         {
@@ -275,7 +274,7 @@ int main(int argc, char* argv[])
 
         return CloseFabricNode();
     }
-    catch (exception const& e)
+    catch (std::exception const& e)
     {
         Trace.WriteError(TraceTag, "Unhandled exception: {0}", e.what());
         return ExitCodeUnhandledException;

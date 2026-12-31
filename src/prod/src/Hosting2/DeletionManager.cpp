@@ -3,8 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/NodeServiceTypes.h"
 #include "Common/ThreadRandom.h"
+#include "Hosting2/NodeServiceTypes.h"
 #include "Hosting2/HostingSubsystemDeclarations.h"
 #include "Hosting2/HostContextTypes.h"
 #include "Hosting2/FabricActivatorClientDeclarations.h"
@@ -16,7 +16,6 @@ import std;
 import opensf.common.tracing;
 import opensf.hosting.events;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace Management;
@@ -70,7 +69,7 @@ private:
     {        
         // Build a map of AppType to AppIds
         AppTypeInstanceMap appTypeInstanceMap;
-        vector<wstring> appInstanceFolders = Directory::GetSubDirectories(owner_.hosting_.DeploymentFolder);        
+        std::vector<std::wstring> appInstanceFolders = Directory::GetSubDirectories(owner_.hosting_.DeploymentFolder);
         for(auto iter = appInstanceFolders.begin(); iter != appInstanceFolders.end(); ++iter)
         {
             ApplicationIdentifier appId;
@@ -82,7 +81,7 @@ private:
             appTypeInstanceMap[appId.ApplicationTypeName].insert(appId);
         }
 
-        appTypeInstanceMap_ = move(appTypeInstanceMap);
+        appTypeInstanceMap_ = std::move(appTypeInstanceMap);
 
         checkpointTime_ = DateTime::Now();
 
@@ -103,7 +102,7 @@ private:
         CheckPendingOperations(thisSPtr, appTypesList_.size());
     }
 
-    void QueryProvisionedAppTypes(AsyncOperationSPtr const & thisSPtr, wstring const & appTypeName)
+    void QueryProvisionedAppTypes(AsyncOperationSPtr const & thisSPtr, std::wstring const & appTypeName)
     {        
         QueryArgumentMap argsMap;
         argsMap.Insert(QueryResourceProperties::ApplicationType::ApplicationTypeName, appTypeName);
@@ -120,10 +119,10 @@ private:
             thisSPtr);       
     }
 
-    void OnGetProvisionedApplicationType(AsyncOperationSPtr const & operation, wstring const & appTypeName)
+    void OnGetProvisionedApplicationType(AsyncOperationSPtr const & operation, std::wstring const & appTypeName)
     {        
         QueryResult result;
-        wstring queryObStr;
+        std::wstring queryObStr;
         auto error = owner_.hosting_.QueryClient->EndInternalQuery(operation, result);
         if(!error.IsSuccess())
         {
@@ -170,7 +169,7 @@ private:
 
     void RemoveContainerImages(AsyncOperationSPtr const & thisSPtr)
     {
-        vector<wstring> images;
+        std::vector<std::wstring> images;
         {
             AcquireReadLock lock(imageMapLock_);
             for (auto it = imageMap_.begin(); it != imageMap_.end(); ++it)
@@ -221,11 +220,11 @@ private:
         TryComplete(operation->Parent, ErrorCodeValue::Success);
     }
 
-    void CleanupAppTypeFolder(AsyncOperationSPtr const & thisSPtr, wstring const & appTypeName, InternalProvisionedApplicationTypeQueryResult const & dependencyMap)
+    void CleanupAppTypeFolder(AsyncOperationSPtr const & thisSPtr, std::wstring const & appTypeName, InternalProvisionedApplicationTypeQueryResult const & dependencyMap)
     {
         // There should be NO write operation on any of the maps after this since there can be multiple threads in parallel
 
-        set<ApplicationIdentifier> appIds;
+        std::set<ApplicationIdentifier> appIds;
         auto iter = appTypeInstanceMap_.find(appTypeName);
         if(iter != appTypeInstanceMap_.end()) { appIds = iter->second; }
 
@@ -279,15 +278,15 @@ private:
         CheckPendingOperations(thisSPtr, pendingAppTypeCount);
     }
 
-    ContentSet GetContentSetFromMap(AppTypeContentMap const & contentMap, wstring const & appTypeName)
+    ContentSet GetContentSetFromMap(AppTypeContentMap const & contentMap, std::wstring const & appTypeName)
     {
         auto iter = contentMap.find(appTypeName);
         return iter == contentMap.end() ? ContentSet() : iter->second;
     }
 
-    void ConstructContainerImageMap(wstring const & folder)
+    void ConstructContainerImageMap(std::wstring const & folder)
     {
-        vector<wstring> serviceManifestFiles = Directory::GetFiles(folder, L"*.xml", true /*fullPath*/, true /*topDirOnly*/);
+        std::vector<std::wstring> serviceManifestFiles = Directory::GetFiles(folder, L"*.xml", true /*fullPath*/, true /*topDirOnly*/);
         for (auto const & serviceManifestFile : serviceManifestFiles)
         {
             bool result;
@@ -317,29 +316,29 @@ private:
     }
 
     void RemoveUsedServiceManifestFiles(
-        wstring const & appTypeName, 
-        vector<wstring> const & usedServiceManifests,
-        set<ApplicationIdentifier> const & appIds,
+        std::wstring const & appTypeName,
+        std::vector<std::wstring> const & usedServiceManifests,
+        std::set<ApplicationIdentifier> const & appIds,
         ContentSet & imageCacheChecksumContent,
         ContentSet & imageCacheContent,
         ContentSet & appInstanceContent)
     {
         for (auto const & usedServiceManifest : usedServiceManifests)
         {
-            wstring serviceManifestName, serviceManifestVersion;
+            std::wstring serviceManifestName, serviceManifestVersion;
             auto error = ParseManifestId(usedServiceManifest, serviceManifestName, serviceManifestVersion);
             if(!error.IsSuccess())
             {
                 continue;
             }
 
-            wstring imageCacheFile = imageCacheLayout_.GetServiceManifestFile(
+            std::wstring imageCacheFile = imageCacheLayout_.GetServiceManifestFile(
                 appTypeName,
                 serviceManifestName,
                 serviceManifestVersion);
             imageCacheContent.erase(imageCacheFile);
 
-            wstring imageCacheChecksumFile = imageCacheLayout_.GetServiceManifestChecksumFile(
+            std::wstring imageCacheChecksumFile = imageCacheLayout_.GetServiceManifestChecksumFile(
                 appTypeName,
                 serviceManifestName,
                 serviceManifestVersion);
@@ -376,10 +375,10 @@ private:
                     imageCacheFile);
             }
 
-            vector<wstring> applicationInstanceFiles;
+            std::vector<std::wstring> applicationInstanceFiles;
             for (auto const & appId : appIds)
             {
-                wstring path = owner_.hosting_.RunLayout.GetServiceManifestFile(
+                std::wstring path = owner_.hosting_.RunLayout.GetServiceManifestFile(
                     appId.ToString(),
                     serviceManifestName,
                     serviceManifestVersion);
@@ -389,9 +388,9 @@ private:
     }
 
     void RemoveUsedCodePackages(
-        wstring const & appTypeName, 
-        vector<wstring> const & usedCodePackages, 
-        set<ApplicationIdentifier> const & appIds,
+        std::wstring const & appTypeName,
+        std::vector<std::wstring> const & usedCodePackages,
+        std::set<ApplicationIdentifier> const & appIds,
         ContentSet & imageCacheChecksumContent,
         ContentSet & imageCacheContent,
         ContentSet & appInstanceContent,
@@ -399,14 +398,14 @@ private:
     {
         for (auto const & usedCodePackage : usedCodePackages)
         {
-            wstring serviceManifestName, packageName, packageVersion;
+            std::wstring serviceManifestName, packageName, packageVersion;
             auto error = ParsePackageId(usedCodePackage, serviceManifestName, packageName, packageVersion);
             if(!error.IsSuccess())
             {
                 continue;
             }
 
-            wstring imageCacheFolder = imageCacheLayout_.GetCodePackageFolder(
+            std::wstring imageCacheFolder = imageCacheLayout_.GetCodePackageFolder(
                 appTypeName, 
                 serviceManifestName, 
                 packageName, 
@@ -414,14 +413,14 @@ private:
             imageCacheContent.erase(imageCacheFolder);
             imageCacheContent.erase(ImageModelUtility::GetSubPackageArchiveFileName(imageCacheFolder));
 
-            wstring imageCacheChecksumFile = imageCacheLayout_.GetCodePackageChecksumFile(
+            std::wstring imageCacheChecksumFile = imageCacheLayout_.GetCodePackageChecksumFile(
                 appTypeName, 
                 serviceManifestName, 
                 packageName, 
                 packageVersion);            
             imageCacheChecksumContent.erase(imageCacheChecksumFile);
 
-            wstring sharedFolder = owner_.hosting_.SharedLayout.GetCodePackageFolder(
+            std::wstring sharedFolder = owner_.hosting_.SharedLayout.GetCodePackageFolder(
                 appTypeName,
                 serviceManifestName,
                 packageName,
@@ -429,10 +428,10 @@ private:
             sharedContent.erase(sharedFolder);
             sharedContent.erase(ImageModelUtility::GetSubPackageArchiveFileName(sharedFolder));
 
-            vector<wstring> applicationInstanceFolders;
+            std::vector<std::wstring> applicationInstanceFolders;
             for (auto const & appId : appIds)
             {
-                wstring path = owner_.hosting_.RunLayout.GetCodePackageFolder(
+                std::wstring path = owner_.hosting_.RunLayout.GetCodePackageFolder(
                     appId.ToString(),
                     serviceManifestName,
                     packageName,
@@ -440,7 +439,7 @@ private:
                     false);
                 appInstanceContent.erase(path);
 
-                wstring symbolicLinkPath = owner_.hosting_.RunLayout.GetCodePackageFolder(
+                std::wstring symbolicLinkPath = owner_.hosting_.RunLayout.GetCodePackageFolder(
                     appId.ToString(),
                     serviceManifestName,
                     packageName,
@@ -452,9 +451,9 @@ private:
     }
 
     void RemoveUsedConfigPackages(
-        wstring const & appTypeName, 
-        vector<wstring> const & usedConfigPackages, 
-        set<ApplicationIdentifier> const & appIds, 
+        std::wstring const & appTypeName,
+        std::vector<std::wstring> const & usedConfigPackages,
+        std::set<ApplicationIdentifier> const & appIds,
         ContentSet & imageCacheChecksumContent,
         ContentSet & imageCacheContent,
         ContentSet & appInstanceContent,
@@ -462,14 +461,14 @@ private:
     {
         for (auto const & usedConfigPackage : usedConfigPackages)
         {
-            wstring serviceManifestName, packageName, packageVersion;
+            std::wstring serviceManifestName, packageName, packageVersion;
             auto error = ParsePackageId(usedConfigPackage, serviceManifestName, packageName, packageVersion);
             if(!error.IsSuccess())
             {
                 continue;
             }
 
-            wstring imageCacheFolder = imageCacheLayout_.GetConfigPackageFolder(
+            std::wstring imageCacheFolder = imageCacheLayout_.GetConfigPackageFolder(
                 appTypeName, 
                 serviceManifestName, 
                 packageName, 
@@ -477,14 +476,14 @@ private:
             imageCacheContent.erase(imageCacheFolder);
             imageCacheContent.erase(ImageModelUtility::GetSubPackageArchiveFileName(imageCacheFolder));
 
-            wstring imageCacheChecksumFile = imageCacheLayout_.GetConfigPackageChecksumFile(
+            std::wstring imageCacheChecksumFile = imageCacheLayout_.GetConfigPackageChecksumFile(
                 appTypeName, 
                 serviceManifestName, 
                 packageName, 
                 packageVersion);            
             imageCacheChecksumContent.erase(imageCacheChecksumFile);
 
-            wstring sharedFolder = owner_.hosting_.SharedLayout.GetConfigPackageFolder(
+            std::wstring sharedFolder = owner_.hosting_.SharedLayout.GetConfigPackageFolder(
                 appTypeName,
                 serviceManifestName,
                 packageName,
@@ -492,10 +491,10 @@ private:
             sharedContent.erase(sharedFolder);
             sharedContent.erase(ImageModelUtility::GetSubPackageArchiveFileName(sharedFolder));
 
-            vector<wstring> applicationInstanceFolders;
+            std::vector<std::wstring> applicationInstanceFolders;
             for (auto const & appId : appIds)
             {
-                wstring path = owner_.hosting_.RunLayout.GetConfigPackageFolder(
+                std::wstring path = owner_.hosting_.RunLayout.GetConfigPackageFolder(
                     appId.ToString(),
                     serviceManifestName,
                     packageName,
@@ -503,7 +502,7 @@ private:
                     false);
                 appInstanceContent.erase(path);
 
-                wstring symbolicLinkPath = owner_.hosting_.RunLayout.GetConfigPackageFolder(
+                std::wstring symbolicLinkPath = owner_.hosting_.RunLayout.GetConfigPackageFolder(
                     appId.ToString(),
                     serviceManifestName,
                     packageName,
@@ -515,9 +514,9 @@ private:
     }
 
     void RemoveUsedDataPackages(
-        wstring const & appTypeName, 
-        vector<wstring> const & usedDataPackages, 
-        set<ApplicationIdentifier> const & appIds,
+        std::wstring const & appTypeName,
+        std::vector<std::wstring> const & usedDataPackages,
+        std::set<ApplicationIdentifier> const & appIds,
         ContentSet & imageCacheChecksumContent,
         ContentSet & imageCacheContent,
         ContentSet & appInstanceContent,
@@ -525,14 +524,14 @@ private:
     {
         for (auto const & usedDataPackage : usedDataPackages)
         {
-            wstring serviceManifestName, packageName, packageVersion;
+            std::wstring serviceManifestName, packageName, packageVersion;
             auto error = ParsePackageId(usedDataPackage, serviceManifestName, packageName, packageVersion);
             if(!error.IsSuccess())
             {
                 continue;
             }
 
-            wstring imageCacheFolder = imageCacheLayout_.GetDataPackageFolder(
+            std::wstring imageCacheFolder = imageCacheLayout_.GetDataPackageFolder(
                 appTypeName, 
                 serviceManifestName, 
                 packageName, 
@@ -540,14 +539,14 @@ private:
             imageCacheContent.erase(imageCacheFolder);
             imageCacheContent.erase(ImageModelUtility::GetSubPackageArchiveFileName(imageCacheFolder));
 
-            wstring imageCacheChecksumFile = imageCacheLayout_.GetDataPackageChecksumFile(
+            std::wstring imageCacheChecksumFile = imageCacheLayout_.GetDataPackageChecksumFile(
                 appTypeName, 
                 serviceManifestName, 
                 packageName, 
                 packageVersion);            
             imageCacheChecksumContent.erase(imageCacheChecksumFile);
 
-            wstring sharedFolder = owner_.hosting_.SharedLayout.GetDataPackageFolder(
+            std::wstring sharedFolder = owner_.hosting_.SharedLayout.GetDataPackageFolder(
                 appTypeName,
                 serviceManifestName,
                 packageName,
@@ -555,10 +554,10 @@ private:
             sharedContent.erase(sharedFolder);
             sharedContent.erase(ImageModelUtility::GetSubPackageArchiveFileName(sharedFolder));
 
-            vector<wstring> applicationInstanceFolders;
+            std::vector<std::wstring> applicationInstanceFolders;
             for (auto const & appId : appIds)
             {
-                wstring path = owner_.hosting_.RunLayout.GetDataPackageFolder(
+                std::wstring path = owner_.hosting_.RunLayout.GetDataPackageFolder(
                     appId.ToString(),
                     serviceManifestName,
                     packageName,
@@ -566,7 +565,7 @@ private:
                     false);
                 appInstanceContent.erase(path);
 
-                wstring symbolicLinkPath = owner_.hosting_.RunLayout.GetDataPackageFolder(
+                std::wstring symbolicLinkPath = owner_.hosting_.RunLayout.GetDataPackageFolder(
                     appId.ToString(),
                     serviceManifestName,
                     packageName,
@@ -577,10 +576,10 @@ private:
         }
     }
 
-    ErrorCode ParsePackageId(wstring const & packageId, /* [out] */ wstring & serviceManifestName, /* [out] */ wstring & packageName, /* [out] */ wstring & packageVersion)
+    ErrorCode ParsePackageId(std::wstring const & packageId, /* [out] */ std::wstring & serviceManifestName, /* [out] */ std::wstring & packageName, /* [out] */ std::wstring & packageVersion)
     {
-        vector<wstring> tokens;
-        StringUtility::Split<wstring>(packageId, tokens, L":", true);
+        std::vector<std::wstring> tokens;
+        StringUtility::Split<std::wstring>(packageId, tokens, L":", true);
 
         if(tokens.size() < 3)
         {
@@ -599,10 +598,10 @@ private:
         return ErrorCodeValue::Success;
     }
 
-    ErrorCode ParseManifestId(wstring const & packageId, /* [out] */ wstring & serviceManifestName, /* [out] */ wstring & serviceManifestVersion)
+    ErrorCode ParseManifestId(std::wstring const & packageId, /* [out] */ std::wstring & serviceManifestName, /* [out] */ std::wstring & serviceManifestVersion)
     {
-        vector<wstring> tokens;
-        StringUtility::Split<wstring>(packageId, tokens, L":", true);
+        std::vector<std::wstring> tokens;
+        StringUtility::Split<std::wstring>(packageId, tokens, L":", true);
 
         if(tokens.size() < 2)
         {
@@ -620,7 +619,7 @@ private:
         return ErrorCodeValue::Success;
     }    
 
-    ErrorCode DeleteIfNotModifiedSinceCheckpoint(wstring const & appTypeName, wstring const & path, bool const shouldAcquireCacheLock)
+    ErrorCode DeleteIfNotModifiedSinceCheckpoint(std::wstring const & appTypeName, std::wstring const & path, bool const shouldAcquireCacheLock)
     {
         ErrorCode error;
 
@@ -677,7 +676,7 @@ private:
             {
                 // important to delete the marker file first because it represents integrity of an extracted zip
                 // if it can't be deleted, then maintain integrity by aborting
-                wstring markerFilePath = Path::Combine(path, Management::ImageCache::Constants::ArchiveMarkerFileName);
+                std::wstring markerFilePath = Path::Combine(path, Management::ImageCache::Constants::ArchiveMarkerFileName);
                 if(File::Exists(markerFilePath))
                 {
                     error = File::Delete2(markerFilePath, true /* deleteReadOnly */);
@@ -716,13 +715,13 @@ private:
             ContentSet contents;
             for (auto const & appId : appType.second)
             {
-                wstring appInstanceFolder = Path::Combine(owner_.hosting_.DeploymentFolder, appId.ToString());
+                std::wstring appInstanceFolder = Path::Combine(owner_.hosting_.DeploymentFolder, appId.ToString());
                 GetContent(appInstanceFolder, contents);
             }
 
             if(contents.size() > 0)
             {                
-                appInstanceContent_.insert(make_pair(appType.first /*appTypeName*/, move(contents)));
+                appInstanceContent_.insert(std::make_pair(appType.first /*appTypeName*/, std::move(contents)));
                 appTypesList_.insert(appType.first /*appTypeName*/);
             }            
         }
@@ -730,19 +729,19 @@ private:
 
     void ProcessSharedFolder()
     {
-        wstring sharedFolder = Path::Combine(owner_.hosting_.DeploymentFolder, Constants::SharedFolderName);
-        wstring sharedStoreFolder = Path::Combine(sharedFolder, L"Store");
+        std::wstring sharedFolder = Path::Combine(owner_.hosting_.DeploymentFolder, Constants::SharedFolderName);
+        std::wstring sharedStoreFolder = Path::Combine(sharedFolder, L"Store");
 
-        vector<wstring> appTypeFolders = Directory::GetSubDirectories(sharedStoreFolder, L"*", false, true);
+        std::vector<std::wstring> appTypeFolders = Directory::GetSubDirectories(sharedStoreFolder, L"*", false, true);
         for (auto const & appTypeFolder : appTypeFolders)
         {                
-            wstring appTypeName = appTypeFolder;
+            std::wstring appTypeName = appTypeFolder;
 
             ContentSet contents;
             GetContent(Path::Combine(sharedStoreFolder, appTypeFolder), contents);
             if(contents.size() > 0)
             {                
-                sharedContent_.insert(make_pair(appTypeName, move(contents)));
+                sharedContent_.insert(std::make_pair(appTypeName, std::move(contents)));
                 appTypesList_.insert(appTypeName);
             }            
         }
@@ -755,20 +754,20 @@ private:
             return; // ImageCache is disabled
         }
 
-        wstring imageCacheStoreFolder = Path::Combine(owner_.hosting_.ImageCacheFolder, L"Store");
+        std::wstring imageCacheStoreFolder = Path::Combine(owner_.hosting_.ImageCacheFolder, L"Store");
 
         AppTypeContentMap imageCacheContent;
-        vector<wstring> appTypeImageCacheFolders = Directory::GetSubDirectories(imageCacheStoreFolder, L"*", false /*fullPath*/, true /*topDirOnly*/);
+        std::vector<std::wstring> appTypeImageCacheFolders = Directory::GetSubDirectories(imageCacheStoreFolder, L"*", false /*fullPath*/, true /*topDirOnly*/);
         for (auto const & appTypeFolder : appTypeImageCacheFolders)
         {                
-            wstring appTypeName = appTypeFolder;
-            wstring imageCacheAppTypeFolder = Path::Combine(imageCacheStoreFolder, appTypeFolder);
+            std::wstring appTypeName = appTypeFolder;
+            std::wstring imageCacheAppTypeFolder = Path::Combine(imageCacheStoreFolder, appTypeFolder);
 
             ContentSet contents;
             GetContent(imageCacheAppTypeFolder, contents);
             if(contents.size() > 0)
             {                
-                imageCacheContent_.insert(make_pair(appTypeName, move(contents)));
+                imageCacheContent_.insert(std::make_pair(appTypeName, std::move(contents)));
                 appTypesList_.insert(appTypeName);
             }
 
@@ -776,7 +775,7 @@ private:
             GetChecksumContent(imageCacheAppTypeFolder, checksumContents);
             if(checksumContents.size() > 0)
             {                
-                imageCacheChecksumContent_.insert(make_pair(appTypeName, move(checksumContents)));
+                imageCacheChecksumContent_.insert(std::make_pair(appTypeName, std::move(checksumContents)));
                 appTypesList_.insert(appTypeName);
             }
 
@@ -788,9 +787,9 @@ private:
     }
 
     // Important that we don't add checksums here. They're a special case and need to be put in their own ContentSet.
-    static void GetContent(wstring const & folder, /* [out] */ ContentSet & contents)
+    static void GetContent(std::wstring const & folder, /* [out] */ ContentSet & contents)
     {
-        vector<wstring> serviceManifestFiles = Directory::GetFiles(folder, L"*.xml", true /*fullPath*/, true /*topDirOnly*/);
+        std::vector<std::wstring> serviceManifestFiles = Directory::GetFiles(folder, L"*.xml", true /*fullPath*/, true /*topDirOnly*/);
         for (auto const & serviceManifestFile : serviceManifestFiles)
         {
             if (!File::Exists(serviceManifestFile))
@@ -818,7 +817,7 @@ private:
             contents.insert(archiveFile);
         }
 
-        vector<wstring> packageFolders = Directory::GetSubDirectories(folder, L"*", false /*fullPath*/, true /*topDirOnly*/);
+        std::vector<std::wstring> packageFolders = Directory::GetSubDirectories(folder, L"*", false /*fullPath*/, true /*topDirOnly*/);
         for (auto const & packageFolder : packageFolders)
         {
             if(StringUtility::AreEqualCaseInsensitive(packageFolder, L"apps") ||
@@ -826,17 +825,17 @@ private:
                 StringUtility::AreEqualCaseInsensitive(packageFolder, L"temp") ||
                 StringUtility::AreEqualCaseInsensitive(packageFolder, L"log") ||
 				StringUtility::AreEqualCaseInsensitive(packageFolder, L"settings") ||
-                StringUtility::EndsWith<wstring>(packageFolder, L".new") ||
-                StringUtility::EndsWith<wstring>(packageFolder, L".isstmp")) {
+                StringUtility::EndsWith<std::wstring>(packageFolder, L".new") ||
+                StringUtility::EndsWith<std::wstring>(packageFolder, L".isstmp")) {
                 continue;
             }
             contents.insert(Path::Combine(folder, packageFolder));
         }        
     }
 
-    static void GetChecksumContent(wstring const & folder, /* [out] */ ContentSet & contents)
+    static void GetChecksumContent(std::wstring const & folder, /* [out] */ ContentSet & contents)
     {
-        vector<wstring> checksumFiles = Directory::GetFiles(folder, L"*.checksum", true /*fullPath*/, true /*topDirOnly*/);
+        std::vector<std::wstring> checksumFiles = Directory::GetFiles(folder, L"*.checksum", true /*fullPath*/, true /*topDirOnly*/);
         for (auto const & checksumFile : checksumFiles)
         {
             contents.insert(checksumFile);
@@ -845,7 +844,7 @@ private:
 
     
 private:
-    set<wstring> appTypesList_;    
+    std::set<std::wstring> appTypesList_;
     AppTypeInstanceMap appTypeInstanceMap_;
     AppTypeContentMap imageCacheChecksumContent_;    
     AppTypeContentMap imageCacheContent_;    
@@ -889,9 +888,9 @@ public:
 protected:
     virtual void OnStart(AsyncOperationSPtr const & thisSPtr)
     {        
-        vector<wstring> appInstanceFolders = Directory::GetSubDirectories(owner_.hosting_.DeploymentFolder);
+        std::vector<std::wstring> appInstanceFolders = Directory::GetSubDirectories(owner_.hosting_.DeploymentFolder);
         
-        vector<wstring> appIds;
+        std::vector<std::wstring> appIds;
         for(auto iter = appInstanceFolders.begin(); iter != appInstanceFolders.end(); ++iter)
         {
             ApplicationIdentifier appId;
@@ -912,7 +911,7 @@ protected:
 
         if(!appIds.empty())
         {
-            QueryDeletedApplicationInstances(thisSPtr, move(appIds));
+            QueryDeletedApplicationInstances(thisSPtr, std::move(appIds));
         }
         else
         {
@@ -926,11 +925,11 @@ protected:
     }
 
 private:
-    void QueryDeletedApplicationInstances(AsyncOperationSPtr const & thisSPtr, vector<wstring> && appIds)
+    void QueryDeletedApplicationInstances(AsyncOperationSPtr const & thisSPtr, std::vector<std::wstring> && appIds)
     {
         InternalDeletedApplicationsQueryObject queryObj(appIds);
         QueryArgumentMap argsMap;
-        wstring queryStr;
+        std::wstring queryStr;
         auto error = JsonHelper::Serialize<InternalDeletedApplicationsQueryObject>(queryObj, queryStr);
         if(!error.IsSuccess())
         {
@@ -961,7 +960,7 @@ private:
     void OnGetDeletedApplicationsListCompleted(AsyncOperationSPtr const & operation)
     {
         QueryResult result;
-        wstring queryObStr;
+        std::wstring queryObStr;
         auto error = owner_.hosting_.QueryClient->EndInternalQuery(operation, result);
         if(!error.IsSuccess())
         {
@@ -997,7 +996,7 @@ private:
         DeleteLocalGroupsForAppInstances(deletedApps.ApplicationIds, operation->Parent);
     }
 
-    void DeleteLocalGroupsForAppInstances(vector<wstring> const & applicationIds, AsyncOperationSPtr thisSPtr)
+    void DeleteLocalGroupsForAppInstances(std::vector<std::wstring> const & applicationIds, AsyncOperationSPtr thisSPtr)
     {
         auto operation = owner_.hosting_.FabricActivatorClientObj->BeginCleanupApplicationSecurityGroup(
             applicationIds,
@@ -1013,7 +1012,7 @@ private:
         {
             return;
         }
-        vector<wstring> deletedAppIds;
+        std::vector<std::wstring> deletedAppIds;
         auto error = owner_.hosting_.FabricActivatorClientObj->EndCleanupApplicationSecurityGroup(operation, deletedAppIds);
         WriteTrace(
             error.ToLogLevel(),
@@ -1025,16 +1024,16 @@ private:
     }
 
 #if !defined(PLATFORM_UNIX)
-    void DeleteApplicationInstanceFolders(AsyncOperationSPtr thisSPtr, vector<wstring> const & deletedAppIds)
+    void DeleteApplicationInstanceFolders(AsyncOperationSPtr thisSPtr, std::vector<std::wstring> const & deletedAppIds)
     {
         auto const& config = owner_.hosting_.FabricNodeConfigObj;
 
-        vector<wstring> appFolders;
+        std::vector<std::wstring> appFolders;
 
         auto nodeId = owner_.hosting_.NodeId;
         for (auto iter = deletedAppIds.begin(); iter != deletedAppIds.end(); ++iter)
         {
-            wstring appInstanceFolder = Path::Combine(owner_.hosting_.DeploymentFolder, *iter);
+            std::wstring appInstanceFolder = Path::Combine(owner_.hosting_.DeploymentFolder, *iter);
             if (Directory::Exists(appInstanceFolder))
             {
                 GetRootSymbolicLinkDirectories(*iter, nodeId, config, appFolders);
@@ -1050,7 +1049,7 @@ private:
                 continue;
             }
 
-            wstring appInstanceImageCacheFolder = Path::Combine(owner_.hosting_.ImageCacheFolder, L"Store");
+            std::wstring appInstanceImageCacheFolder = Path::Combine(owner_.hosting_.ImageCacheFolder, L"Store");
             appInstanceImageCacheFolder = Path::Combine(appInstanceImageCacheFolder, appId.ApplicationTypeName);
             appInstanceImageCacheFolder = Path::Combine(appInstanceImageCacheFolder, L"apps");
             appInstanceImageCacheFolder = Path::Combine(appInstanceImageCacheFolder, appId.ToString());
@@ -1083,17 +1082,17 @@ private:
         TryComplete(thisSPtr, ErrorCodeValue::Success);
     }
 #else
-    void DeleteApplicationInstanceFolders(AsyncOperationSPtr thisSPtr, vector<wstring> const & deletedAppIds)
+    void DeleteApplicationInstanceFolders(AsyncOperationSPtr thisSPtr, std::vector<std::wstring> const & deletedAppIds)
     {
         Common::FabricNodeConfig const& config = owner_.hosting_.FabricNodeConfigObj;
 
-        vector<wstring> appFolders;
+        std::vector<std::wstring> appFolders;
 
         auto nodeId = owner_.hosting_.NodeId;
 
         for (auto iter = deletedAppIds.begin(); iter != deletedAppIds.end(); ++iter) {
 
-            wstring appInstanceFolder = Path::Combine(owner_.hosting_.DeploymentFolder, *iter);
+            std::wstring appInstanceFolder = Path::Combine(owner_.hosting_.DeploymentFolder, *iter);
             if (Directory::Exists(appInstanceFolder)) {
             
                 GetRootSymbolicLinkDirectories(*iter, nodeId, config, appFolders);
@@ -1109,7 +1108,7 @@ private:
                 continue;
             }
 
-            wstring appInstanceImageCacheFolder = Path::Combine(owner_.hosting_.ImageCacheFolder, L"Store");
+            std::wstring appInstanceImageCacheFolder = Path::Combine(owner_.hosting_.ImageCacheFolder, L"Store");
             appInstanceImageCacheFolder = Path::Combine(appInstanceImageCacheFolder, appId.ApplicationTypeName);
             appInstanceImageCacheFolder = Path::Combine(appInstanceImageCacheFolder, L"apps");
             appInstanceImageCacheFolder = Path::Combine(appInstanceImageCacheFolder, appId.ToString());
@@ -1131,7 +1130,7 @@ private:
         {
             return;
         }
-        vector<wstring> deletedAppFolders;
+        std::vector<std::wstring> deletedAppFolders;
         auto error = owner_.hosting_.FabricActivatorClientObj->EndDeleteApplicationFolder(operation, deletedAppFolders);
         WriteTrace(
                 error.ToLogLevel(),
@@ -1145,9 +1144,9 @@ private:
 
     // Get all the app instance directories in the JBOD directory with symbolic links from the app instance work folder
     // ex: FooJBODDir:\directoryName\NodeId\%AppInstance%_App%App_Type%
-    void GetRootSymbolicLinkDirectories(wstring const& appInstanceId, wstring const& nodeId, Common::FabricNodeConfig const& config, /* [in][out] */ vector<wstring> & appFolders)
+    void GetRootSymbolicLinkDirectories(std::wstring const& appInstanceId, std::wstring const& nodeId, Common::FabricNodeConfig const& config, /* [in][out] */ std::vector<std::wstring> & appFolders)
     {
-        wstring rootDeployedfolder;
+        std::wstring rootDeployedfolder;
         for (auto iter = config.LogicalApplicationDirectories.begin(); iter != config.LogicalApplicationDirectories.end(); ++iter)
         {
             rootDeployedfolder = Path::Combine(iter->second, nodeId);
@@ -1330,7 +1329,7 @@ private:
         return true;
     }
 
-    typedef function<void(AsyncOperationSPtr const &)> RetryCallback;
+    typedef std::function<void(AsyncOperationSPtr const &)> RetryCallback;
 
     ErrorCode TryScheduleRetry(AsyncOperationSPtr const & thisSPtr, RetryCallback const & callback)
     {
@@ -1381,7 +1380,7 @@ DeletionManager::DeletionManager(
     , cleanupAsyncOperation_()
     , lock_()
 {
-    StringUtility::Split<wstring>(HostingConfig::GetConfig().ContainerImagesToSkip, containerImagesToSkip_, L"|");
+    StringUtility::Split<std::wstring>(HostingConfig::GetConfig().ContainerImagesToSkip, containerImagesToSkip_, L"|");
 }
 
 DeletionManager::~DeletionManager()
@@ -1430,8 +1429,8 @@ ErrorCode DeletionManager::OnClose()
     AsyncOperationSPtr cleanupAsyncOperation;
     {
         AcquireExclusiveLock grab(lock_);
-        cleanupTimer = move(cacheCleanupScanTimer_);
-        cleanupAsyncOperation = move(cleanupAsyncOperation_);
+        cleanupTimer = std::move(cacheCleanupScanTimer_);
+        cleanupAsyncOperation = std::move(cleanupAsyncOperation_);
     }
 
     if(cleanupTimer)
@@ -1496,7 +1495,7 @@ void DeletionManager::ScheduleCleanup(TimeSpan const & delay)
         if(this->State.Value == FabricComponentState::Opened || 
             this->State.Value == FabricComponentState::Opening)
         {
-            cacheCleanupScanTimer_ = move(cleanupTimer);
+            cacheCleanupScanTimer_ = std::move(cleanupTimer);
         }
         else
         {

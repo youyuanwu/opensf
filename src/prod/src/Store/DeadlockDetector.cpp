@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 import opensf.fabrictypes;
-#include <unordered_map>
 #include "Common/AssertWF.h"
 #include "Common/ComponentRoot.h"
 #include "Common/Guid.h"
@@ -17,7 +16,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Store;
 
 StringLiteral const TraceComponent("DeadlockDetector");
@@ -43,14 +41,14 @@ DeadlockDetector::DeadlockDetector(PartitionedReplicaTraceComponent const & trac
 }
 
 void DeadlockDetector::TrackAssertEvent(
-    wstring const & eventName, 
+    std::wstring const & eventName,
     TimeSpan const timeout) 
 {
     return this->TrackAssertEvent(eventName, Guid::Empty(), timeout);
 }
 
 void DeadlockDetector::TrackAssertEvent(
-    wstring const & eventName, 
+    std::wstring const & eventName,
     Guid const & eventId,
     TimeSpan const timeout)
 {
@@ -75,8 +73,8 @@ void DeadlockDetector::TrackAssertEvent(
     AcquireWriteLock lock(eventsLock_);
 
     bool inserted = (eventId == Guid::Empty())
-        ? stringEvents_.insert(make_pair(eventName, timer)).second
-        : guidEvents_.insert(make_pair(eventId, timer)).second;
+        ? stringEvents_.insert(std::make_pair(eventName, timer)).second
+        : guidEvents_.insert(std::make_pair(eventId, timer)).second;
 
     if (inserted)
     {
@@ -101,13 +99,13 @@ void DeadlockDetector::TrackAssertEvent(
     }
 }
 
-void DeadlockDetector::UntrackAssertEvent(wstring const & eventName)
+void DeadlockDetector::UntrackAssertEvent(std::wstring const & eventName)
 {
     return this->UntrackAssertEvent(eventName, Guid::Empty());
 }
 
 void DeadlockDetector::UntrackAssertEvent(
-    wstring const & eventName, 
+    std::wstring const & eventName,
     Guid const & eventId)
 {
     TimerSPtr timer;
@@ -154,7 +152,7 @@ void DeadlockDetector::UntrackAssertEvent(
     }
 }
 
-void DeadlockDetector::OnAssertEvent(wstring const & eventName, Guid const & eventId, TimeSpan const timeout)
+void DeadlockDetector::OnAssertEvent(std::wstring const & eventName, Guid const & eventId, TimeSpan const timeout)
 {
     TRACE_ERROR_AND_ASSERT(
         TraceComponent,

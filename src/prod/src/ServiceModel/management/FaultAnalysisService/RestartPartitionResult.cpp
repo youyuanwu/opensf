@@ -13,7 +13,6 @@ import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::FaultAnalysisService;
 
@@ -26,8 +25,8 @@ RestartPartitionResult::RestartPartitionResult()
 }
 
 RestartPartitionResult::RestartPartitionResult(RestartPartitionResult && other)
-    : errorCode_(move(other.errorCode_))
-    , selectedPartition_(move(other.selectedPartition_))
+    : errorCode_(std::move(other.errorCode_))
+    , selectedPartition_(std::move(other.selectedPartition_))
 {
 }
 
@@ -47,7 +46,7 @@ ErrorCode RestartPartitionResult::FromPublicApi(FABRIC_PARTITION_RESTART_RESULT 
         return error;
     }
 
-    selectedPartition_ = make_shared<SelectedPartition>(selectedPartition);
+    selectedPartition_ = std::make_shared<SelectedPartition>(selectedPartition);
 
     return ErrorCodeValue::Success;
 }

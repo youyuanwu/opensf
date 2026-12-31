@@ -16,13 +16,13 @@
 #include "Common/TimeSpan.h"
 #include "Common/Win32Types.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
 using boost::ut::expect;
 using boost::ut::fatal;
 
-using namespace std;
 using namespace Common;
 
 
@@ -32,7 +32,7 @@ const StringLiteral TraceType("CachedFileTest");
 
 #define FAIL_TEST( fmt, ...) \
     { \
-        wstring tmp; \
+        std::wstring tmp; \
         StringWriter writer(tmp); \
         writer.Write(fmt, __VA_ARGS__); \
         Trace.WriteError(TraceType, "{0}", tmp); \
@@ -41,7 +41,7 @@ const StringLiteral TraceType("CachedFileTest");
 
 #define LOG_INFO( fmt, ...) \
     { \
-        wstring tmp; \
+        std::wstring tmp; \
         StringWriter writer(tmp); \
         writer.Write(fmt, __VA_ARGS__); \
         Trace.WriteInfo(TraceType, "{0}", tmp); \
@@ -59,21 +59,21 @@ protected:
     // TEST_METHOD(CachedFileTest2);  /* Checks the consistency of reader's data with one writer and multiple readers */
 
     friend class CachedFile;
-    Common::ErrorCode ReadFromCache(wstring & );
-    Common::ErrorCode WriteToFile(wstring const & filepath, wstring const & filetext);
-    void VerifyContent(wstring const &, TimeSpan const &);
+    Common::ErrorCode ReadFromCache(std::wstring & );
+    Common::ErrorCode WriteToFile(std::wstring const & filepath, std::wstring const & filetext);
+    void VerifyContent(std::wstring const &, TimeSpan const &);
     
     CachedFileSPtr cachedFile_;
-    wstring expectedFileContent_;
+    std::wstring expectedFileContent_;
 
-    static wstring TestDirectoryName;
-    static wstring TestFileName;
-    static wstring TestFileContents;
+    static std::wstring TestDirectoryName;
+    static std::wstring TestFileName;
+    static std::wstring TestFileContents;
 };
 
-wstring CachedFileTest::TestDirectoryName = L"CachedFileTest.Data";
-wstring CachedFileTest::TestFileName = L"CachedFile.txt";
-wstring CachedFileTest::TestFileContents = L"This is a Cached file.";
+std::wstring CachedFileTest::TestDirectoryName = L"CachedFileTest.Data";
+std::wstring CachedFileTest::TestFileName = L"CachedFile.txt";
+std::wstring CachedFileTest::TestFileContents = L"This is a Cached file.";
 
 
 namespace CachedFileTestSuite
@@ -85,8 +85,8 @@ struct Cases : CachedFileTest
 
 void Cases::CachedFileTest1()
 {
-    wstring testFilePath = Path::Combine(TestDirectoryName, TestFileName);
-    wstring expectedContent = TestFileContents;
+    std::wstring testFilePath = Path::Combine(TestDirectoryName, TestFileName);
+    std::wstring expectedContent = TestFileContents;
    
     VerifyContent(expectedContent, TimeSpan::FromSeconds(30));
 
@@ -129,11 +129,11 @@ bool CachedFileTest::SetupTestCase()
         return false;
     }
     
-    wstring filePath = Path::Combine(TestDirectoryName, TestFileName);
+    std::wstring filePath = Path::Combine(TestDirectoryName, TestFileName);
     CachedFileTest::WriteToFile(filePath, TestFileContents);
 
     error = CachedFile::Create(filePath,
-            [] (/* [in] */ wstring const & filePath, /* [out] */ wstring & content)
+            [] (/* [in] */ std::wstring const & filePath, /* [out] */ std::wstring & content)
         {
             ErrorCode error(ErrorCodeValue::Success);
             File file;
@@ -145,7 +145,7 @@ bool CachedFileTest::SetupTestCase()
             }
     
             int fileSize = static_cast<int>(file.size());
-            vector<wchar_t> buffer(fileSize);
+            std::vector<wchar_t> buffer(fileSize);
             Win32ULong bytesRead;
             error = file.TryRead2(reinterpret_cast<void*>(buffer.data()), fileSize, bytesRead);
 
@@ -156,7 +156,7 @@ bool CachedFileTest::SetupTestCase()
                 return error;
             }
 
-            content = wstring(buffer.data());
+            content = std::wstring(buffer.data());
             return error;
         },
         cachedFile_);
@@ -174,11 +174,11 @@ bool CachedFileTest::CleanupTestCase()
     this->cachedFile_ = nullptr;
     return true;
 }
-ErrorCode CachedFileTest::WriteToFile(wstring const & filePath, wstring const & fileText)
+ErrorCode CachedFileTest::WriteToFile(std::wstring const & filePath, std::wstring const & fileText)
 {
-    wstring directoryName = Path::GetDirectoryName(filePath);
-    wstring tempFileName = Guid::NewGuid().ToString();
-    wstring tempFilePath = Path::Combine(directoryName, tempFileName);
+    std::wstring directoryName = Path::GetDirectoryName(filePath);
+    std::wstring tempFileName = Guid::NewGuid().ToString();
+    std::wstring tempFilePath = Path::Combine(directoryName, tempFileName);
     int currentRetryCount = 0;
     int maxRetryCount = 10;
     ErrorCode error  = ErrorCodeValue::Success;
@@ -225,18 +225,18 @@ ErrorCode CachedFileTest::WriteToFile(wstring const & filePath, wstring const & 
     }
     return error;
 }
-ErrorCode CachedFileTest::ReadFromCache(wstring & value)
+ErrorCode CachedFileTest::ReadFromCache(std::wstring & value)
 {
     return cachedFile_->ReadFileContent(value);
 }
-void CachedFileTest::VerifyContent(wstring const & expectedContent, TimeSpan const & waitTimeMax)
+void CachedFileTest::VerifyContent(std::wstring const & expectedContent, TimeSpan const & waitTimeMax)
 {
     TimeSpan waitTime = TimeSpan::Zero;
     TimeSpan retryDelay = TimeSpan::FromMilliseconds(300);
 
     for(;;)
     {
-        wstring actualContent = L"";
+        std::wstring actualContent = L"";
         ReadFromCache(actualContent);
         if (actualContent == expectedContent)
         {

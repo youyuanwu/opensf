@@ -15,6 +15,7 @@ module;
 #include "ServiceModel/HMResource.h"
 
 export module opensf.servicemodel.health;
+import std;
 
 // Parse trace field registration before importing the health types with delayed templates.
 template void Common::TraceEvent::AddField<std::uint64_t>(std::string const &);

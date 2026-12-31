@@ -14,7 +14,6 @@ import opensf.common.tracing;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace Transport;
     using namespace Reliability;
@@ -131,7 +130,7 @@ namespace Naming
         }
         else
         {
-            vector<VersionedCuid> partitions;
+            std::vector<VersionedCuid> partitions;
             partitions.push_back(previous);
             auto inner = Properties.Resolver.BeginResolveServicePartition(
                 partitions,
@@ -156,7 +155,7 @@ namespace Naming
             return;
         }
 
-        vector<ServiceTableEntry> entries;
+        std::vector<ServiceTableEntry> entries;
         GenerationNumber generation;
         ErrorCode error = Properties.Resolver.EndResolveServicePartition(asyncOperation, entries, generation);
         if (error.IsSuccess())
@@ -196,6 +195,6 @@ namespace Naming
             generation,
             psd_->Version,
             (requestBody_.Request.IncludePsd ? psd_ : nullptr)));
-        this->SetReplyAndComplete(thisSPtr, move(replyMessage), ErrorCodeValue::Success);
+        this->SetReplyAndComplete(thisSPtr, std::move(replyMessage), ErrorCodeValue::Success);
     }
 }

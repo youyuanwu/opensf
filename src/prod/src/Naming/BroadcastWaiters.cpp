@@ -15,11 +15,10 @@ namespace Naming
 {
     using namespace Common;
     using namespace Reliability;
-    using namespace std;
 
     BroadcastWaiters::BroadcastWaiters(
         GatewayEventSource const & trace,
-        wstring const & traceId)
+        std::wstring const & traceId)
         : trace_(trace)
         , traceId_(traceId)
         , waiters_() 
@@ -61,7 +60,7 @@ namespace Naming
                 waiters_.insert(BroadcastWaiterEntry(name, BroadcastWaiterVector()));
             }
             
-            waiters_[name].push_back(make_shared<WaiterEntry>(owner, callback, it->Cuid));
+            waiters_[name].push_back(std::make_shared<WaiterEntry>(owner, callback, it->Cuid));
         }
 
         return ErrorCode(ErrorCodeValue::Success);
@@ -69,7 +68,7 @@ namespace Naming
 
     void BroadcastWaiters::Remove(
         Common::AsyncOperationSPtr const & owner,
-        set<NamingUri> && names)
+        std::set<NamingUri> && names)
     {
         if (!names.empty())
         {
@@ -95,7 +94,7 @@ namespace Naming
             {
                 if ((*itInner)->Owner != owner)
                 {
-                    newEntries.push_back(move(*itInner));
+                    newEntries.push_back(std::move(*itInner));
                 }
             }
 
@@ -108,16 +107,16 @@ namespace Naming
         // Find the list of names with their associated CUIDs that need to be raised
         // to the waiters.
         // One waiter will be notified of all pertinent changes.
-        map<WaiterEntrySPtr, UserServiceCuidMap> waitersToNotify;
+        std::map<WaiterEntrySPtr, UserServiceCuidMap> waitersToNotify;
 
         {
             AcquireExclusiveLock lock(lock_);
             for (auto it = updates.begin(); it != updates.end(); ++it)
             {
                 NamingUri const & name = it->first;
-                vector<ConsistencyUnitId> const & cuids = it->second;
+                std::vector<ConsistencyUnitId> const & cuids = it->second;
         
-                wstring cuidString;
+                std::wstring cuidString;
                 StringWriter writer(cuidString);
                 for (auto itInner = cuids.begin(); itInner != cuids.end(); ++itInner)
                 {
@@ -143,12 +142,12 @@ namespace Naming
                                 UserServiceCuidMap param;
                                 param[name] = relevantCuids;
                                 waitersToNotify.insert(
-                                    pair<WaiterEntrySPtr, UserServiceCuidMap>(*itInner, move(param)));
+                                    std::pair<WaiterEntrySPtr, UserServiceCuidMap>(*itInner, std::move(param)));
                             }
                             else
                             {
                                 itWaitersToNotify->second.insert(
-                                    pair<NamingUri, vector<ConsistencyUnitId>>(name, move(relevantCuids)));
+                                    std::pair<NamingUri, std::vector<ConsistencyUnitId>>(name, std::move(relevantCuids)));
                             }
                         }
                     }
@@ -164,7 +163,7 @@ namespace Naming
 
     void BroadcastWaiters::Close()
     {
-        map<NamingUri, BroadcastWaiterVector> waitersToCancel;
+        std::map<NamingUri, BroadcastWaiterVector> waitersToCancel;
 
         {
             AcquireExclusiveLock lock(lock_);
@@ -235,7 +234,7 @@ namespace Naming
         }
         else
         {
-            auto it = find(cuids.begin(), cuids.end(), cuid_);
+            auto it = std::find(cuids.begin(), cuids.end(), cuid_);
             if (it != cuids.end())
             {
                 relevantCuids.push_back(cuid_);

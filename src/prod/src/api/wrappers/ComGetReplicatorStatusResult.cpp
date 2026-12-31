@@ -10,7 +10,6 @@ import opensf.servicemodel.query;
 
 #include "api/wrappers/ComGetReplicatorStatusResult.h"
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 

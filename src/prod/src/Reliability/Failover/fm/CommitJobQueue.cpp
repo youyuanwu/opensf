@@ -14,7 +14,6 @@ import opensf.failover.fm.operations;
 
 #include "ServiceCache.CreateServiceAsyncOperation.h"
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
@@ -101,7 +100,7 @@ void FailoverUnitCommitJobItem::Close(FailoverManager & failoverManager)
     bool success = error_.IsSuccess();
     if (!failoverUnit_.Release(!success, success))
     {
-        bool isSync = failoverManager.BackgroundManagerObj.ProcessFailoverUnit(move(failoverUnit_), false);
+        bool isSync = failoverManager.BackgroundManagerObj.ProcessFailoverUnit(std::move(failoverUnit_), false);
         if (!isSync)
         {
             return;
@@ -164,7 +163,7 @@ bool CreateServiceCommitJobItem::ProcessJob(FailoverManager & fm)
 RemoveServiceCommitJobItem::RemoveServiceCommitJobItem(
     LockedServiceInfo && lockedServiceInfo,
     std::int64_t commitDuration)
-    : lockedServiceInfo_(move(lockedServiceInfo))
+    : lockedServiceInfo_(std::move(lockedServiceInfo))
     , commitDuration_(commitDuration)
 {
 }
@@ -181,7 +180,7 @@ bool RemoveServiceCommitJobItem::ProcessJob(FailoverManager & fm)
 RemoveServiceTypeCommitJobItem::RemoveServiceTypeCommitJobItem(
     LockedServiceType && lockedServiceType,
     std::int64_t commitDuration)
-    : lockedServiceType_(move(lockedServiceType))
+    : lockedServiceType_(std::move(lockedServiceType))
     , commitDuration_(commitDuration)
 {
 }
@@ -199,7 +198,7 @@ RemoveApplicationCommitJobItem::RemoveApplicationCommitJobItem(
     LockedApplicationInfo && lockedApplicationInfo,
     std::int64_t commitDuration,
     std::int64_t plbDuration)
-    : lockedApplicationInfo_(move(lockedApplicationInfo))
+    : lockedApplicationInfo_(std::move(lockedApplicationInfo))
     , commitDuration_(commitDuration)
     , plbDuration_(plbDuration)
 {
@@ -217,7 +216,7 @@ bool RemoveApplicationCommitJobItem::ProcessJob(FailoverManager & fm)
 RemoveNodeCommitJobItem::RemoveNodeCommitJobItem(
     LockedNodeInfo && lockedNodeInfo,
     std::int64_t commitDuration)
-    : lockedNodeInfo_(move(lockedNodeInfo))
+    : lockedNodeInfo_(std::move(lockedNodeInfo))
     , commitDuration_(commitDuration)
 {
 }

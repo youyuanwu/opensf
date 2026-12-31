@@ -18,7 +18,6 @@ import opensf.fabrictypes.internal;
 import opensf.servicemodel.failover;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ServiceModel;
@@ -116,9 +115,9 @@ Common::TimeSpan ServiceScalingPolicyDescription::GetScalingInterval() const
     switch (trigger_->get_Kind())
     {
     case ScalingTriggerKind::AveragePartitionLoad:
-        return Common::TimeSpan::FromSeconds((static_pointer_cast<AveragePartitionLoadScalingTrigger>(trigger_))->get_ScaleIntervalInSeconds());
+        return Common::TimeSpan::FromSeconds((std::static_pointer_cast<AveragePartitionLoadScalingTrigger>(trigger_))->get_ScaleIntervalInSeconds());
     case ScalingTriggerKind::AverageServiceLoad:
-        return Common::TimeSpan::FromSeconds((static_pointer_cast<AverageServiceLoadScalingTrigger>(trigger_))->get_ScaleIntervalInSeconds());
+        return Common::TimeSpan::FromSeconds((std::static_pointer_cast<AverageServiceLoadScalingTrigger>(trigger_))->get_ScaleIntervalInSeconds());
     default:
         Common::Assert::TestAssert(
             "Attempting to get scaling interval when trigger_ kind is unknown. Kind={0}.",
@@ -153,11 +152,11 @@ Common::ErrorCode Reliability::ServiceScalingPolicyDescription::FromPublicApi(FA
     switch (scalingPolicy.ServiceScalingPolicyTrigger.ScalingTriggerKind)
     {
     case FABRIC_SCALING_TRIGGER_KIND_AVERAGE_PARTITION_LOAD:
-        trigger_ = make_shared<AveragePartitionLoadScalingTrigger>();
+        trigger_ = std::make_shared<AveragePartitionLoadScalingTrigger>();
         error = trigger_->FromPublicApi(scalingPolicy.ServiceScalingPolicyTrigger);
         break;
     case FABRIC_SCALING_TRIGGER_KIND_AVERAGE_SERVICE_LOAD:
-        trigger_ = make_shared<AverageServiceLoadScalingTrigger>();
+        trigger_ = std::make_shared<AverageServiceLoadScalingTrigger>();
         error = trigger_->FromPublicApi(scalingPolicy.ServiceScalingPolicyTrigger);
         break;
     default:
@@ -172,11 +171,11 @@ Common::ErrorCode Reliability::ServiceScalingPolicyDescription::FromPublicApi(FA
     switch (scalingPolicy.ServiceScalingPolicyMechanism.ScalingMechanismKind)
     {
     case FABRIC_SCALING_MECHANISM_KIND_SCALE_PARTITION_INSTANCE_COUNT:
-        mechanism_ = make_shared<InstanceCountScalingMechanism>();
+        mechanism_ = std::make_shared<InstanceCountScalingMechanism>();
         error = mechanism_->FromPublicApi(scalingPolicy.ServiceScalingPolicyMechanism);
         break;
     case FABRIC_SCALING_MECHANISM_KIND_ADD_REMOVE_INCREMENTAL_NAMED_PARTITION:
-        mechanism_ = make_shared<AddRemoveIncrementalNamedPartitionScalingMechanism>();
+        mechanism_ = std::make_shared<AddRemoveIncrementalNamedPartitionScalingMechanism>();
         error = mechanism_->FromPublicApi(scalingPolicy.ServiceScalingPolicyMechanism);;
         break;
     default:
@@ -231,7 +230,7 @@ void ServiceScalingPolicyDescription::ReadFromXml(XmlReaderUPtr const & xmlReade
         *SchemaNames::Namespace,
         false))
     {
-        trigger_ = make_shared<AveragePartitionLoadScalingTrigger>();
+        trigger_ = std::make_shared<AveragePartitionLoadScalingTrigger>();
         trigger_->ReadFromXml(xmlReader);
     }
     else if (xmlReader->IsStartElement(
@@ -239,7 +238,7 @@ void ServiceScalingPolicyDescription::ReadFromXml(XmlReaderUPtr const & xmlReade
         *SchemaNames::Namespace,
         false))
     {
-        trigger_ = make_shared<AverageServiceLoadScalingTrigger>();
+        trigger_ = std::make_shared<AverageServiceLoadScalingTrigger>();
         trigger_->ReadFromXml(xmlReader);
     }
     else
@@ -253,7 +252,7 @@ void ServiceScalingPolicyDescription::ReadFromXml(XmlReaderUPtr const & xmlReade
         *SchemaNames::Namespace,
         false))
     {
-        mechanism_ = make_shared<InstanceCountScalingMechanism>();
+        mechanism_ = std::make_shared<InstanceCountScalingMechanism>();
         mechanism_->ReadFromXml(xmlReader);
     }
     else if (xmlReader->IsStartElement(
@@ -261,7 +260,7 @@ void ServiceScalingPolicyDescription::ReadFromXml(XmlReaderUPtr const & xmlReade
         *SchemaNames::Namespace,
         false))
     {
-        mechanism_ = make_shared<AddRemoveIncrementalNamedPartitionScalingMechanism>();
+        mechanism_ = std::make_shared<AddRemoveIncrementalNamedPartitionScalingMechanism>();
         mechanism_->ReadFromXml(xmlReader);
     }
     else

@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <deque>
 #include "Common/Stopwatch.h"
 #include "TestUtility.h"
 #include "PLBScheduler.h"
 #include "ISystemState.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -17,7 +17,6 @@ using boost::ut::fatal;
 
 namespace PlacementAndLoadBalancingUnitTest
 {
-    using namespace std;
     using namespace Common;
     using namespace Reliability::LoadBalancingComponent;
 
@@ -39,7 +38,7 @@ namespace PlacementAndLoadBalancingUnitTest
             virtual bool HasPartitionWithReplicaInUpgrade() const {return hasInUpgradePartition_;}
             virtual bool HasExtraReplicas() const { return hasExtraReplicas_; }
             virtual bool HasPartitionInAppUpgrade() const { return hasPartitionInAppUpgrade_; }
-            virtual size_t ExistingReplicaCount() const { return existingReplicaCount_; }
+            virtual std::size_t ExistingReplicaCount() const { return existingReplicaCount_; }
 
             virtual bool IsConstraintSatisfied(std::vector<std::shared_ptr<IConstraintDiagnosticsData>> &) const
             {
@@ -48,9 +47,9 @@ namespace PlacementAndLoadBalancingUnitTest
 
             virtual bool IsBalanced() const { return isBalanced_; }
             virtual double GetAvgStdDev() const { return avgStdDev_; }
-            virtual set<Guid> GetImbalancedFailoverUnits() const { return imbalancedFailoverUnits_; }
-            virtual size_t BalancingMovementCount() const { return balancingMoveCount_; }
-            virtual size_t PlacementMovementCount() const { return placementMoveCount_; }
+            virtual std::set<Guid> GetImbalancedFailoverUnits() const { return imbalancedFailoverUnits_; }
+            virtual std::size_t BalancingMovementCount() const { return balancingMoveCount_; }
+            virtual std::size_t PlacementMovementCount() const { return placementMoveCount_; }
 
             void Reset()
             {
@@ -72,10 +71,10 @@ namespace PlacementAndLoadBalancingUnitTest
             void SetIsBalanced(bool value) { isBalanced_ = value; }
             void SetAvgStdDev(double value) { avgStdDev_ = value; }
             void InsertImbalancedFailoverUnit(Guid fuId) { imbalancedFailoverUnits_.insert(fuId); }
-            void SetBalancingMoveCount(size_t value) { balancingMoveCount_ = value; }
-            void SetPlacementMoveCount(size_t value) { placementMoveCount_ = value; }
+            void SetBalancingMoveCount(std::size_t value) { balancingMoveCount_ = value; }
+            void SetPlacementMoveCount(std::size_t value) { placementMoveCount_ = value; }
             void SetHasPartitionInAppUpgrade(bool value) { hasPartitionInAppUpgrade_ = value; }
-            void SetExistingReplicaCount(size_t value) { existingReplicaCount_ = value; }
+            void SetExistingReplicaCount(std::size_t value) { existingReplicaCount_ = value; }
 
         private:
             bool hasNewReplica_;
@@ -85,19 +84,19 @@ namespace PlacementAndLoadBalancingUnitTest
             bool isConstraintSatisfied_;
             bool isBalanced_;
             double avgStdDev_;
-            set<Guid> imbalancedFailoverUnits_;
-            size_t balancingMoveCount_;
-            size_t placementMoveCount_;
-            size_t existingReplicaCount_;
+            std::set<Guid> imbalancedFailoverUnits_;
+            std::size_t balancingMoveCount_;
+            std::size_t placementMoveCount_;
+            std::size_t existingReplicaCount_;
             bool hasPartitionInAppUpgrade_;
         };
 
-        FailoverUnitMovement GetMovement(size_t id) const;
-        Guid GetGuid(size_t id) const;
+        FailoverUnitMovement GetMovement(std::size_t id) const;
+        Guid GetGuid(std::size_t id) const;
         void ActionExecutedWithMovePlan(
             StopwatchTime timeStamp,
             double newAvgStdDev,
-            map<Guid, FailoverUnitMovement> const& movementList);
+            std::map<Guid, FailoverUnitMovement> const& movementList);
 
         StopwatchTime GetCurrentTime() const
         {
@@ -112,7 +111,7 @@ namespace PlacementAndLoadBalancingUnitTest
         void BalancingConfigVariableBalancingDisabledThrottle(bool ignore);
 
         static PLBEventSource const PLBTrace;
-        unique_ptr<PLBScheduler> plbScheduler_;
+        std::unique_ptr<PLBScheduler> plbScheduler_;
         TestSystemState systemState_;
         TimeSpan oldPlacementInterval_;
         TimeSpan oldConstraintCheckInterval_;
@@ -456,7 +455,7 @@ namespace PlacementAndLoadBalancingUnitTest
         now = now + TimeSpan::FromSeconds(1);
         plbScheduler_->OnFailoverUnitChanged(now, GetGuid(0));
 
-        now += max(config.BalancingDelayAfterNewNode, config.MinLoadBalancingInterval) + TimeSpan::FromSeconds(1);
+        now += std::max(config.BalancingDelayAfterNewNode, config.MinLoadBalancingInterval) + TimeSpan::FromSeconds(1);
         plbScheduler_->RefreshAction(systemState_, now);
         VerifyScheduler(PLBSchedulerActionType::LoadBalancing);
     }
@@ -503,13 +502,13 @@ namespace PlacementAndLoadBalancingUnitTest
         PLBConfigScopeChange(MinPlacementInterval, Common::TimeSpan, Common::TimeSpan::MaxValue);
         PLBConfigScopeChange(MinConstraintCheckInterval, Common::TimeSpan, Common::TimeSpan::MaxValue);
 
-        map<Guid, FailoverUnitMovement> movementList;
-        for (size_t i = 0; i < config.GlobalMovementThrottleThreshold; i++)
+        std::map<Guid, FailoverUnitMovement> movementList;
+        for (std::size_t i = 0; i < config.GlobalMovementThrottleThreshold; i++)
         {
             auto movement = GetMovement(i);
             Guid fuId(movement.FailoverUnitId);
             systemState_.InsertImbalancedFailoverUnit(fuId);
-            movementList.insert(make_pair(fuId, move(movement)));
+            movementList.insert(std::make_pair(fuId, std::move(movement)));
         }
 
         plbScheduler_->RefreshAction(systemState_, now);
@@ -552,13 +551,13 @@ namespace PlacementAndLoadBalancingUnitTest
         PLBConfigScopeChange(GlobalMovementThrottleThreshold, unsigned int, 0);
         PLBConfigScopeChange(GlobalMovementThrottleThresholdForBalancing, unsigned int, 100);
 
-        map<Guid, FailoverUnitMovement> movementList;
-        for (size_t i = 0; i < config.GlobalMovementThrottleThresholdForBalancing; i++)
+        std::map<Guid, FailoverUnitMovement> movementList;
+        for (std::size_t i = 0; i < config.GlobalMovementThrottleThresholdForBalancing; i++)
         {
             auto movement = GetMovement(i);
             Guid fuId(movement.FailoverUnitId);
             systemState_.InsertImbalancedFailoverUnit(fuId);
-            movementList.insert(make_pair(fuId, move(movement)));
+            movementList.insert(std::make_pair(fuId, std::move(movement)));
         }
 
         plbScheduler_->RefreshAction(systemState_, now);
@@ -597,12 +596,12 @@ namespace PlacementAndLoadBalancingUnitTest
         PLBConfigScopeChange(MinPlacementInterval, Common::TimeSpan, Common::TimeSpan::MaxValue);
         PLBConfigScopeChange(MinConstraintCheckInterval, Common::TimeSpan, Common::TimeSpan::MaxValue);
 
-        size_t fuBaseCount = 100;
+        std::size_t fuBaseCount = 100;
         PLBConfig const& config = PLBConfig::GetConfig();
         for (unsigned int k = 0; k < config.MovementPerPartitionThrottleThreshold; k++)
         {
-            map<Guid, FailoverUnitMovement> movementList;
-            for (size_t i = 0; i < fuBaseCount * 3; i++)
+            std::map<Guid, FailoverUnitMovement> movementList;
+            for (std::size_t i = 0; i < fuBaseCount * 3; i++)
             {
                 unsigned int count;
                 if (i % 3 == 0 || i % 3 == 1) count = config.MovementPerPartitionThrottleThreshold / 2;
@@ -612,7 +611,7 @@ namespace PlacementAndLoadBalancingUnitTest
                 Guid fuId(movement.FailoverUnitId);
                 if (k < count)
                 {
-                    movementList.insert(make_pair(fuId, move(movement)));
+                    movementList.insert(std::make_pair(fuId, std::move(movement)));
                 }
                 systemState_.InsertImbalancedFailoverUnit(fuId);
             }
@@ -628,8 +627,8 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyScheduler(PLBSchedulerActionType::QuickLoadBalancing);
 
         auto throttled = plbScheduler_->GetMovementThrottledFailoverUnits();
-        set<Guid> expectedThrottled;
-        for (size_t i = 0; i < fuBaseCount * 3; i++)
+        std::set<Guid> expectedThrottled;
+        for (std::size_t i = 0; i < fuBaseCount * 3; i++)
         {
             if (i % 3 == 2)
             {
@@ -641,14 +640,14 @@ namespace PlacementAndLoadBalancingUnitTest
         // add more moves so that movement throttled FUs become too many
         for (unsigned int k = 0; k < config.MovementPerPartitionThrottleThreshold / 2 + 1; k++)
         {
-            map<Guid, FailoverUnitMovement> movementList;
-            for (size_t i = 0; i < fuBaseCount * 3; i++)
+            std::map<Guid, FailoverUnitMovement> movementList;
+            for (std::size_t i = 0; i < fuBaseCount * 3; i++)
             {
                 if (i % 3 == 1)
                 {
                     auto movement = GetMovement(i);
                     Guid fuId(movement.FailoverUnitId);
-                    movementList.insert(make_pair(fuId, move(movement)));
+                    movementList.insert(std::make_pair(fuId, std::move(movement)));
                 }
             }
 
@@ -661,7 +660,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plbScheduler_->RefreshAction(systemState_, now);
         VerifyScheduler(PLBSchedulerActionType::NoActionNeeded);
 
-        now = now + max(config.MovementPerPartitionThrottleCountingInterval, config.MinLoadBalancingInterval) + TimeSpan::FromSeconds(1);
+        now = now + std::max(config.MovementPerPartitionThrottleCountingInterval, config.MinLoadBalancingInterval) + TimeSpan::FromSeconds(1);
         plbScheduler_->RefreshAction(systemState_, now);
         throttled = plbScheduler_->GetMovementThrottledFailoverUnits();
         expect(0u == throttled.size()) << fatal;
@@ -681,13 +680,13 @@ namespace PlacementAndLoadBalancingUnitTest
         PLBConfigScopeChange(MinPlacementInterval, Common::TimeSpan, Common::TimeSpan::MaxValue);
         PLBConfigScopeChange(MinConstraintCheckInterval, Common::TimeSpan, Common::TimeSpan::MaxValue);
 
-        map<Guid, FailoverUnitMovement> movementList;
-        for (size_t i = 0; i < config.GlobalMovementThrottleThreshold; i++)
+        std::map<Guid, FailoverUnitMovement> movementList;
+        for (std::size_t i = 0; i < config.GlobalMovementThrottleThreshold; i++)
         {
             auto movement = GetMovement(i);
             Guid fuId(movement.FailoverUnitId);
             systemState_.InsertImbalancedFailoverUnit(fuId);
-            movementList.insert(make_pair(fuId, move(movement)));
+            movementList.insert(std::make_pair(fuId, std::move(movement)));
         }
 
         plbScheduler_->RefreshAction(systemState_, now);
@@ -702,7 +701,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         plbScheduler_->OnMovementGenerated(now, 0.0);
 
-        now = now + max(config.GlobalMovementThrottleCountingInterval, config.MinLoadBalancingInterval) + TimeSpan::FromSeconds(1);
+        now = now + std::max(config.GlobalMovementThrottleCountingInterval, config.MinLoadBalancingInterval) + TimeSpan::FromSeconds(1);
         plbScheduler_->OnLoadChanged(now);
         systemState_.SetBalancingMoveCount(0);
         plbScheduler_->RefreshAction(systemState_, now);
@@ -1106,7 +1105,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
     bool TestPLBScheduler::TestSetup()
     {
-        plbScheduler_ = make_unique<PLBScheduler>(L"ServiceDomain", PLBTrace, true, true, StopwatchTime::Zero, StopwatchTime::Zero, StopwatchTime::Zero);
+        plbScheduler_ = std::make_unique<PLBScheduler>(L"ServiceDomain", PLBTrace, true, true, StopwatchTime::Zero, StopwatchTime::Zero, StopwatchTime::Zero);
         systemState_.Reset();
         oldActionRetryTimes_ = PLBConfig::GetConfig().PLBActionRetryTimes;
         PLBConfig::GetConfig().PLBActionRetryTimes = 1;
@@ -1171,18 +1170,18 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyScheduler(PLBSchedulerActionType::QuickLoadBalancing);
     }
 
-    FailoverUnitMovement TestPLBScheduler::GetMovement(size_t id) const
+    FailoverUnitMovement TestPLBScheduler::GetMovement(std::size_t id) const
     {
         return FailoverUnitMovement(
             GetGuid(id),
-            wstring(L"Service"),
+            std::wstring(L"Service"),
             true,
             0,
             false,
-            vector<FailoverUnitMovement::PLBAction>());
+            std::vector<FailoverUnitMovement::PLBAction>());
     }
 
-    Guid TestPLBScheduler::GetGuid(size_t id) const
+    Guid TestPLBScheduler::GetGuid(std::size_t id) const
     {
         return Guid(wformatString("00000000-0000-0000-0000-{0:012}", id));
     }
@@ -1190,7 +1189,7 @@ namespace PlacementAndLoadBalancingUnitTest
     void TestPLBScheduler::ActionExecutedWithMovePlan(
         StopwatchTime timeStamp,
         double newAvgStdDev,
-        map<Guid, FailoverUnitMovement> const& movementList)
+        std::map<Guid, FailoverUnitMovement> const& movementList)
     {
         plbScheduler_->OnMovementGenerated(timeStamp, newAvgStdDev, movementList);
     }

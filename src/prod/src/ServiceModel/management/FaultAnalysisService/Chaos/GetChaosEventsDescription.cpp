@@ -4,7 +4,6 @@
 //------------------------------------------------------------------------------
 
 #include "Common/DateTimeInterop.h"
-#include <memory>
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 
@@ -17,7 +16,6 @@ import opensf.servicemodel.chaos;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 using namespace Management::FaultAnalysisService;
 
@@ -67,7 +65,7 @@ Common::ErrorCode GetChaosEventsDescription::FromPublicApi(
         return error;
     }
 
-    filterSPtr_ = make_shared<ChaosEventsFilter>(filter.StartTimeUtc, filter.EndTimeUtc);
+    filterSPtr_ = std::make_shared<ChaosEventsFilter>(filter.StartTimeUtc, filter.EndTimeUtc);
 
     // QueryPagingDescription
     ServiceModel::QueryPagingDescription pagingDescription;
@@ -80,7 +78,7 @@ Common::ErrorCode GetChaosEventsDescription::FromPublicApi(
             return error;
         }
 
-        queryPagingDescriptionSPtr_ = make_shared<ServiceModel::QueryPagingDescription>(move(pagingDescription));
+        queryPagingDescriptionSPtr_ = std::make_shared<ServiceModel::QueryPagingDescription>(std::move(pagingDescription));
     }
 
     // Reserved

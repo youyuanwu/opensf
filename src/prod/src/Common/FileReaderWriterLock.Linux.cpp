@@ -19,7 +19,6 @@ import opensf.common.strings;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 
 namespace
 {
@@ -29,7 +28,7 @@ namespace
     const StringLiteral RTrace = "FileReaderLock";
     const StringLiteral WTrace = "FileWriterLock";
 
-    wstring LockPath(wstring const & path)
+    std::wstring LockPath(std::wstring const & path)
     {
         auto inputPath = path;
         if (Path::IsPathRooted(inputPath))
@@ -42,20 +41,20 @@ namespace
         return lockPath + LockExtension;
     }
 
-    wstring WriteOngoingMarkerPath(wstring const & path)
+    std::wstring WriteOngoingMarkerPath(std::wstring const & path)
     {
         return path + WriteOngoingMarkerExtension;
     }
 
-    wstring WriteOngoingMarkerPath(string const & path)
+    std::wstring WriteOngoingMarkerPath(std::string const & path)
     {
-        wstring pathw;
+        std::wstring pathw;
         StringUtility::Utf8ToUtf16(path, pathw);
         return WriteOngoingMarkerPath(pathw); 
     }
 }
 
-FileReaderLock::FileReaderLock(wstring const & path) : FileLock<true>(LockPath(path))
+FileReaderLock::FileReaderLock(std::wstring const & path) : FileLock<true>(LockPath(path))
 {
 }
 
@@ -73,7 +72,7 @@ ErrorCode FileReaderLock::Acquire(TimeSpan timeout)
     return err;
 }
 
-FileWriterLock::FileWriterLock(wstring const & path) : FileLock<false>(LockPath(path)), shouldDeleteMarker_(false)
+FileWriterLock::FileWriterLock(std::wstring const & path) : FileLock<false>(LockPath(path)), shouldDeleteMarker_(false)
 {
 }
 
@@ -129,7 +128,7 @@ bool FileWriterLock::Release()
     return deletedMarker.IsSuccess() && released;
 }
 
-wstring FileWriterLock::Test_GetWriteInProgressMarkerPath(wstring const & path)
+std::wstring FileWriterLock::Test_GetWriteInProgressMarkerPath(std::wstring const & path)
 {
     return WriteOngoingMarkerPath(LockPath(path));
 }

@@ -11,6 +11,7 @@
 #include "ComTestOperation.h"
 
  
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -21,7 +22,6 @@ namespace ReplicationUnitTest
 {
     using namespace Common;
     using namespace Reliability::ReplicationComponent;
-    using namespace std;
 
 
     StringLiteral const ComProxyTestReplicator::ComProxyTestReplicatorSource("ComProxyTestReplicatorTest");
@@ -50,7 +50,7 @@ namespace ReplicationUnitTest
                 provider.GetRawPointer(),
                 NULL /*replicatorSettings*/,
                 hasPersistedState,
-                move(healthClient),
+                std::move(healthClient),
                 replicator.InitializationAddress());
             expect(SUCCEEDED(hr)) << "Factory.CreateReplicator succeeded" << fatal;
         }
@@ -63,7 +63,7 @@ namespace ReplicationUnitTest
                 NULL /*replicatorSettings*/,
                 hasPersistedState,
                 batchEnabled,
-                move(healthClient),
+                std::move(healthClient),
                 replicator.InitializationAddress());
             expect(SUCCEEDED(hr)) << "Factory.CreateReplicatorV1Plus succeeded" << fatal;
         }
@@ -77,7 +77,7 @@ namespace ReplicationUnitTest
         ComPointer<::IFabricReplicator> replicatorPtr;
         replicatorPtr.SetAndAddRef(replicatorObj);
 
-        replicatorProxy = make_shared<ComProxyTestReplicator>(replicatorPtr, supportsParallelStreams, batchEnabled);
+        replicatorProxy = std::make_shared<ComProxyTestReplicator>(replicatorPtr, supportsParallelStreams, batchEnabled);
     }
 
     ComProxyTestReplicator::ComProxyTestReplicator(
@@ -126,7 +126,7 @@ namespace ReplicationUnitTest
             /* [out] */ std::wstring & replicationEndpoint)
         {
             auto casted = AsyncOperation::End<OpenAsyncOperation>(asyncOperation);
-            replicationEndpoint = move(casted->replicationEndpoint_);
+            replicationEndpoint = std::move(casted->replicationEndpoint_);
             return casted->get_Error();
         }
 
@@ -164,12 +164,12 @@ namespace ReplicationUnitTest
             replicator_,
             [this, &openCompleteEvent](AsyncOperationSPtr const& asyncOperation) -> void
             {
-                wstring endpoint;
+                std::wstring endpoint;
                 ErrorCode error = OpenAsyncOperation::End(asyncOperation, endpoint);
                 if (error.IsSuccess())
                 {
                     Trace.WriteInfo(ComProxyTestReplicatorSource, "Replicator opened successfully at {0}.", endpoint);
-                    this->endpoint_ = move(endpoint);
+                    this->endpoint_ = std::move(endpoint);
                     ComTestOperation::WriteInfo(
                         ComProxyTestReplicatorSource,
                         "{0}: Replicator opened succcessfully",
@@ -404,7 +404,7 @@ namespace ReplicationUnitTest
             AsyncOperationSPtr const & parent)
               : ComProxyAsyncOperation(callback, parent),
                 repl_(repl),
-                opPointer_(move(op)),
+                opPointer_(std::move(op)),
                 sequenceNumber_(Constants::NonInitializedLSN)
         {
         }
@@ -463,7 +463,7 @@ namespace ReplicationUnitTest
             AsyncOperationSPtr const & parent)
               : ComProxyAsyncOperation(callback, parent),
                 repl_(repl),
-                batchOpPointer_(move(batchOp))
+                batchOpPointer_(std::move(batchOp))
         {
         }
 
@@ -507,7 +507,7 @@ namespace ReplicationUnitTest
             L"ReplicateCopyTest - test replicate operation");
         auto asyncOp = AsyncOperation::CreateAndStart<ReplicateAsyncOperation>(
             stateReplicator_,
-            move(op),
+            std::move(op),
             [&replicateDoneEvent, expectedSequenceNumber, expectSuccess] (AsyncOperationSPtr const & asyncOperation)
             {
                 FABRIC_SEQUENCE_NUMBER sequenceNumber;
@@ -536,7 +536,7 @@ namespace ReplicationUnitTest
             L"ReplicateCopyTest - test replicate operation");
         return AsyncOperation::CreateAndStart<ReplicateAsyncOperation>(
             stateReplicator_,
-            move(op),
+            std::move(op),
             callback,
             parent);
     }
@@ -548,7 +548,7 @@ namespace ReplicationUnitTest
     {
         return AsyncOperation::CreateAndStart<ReplicateAsyncOperation>(
             stateReplicator_,
-            move(op),
+            std::move(op),
             callback,
             parent);
     }
@@ -574,7 +574,7 @@ namespace ReplicationUnitTest
     {
         return AsyncOperation::CreateAndStart<ReplicateBatchAsyncOperation>(
             internalStateReplicator_,
-            move(batchOp),
+            std::move(batchOp),
             callback,
             parent);
     }
@@ -613,7 +613,7 @@ namespace ReplicationUnitTest
         static ErrorCode End(
             AsyncOperationSPtr const & asyncOperation,
             /* [out] */ ComPointer<IFabricOperation> & op,
-            /* [out] */ wstring & purpose)
+            /* [out] */ std::wstring & purpose)
         {
             auto casted = AsyncOperation::End<GetOperationAsyncOperation>(asyncOperation);
             std::swap(op, casted->opPointer_);
@@ -637,7 +637,7 @@ namespace ReplicationUnitTest
 
     private:
         ComPointer<::IFabricOperationStream> stream_;
-        wstring purpose_;
+        std::wstring purpose_;
         ComPointer<IFabricOperation> opPointer_;
     };
         
@@ -659,7 +659,7 @@ namespace ReplicationUnitTest
         static ErrorCode End(
             AsyncOperationSPtr const & asyncOperation,
             /* [out] */ ComPointer<IFabricBatchOperation> & op,
-            /* [out] */ wstring & purpose)
+            /* [out] */ std::wstring & purpose)
         {
             auto casted = AsyncOperation::End<GetBatchOperationAsyncOperation>(asyncOperation);
             std::swap(op, casted->batchOpPointer_);
@@ -683,13 +683,13 @@ namespace ReplicationUnitTest
 
     private:
         ComPointer<::IFabricBatchOperationStream> batchStream_;
-        wstring purpose_;
+        std::wstring purpose_;
         ComPointer<IFabricBatchOperation> batchOpPointer_;
     };
         
     void ComProxyTestReplicator::StartOperationPump(
         ComPointer<::IFabricOperationStream> const & stream,
-        wstring const & streamPurpose,
+        std::wstring const & streamPurpose,
         ComProxyTestReplicatorSPtr const & root)
     {
         for(;;)
@@ -722,7 +722,7 @@ namespace ReplicationUnitTest
 
     void ComProxyTestReplicator::StartBatchOperationPump(
         ComPointer<::IFabricBatchOperationStream> const & batchStream,
-        wstring const & streamPurpose,
+        std::wstring const & streamPurpose,
         ComProxyTestReplicatorSPtr const & root)
     {
         for(;;)
@@ -756,7 +756,7 @@ namespace ReplicationUnitTest
         AsyncOperationSPtr const & asyncOperation)
     {
         ComPointer<IFabricBatchOperation> batchOp;
-        wstring streamPurpose;
+        std::wstring streamPurpose;
         ErrorCode error = GetBatchOperationAsyncOperation::End(
             asyncOperation, batchOp, streamPurpose);
         if (!error.IsSuccess()) 
@@ -808,7 +808,7 @@ namespace ReplicationUnitTest
         ComProxyTestReplicatorSPtr const & root)
     {
         ComPointer<IFabricOperation> op;
-        wstring streamPurpose;
+        std::wstring streamPurpose;
         ErrorCode error = GetOperationAsyncOperation::End(
             asyncOperation, op, streamPurpose);
         if (!error.IsSuccess()) 
@@ -914,7 +914,7 @@ namespace ReplicationUnitTest
         Reliability::ReplicationComponent::ReplicaInformationVector const & currentReplicas)
     {
         ULONG currentQuorum = static_cast<ULONG>((currentReplicas.size() + 1) / 2 + 1);
-        vector<FABRIC_REPLICA_INFORMATION> currentSecondaryReplicas;
+        std::vector<FABRIC_REPLICA_INFORMATION> currentSecondaryReplicas;
         for(auto iter = currentReplicas.begin(); iter != currentReplicas.end(); ++iter)
         {
             FABRIC_REPLICA_INFORMATION replicaInfo = *(iter->Value);
@@ -959,7 +959,7 @@ namespace ReplicationUnitTest
         Reliability::ReplicationComponent::ReplicaInformationVector const & currentReplicas,
         ULONG currentQuorum)
     {
-        vector<FABRIC_REPLICA_INFORMATION> currentSecondaryReplicas;
+        std::vector<FABRIC_REPLICA_INFORMATION> currentSecondaryReplicas;
         for(auto iter = currentReplicas.begin(); iter != currentReplicas.end(); ++iter)
         {
             FABRIC_REPLICA_INFORMATION replicaInfo = *(iter->Value);
@@ -979,7 +979,7 @@ namespace ReplicationUnitTest
         HRESULT hr;
         if (previousQuorum != 0)
         {
-            vector<FABRIC_REPLICA_INFORMATION> previousSecondaryReplicas;
+            std::vector<FABRIC_REPLICA_INFORMATION> previousSecondaryReplicas;
             for(auto iter = previousReplicas.begin(); iter != previousReplicas.end(); ++iter)
             {
                 FABRIC_REPLICA_INFORMATION replicaInfo = *(iter->Value);
@@ -1146,12 +1146,12 @@ namespace ReplicationUnitTest
     }
        
     void ComProxyTestReplicator::BuildIdles(
-        vector<ReplicaInformation> const & replicas)
+        std::vector<ReplicaInformation> const & replicas)
     {
         ManualResetEvent copyDoneEvent;
-        std::atomic<size_t> count = replicas.size();
+        std::atomic<std::size_t> count = replicas.size();
 
-        for(size_t i = 0; i < replicas.size(); ++i)
+        for(std::size_t i = 0; i < replicas.size(); ++i)
         {
             BeginBuildReplica(
                 replicas[i],

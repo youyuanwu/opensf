@@ -14,7 +14,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
 using namespace ServiceModel;
-using namespace std;
 
 template <typename TDescription>
 Upgrade<TDescription>::Upgrade()
@@ -33,7 +32,7 @@ Upgrade<TDescription>::Upgrade(
     bool isRollback,
     bool isPLBSafetyCheckDone,
     TimeSpan plbSafetyCheckTimeout)
-    : description_(move(description)),
+    : description_(std::move(description)),
       upgradeReplicaSetCheckTimeout_(upgradeReplicaSetCheckTimeout),
       upgradeDomains_(upgradeDomains),
       sequenceNumber_(sequenceNumber),
@@ -52,8 +51,8 @@ Upgrade<TDescription>::Upgrade(
 
 template <typename TDescription>
 Upgrade<TDescription>::Upgrade(Upgrade<TDescription> && other)
-    : description_(move(other.description_)),
-      currentDomain_(move(other.currentDomain_)),
+    : description_(std::move(other.description_)),
+      currentDomain_(std::move(other.currentDomain_)),
       clusterStartedTime_(other.clusterStartedTime_),
       currentDomainStartedTime_(other.currentDomainStartedTime_),
     upgradeReplicaSetCheckTimeout_(other.upgradeReplicaSetCheckTimeout_),
@@ -61,9 +60,9 @@ Upgrade<TDescription>::Upgrade(Upgrade<TDescription> && other)
     sequenceNumber_(other.sequenceNumber_),
     isRollback_(other.isRollback_),
     currentDomainIndex_(other.currentDomainIndex_),
-    completedNodes_(move(other.completedNodes_)),
-    lastUpgradeMessageSendTime_(move(other.lastUpgradeMessageSendTime_)),
-    nodeUpgradeProgressList_(move(other.nodeUpgradeProgressList_)),
+    completedNodes_(std::move(other.completedNodes_)),
+    lastUpgradeMessageSendTime_(std::move(other.lastUpgradeMessageSendTime_)),
+    nodeUpgradeProgressList_(std::move(other.nodeUpgradeProgressList_)),
     isUpgradePerformedOnCurrentUD_(other.isUpgradePerformedOnCurrentUD_),
     skippedUDs_(other.skippedUDs_),
     sortPolicy_(other.sortPolicy_),
@@ -77,20 +76,20 @@ Upgrade<TDescription> & Upgrade<TDescription>::operator = (Upgrade<TDescription>
 {
     if (this != &other)
     {
-        description_ = move(other.description_);
-        currentDomain_ = move(other.currentDomain_);
+        description_ = std::move(other.description_);
+        currentDomain_ = std::move(other.currentDomain_);
         clusterStartedTime_ = other.clusterStartedTime_;
         currentDomainStartedTime_ = other.currentDomainStartedTime_;
         upgradeReplicaSetCheckTimeout_ = other.upgradeReplicaSetCheckTimeout_;
-        upgradeDomains_ = move(other.upgradeDomains_);
+        upgradeDomains_ = std::move(other.upgradeDomains_);
         sequenceNumber_ = other.sequenceNumber_;
         isRollback_ = other.isRollback_;
         currentDomainIndex_ = other.currentDomainIndex_;
-        completedNodes_ = move(other.completedNodes_);
-        lastUpgradeMessageSendTime_ = move(other.lastUpgradeMessageSendTime_);
-        nodeUpgradeProgressList_ = move(other.nodeUpgradeProgressList_);
+        completedNodes_ = std::move(other.completedNodes_);
+        lastUpgradeMessageSendTime_ = std::move(other.lastUpgradeMessageSendTime_);
+        nodeUpgradeProgressList_ = std::move(other.nodeUpgradeProgressList_);
         isUpgradePerformedOnCurrentUD_ = other.isUpgradePerformedOnCurrentUD_;
-        skippedUDs_ = move(other.skippedUDs_);
+        skippedUDs_ = std::move(other.skippedUDs_);
         sortPolicy_ = other.sortPolicy_;
         isPLBSafetyCheckDone_ = other.isPLBSafetyCheckDone_;
         plbSafetyCheckTimeout_ = other.plbSafetyCheckTimeout_;
@@ -135,7 +134,7 @@ bool Upgrade<TDescription>::IsCurrentDomainStarted() const
 }
 
 template <typename TDescription>
-bool Upgrade<TDescription>::IsDomainStarted(wstring const& upgradeDomain) const
+bool Upgrade<TDescription>::IsDomainStarted(std::wstring const& upgradeDomain) const
 {
     return (currentDomain_ == upgradeDomain && IsCurrentDomainStarted());
 }
@@ -149,7 +148,7 @@ bool Upgrade<TDescription>::IsUpgradeCompletedOnNode(NodeInfo const& nodeInfo) c
 }
 
 template <typename TDescription>
-bool Upgrade<TDescription>::CheckUpgradeDomain(wstring const & upgradeDomain) const
+bool Upgrade<TDescription>::CheckUpgradeDomain(std::wstring const & upgradeDomain) const
 {
     bool result = (IsCompleted() ||
         NodeCache::CompareUpgradeDomains(sortPolicy_, upgradeDomain, currentDomain_) ||
@@ -159,7 +158,7 @@ bool Upgrade<TDescription>::CheckUpgradeDomain(wstring const & upgradeDomain) co
 }
 
 template <typename TDescription>
-set<wstring> Upgrade<TDescription>::GetCompletedDomains() const
+std::set<std::wstring> Upgrade<TDescription>::GetCompletedDomains() const
 {
     return upgradeDomains_->GetCompletedUpgradeDomains(currentDomainIndex_);
 }
@@ -167,23 +166,23 @@ set<wstring> Upgrade<TDescription>::GetCompletedDomains() const
 template <typename TDescription>
 void Upgrade<TDescription>::GetProgress(UpgradeReplyMessageBody & replyBody) const
 {
-    vector<wstring> completed;
-    vector<wstring> pending;
+    std::vector<std::wstring> completed;
+    std::vector<std::wstring> pending;
 
     upgradeDomains_->GetProgress(currentDomainIndex_, completed, pending);
 
-    replyBody.SetCompletedUpgradeDomains(move(completed));
-    replyBody.SetPendingUpgradeDomain(move(pending));
+    replyBody.SetCompletedUpgradeDomains(std::move(completed));
+    replyBody.SetPendingUpgradeDomain(std::move(pending));
     replyBody.SetSkippedUpgradeDomains(skippedUDs_);
 
     UpgradeDomainProgress currentUpgradeDomainProgress(currentDomain_, nodeUpgradeProgressList_);
-    replyBody.SetUpgradeProgressDetails(move(currentUpgradeDomainProgress));
+    replyBody.SetUpgradeProgressDetails(std::move(currentUpgradeDomainProgress));
 }
 
 template <typename TDescription>
 bool Upgrade<TDescription>::UpdateProgress(
     FailoverManager & fm,
-    map<NodeId, pair<NodeUpgradeProgress, NodeInfoSPtr>> const& readyNodes,
+    std::map<NodeId, std::pair<NodeUpgradeProgress, NodeInfoSPtr>> const& readyNodes,
     bool isUpgradeNeededOnCurrentUD,
     bool isComplete)
 {
@@ -199,7 +198,7 @@ bool Upgrade<TDescription>::UpdateProgress(
         {
             NodeInfoSPtr const& nodeInfo = readyNode->second.second;
             Transport::MessageUPtr message = CreateUpgradeRequestMessage();
-            auto messageMover = MoveUPtr<Transport::Message>(move(message));
+            auto messageMover = MoveUPtr<Transport::Message>(std::move(message));
 
             TrySetPendingTraits<TDescription>::BeginTrySetPending(
                 fm,
@@ -215,7 +214,7 @@ bool Upgrade<TDescription>::UpdateProgress(
                         GenerationHeader header(fm.Generation, false);
                         message->Headers.Add(header);
 
-                        fm.SendToNodeAsync(move(message), nodeInfo->NodeInstance);
+                        fm.SendToNodeAsync(std::move(message), nodeInfo->NodeInstance);
                     }
 
                 },
@@ -287,14 +286,14 @@ bool Upgrade<TDescription>::UpdateUpgrade(
     FailoverManager & fm,
     TDescription && description,
     TimeSpan upgradeReplicaSetCheckTimeout,
-    vector<wstring> && verifiedDomains,
+    std::vector<std::wstring> && verifiedDomains,
     std::int64_t sequenceNumber)
 {
     bool result = false;
 
     if (sequenceNumber > sequenceNumber_)
     {
-        description_ = move(description);
+        description_ = std::move(description);
         upgradeReplicaSetCheckTimeout_ = upgradeReplicaSetCheckTimeout;
         sequenceNumber_ = sequenceNumber;
 
@@ -315,9 +314,9 @@ bool Upgrade<TDescription>::UpdateUpgrade(
 
 template <typename TDescription>
 void Upgrade<TDescription>::UpdateProgressDetails(
-    map<NodeId, NodeUpgradeProgress> && pendingNodes,
-    map<NodeId, pair<NodeUpgradeProgress, NodeInfoSPtr>> && readyNodes,
-    map<NodeId, NodeUpgradeProgress> && waitingNodes,
+    std::map<NodeId, NodeUpgradeProgress> && pendingNodes,
+    std::map<NodeId, std::pair<NodeUpgradeProgress, NodeInfoSPtr>> && readyNodes,
+    std::map<NodeId, NodeUpgradeProgress> && waitingNodes,
     bool isComplete)
 {
     nodeUpgradeProgressList_.clear();
@@ -342,7 +341,7 @@ void Upgrade<TDescription>::UpdateProgressDetails(
 }
 
 template <typename TDescription>
-bool Upgrade<TDescription>::UpdateVerifiedDomains(FailoverManager & fm, vector<wstring> const & verifiedDomains)
+bool Upgrade<TDescription>::UpdateVerifiedDomains(FailoverManager & fm, std::vector<std::wstring> const & verifiedDomains)
 {
     if (verifiedDomains.size() == 0 || IsCompleted() || IsCurrentDomainStarted())
     {
@@ -351,8 +350,8 @@ bool Upgrade<TDescription>::UpdateVerifiedDomains(FailoverManager & fm, vector<w
 
     if (currentDomainIndex_ > 0)
     {
-        wstring const & lastVerifiedDomain = *(verifiedDomains.rbegin());
-        wstring const & lastCompletedDomain = upgradeDomains_->GetUpgradeDomain(currentDomainIndex_ - 1);
+        std::wstring const & lastVerifiedDomain = *(verifiedDomains.rbegin());
+        std::wstring const & lastCompletedDomain = upgradeDomains_->GetUpgradeDomain(currentDomainIndex_ - 1);
         if (NodeCache::CompareUpgradeDomains(sortPolicy_, lastVerifiedDomain, lastCompletedDomain))
         {
             return false;
@@ -395,13 +394,13 @@ FabricUpgrade::FabricUpgrade(
     UpgradeDomainsCSPtr const& upgradeDomains,
     std::int64_t sequenceNumber,
     bool isRollback)
-    : Upgrade(move(specification), upgradeReplicaSetCheckTimeout, upgradeDomains, sequenceNumber, isRollback),
+    : Upgrade(std::move(specification), upgradeReplicaSetCheckTimeout, upgradeDomains, sequenceNumber, isRollback),
       persistenceState_(PersistenceState::ToBeInserted)
 {
 }
 
 FabricUpgrade::FabricUpgrade(FabricUpgrade && other)
-    : Upgrade(move(other)),
+    : Upgrade(std::move(other)),
       persistenceState_(other.PersistenceState)
 {
 }
@@ -411,19 +410,19 @@ StringLiteral const& FabricUpgrade::get_TraceSource() const
     return FailoverManager::TraceFabricUpgrade;
 }
 
-wstring FabricUpgrade::get_TraceType() const
+std::wstring FabricUpgrade::get_TraceType() const
 {
-    return wstring();
+    return std::wstring();
 }
 
-unique_ptr<FabricUpgradeContext> FabricUpgrade::CreateContext(wstring const& fmId) const
+std::unique_ptr<FabricUpgradeContext> FabricUpgrade::CreateContext(std::wstring const& fmId) const
 {
     if (!upgradeDomains_->IsUpgradeComplete(currentDomainIndex_) && !IsCurrentDomainStarted())
     {
         return nullptr;
     }
 
-    return make_unique<FabricUpgradeContext>(fmId, *this, currentDomain_);
+    return std::make_unique<FabricUpgradeContext>(fmId, *this, currentDomain_);
 }
 
 Transport::MessageUPtr FabricUpgrade::CreateUpgradeRequestMessage() const
@@ -443,7 +442,7 @@ ApplicationUpgrade::ApplicationUpgrade(
     bool isRollback,
     bool isPLBSafetyCheckDone,
     Common::TimeSpan plbSafetyCheckTimeout)
-    : Upgrade(move(description), upgradeReplicaSetCheckTimeout, upgradeDomains, sequenceNumber, isRollback, isPLBSafetyCheckDone, plbSafetyCheckTimeout)
+    : Upgrade(std::move(description), upgradeReplicaSetCheckTimeout, upgradeDomains, sequenceNumber, isRollback, isPLBSafetyCheckDone, plbSafetyCheckTimeout)
 {
     isPLBSafetyCheckDone_ = isPLBSafetyCheckDone;
 }
@@ -455,7 +454,7 @@ ApplicationUpgrade::ApplicationUpgrade(ApplicationUpgrade const & other, bool is
 }
 
 ApplicationUpgrade::ApplicationUpgrade(ApplicationUpgrade && other)
-    : Upgrade(move(other))
+    : Upgrade(std::move(other))
 {
 }
 
@@ -464,7 +463,7 @@ StringLiteral const& ApplicationUpgrade::get_TraceSource() const
     return FailoverManager::TraceApplicationUpgrade;
 }
 
-wstring ApplicationUpgrade::get_TraceType() const
+std::wstring ApplicationUpgrade::get_TraceType() const
 {
     return wformatString(description_.ApplicationId);
 }
@@ -474,14 +473,14 @@ bool ApplicationUpgrade::get_IsPLBSafetyCheckDone() const
     return isPLBSafetyCheckDone_ || DateTime::Now() - clusterStartedTime_ >= plbSafetyCheckTimeout_;
 }
 
-unique_ptr<ApplicationUpgradeContext> ApplicationUpgrade::CreateContext(ApplicationInfoSPtr const & application) const
+std::unique_ptr<ApplicationUpgradeContext> ApplicationUpgrade::CreateContext(ApplicationInfoSPtr const & application) const
 {
     if (!upgradeDomains_->IsUpgradeComplete(currentDomainIndex_) && !IsCurrentDomainStarted())
     {
         return nullptr;
     }
 
-    return make_unique<ApplicationUpgradeContext>(application, currentDomain_);
+    return std::make_unique<ApplicationUpgradeContext>(application, currentDomain_);
 }
 
 Transport::MessageUPtr ApplicationUpgrade::CreateUpgradeRequestMessage() const

@@ -12,7 +12,6 @@ import std;
 import opensf.common.formatting;
 import opensf.hosting.addresses;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -30,7 +29,7 @@ namespace Hosting2
     OverlayNetworkResource::OverlayNetworkResource(
         unsigned int ipAddress,
         std::uint64_t macAddress,
-        wstring reservationId) :
+        std::wstring reservationId) :
         IPV4Address_(ipAddress),
         macAddress_(macAddress),
         reservationId_(reservationId) 
@@ -38,8 +37,8 @@ namespace Hosting2
     }
 
     OverlayNetworkResource::OverlayNetworkResource(
-        wstring ipAddress,
-        wstring macAddress) :
+        std::wstring ipAddress,
+        std::wstring macAddress) :
         reservationId_()
     {
         bool ipAddressParsed = Hosting2::IPHelper::TryParse(ipAddress, IPV4Address_);

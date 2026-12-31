@@ -10,8 +10,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
-
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -19,7 +17,7 @@ using namespace Infrastructure;
 
 namespace
 {
-    GlobalWString LfumLoadActivityId = make_global<wstring>(L"LfumLoad");
+    GlobalWString LfumLoadActivityId = make_global<std::wstring>(L"LfumLoad");
 }
 
 LocalStorageInitializer::LocalStorageInitializer(
@@ -42,7 +40,7 @@ ErrorCode LocalStorageInitializer::LoadLFUM()
     auto & lfum = ra_.LocalFailoverUnitMapObj;
 
     // Load the LFUM from the disk
-    vector<Storage::Api::Row> rows;
+    std::vector<Storage::Api::Row> rows;
     auto error = raStore.Enumerate(Storage::Api::RowType::FailoverUnit, rows);
     if (!error.IsSuccess())
     {
@@ -58,7 +56,7 @@ ErrorCode LocalStorageInitializer::LoadLFUM()
     }
 
     // Open the LFUM
-    lfum.Open(move(lfumState));
+    lfum.Open(std::move(lfumState));
 
     error = UpdateStateOnLFUMLoad(entries);
     if (!error.IsSuccess())
@@ -70,7 +68,7 @@ ErrorCode LocalStorageInitializer::LoadLFUM()
 }
 
 ErrorCode LocalStorageInitializer::DeserializeLfum(
-    vector<Storage::Api::Row> & rows,
+    std::vector<Storage::Api::Row> & rows,
     /* [out] */ Infrastructure::LocalFailoverUnitMap::InMemoryState & lfumState,
     /* [out] */ Infrastructure::EntityEntryBaseList & entries)
 {
@@ -88,13 +86,13 @@ ErrorCode LocalStorageInitializer::DeserializeLfum(
         }
 
         auto ftId = ft->FailoverUnitId;
-        auto entry = EntityTraits<FailoverUnit>::Create(ftId, move(ft), ra_);
+        auto entry = EntityTraits<FailoverUnit>::Create(ftId, std::move(ft), ra_);
         innerEntries.push_back(entry);
-        innerState.insert(make_pair(ftId, entry));
+        innerState.insert(std::make_pair(ftId, entry));
     }
 
-    lfumState = move(innerState);
-    entries = move(innerEntries);
+    lfumState = std::move(innerState);
+    entries = std::move(innerEntries);
     return ErrorCode::Success();
 }
 
@@ -116,7 +114,7 @@ ErrorCode LocalStorageInitializer::UpdateStateOnLFUMLoad(EntityEntryBaseList con
             *JobItemDescription::UpdateStateOnLFUMLoad,
             JobItemContextBase());
 
-        return make_shared<UpdateStateOnLFUMLoadJobItem>(move(jobItemParameters));
+        return std::make_shared<UpdateStateOnLFUMLoadJobItem>(std::move(jobItemParameters));
     };
 
     return UpdateStateOnLoad(fts, jobItemFactory);
@@ -154,13 +152,13 @@ Common::ErrorCode LocalStorageInitializer::UpdateStateOnLoad(
     ManualResetEvent ev;
     UpdateEntryOnStorageLoadInput input(factory_);
 
-    auto work = make_shared<MultipleFailoverUnitWorkWithInput<UpdateEntryOnStorageLoadInput>>(
+    auto work = std::make_shared<MultipleFailoverUnitWorkWithInput<UpdateEntryOnStorageLoadInput>>(
         LfumLoadActivityId,
         [&ev](MultipleEntityWork &, ReconfigurationAgent &)
         {
             ev.Set();
         },
-        move(input));
+        std::move(input));
 
     ra_.JobQueueManager.CreateJobItemsAndStartMultipleFailoverUnitWork(work, entities, factory);
 

@@ -13,7 +13,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Naming;
 using namespace Store;
 using namespace ServiceModel;
@@ -56,7 +55,7 @@ void ProcessApplicationContextAsyncOperation::OnStart(AsyncOperationSPtr const &
 
     if (!error.IsSuccess())
     {
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 }
 
@@ -94,7 +93,7 @@ void ProcessApplicationContextAsyncOperation::EndCreateName(AsyncOperationSPtr c
 
     if (!error.IsSuccess())
     {
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 }
 
@@ -102,7 +101,7 @@ AsyncOperationSPtr ProcessApplicationContextAsyncOperation::BeginCreateProperty(
     AsyncOperationSPtr const & thisSPtr,
     AsyncCallback const & jobQueueCallback)
 {
-    vector<::byte> flag;
+    std::vector<::byte> flag;
     flag.push_back(1);
 
     // Put a property to prevent users from successfully calling DeleteName on the application name
@@ -144,7 +143,7 @@ void ProcessApplicationContextAsyncOperation::EndCreateProperty(AsyncOperationSP
     }
     else
     {
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 }
 
@@ -160,13 +159,13 @@ void ProcessApplicationContextAsyncOperation::OnBuildApplicationComplete(
 
     if (error.IsSuccess())
     {
-        wstring errorDetails;
+        std::wstring errorDetails;
         if (!appDescription_.TryValidate(errorDetails))
         {
             error = this->TraceAndGetErrorDetails(
                 TraceComponent,
                 ErrorCodeValue::ImageBuilderValidationError,
-                move(errorDetails));
+                std::move(errorDetails));
         }
 
         this->SendCreateApplicationRequestToFM(thisSPtr);
@@ -174,7 +173,7 @@ void ProcessApplicationContextAsyncOperation::OnBuildApplicationComplete(
 
     if (!error.IsSuccess())
 	{
-		this->TryComplete(thisSPtr, move(error));
+		this->TryComplete(thisSPtr, std::move(error));
 		return;
 	}
 }
@@ -202,7 +201,7 @@ void ProcessApplicationContextAsyncOperation::SendCreateApplicationRequestToFM(
         request->Headers.Add(Transport::FabricActivityHeader(context_.ActivityId));
 
         auto sendToFMOperation = this->Router.BeginRequestToFM(
-            move(request),
+            std::move(request),
             TimeSpan::MaxValue,
             this->RemainingTimeout,
             [this](AsyncOperationSPtr const & operation) { this->OnRequestToFMComplete(operation, false); },
@@ -254,7 +253,7 @@ void ProcessApplicationContextAsyncOperation::OnRequestToFMComplete(
     {
         // check if the type of each default service is supported by some package
         error = ErrorCodeValue::Success;
-        this->CheckDefaultServicePackages(thisSPtr, move(error));
+        this->CheckDefaultServicePackages(thisSPtr, std::move(error));
     }
     else if (!error.IsSuccess())
     {
@@ -271,7 +270,7 @@ void ProcessApplicationContextAsyncOperation::OnRequestToFMComplete(
         {
             error = ErrorCodeValue::OperationCanceled;
         }
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 }
 
@@ -301,9 +300,9 @@ void ProcessApplicationContextAsyncOperation::CheckDefaultServicePackages(AsyncO
                     psd);
 
                 ServiceModelServiceNameEx names(serviceContext.AbsoluteServiceName, serviceContext.ServiceDescriptor.Service.ServiceDnsName);
-                context_.AddPendingDefaultService(move(names));
+                context_.AddPendingDefaultService(std::move(names));
 
-                defaultServices_.push_back(move(serviceContext));
+                defaultServices_.push_back(std::move(serviceContext));
 
                 break;
             }
@@ -343,7 +342,7 @@ void ProcessApplicationContextAsyncOperation::CheckDefaultServicePackages(AsyncO
             if (error.IsSuccess())
             {
                 auto commitOperation = StoreTransaction::BeginCommit(
-                    move(storeTx),
+                    std::move(storeTx),
                     context_,
                     [this](AsyncOperationSPtr const & operation) { this->OnCommitPendingDefaultServicesComplete(operation, false); },
                     thisSPtr);
@@ -354,7 +353,7 @@ void ProcessApplicationContextAsyncOperation::CheckDefaultServicePackages(AsyncO
 
     if (!error.IsSuccess())
     {
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 }
 
@@ -377,7 +376,7 @@ void ProcessApplicationContextAsyncOperation::OnCommitPendingDefaultServicesComp
     }
     else
     {
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 }
 
@@ -388,7 +387,7 @@ void ProcessApplicationContextAsyncOperation::CreateServices(
         *this,
         context_,
         static_cast<long>(defaultServices_.size()),
-        [this](AsyncOperationSPtr const & parallelAsyncOperation, size_t operationIndex, ParallelOperationsCompletedCallback const & callback)->ErrorCode
+        [this](AsyncOperationSPtr const & parallelAsyncOperation, std::size_t operationIndex, ParallelOperationsCompletedCallback const & callback)->ErrorCode
         {
             return this->ScheduleCreateService(parallelAsyncOperation, operationIndex, callback);
         },
@@ -399,7 +398,7 @@ void ProcessApplicationContextAsyncOperation::CreateServices(
 
 ErrorCode ProcessApplicationContextAsyncOperation::ScheduleCreateService(
     AsyncOperationSPtr const & parallelAsyncOperation,
-    size_t operationIndex,
+    std::size_t operationIndex,
     ParallelOperationsCompletedCallback const & callback)
 {
     return this->Replica.ScheduleNamingAsyncWork(
@@ -412,7 +411,7 @@ ErrorCode ProcessApplicationContextAsyncOperation::ScheduleCreateService(
 
 AsyncOperationSPtr ProcessApplicationContextAsyncOperation::BeginCreateService(
     AsyncOperationSPtr const & parallelAsyncOperation,
-    size_t operationIndex,
+    std::size_t operationIndex,
     AsyncCallback const & jobQueueCallback)
 {
     //
@@ -463,7 +462,7 @@ void ProcessApplicationContextAsyncOperation::OnCreateServicesComplete(
     auto error = this->ReportApplicationPolicy(TraceComponent, thisSPtr, context_);
     if (!error.IsSuccess())
     {
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 }
 
@@ -518,7 +517,7 @@ void ProcessApplicationContextAsyncOperation::FinishCreateApplication(AsyncOpera
 
         for (auto iter = servicePackages.begin(); iter != servicePackages.end(); ++iter)
         {
-            if (iter->TypeName.size() > static_cast<size_t>(ManagementConfig::GetConfig().MaxServiceTypeNameLength))
+            if (iter->TypeName.size() > static_cast<std::size_t>(ManagementConfig::GetConfig().MaxServiceTypeNameLength))
             {
                 WriteWarning(
                     TraceComponent, 
@@ -561,7 +560,7 @@ void ProcessApplicationContextAsyncOperation::FinishCreateApplication(AsyncOpera
     if (error.IsSuccess())
     {
         auto operation = StoreTransaction::BeginCommit(
-            move(storeTx),
+            std::move(storeTx),
             context_,
             [this](AsyncOperationSPtr const & operation) { this->OnCommitComplete(operation, false); },
             thisSPtr);
@@ -569,7 +568,7 @@ void ProcessApplicationContextAsyncOperation::FinishCreateApplication(AsyncOpera
     }
     else
     {
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 }
 
@@ -605,7 +604,7 @@ void ProcessApplicationContextAsyncOperation::OnCommitComplete(
             context_.ApplicationDefinitionKind);
     }
 
-    this->TryComplete(operation->Parent, move(error));
+    this->TryComplete(operation->Parent, std::move(error));
 }
 
 ErrorCode ProcessApplicationContextAsyncOperation::End(AsyncOperationSPtr const & operation)

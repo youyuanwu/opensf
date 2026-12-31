@@ -13,12 +13,11 @@ import opensf.common.serialization;
 import opensf.common.tracing;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
 
-GlobalWString ServiceTypeInstanceIdentifier::Delimiter = make_global<wstring>(L":");
+GlobalWString ServiceTypeInstanceIdentifier::Delimiter = make_global<std::wstring>(L":");
 
 INITIALIZE_SIZE_ESTIMATION(ServiceTypeInstanceIdentifier)
 
@@ -41,7 +40,7 @@ ServiceTypeInstanceIdentifier::ServiceTypeInstanceIdentifier(
 
 ServiceTypeInstanceIdentifier::ServiceTypeInstanceIdentifier(
     ServicePackageInstanceIdentifier const & packageInstanceIdentifier,
-    wstring const & serviceTypeName)
+    std::wstring const & serviceTypeName)
     : packageInstanceIdentifier_(packageInstanceIdentifier)
     , serviceTypeName_(serviceTypeName)
     , serviceTypeId_(ServiceTypeIdentifier(packageInstanceIdentifier_.ServicePackageId, serviceTypeName_))
@@ -56,9 +55,9 @@ ServiceTypeInstanceIdentifier::ServiceTypeInstanceIdentifier(ServiceTypeInstance
 }
 
 ServiceTypeInstanceIdentifier::ServiceTypeInstanceIdentifier(ServiceTypeInstanceIdentifier && other)
-    : packageInstanceIdentifier_(move(other.packageInstanceIdentifier_))
-    , serviceTypeName_(move(other.serviceTypeName_))
-    , serviceTypeId_(move(other.serviceTypeId_))
+    : packageInstanceIdentifier_(std::move(other.packageInstanceIdentifier_))
+    , serviceTypeName_(std::move(other.serviceTypeName_))
+    , serviceTypeId_(std::move(other.serviceTypeId_))
 {
 }
 
@@ -78,9 +77,9 @@ ServiceTypeInstanceIdentifier const & ServiceTypeInstanceIdentifier::operator = 
 {
     if (this != &other)
     {
-        this->packageInstanceIdentifier_ = move(other.packageInstanceIdentifier_);
-        this->serviceTypeName_ = move(other.serviceTypeName_);
-        this->serviceTypeId_ = move(other.serviceTypeId_);
+        this->packageInstanceIdentifier_ = std::move(other.packageInstanceIdentifier_);
+        this->serviceTypeName_ = std::move(other.serviceTypeName_);
+        this->serviceTypeId_ = std::move(other.serviceTypeId_);
     }
 
     return *this;
@@ -127,7 +126,7 @@ void ServiceTypeInstanceIdentifier::WriteTo(TextWriter & w, FormatOptions const 
     w.Write(ToString());
 }
 
-wstring ServiceTypeInstanceIdentifier::ToString() const
+std::wstring ServiceTypeInstanceIdentifier::ToString() const
 {
     if (packageInstanceIdentifier_.ServicePackageId.IsEmpty())
     {

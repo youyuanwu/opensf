@@ -3,9 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
-#include <memory>
-#include <set>
 #include "Common/AssertWF.h"
 #include "Common/FormatHandler.h"
 #include "Common/ScopedHeap.h"
@@ -23,7 +20,6 @@ import opensf.servicemodel.security;
 
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
 static StringLiteral const TraceType = "SecuritySettings";
 
@@ -33,7 +29,7 @@ SecuritySettings::SecuritySettings()
 {
 }
 
-ErrorCode SecuritySettings::CreateNegotiateServer(wstring const & clientIdentity, SecuritySettings & object)
+ErrorCode SecuritySettings::CreateNegotiateServer(std::wstring const & clientIdentity, SecuritySettings & object)
 {
     object = SecuritySettings();
 
@@ -48,7 +44,7 @@ ErrorCode SecuritySettings::CreateNegotiateServer(wstring const & clientIdentity
 
     return ErrorCode::Success();
 }
-ErrorCode SecuritySettings::CreateNegotiateClient(wstring const & serverIdentity, SecuritySettings & object)
+ErrorCode SecuritySettings::CreateNegotiateClient(std::wstring const & serverIdentity, SecuritySettings & object)
 {
     object = SecuritySettings();
 
@@ -62,9 +58,9 @@ ErrorCode SecuritySettings::CreateNegotiateClient(wstring const & serverIdentity
 }
 
 ErrorCode SecuritySettings::CreateNegotiate(
-wstring const & serverIdentity,
-wstring const & clientIdentities,
-wstring const & protectionLevel,
+std::wstring const & serverIdentity,
+std::wstring const & clientIdentities,
+std::wstring const & protectionLevel,
 SecuritySettings & object)
 {
     object = SecuritySettings();
@@ -72,8 +68,8 @@ SecuritySettings & object)
     object.securityProvider_ = SecurityProvider::Negotiate;
     object.remoteSpn_ = serverIdentity;
 
-    vector<wstring> remoteIdentities;
-    StringUtility::Split<wstring>(clientIdentities, remoteIdentities, L",", true);
+    std::vector<std::wstring> remoteIdentities;
+    StringUtility::Split<std::wstring>(clientIdentities, remoteIdentities, L",", true);
     object.remoteIdentities_.insert(remoteIdentities.cbegin(), remoteIdentities.cend());
 
     return ProtectionLevel::Parse(protectionLevel, object.protectionLevel_);
@@ -81,7 +77,7 @@ SecuritySettings & object)
 
 ErrorCode SecuritySettings::GenerateClientCert(SecureString & certKey, CertContextUPtr & cert) const
 {
-    wstring commonName = Guid::NewGuid().ToString();
+    std::wstring commonName = Guid::NewGuid().ToString();
     ErrorCode error;
 #ifndef PLATFORM_UNIX
     error = CryptoUtility::GenerateExportableKey(
@@ -113,7 +109,7 @@ ErrorCode SecuritySettings::CreateSelfGeneratedCertSslServer(SecuritySettings & 
 {
     object = SecuritySettings();
 
-    wstring commonName = Guid::NewGuid().ToString();
+    std::wstring commonName = Guid::NewGuid().ToString();
 
     CertContextUPtr cert;
     auto error = CryptoUtility::CreateSelfSignedCertificate(
@@ -121,7 +117,7 @@ ErrorCode SecuritySettings::CreateSelfGeneratedCertSslServer(SecuritySettings & 
         L"CN=" + commonName,
         false /* fMachineKeyset=false */,
         cert);
-    object.certContext_ = make_shared<CertContextUPtr>(move(cert));
+    object.certContext_ = std::make_shared<CertContextUPtr>(std::move(cert));
 
     if (!error.IsSuccess()) { return error; }
 
@@ -142,14 +138,14 @@ ErrorCode SecuritySettings::CreateSelfGeneratedCertSslServer(SecuritySettings & 
 
 ErrorCode SecuritySettings::CreateSslClient(
     Common::CertContextUPtr & certContext,
-    wstring const & serverThumbprint,
+    std::wstring const & serverThumbprint,
     SecuritySettings & object)
 {
     object = SecuritySettings();
 
     object.isSelfGeneratedCert_ = true;
     object.securityProvider_ = SecurityProvider::Ssl;
-    object.certContext_ = make_shared<CertContextUPtr>(move(certContext));
+    object.certContext_ = std::make_shared<CertContextUPtr>(std::move(certContext));
 
     object.SetRemoteCertThumbprints(serverThumbprint);
 
@@ -160,7 +156,7 @@ ErrorCode SecuritySettings::CreateSslClient(
 }
 
 ErrorCode SecuritySettings::CreateSslClient(
-    wstring const & serverThumbprint,
+    std::wstring const & serverThumbprint,
     /* [out] */ SecuritySettings & object)
 {
     object = SecuritySettings();
@@ -176,9 +172,9 @@ ErrorCode SecuritySettings::CreateSslClient(
 }
 
 ErrorCode SecuritySettings::CreateKerberos(
-wstring const & remoteSpn,
-wstring const & clientIdentities,
-wstring const & protectionLevel,
+std::wstring const & remoteSpn,
+std::wstring const & clientIdentities,
+std::wstring const & protectionLevel,
 SecuritySettings & object)
 {
     object = SecuritySettings();
@@ -186,28 +182,28 @@ SecuritySettings & object)
     object.securityProvider_ = SecurityProvider::Kerberos;
     object.remoteSpn_ = remoteSpn;
 
-    vector<wstring> remoteIdentities;
-    StringUtility::Split<wstring>(clientIdentities, remoteIdentities, L",", true);
+    std::vector<std::wstring> remoteIdentities;
+    StringUtility::Split<std::wstring>(clientIdentities, remoteIdentities, L",", true);
     object.remoteIdentities_.insert(remoteIdentities.cbegin(), remoteIdentities.cend());
 
     return ProtectionLevel::Parse(protectionLevel, object.protectionLevel_);
 }
 
 ErrorCode SecuritySettings::FromConfiguration(
-    wstring const & credentialType,
-    wstring const & x509StoreName,
-    wstring const & x509StoreLocation,
-    wstring const & x509FindType,
-    wstring const & x509FindValue,
-    wstring const & x509FindValueSecondary,
-    wstring const & protectionLevel,
-    wstring const & remoteCertThumbprints,
+    std::wstring const & credentialType,
+    std::wstring const & x509StoreName,
+    std::wstring const & x509StoreLocation,
+    std::wstring const & x509FindType,
+    std::wstring const & x509FindValue,
+    std::wstring const & x509FindValueSecondary,
+    std::wstring const & protectionLevel,
+    std::wstring const & remoteCertThumbprints,
     SecurityConfig::X509NameMap const & remoteX509Names,
     SecurityConfig::IssuerStoreKeyValueMap const & remoteCertIssuers,
-    wstring const & remoteCertCommonNames,
-    wstring const & defaultRemoteCertIssuers,
-    wstring const & remoteSpn,
-    wstring const & clientIdentities,
+    std::wstring const & remoteCertCommonNames,
+    std::wstring const & defaultRemoteCertIssuers,
+    std::wstring const & remoteSpn,
+    std::wstring const & clientIdentities,
     SecuritySettings & object)
 {
     object = SecuritySettings();
@@ -264,8 +260,8 @@ ErrorCode SecuritySettings::FromConfiguration(
         return ErrorCodeValue::InvalidX509NameList;
     }
 
-    vector<wstring> remoteNamesIssuersUnspecified;
-    StringUtility::Split<wstring>(remoteCertCommonNames, remoteNamesIssuersUnspecified, L",", true);
+    std::vector<std::wstring> remoteNamesIssuersUnspecified;
+    StringUtility::Split<std::wstring>(remoteCertCommonNames, remoteNamesIssuersUnspecified, L",", true);
     for (auto const & name : remoteNamesIssuersUnspecified)
     {
         object.remoteX509Names_.Add(name, object.defaultX509IssuerThumbprints_);
@@ -304,11 +300,11 @@ ErrorCode SecuritySettings::FromConfiguration(
 }
 
 ErrorCode SecuritySettings::CreateClaimTokenClient(
-wstring const & localClaimToken,
-wstring const & serverCertThumbpints,
-wstring const & serverCertCommonNames,
-wstring const & serverCertIssuers,
-wstring const & protectionLevel,
+std::wstring const & localClaimToken,
+std::wstring const & serverCertThumbpints,
+std::wstring const & serverCertCommonNames,
+std::wstring const & serverCertIssuers,
+std::wstring const & protectionLevel,
 SecuritySettings & object)
 {
     object = SecuritySettings();
@@ -326,8 +322,8 @@ SecuritySettings & object)
     error = object.defaultX509IssuerThumbprints_.SetToThumbprints(serverCertIssuers);
     if (!error.IsSuccess()) return error;
 
-    vector<wstring> svrNames;
-    StringUtility::Split<wstring>(serverCertCommonNames, svrNames, L",", true);
+    std::vector<std::wstring> svrNames;
+    StringUtility::Split<std::wstring>(serverCertCommonNames, svrNames, L",", true);
     for (auto const & name : svrNames)
     {
         object.remoteX509Names_.Add(name, object.defaultX509IssuerThumbprints_);
@@ -567,7 +563,7 @@ SecuritySettings & object)
         if (!error.IsSuccess()) { return error; }
 
         object.x509StoreLocation_ = X509Default::StoreLocation();
-        object.x509StoreName_ = wstring(x509SCredentials->CertLoadPath);
+        object.x509StoreName_ = std::wstring(x509SCredentials->CertLoadPath);
         // x509FindValue_ is left empty
 
         for (std::uint32_t i = 0; i < x509SCredentials->RemoteCertThumbprintCount; ++i)
@@ -628,7 +624,7 @@ SecuritySettings & object)
     error = X509StoreLocation::FromPublic(x509SCredentials->StoreLocation, object.x509StoreLocation_);
     if (!error.IsSuccess()) { return error; }
 
-    object.x509StoreName_ = wstring(x509SCredentials->StoreName);
+    object.x509StoreName_ = std::wstring(x509SCredentials->StoreName);
 #ifndef PLATFORM_UNIX
     if (object.x509StoreName_.empty()) { return ErrorCode(ErrorCodeValue::InvalidX509StoreName); }
 #endif
@@ -954,9 +950,9 @@ void SecuritySettings::Test_SetRawValues(SecurityProvider::Enum provider, Protec
     this->protectionLevel_ = protectionLevel;
 }
 
-wstring SecuritySettings::ToString() const
+std::wstring SecuritySettings::ToString() const
 {
-    wstring result;
+    std::wstring result;
     StringWriter(result).Write(*this);
     return result;
 }
@@ -980,19 +976,19 @@ SecuritySettings::IdentitySet const & SecuritySettings::AdminClientIdentities() 
     return adminClientIdentities_;
 }
 
-void SecuritySettings::EnableAdminRole(wstring const & adminClientIdList)
+void SecuritySettings::EnableAdminRole(std::wstring const & adminClientIdList)
 {
     isClientRoleInEffect_ = true;
-    vector<wstring> adminClientIdentities;
-    StringUtility::Split<wstring>(adminClientIdList, adminClientIdentities, L",", true);
+    std::vector<std::wstring> adminClientIdentities;
+    StringUtility::Split<std::wstring>(adminClientIdList, adminClientIdentities, L",", true);
     adminClientIdentities_.insert(adminClientIdentities.cbegin(), adminClientIdentities.cend());
     remoteIdentities_.insert(adminClientIdentities.cbegin(), adminClientIdentities.cend());
 }
 
 ErrorCode SecuritySettings::EnableAdminRole(
-    wstring const & adminClientCertThumbprints,
+    std::wstring const & adminClientCertThumbprints,
     SecurityConfig::X509NameMap const & adminClientX509Names,
-    wstring const & adminClientList)
+    std::wstring const & adminClientList)
 {
     isClientRoleInEffect_ = true;
 
@@ -1008,8 +1004,8 @@ ErrorCode SecuritySettings::EnableAdminRole(
     }
 
     adminClientX509Names_ = adminClientX509Names;
-    vector<wstring> adminClientCNs;
-    StringUtility::Split<wstring>(adminClientList, adminClientCNs, L",", true);
+    std::vector<std::wstring> adminClientCNs;
+    StringUtility::Split<std::wstring>(adminClientList, adminClientCNs, L",", true);
     for (auto const & name : adminClientCNs)
     {
         adminClientX509Names_.Add(name, defaultX509IssuerThumbprints_);
@@ -1092,7 +1088,7 @@ X509StoreLocation::Enum SecuritySettings::X509StoreLocation() const
     return x509StoreLocation_;
 }
 
-wstring const& SecuritySettings::X509StoreName() const
+std::wstring const& SecuritySettings::X509StoreName() const
 {
     return x509StoreName_;
 }
@@ -1107,7 +1103,7 @@ ProtectionLevel::Enum SecuritySettings::ProtectionLevel() const
     return protectionLevel_;
 }
 
-wstring const& SecuritySettings::RemoteSpn() const
+std::wstring const& SecuritySettings::RemoteSpn() const
 {
     return remoteSpn_;
 }
@@ -1117,7 +1113,7 @@ void SecuritySettings::SetRemoteSpn(std::wstring const & remoteSpn)
     remoteSpn_ = remoteSpn;
 }
 
-wstring const & SecuritySettings::LocalClaimToken() const
+std::wstring const & SecuritySettings::LocalClaimToken() const
 {
     return localClaimToken_;
 }
@@ -1125,14 +1121,14 @@ wstring const & SecuritySettings::LocalClaimToken() const
 ErrorCode SecuritySettings::StringToRoleClaims(std::wstring const & inputString, RoleClaims & roleClaims)
 {
     // split "Claim && Claim && Claim ..."
-    vector<wstring> claimVector;
-    StringUtility::Split<wstring>(inputString, claimVector, L"&&", true);
+    std::vector<std::wstring> claimVector;
+    StringUtility::Split<std::wstring>(inputString, claimVector, L"&&", true);
     if (claimVector.empty())
     {
         return ErrorCodeValue::InvalidArgument;
     }
 
-    for (wstring const & claim : claimVector)
+    for (std::wstring const & claim : claimVector)
     {
         if (!roleClaims.AddClaim(claim))
         {
@@ -1143,7 +1139,7 @@ ErrorCode SecuritySettings::StringToRoleClaims(std::wstring const & inputString,
     return ErrorCode::Success();
 }
 
-bool SecuritySettings::ClaimListToRoleClaim(vector<ServiceModel::Claim> const& claimList, /* [out] */ RoleClaims &roleClaims)
+bool SecuritySettings::ClaimListToRoleClaim(std::vector<ServiceModel::Claim> const& claimList, /* [out] */ RoleClaims &roleClaims)
 {
     for (ServiceModel::Claim const& claim : claimList)
     {
@@ -1158,7 +1154,7 @@ bool SecuritySettings::ClaimListToRoleClaim(vector<ServiceModel::Claim> const& c
 
 ErrorCode SecuritySettings::StringToRoleClaimsOrList(std::wstring const & inputString, RoleClaimsOrList & roleClaimsOrList)
 {
-    wstring inputCopy = inputString;
+    std::wstring inputCopy = inputString;
     StringUtility::TrimWhitespaces(inputCopy);
     if (inputCopy.empty())
     {
@@ -1166,14 +1162,14 @@ ErrorCode SecuritySettings::StringToRoleClaimsOrList(std::wstring const & inputS
     }
 
     // split "RoleClaims || RoleClaims || RoleClaims ..."
-    vector<wstring> roleClaimsVector;
-    StringUtility::Split<wstring>(inputCopy, roleClaimsVector, L"||", true);
+    std::vector<std::wstring> roleClaimsVector;
+    StringUtility::Split<std::wstring>(inputCopy, roleClaimsVector, L"||", true);
     if (roleClaimsVector.empty())
     {
         return ErrorCodeValue::InvalidArgument;
     }
 
-    for (wstring const & roleClaimsEntry : roleClaimsVector)
+    for (std::wstring const & roleClaimsEntry : roleClaimsVector)
     {
         RoleClaims newRoleClaimsEntry;
         auto error = StringToRoleClaims(roleClaimsEntry, newRoleClaimsEntry);
@@ -1188,7 +1184,7 @@ ErrorCode SecuritySettings::StringToRoleClaimsOrList(std::wstring const & inputS
     return ErrorCode();
 }
 
-ErrorCode SecuritySettings::EnableClaimBasedAuthOnClients(wstring const & clientClaimList, wstring const & adminClientClaimList)
+ErrorCode SecuritySettings::EnableClaimBasedAuthOnClients(std::wstring const & clientClaimList, std::wstring const & adminClientClaimList)
 {
     if (securityProvider_ != SecurityProvider::Ssl)
     {
@@ -1268,9 +1264,9 @@ void SecuritySettings::IdentitySet::WriteTo(Common::TextWriter & w, Common::Form
     }
 }
 
-wstring SecuritySettings::IdentitySet::ToString() const
+std::wstring SecuritySettings::IdentitySet::ToString() const
 {
-    wstring result;
+    std::wstring result;
     StringWriter(result).Write(*this);
     return result;
 }
@@ -1285,11 +1281,11 @@ SecuritySettings::RoleClaimsOrList const & SecuritySettings::AdminClientClaims()
     return adminClientClaims_;
 }
 
-bool SecuritySettings::RoleClaims::AddClaim(wstring const & claim)
+bool SecuritySettings::RoleClaims::AddClaim(std::wstring const & claim)
 {
     // split "ClaimType=ClaimValue"
-    vector<wstring> claimParts;
-    StringUtility::Split<wstring>(claim, claimParts, L"=", true);
+    std::vector<std::wstring> claimParts;
+    StringUtility::Split<std::wstring>(claim, claimParts, L"=", true);
     if (claimParts.size() != 2)
     {
         return false;
@@ -1298,11 +1294,11 @@ bool SecuritySettings::RoleClaims::AddClaim(wstring const & claim)
     return AddClaim(claimParts.front(), claimParts.back());
 }
 
-bool SecuritySettings::RoleClaims::AddClaim(wstring const & claimType, wstring const & claimValue)
+bool SecuritySettings::RoleClaims::AddClaim(std::wstring const & claimType, std::wstring const & claimValue)
 {
-    wstring type = claimType;
+    std::wstring type = claimType;
     StringUtility::TrimWhitespaces(type);
-    wstring value = claimValue;
+    std::wstring value = claimValue;
     StringUtility::TrimWhitespaces(value);
     if (type.empty() || value.empty())
     {
@@ -1312,7 +1308,7 @@ bool SecuritySettings::RoleClaims::AddClaim(wstring const & claimType, wstring c
     auto iter = value_.find(type);
     if ((iter == value_.cend()) || !StringUtility::AreEqualCaseInsensitive(iter->second, value))
     {
-        value_.emplace(pair<wstring, wstring>(move(type), move(value)));
+        value_.emplace(std::pair<std::wstring, std::wstring>(std::move(type), std::move(value)));
     }
 
     return true;
@@ -1373,7 +1369,7 @@ bool SecuritySettings::RoleClaims::IsInRole(RoleClaimsOrList const & roleClaimsO
     return false;
 }
 
-multimap<wstring, wstring, IsLessCaseInsensitiveComparer<wstring>> const & SecuritySettings::RoleClaims::Value() const
+std::multimap<std::wstring, std::wstring, IsLessCaseInsensitiveComparer<std::wstring>> const & SecuritySettings::RoleClaims::Value() const
 {
     return value_;
 }
@@ -1393,9 +1389,9 @@ void SecuritySettings::RoleClaims::WriteTo(Common::TextWriter & w, Common::Forma
     }
 }
 
-wstring SecuritySettings::RoleClaims::ToString() const
+std::wstring SecuritySettings::RoleClaims::ToString() const
 {
-    wstring result;
+    std::wstring result;
     StringWriter(result).Write(*this);
     return result;
 }
@@ -1464,7 +1460,7 @@ bool SecuritySettings::RoleClaimsOrList::Contains(RoleClaimsOrList const & other
     return true;
 }
 
-set<SecuritySettings::RoleClaims> const & SecuritySettings::RoleClaimsOrList::Value() const
+std::set<SecuritySettings::RoleClaims> const & SecuritySettings::RoleClaimsOrList::Value() const
 {
     return value_;
 }
@@ -1486,9 +1482,9 @@ void SecuritySettings::RoleClaimsOrList::WriteTo(TextWriter & w, FormatOptions c
     }
 }
 
-wstring SecuritySettings::RoleClaimsOrList::ToString() const
+std::wstring SecuritySettings::RoleClaimsOrList::ToString() const
 {
-    wstring result;
+    std::wstring result;
     StringWriter(result).Write(*this);
     return result;
 }
@@ -1628,7 +1624,7 @@ ErrorCode SecuritySettings::UpdateRemoteIssuersIfNeeded(SecuritySettings &object
 
 ErrorCode SecuritySettings::AddRemoteX509Name(PCCERT_CONTEXT certContext)
 {
-    wstring commonName;
+    std::wstring commonName;
     auto err = CryptoUtility::GetCertificateCommonName(certContext, commonName);
     if (!err.IsSuccess()) return err;
 
@@ -1642,7 +1638,7 @@ ErrorCode SecuritySettings::AddRemoteX509Name(PCCERT_CONTEXT certContext)
 
 ErrorCode SecuritySettings::AddAdminClientX509Name(PCCERT_CONTEXT certContext)
 {
-    wstring commonName;
+    std::wstring commonName;
     auto err = CryptoUtility::GetCertificateCommonName(certContext, commonName);
     if (!err.IsSuccess()) return err;
 

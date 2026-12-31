@@ -10,7 +10,6 @@ import opensf.servicemodel.queryresults;
 
 #include "api/wrappers/ComGetDeployedServiceReplicaDetailResult.h"
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 

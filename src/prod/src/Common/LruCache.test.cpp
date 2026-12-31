@@ -19,6 +19,7 @@
 #include "Common/TimeSpan.h"
 #include "Common/WaitHandle.h"
 
+import std;
 import boost.ut;
 import opensf.common.strings;
 import opensf.common.tracing;
@@ -28,7 +29,6 @@ using boost::ut::fatal;
 
 namespace Common
 {
-    using namespace std;
 
     StringLiteral const TraceComponent("LruCacheTest");
 
@@ -43,59 +43,59 @@ namespace Common
         class TestCacheEntry;
         class MultiThreadWorkerAsyncOperation;
 
-        typedef shared_ptr<TestCacheEntry> TestCacheEntrySPtr;
-        typedef LruCache<wstring, TestCacheEntry> TestCache;
+        typedef std::shared_ptr<TestCacheEntry> TestCacheEntrySPtr;
+        typedef LruCache<std::wstring, TestCacheEntry> TestCache;
 
         LruCacheTest() { expect(TestcaseSetup()) << fatal; }
         bool TestcaseSetup();
 
         void PerfTestHelper(
             int operationCount, 
-            size_t capacity, 
+            std::size_t capacity,
             bool enableTrim);
 
-        static wstring GetRandomKey(Random &);
-        void SyncTryPut(TestCache &, wstring const & key, bool expectedSuccess);
-        void SyncTryPut(TestCache &, wstring const & key, int version, bool expectedSuccess);
-        void SyncTryGet(TestCache &, wstring const & key, bool expectedSuccess);
-        void SyncTryRemove(TestCache &, wstring const & key, bool expectedSuccess);
+        static std::wstring GetRandomKey(Random &);
+        void SyncTryPut(TestCache &, std::wstring const & key, bool expectedSuccess);
+        void SyncTryPut(TestCache &, std::wstring const & key, int version, bool expectedSuccess);
+        void SyncTryGet(TestCache &, std::wstring const & key, bool expectedSuccess);
+        void SyncTryRemove(TestCache &, std::wstring const & key, bool expectedSuccess);
         void SyncAddRemoveHelper(TestCache &, int keyCount);
         void ClearTestHelper(int keyCount);
     };
 
     // *** Testcase helper classes
 
-    class LruCacheTest::TestCacheEntry : public LruCacheEntryBase<wstring>
+    class LruCacheTest::TestCacheEntry : public LruCacheEntryBase<std::wstring>
     {
     public:
-        explicit TestCacheEntry(wstring const & key) 
+        explicit TestCacheEntry(std::wstring const & key)
             : LruCacheEntryBase(key)
             , version_(0) 
             , value_()
         { 
         }
 
-        explicit TestCacheEntry(wstring && key) 
-            : LruCacheEntryBase(move(key))
+        explicit TestCacheEntry(std::wstring && key)
+            : LruCacheEntryBase(std::move(key))
             , version_(0) 
             , value_()
         { 
         }
 
-        TestCacheEntry(wstring const & key, int version) 
+        TestCacheEntry(std::wstring const & key, int version)
             : LruCacheEntryBase(key)
             , version_(version) 
             , value_(key)
         { }
 
-        TestCacheEntry(wstring const & key, wstring const & value, int version) 
+        TestCacheEntry(std::wstring const & key, std::wstring const & value, int version)
             : LruCacheEntryBase(key)
             , version_(version) 
             , value_(value)
         { }
 
-        static size_t GetHash(wstring const & key) { return StringUtility::GetHash(key); }
-        static bool AreEqualKeys(wstring const & left, wstring const & right) { return left == right; }
+        static std::size_t GetHash(std::wstring const & key) { return StringUtility::GetHash(key); }
+        static bool AreEqualKeys(std::wstring const & left, std::wstring const & right) { return left == right; }
         static bool ShouldUpdateUnderLock(TestCacheEntry const & existing, TestCacheEntry const & incoming) 
         { 
             if (incoming.version_ == 0 && existing.version_ == 0)
@@ -106,11 +106,11 @@ namespace Common
             return (incoming.version_ > existing.version_); 
         }
 
-        wstring GetValue() const { return value_; }
+        std::wstring GetValue() const { return value_; }
 
     private:
         int version_;
-        wstring value_;
+        std::wstring value_;
     };
 
     class LruCacheTest::MultiThreadWorkerAsyncOperation : public AsyncOperation
@@ -121,7 +121,7 @@ namespace Common
             Random & rand,
             atomic_long & nextVersion,
             int workerId,
-            wstring const & key,
+            std::wstring const & key,
             int targetWaiterCount,
             int targetIterations,
             atomic_long & iteration,
@@ -246,7 +246,7 @@ namespace Common
                 return;
             }
 
-            auto entry = make_shared<TestCacheEntry>(key_, wformatString("worker-{0}-OnGet", workerId_), ++nextVersion_);
+            auto entry = std::make_shared<TestCacheEntry>(key_, wformatString("worker-{0}-OnGet", workerId_), ++nextVersion_);
 
             bool success = cache_.TryPutOrGet(entry);
 
@@ -348,7 +348,7 @@ namespace Common
                 return;
             }
 
-            auto entry = make_shared<TestCacheEntry>(key_, wformatString("worker-{0}-OnInvalidate", workerId_), ++nextVersion_);
+            auto entry = std::make_shared<TestCacheEntry>(key_, wformatString("worker-{0}-OnInvalidate", workerId_), ++nextVersion_);
 
             bool success = cache_.TryPutOrGet(entry);
 
@@ -411,8 +411,8 @@ namespace Common
         Random & rand_;
         atomic_long & nextVersion_;
         int workerId_;
-        wstring key_;
-        size_t targetWaiterCount_;
+        std::wstring key_;
+        std::size_t targetWaiterCount_;
         int targetIterations_;
         atomic_long & iteration_;
     };
@@ -445,8 +445,8 @@ namespace Common
 
     void Cases::SyncAddRemoveTest()
     {
-        size_t cacheLimit = 0;
-        size_t bucketCount = 128;
+        std::size_t cacheLimit = 0;
+        std::size_t bucketCount = 128;
 
         TestCache cache(cacheLimit, bucketCount);
 
@@ -463,8 +463,8 @@ namespace Common
     //
     void Cases::SyncAddRemoveTest2()
     {
-        size_t cacheLimit = 32;
-        size_t bucketCount = 128;
+        std::size_t cacheLimit = 32;
+        std::size_t bucketCount = 128;
 
         TestCache cache(cacheLimit, bucketCount);
 
@@ -478,8 +478,8 @@ namespace Common
     //
     void Cases::ConditionalAddTest()
     {
-        size_t cacheLimit = 0;
-        size_t bucketCount = 128;
+        std::size_t cacheLimit = 0;
+        std::size_t bucketCount = 128;
 
         TestCache cache(cacheLimit, bucketCount);
 
@@ -519,8 +519,8 @@ namespace Common
     //
     void Cases::CacheLimitTest()
     {
-        size_t cacheLimit = 5;
-        size_t bucketCount = 128;
+        std::size_t cacheLimit = 5;
+        std::size_t bucketCount = 128;
 
         TestCache cache(cacheLimit, bucketCount);
 
@@ -597,8 +597,8 @@ namespace Common
     //
     void Cases::CacheLimitTest2()
     {
-        size_t cacheLimit = 5;
-        size_t bucketCount = 128;
+        std::size_t cacheLimit = 5;
+        std::size_t bucketCount = 128;
 
         TestCache cache(cacheLimit, bucketCount);
 
@@ -684,14 +684,14 @@ namespace Common
         Random rand(static_cast<int>(DateTime::Now().Ticks));
         atomic_long nextVersion(0);
 
-        vector<shared_ptr<atomic_long>> iterationCounters;
+        std::vector<std::shared_ptr<atomic_long>> iterationCounters;
         for (auto ix=0; ix<keyCount; ++ix)
         {
-            iterationCounters.push_back(make_shared<atomic_long>(0));
+            iterationCounters.push_back(std::make_shared<atomic_long>(0));
         }
 
-        size_t cacheLimit = 0;
-        size_t bucketCount = 128;
+        std::size_t cacheLimit = 0;
+        std::size_t bucketCount = 128;
 
         TestCache cache(cacheLimit, bucketCount);
 
@@ -790,26 +790,26 @@ namespace Common
         Config cfg;
         return true;
     }
-    wstring LruCacheTest::GetRandomKey(Random & rand)
+    std::wstring LruCacheTest::GetRandomKey(Random & rand)
     {
         int minDataLength = MinKeyLength;
         int maxDataLength = MaxKeyLength;
 
         int datalen = rand.Next(minDataLength, maxDataLength);
-        wstring key;
+        std::wstring key;
         for (auto jx=0; jx<datalen; ++jx)
         {
             key.push_back((wchar_t)(rand.Next((int)'a', (int)'z')));
         }
         return key;
     }
-    void LruCacheTest::SyncTryPut(TestCache & cache, wstring const & key, bool expectedSuccess)
+    void LruCacheTest::SyncTryPut(TestCache & cache, std::wstring const & key, bool expectedSuccess)
     {
         SyncTryPut(cache, key, 0, expectedSuccess);
     }
-    void LruCacheTest::SyncTryPut(TestCache & cache, wstring const & key, int version, bool expectedSuccess)
+    void LruCacheTest::SyncTryPut(TestCache & cache, std::wstring const & key, int version, bool expectedSuccess)
     {
-        auto entry = make_shared<TestCacheEntry>(key, version);
+        auto entry = std::make_shared<TestCacheEntry>(key, version);
 
         auto originalEntry = entry;
 
@@ -831,7 +831,7 @@ namespace Common
             expect(entry.use_count() == 3) << Common::formatString("TryPut({0}) use_count({1}) != 3", key, entry.use_count()) << fatal;
         }
     }
-    void LruCacheTest::SyncTryGet(TestCache & cache, wstring const & key, bool expectedSuccess)
+    void LruCacheTest::SyncTryGet(TestCache & cache, std::wstring const & key, bool expectedSuccess)
     {
         TestCacheEntrySPtr entry;
         bool success = cache.TryGet(key, entry);
@@ -853,7 +853,7 @@ namespace Common
             expect(entry.use_count() == 2) << Common::formatString("TryGet({0}) use_count({1}) != 2", key, entry.use_count()) << fatal;
         }
     }
-    void LruCacheTest::SyncTryRemove(TestCache & cache, wstring const & key, bool expectedSuccess)
+    void LruCacheTest::SyncTryRemove(TestCache & cache, std::wstring const & key, bool expectedSuccess)
     {
         TestCacheEntrySPtr entry;
         bool success = cache.TryGet(key, entry);
@@ -879,7 +879,7 @@ namespace Common
 
         Random rand(static_cast<int>(DateTime::Now().Ticks));
 
-        vector<wstring> keys;
+        std::vector<std::wstring> keys;
         for (auto ix=0; ix<keyCount; ++ix)
         {
             keys.push_back(GetRandomKey(rand));
@@ -933,10 +933,10 @@ namespace Common
     }
     void LruCacheTest::ClearTestHelper(int keyCount)
     {
-        size_t cacheLimit = keyCount;
-        size_t bucketCount = 128;
+        std::size_t cacheLimit = keyCount;
+        std::size_t bucketCount = 128;
 
-        auto cacheSPtr = make_shared<TestCache>(cacheLimit, bucketCount);
+        auto cacheSPtr = std::make_shared<TestCache>(cacheLimit, bucketCount);
 
         for (auto ix=0; ix<keyCount; ++ix)
         {
@@ -945,7 +945,7 @@ namespace Common
             SyncTryGet(*cacheSPtr, key, true);
         }
 
-        vector<weak_ptr<TestCacheEntry>> weakPtrs;
+        std::vector<std::weak_ptr<TestCacheEntry>> weakPtrs;
 
         for (auto ix=0; ix<keyCount; ++ix)
         {
@@ -954,7 +954,7 @@ namespace Common
             TestCacheEntrySPtr entry;
             cacheSPtr->TryGet(key, entry);
 
-            weak_ptr<TestCacheEntry> weakPtr(entry);
+            std::weak_ptr<TestCacheEntry> weakPtr(entry);
 
             entry.reset();
 
@@ -964,7 +964,7 @@ namespace Common
             weakPtr.reset();
 
             cacheSPtr->TryGet(key, entry);
-            weakPtrs.push_back(weak_ptr<TestCacheEntry>(entry));
+            weakPtrs.push_back(std::weak_ptr<TestCacheEntry>(entry));
         }
 
         cacheSPtr.reset();
@@ -983,20 +983,20 @@ namespace Common
 
     void LruCacheTest::PerfTestHelper(
         int operationCount,
-        size_t capacity,
+        std::size_t capacity,
         bool enableTrim)
     {
         //SetVerifyOutput localVerifySettings(VerifyOutputSettings::LogOnlyFailures);
 
-        size_t bucketCount = 10240;
+        std::size_t bucketCount = 10240;
 
-        LruCache<wstring, TestCacheEntry> cache(enableTrim ? capacity : 0, bucketCount);
+        LruCache<std::wstring, TestCacheEntry> cache(enableTrim ? capacity : 0, bucketCount);
 
         Random rand(static_cast<int>(DateTime::Now().Ticks));
-        vector<TestCacheEntrySPtr> entries;
+        std::vector<TestCacheEntrySPtr> entries;
         for (auto ix=0; ix<operationCount; ++ix)
         {
-            entries.push_back(make_shared<TestCacheEntry>(GetRandomKey(rand)));
+            entries.push_back(std::make_shared<TestCacheEntry>(GetRandomKey(rand)));
         }
 
         Stopwatch stopwatch;
@@ -1024,7 +1024,7 @@ namespace Common
         stopwatch.Restart();
         for (auto it=entries.begin(); it!=entries.end(); ++it)
         {
-            shared_ptr<TestCacheEntry> result;
+            std::shared_ptr<TestCacheEntry> result;
             bool success = cache.TryGet((*it)->GetKey(), result);
             expect(success) << fatal;
         }

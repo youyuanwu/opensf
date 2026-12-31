@@ -9,14 +9,13 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Reliability::LoadBalancingComponent;
 
 void DiagnosticSubspace::RefreshSubspacesDiagnostics(std::vector<DiagnosticSubspace> & subspaces)
 {
     for (auto it = subspaces.begin(); it != subspaces.end(); ++it)
     {
-        if (it->Count == std::numeric_limits<size_t>::max())
+        if (it->Count == std::numeric_limits<std::size_t>::max())
         {
             continue;
         }

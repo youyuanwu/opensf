@@ -19,7 +19,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 
 StringLiteral const TraceType("MonitoredConfigSettingsConfigStore");
 
@@ -39,7 +38,7 @@ class MonitoredConfigSettingsConfigStore::ChangeMonitor :
 
 public:
 
-    ChangeMonitor::ChangeMonitor(ConfigStoreSPtr const & owner, wstring const & storeLocation)
+    ChangeMonitor::ChangeMonitor(ConfigStoreSPtr const & owner, std::wstring const & storeLocation)
         : weak_owner_(owner),
         fileMonitor_(FileChangeMonitor2::Create(storeLocation))
     {
@@ -109,7 +108,7 @@ private:
 // MonitoredConfigSettingsConfigStore Implementation
 //
 MonitoredConfigSettingsConfigStore::MonitoredConfigSettingsConfigStore(
-     wstring const & fileToMonitor, 
+     std::wstring const & fileToMonitor,
      ConfigSettingsConfigStore::Preprocessor const & preprocessor)
      : fileName_(fileToMonitor),
      preprocessor_(preprocessor),
@@ -199,7 +198,7 @@ ErrorCode MonitoredConfigSettingsConfigStore::EnableChangeMonitoring()
         this->changeMonitor_->Close().ReadValue();
     }
 
-    this->changeMonitor_ = make_shared<ChangeMonitor>(this->shared_from_this(), this->fileName_);
+    this->changeMonitor_ = std::make_shared<ChangeMonitor>(this->shared_from_this(), this->fileName_);
     return this->changeMonitor_->Open();
 }
 

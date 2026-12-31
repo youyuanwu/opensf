@@ -13,7 +13,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 using namespace Store;
@@ -61,7 +60,7 @@ void KeyValueStoreItemEnumerator::ResetCurrent()
 
 ErrorCode KeyValueStoreItemEnumerator::InitializeCurrent(
     IStoreBase::EnumerationSPtr const & enumeration,
-    wstring const & key,
+    std::wstring const & key,
     FABRIC_SEQUENCE_NUMBER sequenceNumber,
     FILETIME lastModifiedUtc,
     FILETIME lastModifiedOnPrimaryUtc)
@@ -70,7 +69,7 @@ ErrorCode KeyValueStoreItemEnumerator::InitializeCurrent(
     auto error = enumeration->CurrentValue(value);
     if (!error.IsSuccess()) { return error; }
 
-    auto itemImpl = make_shared<KeyValueStoreItemResult>(key, move(value), sequenceNumber, lastModifiedUtc, lastModifiedOnPrimaryUtc);
+    auto itemImpl = std::make_shared<KeyValueStoreItemResult>(key, std::move(value), sequenceNumber, lastModifiedUtc, lastModifiedOnPrimaryUtc);
 
     {
         AcquireWriteLock lock(lock_);

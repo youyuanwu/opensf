@@ -12,7 +12,6 @@ import opensf.common.tracing;
 import opensf.failover.replicas;
 import opensf.failover.requests;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 
@@ -145,10 +144,10 @@ bool ReplicaDeactivationInfo::operator!=(ReplicaDeactivationInfo const & other) 
     return !(*this == other);
 }
 
-string ReplicaDeactivationInfo::AddField(Common::TraceEvent & traceEvent, string const & name)
+std::string ReplicaDeactivationInfo::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    string format = "{0}:{1}";
-    size_t index = 0;
+    std::string format = "{0}:{1}";
+    std::size_t index = 0;
 
     traceEvent.AddEventField<Reliability::Epoch>(format, name + ".deactivationEpoch", index);
     traceEvent.AddEventField<std::int64_t>(format, name + ".catchupLSN", index);

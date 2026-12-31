@@ -11,7 +11,6 @@ import opensf.common.tracing;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace Transport;
     using namespace Store;
@@ -135,7 +134,7 @@ namespace Naming
                 if (UserServiceState::IsDeleting(nameData.ServiceState))
                 {
                     // Optimization: dont' re-write tentative state
-                    NamingStore::CommitReadOnly(move(txSPtr));
+                    NamingStore::CommitReadOnly(std::move(txSPtr));
                     this->TryComplete(thisSPtr, ErrorCodeValue::Success);
                     return;
                 }
@@ -159,7 +158,7 @@ namespace Naming
 
         if (error.IsSuccess() && isDeletionComplete_)
         {
-            wstring const & storeType = Constants::UserServiceDataType;
+            std::wstring const & storeType = Constants::UserServiceDataType;
             std::int64_t psdSequenceNumber = -1;
 
             error = store_.TryGetCurrentSequenceNumber(txSPtr, storeType, nameString, psdSequenceNumber);
@@ -177,7 +176,7 @@ namespace Naming
         if (error.IsSuccess())
         {
             auto operation = NamingStore::BeginCommit(
-                move(txSPtr),
+                std::move(txSPtr),
                 timeoutHelper_.GetRemainingTime(),
                 [this](AsyncOperationSPtr const & operation) { this->OnCommitComplete(operation, false); },
                 thisSPtr);

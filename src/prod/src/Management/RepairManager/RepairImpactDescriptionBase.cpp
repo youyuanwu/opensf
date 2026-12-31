@@ -9,7 +9,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::RepairManager;
 
@@ -29,7 +28,7 @@ RepairImpactDescriptionBase::RepairImpactDescriptionBase(RepairImpactDescription
 }
 
 RepairImpactDescriptionBase::RepairImpactDescriptionBase(RepairImpactDescriptionBase && other)
-    : kind_(move(other.kind_))
+    : kind_(std::move(other.kind_))
 {
 }
 
@@ -73,7 +72,7 @@ bool RepairImpactDescriptionBase::IsZeroImpact() const
 
 RepairImpactDescriptionBaseSPtr RepairImpactDescriptionBase::Clone() const
 {
-    return make_shared<RepairImpactDescriptionBase>(kind_);
+    return std::make_shared<RepairImpactDescriptionBase>(kind_);
 }
 
 Serialization::IFabricSerializable * RepairImpactDescriptionBase::FabricSerializerActivator(
@@ -115,6 +114,6 @@ RepairImpactDescriptionBaseSPtr RepairImpactDescriptionBase::CreateSPtr(FABRIC_R
     case FABRIC_REPAIR_IMPACT_KIND_NODE:
         return RepairImpactSerializationTypeActivator<FABRIC_REPAIR_IMPACT_KIND_NODE>::CreateSPtr();
     default:
-        return make_shared<RepairImpactDescriptionBase>(RepairImpactKind::Invalid);
+        return std::make_shared<RepairImpactDescriptionBase>(RepairImpactKind::Invalid);
     }
 }

@@ -13,7 +13,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Management::FileStoreService;
 
 ShareLocationReply::ShareLocationReply()
@@ -21,7 +20,7 @@ ShareLocationReply::ShareLocationReply()
 {
 }
 
-ShareLocationReply::ShareLocationReply(wstring const & shareLocation)
+ShareLocationReply::ShareLocationReply(std::wstring const & shareLocation)
     : shareLocation_(shareLocation)
 {
 }

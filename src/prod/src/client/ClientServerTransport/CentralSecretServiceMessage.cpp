@@ -11,7 +11,6 @@ import opensf.servicemodel.management;
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace ServiceModel;
@@ -19,10 +18,10 @@ using namespace SystemServices;
 using namespace Client;
 using namespace ClientServerTransport;
 
-GlobalWString CentralSecretServiceMessage::GetSecretsAction = make_global<wstring>(L"GetSecretsAction");
-GlobalWString CentralSecretServiceMessage::SetSecretsAction = make_global<wstring>(L"SetSecretsAction");
-GlobalWString CentralSecretServiceMessage::RemoveSecretsAction = make_global<wstring>(L"RemoveSecretsAction");
-GlobalWString CentralSecretServiceMessage::GetSecretVersionsAction = make_global<wstring>(L"GetSecretVersionsAction");
+GlobalWString CentralSecretServiceMessage::GetSecretsAction = make_global<std::wstring>(L"GetSecretsAction");
+GlobalWString CentralSecretServiceMessage::SetSecretsAction = make_global<std::wstring>(L"SetSecretsAction");
+GlobalWString CentralSecretServiceMessage::RemoveSecretsAction = make_global<std::wstring>(L"RemoveSecretsAction");
+GlobalWString CentralSecretServiceMessage::GetSecretVersionsAction = make_global<std::wstring>(L"GetSecretVersionsAction");
 
 void WrapForCentralSecretService(ClientServerRequestMessage & requestMessage)
 {
@@ -30,24 +29,24 @@ void WrapForCentralSecretService(ClientServerRequestMessage & requestMessage)
 }
 
 CentralSecretServiceMessage::CentralSecretServiceMessage(
-    wstring const & action,
-    unique_ptr<ClientServerMessageBody> && body)
-    : ClientServerRequestMessage(action, Actor::CSS, move(body))
+    std::wstring const & action,
+    std::unique_ptr<ClientServerMessageBody> && body)
+    : ClientServerRequestMessage(action, Actor::CSS, std::move(body))
 {
     WrapForCentralSecretService(*this);
 }
 
 CentralSecretServiceMessage::CentralSecretServiceMessage(
-    wstring const & action,
-    unique_ptr<ClientServerMessageBody> && body,
+    std::wstring const & action,
+    std::unique_ptr<ClientServerMessageBody> && body,
     Common::ActivityId const & activityId)
-    : ClientServerRequestMessage(action, Actor::CSS, move(body), activityId)
+    : ClientServerRequestMessage(action, Actor::CSS, std::move(body), activityId)
 {
     WrapForCentralSecretService(*this);
 }
 
 CentralSecretServiceMessage::CentralSecretServiceMessage(
-    wstring const & action,
+    std::wstring const & action,
     Common::ActivityId const & activityId)
     : ClientServerRequestMessage(action, Actor::CSS, activityId)
 {
@@ -61,21 +60,21 @@ CentralSecretServiceMessage::CentralSecretServiceMessage()
 }
 
 CentralSecretServiceMessageUPtr CentralSecretServiceMessage::CreateRequestMessage(
-    wstring const & action,
-    unique_ptr<ServiceModel::ClientServerMessageBody> && body)
+    std::wstring const & action,
+    std::unique_ptr<ServiceModel::ClientServerMessageBody> && body)
 {
-    return make_unique<CentralSecretServiceMessage>(
+    return std::make_unique<CentralSecretServiceMessage>(
             action, 
-            move(body));
+            std::move(body));
 }
 
 CentralSecretServiceMessageUPtr CentralSecretServiceMessage::CreateRequestMessage(
-    wstring const & action,
-    unique_ptr<ServiceModel::ClientServerMessageBody> && body,
+    std::wstring const & action,
+    std::unique_ptr<ServiceModel::ClientServerMessageBody> && body,
     Common::ActivityId const & activityId)
 {
-    return make_unique<CentralSecretServiceMessage>(
+    return std::make_unique<CentralSecretServiceMessage>(
         action,
-        move(body),
+        std::move(body),
         activityId);
 }

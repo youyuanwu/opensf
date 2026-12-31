@@ -16,7 +16,6 @@ import opensf.fabrictypes.internal;
 import opensf.servicemodel.queryresults;
 import opensf.servicemodel.upgrades;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -106,11 +105,11 @@ ErrorCode ApplicationQueryResult::FromPublicApi(/* [in] */ FABRIC_APPLICATION_QU
         for (std::size_t i = 0; i < list->Count; ++i)
         {
             auto const & item = list->Items[i];
-            wstring name;
+            std::wstring name;
             auto hr = StringUtility::LpcwstrToWstring(item.Name, false, name);
             if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
-            wstring value;
+            std::wstring value;
             hr = StringUtility::LpcwstrToWstring(item.Value, allowNullValues, value);
             if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
@@ -156,13 +155,13 @@ void ApplicationQueryResult::WriteTo(Common::TextWriter& w, Common::FormatOption
 
 std::wstring ApplicationQueryResult::ToString() const
 {
-    wstring applicationParameters = L"";
+    std::wstring applicationParameters = L"";
     for (auto itApplicationParameter = applicationParameters_.begin(); itApplicationParameter != applicationParameters_.end(); ++ itApplicationParameter)
     {
         applicationParameters.append(wformatString("{0}={1};", itApplicationParameter->first, itApplicationParameter->second));
     }
 
-    wstring upgradeParameters = L"";
+    std::wstring upgradeParameters = L"";
     for (auto it = upgradeParameters_.begin(); it != upgradeParameters_.end(); ++it)
     {
         upgradeParameters.append(wformatString("{0}={1};", it->first, it->second));

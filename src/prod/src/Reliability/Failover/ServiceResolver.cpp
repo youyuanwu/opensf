@@ -16,7 +16,6 @@ import opensf.common.tracing;
 import opensf.failover.config;
 import opensf.failover.requests;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 
@@ -33,7 +32,7 @@ namespace Reliability
             AsyncCallback const & callback,
             AsyncOperationSPtr const & parent)
         {
-            return federation_.BeginRequestToFM(move(message), FailoverConfig::GetConfig().RoutingRetryTimeout, timeout, callback, parent);
+            return federation_.BeginRequestToFM(std::move(message), FailoverConfig::GetConfig().RoutingRetryTimeout, timeout, callback, parent);
         }
 
         ErrorCode EndRequest(AsyncOperationSPtr const & operation, MessageUPtr & reply)
@@ -53,7 +52,7 @@ namespace Reliability
             AsyncCallback const & callback,
             AsyncOperationSPtr const & parent)
         {
-            return federation_.BeginRequestToFMM(move(message), FailoverConfig::GetConfig().RoutingRetryTimeout, timeout, callback, parent);
+            return federation_.BeginRequestToFMM(std::move(message), FailoverConfig::GetConfig().RoutingRetryTimeout, timeout, callback, parent);
         }
 
         ErrorCode EndRequest(AsyncOperationSPtr const & operation, MessageUPtr & reply)
@@ -67,9 +66,9 @@ namespace Reliability
         broadcastProcessedEvent_(),
         transportToFMM_(new FMMTransport(transport)),
         transportToFM_(new FMTransport(transport)),
-        resolveWithFMM_(make_unique<ServiceResolverImpl>(*Constants::FMMServiceResolverTag, *transportToFMM_, broadcastProcessedEvent_, root)),
-        resolveWithFM_(make_unique<ServiceResolverImpl>(*Constants::FMServiceResolverTag, *transportToFM_, broadcastProcessedEvent_, root)),
-        lookupVersionStateProvider_(make_shared<LookupVersionStoreProvider>(root.TraceId))
+        resolveWithFMM_(std::make_unique<ServiceResolverImpl>(*Constants::FMMServiceResolverTag, *transportToFMM_, broadcastProcessedEvent_, root)),
+        resolveWithFM_(std::make_unique<ServiceResolverImpl>(*Constants::FMServiceResolverTag, *transportToFM_, broadcastProcessedEvent_, root)),
+        lookupVersionStateProvider_(std::make_shared<LookupVersionStoreProvider>(root.TraceId))
     {
         transport.Federation.Register(lookupVersionStateProvider_);
     }
@@ -92,13 +91,13 @@ namespace Reliability
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
     {
-        vector<VersionedCuid> partition;
+        std::vector<VersionedCuid> partition;
         partition.push_back(VersionedCuid(initialNamingServiceCuid));
         return BeginResolveServicePartition(partition, CacheMode::Refresh, activityHeader, timeout, callback, parent);
     }
 
     AsyncOperationSPtr ServiceResolver::BeginResolveServicePartition(
-        vector<VersionedCuid> const & partitions,
+        std::vector<VersionedCuid> const & partitions,
         CacheMode::Enum refreshMode,
         FabricActivityHeader const & activityHeader,
         Common::TimeSpan const timeout,
@@ -116,7 +115,7 @@ namespace Reliability
 
     ErrorCode ServiceResolver::EndResolveServicePartition(
         AsyncOperationSPtr const & operation,
-        /* [out] */ vector<ServiceTableEntry> & serviceLocations,
+        /* [out] */ std::vector<ServiceTableEntry> & serviceLocations,
         /* [out] */ GenerationNumber & generation)
     {
         return resolveWithFM_->EndResolveServicePartition(operation, serviceLocations, generation);
@@ -131,7 +130,7 @@ namespace Reliability
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
     {
-        vector<VersionedCuid> partitions;
+        std::vector<VersionedCuid> partitions;
         partitions.push_back(VersionedCuid(Constants::FMServiceConsistencyUnitId, lookupVersion, generation));
         return this->resolveWithFMM_->BeginResolveServicePartition(partitions, refreshMode, activityHeader, timeout, callback, parent);
     }
@@ -141,7 +140,7 @@ namespace Reliability
         /* [out] */ ServiceTableEntry & fmServiceLocation,
         /* [out] */ GenerationNumber & generation)
     {
-        vector<ServiceTableEntry> serviceLocations;
+        std::vector<ServiceTableEntry> serviceLocations;
         auto errorCode = resolveWithFMM_->EndResolveServicePartition(operation, serviceLocations, generation);
         if (!errorCode.IsSuccess())
         {

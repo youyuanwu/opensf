@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace FabricTypeHost;
 
@@ -38,8 +37,8 @@ HRESULT ComStatelessServiceFactory::CreateInstance(
     (void)initializationDataLength;
     (void)initializationData;
 
-    wstring serviceTypeStr(serviceType);
-    wstring serviceNameStr(serviceName);
+    std::wstring serviceTypeStr(serviceType);
+    std::wstring serviceNameStr(serviceName);
     Guid partitionIdGuid(partitionId);
 
     WriteNoise(

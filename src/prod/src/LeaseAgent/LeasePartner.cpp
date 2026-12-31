@@ -16,7 +16,6 @@ import opensf.win32.errors;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace LeaseWrapper;
 using namespace Transport;
 

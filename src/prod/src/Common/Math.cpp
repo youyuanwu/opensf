@@ -7,6 +7,8 @@
 
 #include <cmath>
 
+import std;
+
 namespace Common
 {
     double RoundTo(double number, int numberOfDecimalPlacesToPreserve)

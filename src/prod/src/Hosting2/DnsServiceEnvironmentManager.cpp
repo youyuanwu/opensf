@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Hosting2/NodeServiceTypes.h"
-#include <map>
 
 import std;
 import opensf.common.tracing;
@@ -17,7 +16,6 @@ import opensf.hosting.subsystem;
 #include <dhcpcsdk.h>
 #endif
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 

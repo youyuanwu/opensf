@@ -9,7 +9,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Federation;
 using namespace Common;
 using namespace Reliability;
@@ -18,7 +17,7 @@ using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest:
 
 StateManagement::Default* StateManagement::Default::singleton_ = nullptr;
 
-wstring const Default::Delimiter(L"---------------------------------");
+std::wstring const Default::Delimiter(L"---------------------------------");
 
 StateManagement::Default & StateManagement::Default::GetInstance()
 {
@@ -50,20 +49,20 @@ namespace
         }
     };
 
-    vector<ServiceModel::ServicePackageUpgradeSpecification> CreatePackageUpgradeSpecification(
+    std::vector<ServiceModel::ServicePackageUpgradeSpecification> CreatePackageUpgradeSpecification(
         std::wstring const & packageName,
         ServiceModel::RolloutVersion const & version)
     {
-        vector<ServiceModel::ServicePackageUpgradeSpecification> v;
+        std::vector<ServiceModel::ServicePackageUpgradeSpecification> v;
         v.push_back(ServiceModel::ServicePackageUpgradeSpecification(
             packageName, 
             version,
-            vector<wstring>())); // code package names
+            std::vector<std::wstring>())); // code package names
         return v;
     }
 
     ServiceDescription CreateServiceDescription(
-        wstring const & name, 
+        std::wstring const & name,
         ServiceStateType::Enum stateType,
         ServiceModel::ServiceTypeIdentifier const & typeID, 
         std::wstring const & appName,
@@ -83,21 +82,21 @@ namespace
             TimeSpan::Zero,
             TimeSpan::Zero,
             typeID,
-            vector<ServiceCorrelationDescription>(),
+            std::vector<ServiceCorrelationDescription>(),
             L"",
             1,
-            vector<ServiceLoadMetricDescription>(),
+            std::vector<ServiceLoadMetricDescription>(),
             0,
             Common::ByteBuffer(),
             appName,
-            vector<ServiceModel::ServicePlacementPolicyDescription> (),
+            std::vector<ServiceModel::ServicePlacementPolicyDescription> (),
             activationMode,
             L"");
         rv.PackageVersionInstance = versionInstance;
         return rv;
     }
 
-    void AddServiceDescription(ServiceTypeReadContext & context, wstring const & name,  ServiceStateType::Enum stateType, wstring const & appName, ServiceModel::ServicePackageActivationMode::Enum activationMode = ServiceModel::ServicePackageActivationMode::SharedProcess)
+    void AddServiceDescription(ServiceTypeReadContext & context, std::wstring const & name,  ServiceStateType::Enum stateType, std::wstring const & appName, ServiceModel::ServicePackageActivationMode::Enum activationMode = ServiceModel::ServicePackageActivationMode::SharedProcess)
     {
         context.SD = CreateServiceDescription(name, stateType, context.ServiceTypeId, appName, context.ServicePackageVersionInstance, activationMode);
     }
@@ -106,15 +105,15 @@ namespace
 
 void Default::Init()
 {
-    wstring const HostId1(L"HostId1");
-    wstring const RuntimeId1(L"RuntimeId1");
-    wstring const HostId2(L"HostId2");
-    wstring const RuntimeId2(L"RuntimeId2");
-    wstring const HostId3(L"HostId3");
-    wstring const RuntimeId3(L"RuntimeId3");
-    wstring const CodePackage1(L"CP1");
-    wstring const CodePackage2(L"CP2");
-    wstring const CodePackage3(L"CP3");
+    std::wstring const HostId1(L"HostId1");
+    std::wstring const RuntimeId1(L"RuntimeId1");
+    std::wstring const HostId2(L"HostId2");
+    std::wstring const RuntimeId2(L"RuntimeId2");
+    std::wstring const HostId3(L"HostId3");
+    std::wstring const RuntimeId3(L"RuntimeId3");
+    std::wstring const CodePackage1(L"CP1");
+    std::wstring const CodePackage2(L"CP2");
+    std::wstring const CodePackage3(L"CP3");
 
     singleton_ = new Default();
 
@@ -137,7 +136,7 @@ void Default::Init()
         false,
         false,
         CreatePackageUpgradeSpecification(singleton_->servicePackage1Id_.ServicePackageName, singleton_->ApplicationVersion.RolloutVersionValue),
-        vector<ServiceModel::ServiceTypeRemovalSpecification>());
+        std::vector<ServiceModel::ServiceTypeRemovalSpecification>());
 
     singleton_->rollingUpgrade_ = ServiceModel::ApplicationUpgradeSpecification(
         singleton_->appId_,
@@ -148,7 +147,7 @@ void Default::Init()
         false,
         false,
         CreatePackageUpgradeSpecification(singleton_->servicePackage1Id_.ServicePackageName, singleton_->ApplicationVersion.RolloutVersionValue),
-        vector<ServiceModel::ServiceTypeRemovalSpecification>());
+        std::vector<ServiceModel::ServiceTypeRemovalSpecification>());
     
     ServiceModel::ServicePackageVersionInstance ServicePackage1VersionInstance(
         ServiceModel::ServicePackageVersion(rollOutVersion, rollOutVersion),
@@ -227,12 +226,12 @@ void Default::Init()
         TimeSpan::MaxValue,
         TimeSpan::MinValue,
         *ServiceModel::ServiceTypeIdentifier::RepairManagerServiceTypeId,
-        vector<ServiceCorrelationDescription>(),
+        std::vector<ServiceCorrelationDescription>(),
         L"",
         0,      /* ScaleoutCount */
-        vector<ServiceLoadMetricDescription>(),
+        std::vector<ServiceLoadMetricDescription>(),
         0,      /* DefaultMoveCost */
-        vector<::byte>(),
+        std::vector<::byte>(),
         ServiceModel::SystemServiceApplicationNameHelper::SystemServiceApplicationName);
 
     singleton_->rmc_STContext_.ShortName = L"RMC";
@@ -262,12 +261,12 @@ void Default::Init()
         TimeSpan::MaxValue,
         TimeSpan::MinValue,
         *ServiceModel::ServiceTypeIdentifier::FailoverManagerServiceTypeId,
-        vector<ServiceCorrelationDescription>(),
+        std::vector<ServiceCorrelationDescription>(),
         L"",
         0,      /* ScaleoutCount */
-        vector<ServiceLoadMetricDescription>(),
+        std::vector<ServiceLoadMetricDescription>(),
         0,      /* DefaultMoveCost */
-        vector<::byte>());
+        std::vector<::byte>());
 
     singleton_->aSP1_STContext_.ShortName = L"ASP1";
     singleton_->aSP1_STContext_.HostId = HostId1;
@@ -292,10 +291,10 @@ void Default::Init()
         TimeSpan::Zero,
         TimeSpan::Zero,
         ServiceModel::ServiceTypeIdentifier(aspId, L"ASP1_ST"),
-        vector<ServiceCorrelationDescription>(),
+        std::vector<ServiceCorrelationDescription>(),
         L"",
         1,
-        vector<ServiceLoadMetricDescription>(),
+        std::vector<ServiceLoadMetricDescription>(),
         0,
         Common::ByteBuffer(),
         L"");
@@ -412,9 +411,9 @@ void Default::Init()
     singleton_->sdReadContexts_.push_back(&singleton_->rmc_STContext_);
 }
 
-SingleFTReadContext const & Default::LookupFTContext(wstring const & shortName) const
+SingleFTReadContext const & Default::LookupFTContext(std::wstring const & shortName) const
 {
-    for(size_t i = 0; i < ftReadContexts_.size(); i++)
+    for(std::size_t i = 0; i < ftReadContexts_.size(); i++)
     {
         if (ftReadContexts_[i]->ShortName == shortName)
         {

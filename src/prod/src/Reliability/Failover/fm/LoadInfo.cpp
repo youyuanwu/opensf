@@ -9,7 +9,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
@@ -25,7 +24,7 @@ LoadInfo::LoadInfo()
 
 LoadInfo::LoadInfo(LoadBalancingComponent::LoadOrMoveCostDescription && loads)
     : StoreData(PersistenceState::ToBeInserted),
-      loadDescription_(move(loads)),
+      loadDescription_(std::move(loads)),
       idString_(),
       isPending_(true),
       isUpdating_(false)
@@ -34,7 +33,7 @@ LoadInfo::LoadInfo(LoadBalancingComponent::LoadOrMoveCostDescription && loads)
 
 LoadInfo::LoadInfo(LoadInfo && other)
     : StoreData(other),
-      loadDescription_(move(other.loadDescription_)),
+      loadDescription_(std::move(other.loadDescription_)),
       idString_(),
       isPending_(other.isPending_),
       isUpdating_(other.isUpdating_)
@@ -57,7 +56,7 @@ LoadInfo & LoadInfo::operator = (LoadInfo && other)
         PostRead(other.OperationLSN);
         PersistenceState = other.PersistenceState;
 
-        loadDescription_ = move(other.loadDescription_);
+        loadDescription_ = std::move(other.loadDescription_);
         idString_.clear();
         isPending_ = other.isPending_;
         isUpdating_ = other.isUpdating_;
@@ -66,17 +65,17 @@ LoadInfo & LoadInfo::operator = (LoadInfo && other)
     return *this;
 }
 
-wstring const& LoadInfo::GetStoreType()
+std::wstring const& LoadInfo::GetStoreType()
 {
     return FailoverManagerStore::LoadInfoType;
 }
 
-wstring const& LoadInfo::GetStoreKey() const
+std::wstring const& LoadInfo::GetStoreKey() const
 {
     return IdString;
 }
 
-wstring const& LoadInfo::get_IdString() const
+std::wstring const& LoadInfo::get_IdString() const
 {
     if (idString_.empty())
     {
@@ -94,7 +93,7 @@ void LoadInfo::AdjustTimestamps(TimeSpan diff)
 
 bool LoadInfo::MergeLoads(LoadBalancingComponent::LoadOrMoveCostDescription && loads)
 {
-    bool changed = loadDescription_.MergeLoads(move(loads));
+    bool changed = loadDescription_.MergeLoads(std::move(loads));
 
     return OnUpdate(changed);
 }

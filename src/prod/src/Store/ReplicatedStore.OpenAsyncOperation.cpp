@@ -12,7 +12,6 @@ import opensf.common.tracing;
 import opensf.store.lifecycle;
 
 using namespace Common;
-using namespace std;
 using namespace Store;
 
 StringLiteral const TraceComponent("OpenAsyncOperation");

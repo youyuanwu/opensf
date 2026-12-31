@@ -5,12 +5,12 @@
 
 #include "Common/ProcessHandle.h"
 #include "Common/ProcessUtility.h"
-#include <memory>
 #include "Common/ErrorCodeValue.h"
 #include "Common/HandleBase.h"
 #include "Common/Utility.h"
 
-using namespace std;
+import std;
+
 using namespace Common;
 
 ProcessHandle::ProcessHandle(NativeHandle hValue, bool autoTerminate)
@@ -40,7 +40,7 @@ ProcessHandleUPtr ProcessHandle::CreateUPtr(NativeHandle hValue, bool autoTermin
 {
     try
     {
-        return make_unique<ProcessHandle>(hValue, autoTerminate);
+        return std::make_unique<ProcessHandle>(hValue, autoTerminate);
     }
     catch(...)
     {

@@ -12,7 +12,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Query;
@@ -24,12 +23,12 @@ using namespace ServiceModel;
 
 HostQueryAsyncOperation::HostQueryAsyncOperation(
     ReconfigurationAgent & ra,
-    wstring activityId,
+    std::wstring activityId,
     Infrastructure::EntityEntryBaseSPtr const & entityEntry,
-    wstring const & runtimeId,
+    std::wstring const & runtimeId,
     FailoverUnitDescription const & failoverUnitDescription,
     ReplicaDescription const & replicaDescription,
-    wstring const & hostId,
+    std::wstring const & hostId,
     AsyncCallback const& callback,
     AsyncOperationSPtr const& parent)
     : AsyncOperation(callback, parent)
@@ -57,11 +56,11 @@ void HostQueryAsyncOperation::OnStart(AsyncOperationSPtr const& thisSPtr)
         ProxyMessageFlags::None);
 
     auto message = RAMessage::GetRAPQuery().CreateMessage(body);
-    auto failoverUnitEntry = static_pointer_cast<EntityEntry<FailoverUnit>>(entityEntry_);
+    auto failoverUnitEntry = std::static_pointer_cast<EntityEntry<FailoverUnit>>(entityEntry_);
     failoverUnitEntry->AddEntityIdToMessage(*message);
 
     auto operation = ra_.RAPTransport.BeginRequest(
-        move(message),
+        std::move(message),
         hostId_,
         ra_.Config.RAPMessageRetryInterval,
         [this](AsyncOperationSPtr const & inner)

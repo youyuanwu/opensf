@@ -9,7 +9,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Naming;
@@ -25,7 +24,7 @@ namespace Client
         : ComponentRoot()
         , lock_()
         , client_(client)
-        , name_(move(name))
+        , name_(std::move(name))
         , requestDataName_(requestDataName)
         , partitionKey_(partitionKey)
         , requests_()
@@ -71,7 +70,7 @@ namespace Client
             }
 
             // Add the request in the list of handlers
-            requests_.AddAndPostUpdate(move(handler), /*out*/handlerId);
+            requests_.AddAndPostUpdate(std::move(handler), /*out*/handlerId);
             client_.Trace.TrackerAddRequest(
                 client_.TraceContext,
                 activityHeader.ActivityId,
@@ -219,7 +218,7 @@ namespace Client
         FabricActivityHeader const & activityHeader)
     {
         bool raiseCallbacks = false;
-        AddressDetectionFailureSPtr update = make_shared<AddressDetectionFailure>(
+        AddressDetectionFailureSPtr update = std::make_shared<AddressDetectionFailure>(
             requestDataName_, 
             partitionKey_, 
             error, 
@@ -293,7 +292,7 @@ namespace Client
             AcquireWriteLock acquire(lock_);
             // Create a failure with the version of the previous error;
             // this way, the user will not be notified of the same previous error.
-            AddressDetectionFailureSPtr update = make_shared<AddressDetectionFailure>(
+            AddressDetectionFailureSPtr update = std::make_shared<AddressDetectionFailure>(
                 requestDataName_, 
                 partitionKey_, 
                 error.ReadValue(), 
@@ -384,7 +383,7 @@ namespace Client
             if (notif.resultSPtr_)
             {
                 ResolvedServicePartitionResultSPtr resultSPtr = 
-                    make_shared<ResolvedServicePartitionResult>(move(notif.resultSPtr_));
+                    std::make_shared<ResolvedServicePartitionResult>(std::move(notif.resultSPtr_));
                 result = RootedObjectPointer<IResolvedServicePartitionResult>(
                     resultSPtr.get(),
                     resultSPtr->CreateComponentRoot());
@@ -413,7 +412,7 @@ namespace Client
             requests_);
     }
 
-    wstring ServiceAddressTracker::ToString() const
+    std::wstring ServiceAddressTracker::ToString() const
     {
         std::wstring text;
         Common::StringWriter writer(text);

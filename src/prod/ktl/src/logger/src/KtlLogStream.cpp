@@ -16,7 +16,7 @@
 
 #include "ktrace.h"
 
-
+import std;
 
 //** RvdLogStream base class ctor and dtor.
 //

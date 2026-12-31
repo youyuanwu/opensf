@@ -15,7 +15,6 @@ import opensf.common.formatting;
 import opensf.healthmanager.ids;
 
 using namespace Common;
-using namespace std;
 using namespace Management::HealthManager;
 
 ReplicaHealthId::ReplicaHealthId()
@@ -50,8 +49,8 @@ ReplicaHealthId & ReplicaHealthId::operator = (ReplicaHealthId const & other)
 }
 
 ReplicaHealthId::ReplicaHealthId(ReplicaHealthId && other)
-    : partitionId_(move(other.partitionId_))
-    , replicaId_(move(other.replicaId_))
+    : partitionId_(std::move(other.partitionId_))
+    , replicaId_(std::move(other.replicaId_))
 {
 }
 
@@ -59,8 +58,8 @@ ReplicaHealthId & ReplicaHealthId::operator = (ReplicaHealthId && other)
 {
     if (this != &other)
     {
-        partitionId_ = move(other.partitionId_);
-        replicaId_ = move(other.replicaId_);
+        partitionId_ = std::move(other.partitionId_);
+        replicaId_ = std::move(other.replicaId_);
      }
 
     return *this;
@@ -116,8 +115,8 @@ bool ReplicaHealthId::TryParse(
     /* [in][out] */ PartitionHealthId & partitionId,
     /* [in][out] */ FABRIC_REPLICA_ID & replicaId)
 {
-    std::vector<wstring> tokens;
-    StringUtility::Split<wstring>(entityIdStr, tokens, Constants::TokenDelimeter);
+    std::vector<std::wstring> tokens;
+    StringUtility::Split<std::wstring>(entityIdStr, tokens, Constants::TokenDelimeter);
     if (tokens.size() != 2)
     {
         return false;

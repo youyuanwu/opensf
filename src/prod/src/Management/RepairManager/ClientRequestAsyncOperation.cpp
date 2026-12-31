@@ -13,7 +13,6 @@ using namespace Federation;
 using namespace Transport;
 using namespace Reliability;
 using namespace Store;
-using namespace std;
 using namespace ClientServerTransport;
 
 using namespace Management::RepairManager;
@@ -49,8 +48,8 @@ ClientRequestAsyncOperation::ClientRequestAsyncOperation(
     , ReplicaActivityTraceComponent(owner.PartitionedReplicaId, FabricActivityHeader::FromMessage(*request).ActivityId)
     , owner_(owner)
     , error_(ErrorCodeValue::Success)
-    , request_(move(request))
-    , receiverContext_(move(receiverContext))
+    , request_(std::move(request))
+    , receiverContext_(std::move(receiverContext))
     , retryTimer_()
     , timerLock_()
     , isLocalRetry_(false)
@@ -69,8 +68,8 @@ ClientRequestAsyncOperation::ClientRequestAsyncOperation(
     , ReplicaActivityTraceComponent(owner.PartitionedReplicaId, FabricActivityHeader::FromMessage(*request).ActivityId)
     , owner_(owner)
     , error_(error.ReadValue())
-    , request_(move(request))
-    , receiverContext_(move(receiverContext))
+    , request_(std::move(request))
+    , receiverContext_(std::move(receiverContext))
     , retryTimer_()
     , timerLock_()
     , isLocalRetry_(false)
@@ -114,7 +113,7 @@ void ClientRequestAsyncOperation::HandleRequest(Common::AsyncOperationSPtr const
     }
 
     auto operation = this->BeginAcceptRequest(
-        dynamic_pointer_cast<ClientRequestAsyncOperation>(shared_from_this()),
+        std::dynamic_pointer_cast<ClientRequestAsyncOperation>(shared_from_this()),
         this->RemainingTime,
         [this](AsyncOperationSPtr const & operation) { this->OnAcceptRequestComplete(operation, false); },
         thisSPtr);
@@ -187,7 +186,7 @@ ErrorCode ClientRequestAsyncOperation::End(
     {
         if (casted->reply_)
         {
-            reply = move(casted->reply_);
+            reply = std::move(casted->reply_);
         }
         else
         {
@@ -197,7 +196,7 @@ ErrorCode ClientRequestAsyncOperation::End(
     }
 
     // receiver context is used to reply with errors to client, so always return it
-    receiverContext = move(casted->receiverContext_);
+    receiverContext = std::move(casted->receiverContext_);
 
     return casted->Error;
 }

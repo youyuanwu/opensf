@@ -12,7 +12,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -32,7 +31,7 @@ namespace Reliability
     }
 }
 
-wstring FailoverUnitMovementType::ToString(FailoverUnitMovementType::Enum failoverUnitMovementType)
+std::wstring FailoverUnitMovementType::ToString(FailoverUnitMovementType::Enum failoverUnitMovementType)
 {
     switch (failoverUnitMovementType)
     {

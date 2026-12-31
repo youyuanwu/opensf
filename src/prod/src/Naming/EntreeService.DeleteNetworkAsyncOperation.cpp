@@ -12,7 +12,6 @@ import opensf.naming.gateway;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace Transport;
     using namespace Federation;
@@ -64,7 +63,7 @@ namespace Naming
                 deleteNetworkDescription.NetworkName);
 
             auto operation = Properties.AdminClient.BeginDeleteNetwork(
-                    move(deleteNetworkDescription),
+                    std::move(deleteNetworkDescription),
                     ActivityHeader,
                     RemainingTime,
                     [this](AsyncOperationSPtr const& operation) { this->OnRequestCompleted(operation, false); },

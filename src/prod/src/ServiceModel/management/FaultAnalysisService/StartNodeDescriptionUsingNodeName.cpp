@@ -15,7 +15,6 @@ import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::FaultAnalysisService;
 
@@ -38,10 +37,10 @@ StartNodeDescriptionUsingNodeName::StartNodeDescriptionUsingNodeName(StartNodeDe
 }
 
 StartNodeDescriptionUsingNodeName::StartNodeDescriptionUsingNodeName(StartNodeDescriptionUsingNodeName && other)
-: nodeName_(move(other.nodeName_))
-, instanceId_(move(other.instanceId_))
-, ipAddressOrFQDN_(move(other.ipAddressOrFQDN_))
-, clusterConnectionPort_(move(other.clusterConnectionPort_))
+: nodeName_(std::move(other.nodeName_))
+, instanceId_(std::move(other.instanceId_))
+, ipAddressOrFQDN_(std::move(other.ipAddressOrFQDN_))
+, clusterConnectionPort_(std::move(other.clusterConnectionPort_))
 {
 }
 

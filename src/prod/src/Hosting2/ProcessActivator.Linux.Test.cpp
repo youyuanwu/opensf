@@ -30,7 +30,6 @@ import opensf.win32.records;
 using boost::ut::expect;
 using boost::ut::fatal;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace ServiceModel;
@@ -117,7 +116,7 @@ public:
     //Disabling this test till we resolve 1226706
     //TEST_METHOD(ProcessRedirectionFileSizeLarge);
 
-    static wstring GetUnitTestFolder();
+    static std::wstring GetUnitTestFolder();
     static void DeactivateProcessTest(bool forceTerminateProcess);
     static void ProcessEnvironmentTest();
     static void OpenFileWithRetry(int retryMaxCount, std::wstring const & fileName, File & fileHandle);
@@ -128,7 +127,7 @@ ProcessActivatorTest::ProcessActivatorTest()
 {
 }
 
-wstring ProcessActivatorTest::GetUnitTestFolder()
+std::wstring ProcessActivatorTest::GetUnitTestFolder()
 {
     return Environment::GetExecutablePath();
 }
@@ -151,12 +150,12 @@ void ProcessActivatorTest::ActivateTestProcess(
 {
     HostingConfig::GetConfig().EnableActivateNoWindow = true;
 
-    wstring unitTestsFolder = ProcessActivatorTest::GetUnitTestFolder();
-    wstring processName = Path::Combine(unitTestsFolder, L"Hosting2.TestProcess.exe");
-    wstring args = processBlocksOnCtrlC ? L"CtrlCBlock" : L"CtrlCExit";
-    wstring redirectionFileName = wformatString("{0}_{1}", L"Hosting2TestCtrlC", args);
-    wstring FabricBinFolder = GetUnitTestFolder();
-    wstring logFolder = Directory::GetCurrentDirectoryW();
+    std::wstring unitTestsFolder = ProcessActivatorTest::GetUnitTestFolder();
+    std::wstring processName = Path::Combine(unitTestsFolder, L"Hosting2.TestProcess.exe");
+    std::wstring args = processBlocksOnCtrlC ? L"CtrlCBlock" : L"CtrlCExit";
+    std::wstring redirectionFileName = wformatString("{0}_{1}", L"Hosting2TestCtrlC", args);
+    std::wstring FabricBinFolder = GetUnitTestFolder();
+    std::wstring logFolder = Directory::GetCurrentDirectoryW();
 
     // Create Event for syncing with the child process.
     // This is needed to ensure that we do not terminate the process before we set the
@@ -183,7 +182,7 @@ void ProcessActivatorTest::ActivateTestProcess(
             false);
 
     // Create process
-    AsyncOperationWaiterSPtr activateWaiter = make_shared<AsyncOperationWaiter>();
+    AsyncOperationWaiterSPtr activateWaiter = std::make_shared<AsyncOperationWaiter>();
     auto async = pa.BeginActivate(
             nullptr,
             pd,
@@ -203,7 +202,7 @@ void ProcessActivatorTest::ActivateTestProcess(
 
 void ProcessActivatorTest::DeactivateTestProcess(Hosting2::ProcessActivator & pa, IProcessActivationContextSPtr processActivationContext)
 {
-    AsyncOperationWaiterSPtr deactivateWaiter = make_shared<AsyncOperationWaiter>();
+    AsyncOperationWaiterSPtr deactivateWaiter = std::make_shared<AsyncOperationWaiter>();
     auto asyncOp = pa.BeginDeactivate(
             processActivationContext,
             TimeSpan::FromSeconds(8),
@@ -216,11 +215,11 @@ void ProcessActivatorTest::DeactivateTestProcess(Hosting2::ProcessActivator & pa
 
 void ProcessActivatorTest::DeactivateProcessTest(bool forceTerminateProcess)
 {
-    ComponentRootSPtr pRoot = make_shared<Common::ComponentRoot>();
+    ComponentRootSPtr pRoot = std::make_shared<Common::ComponentRoot>();
     Hosting2::ProcessActivator pa(*pRoot);
     IProcessActivationContextSPtr processActivationContext;
 
-    auto procExited = make_shared<ExitNotification>();
+    auto procExited = std::make_shared<ExitNotification>();
     ProcessWait::WaitCallback const processExitCallback =
         [procExited](pid_t, ErrorCode const & error, std::uint32_t exitCode)
         {
@@ -230,15 +229,15 @@ void ProcessActivatorTest::DeactivateProcessTest(bool forceTerminateProcess)
     // Activate the test process.
     ActivateTestProcess(pa, processActivationContext, forceTerminateProcess, processExitCallback);
 
-    auto host = make_shared<FabricActivationManager>();
+    auto host = std::make_shared<FabricActivationManager>();
     ProcessActivationManager manager(*host, *host);
     auto const pid = processActivationContext->ProcessId;
     constexpr std::uint64_t instance = 0x100000003ULL;
-    auto notified = make_shared<promise<bool>>();
+    auto notified = std::make_shared<std::promise<bool>>();
     auto result = notified->get_future();
     ActivatorRequestor requestor(
         ProcessActivationManagerHolder(manager, host),
-        [notified, pid](std::uint32_t processId, wstring const & id, ErrorCode const & error, std::uint64_t nodeInstance)
+        [notified, pid](std::uint32_t processId, std::wstring const & id, ErrorCode const & error, std::uint64_t nodeInstance)
         {
             notified->set_value(error.IsSuccess() && processId == pid && id == L"requestor" && nodeInstance == instance);
         },
@@ -251,7 +250,7 @@ void ProcessActivatorTest::DeactivateProcessTest(bool forceTerminateProcess)
     // Verify process exit callback operation.
     procExited->Verify(forceTerminateProcess ? ProcessActivator::ProcessDeactivateExitCode : 0);
     expect(monitorError.IsSuccess()) << fatal;
-    expect(result.wait_for(chrono::seconds(5)) == future_status::ready) << fatal;
+    expect(result.wait_for(std::chrono::seconds(5)) == std::future_status::ready) << fatal;
     expect(result.get());
     expect(requestor.Close().IsSuccess());
 
@@ -284,12 +283,12 @@ void ProcessActivatorTest::GetProcessEnvironment(pid_t pid, Common::EnvironmentM
         // Add environment variable to the map.
         std::wstring envLineW;
         StringUtility::Utf8ToUtf16(envLine, envLineW);
-        size_t pos = envLineW.find(L'=');
-        if (pos != string::npos)
+        std::size_t pos = envLineW.find(L'=');
+        if (pos != std::string::npos)
         {
-            wstring key = envLineW.substr(0, pos);
-            wstring value = envLineW.substr(pos + 1);
-            envMap.insert(make_pair(key, value));
+            std::wstring key = envLineW.substr(0, pos);
+            std::wstring value = envLineW.substr(pos + 1);
+            envMap.insert(std::make_pair(key, value));
         }
     }
     envFile.close();
@@ -297,11 +296,11 @@ void ProcessActivatorTest::GetProcessEnvironment(pid_t pid, Common::EnvironmentM
 
 void ProcessActivatorTest::ProcessEnvironmentTestHelper(Common::EnvironmentMap const & emapIn, Common::EnvironmentMap & emapOut)
 {
-    ComponentRootSPtr pRoot = make_shared<Common::ComponentRoot>();
+    ComponentRootSPtr pRoot = std::make_shared<Common::ComponentRoot>();
     Hosting2::ProcessActivator pa(*pRoot);
     IProcessActivationContextSPtr processActivationContext;
 
-    auto procExited = make_shared<ExitNotification>();
+    auto procExited = std::make_shared<ExitNotification>();
     ProcessWait::WaitCallback const processExitCallback =
         [procExited](pid_t, ErrorCode const & error, std::uint32_t exitCode)
         {
@@ -411,7 +410,7 @@ void Cases::ProcessActivationMessagesRoundTrip()
         L"/app/bin", L"--arg", L"/app", EnvironmentMap(), L"log", L"work", L"temp", L"data",
         false, false, false, false);
     ActivateProcessRequest start(processId, L"node", L"app", L"service", process, L"user", timeout, L"/fabric");
-    vector<::byte> bytes;
+    std::vector<::byte> bytes;
     expect(FabricSerializer::Serialize(&start, bytes).IsSuccess()) << fatal;
     ActivateProcessRequest request;
     expect(FabricSerializer::Deserialize(request, bytes).IsSuccess()) << fatal;
@@ -450,7 +449,7 @@ void Cases::ProcessActivationMessagesRoundTrip()
     expect(decodedEndpoint.Port == 65535u);
     expect(decodedEndpoint.IsHttps && !decodedEndpoint.IsSharedPort);
 
-    vector<Win32Long> ports{80, 443, 65535};
+    std::vector<Win32Long> ports{80, 443, 65535};
     ConfigureEndpointBindingAndFirewallPolicyRequest policy(
         L"node", L"package", {}, false, true, ports, 0x100000001ULL);
     bytes.clear();
@@ -461,15 +460,15 @@ void Cases::ProcessActivationMessagesRoundTrip()
     expect(!decodedPolicy.Cleanup && decodedPolicy.CleanupFirewallPolicy);
     expect(decodedPolicy.NodeInstanceId == 0x100000001ULL);
 
-    auto log = make_unique<KtlLogManager::SharedLogContainerSettings>();
+    auto log = std::make_unique<KtlLogManager::SharedLogContainerSettings>();
     log->LogSize = 0x200000000LL;
     log->Path[0] = L'/';
     auto leaseDuration = TimeSpan::FromTicks(timeout);
     StartRegisterApplicationHostReply registration(
         L"node", 0x100000001ULL, L"name", processId, L"type", L"localhost", L"client", L"/deploy",
         &process, TimeSpan::Zero, leaseDuration, ErrorCodeValue::Success, L"/work",
-        {{L"app", L"/data"}}, {}, make_shared<KtlLogger::SharedLogSettings>(move(log)),
-        make_shared<KtlLogger::SharedLogSettings>());
+        {{L"app", L"/data"}}, {}, std::make_shared<KtlLogger::SharedLogSettings>(std::move(log)),
+        std::make_shared<KtlLogger::SharedLogSettings>());
     bytes.clear();
     expect(FabricSerializer::Serialize(&registration, bytes).IsSuccess()) << fatal;
     StartRegisterApplicationHostReply registered;
@@ -487,7 +486,7 @@ void Cases::ProcessActivationMessagesRoundTrip()
 #ifdef SF_PROCESS_ONLY_HOSTING
 void Cases::RejectContainerImageBeforeDownload()
 {
-    wstring image = L"example/image:1";
+    std::wstring image = L"example/image:1";
     auto error = ContainerHelper::GetContainerHelper().GetContainerImageName(ImageOverridesDescription(), image);
     expect(error.IsError(ErrorCodeValue::NotImplemented));
     expect(image == L"example/image:1");

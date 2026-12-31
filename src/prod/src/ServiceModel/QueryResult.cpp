@@ -10,7 +10,6 @@ import opensf.common.error;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -34,7 +33,7 @@ QueryResult::QueryResult(Common::ErrorCode const & queryProcessingError)
 QueryResult::QueryResult(Common::ErrorCode && queryProcessingError)
     : resultKind_(FABRIC_QUERY_RESULT_KIND_INVALID)
     , resultWrapper_()
-    , queryProcessingError_(move(queryProcessingError))
+    , queryProcessingError_(std::move(queryProcessingError))
     , pagingStatus_()
 {
 }
@@ -49,9 +48,9 @@ QueryResult::QueryResult(Common::ErrorCodeValue::Enum queryProcessingError)
 
 QueryResult::QueryResult(QueryResult && other)
     : resultKind_(other.resultKind_)
-    , resultWrapper_(move(other.resultWrapper_))
-    , queryProcessingError_(move(other.queryProcessingError_))
-    , pagingStatus_(move(other.pagingStatus_))
+    , resultWrapper_(std::move(other.resultWrapper_))
+    , queryProcessingError_(std::move(other.queryProcessingError_))
+    , pagingStatus_(std::move(other.pagingStatus_))
 {
 }
 
@@ -60,9 +59,9 @@ QueryResult & QueryResult::operator = (QueryResult && other)
     if (&other != this)
     {
         resultKind_ = other.resultKind_;
-        resultWrapper_ = move(other.resultWrapper_);
-        queryProcessingError_ = move(other.queryProcessingError_);
-        pagingStatus_ = move(other.pagingStatus_);
+        resultWrapper_ = std::move(other.resultWrapper_);
+        queryProcessingError_ = std::move(other.queryProcessingError_);
+        pagingStatus_ = std::move(other.pagingStatus_);
     }
 
     return *this;

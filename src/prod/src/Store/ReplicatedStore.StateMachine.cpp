@@ -16,7 +16,6 @@ import opensf.common.tracing;
 import opensf.store.events;
 
 using namespace Common;
-using namespace std;
 
 namespace Store
 {

@@ -7,11 +7,10 @@ import opensf.common.tracing;
 import opensf.clustermanager.rollout;
 
 using namespace Common;
-using namespace std;
 using namespace Management::ClusterManager;
 
 StoreDataVolume::StoreDataVolume(
-    wstring const & volumeName)
+    std::wstring const & volumeName)
     : volumeName_(volumeName)
     , volumeDescription_()
 {
@@ -24,12 +23,12 @@ StoreDataVolume::StoreDataVolume(
 {
 }
 
-wstring const & StoreDataVolume::get_Type() const
+std::wstring const & StoreDataVolume::get_Type() const
 {
     return Constants::StoreType_Volume;
 }
 
-wstring StoreDataVolume::ConstructKey() const
+std::wstring StoreDataVolume::ConstructKey() const
 {
     return volumeName_;
 }

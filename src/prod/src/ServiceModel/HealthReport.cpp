@@ -21,7 +21,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using enum FABRIC_HEALTH_REPORT_KIND;
@@ -31,7 +30,7 @@ StringLiteral const TraceSource("HealthReport");
 
 INITIALIZE_SIZE_ESTIMATION(HealthReport)
 
-GlobalWString HealthReport::Delimiter = make_global<wstring>(L"+");
+GlobalWString HealthReport::Delimiter = make_global<std::wstring>(L"+");
 Common::Global<Common::TimeSpan> HealthReport::DefaultDeleteTTL = make_global<TimeSpan>(TimeSpan::FromMinutes(120));
 
 Priority::Enum HealthReport::get_ReportPriority() const
@@ -82,12 +81,12 @@ Common::StringCollection HealthReport::GetAuthoritySources(FABRIC_HEALTH_REPORT_
         break;
     }
 
-    return move(authoritySources);
+    return std::move(authoritySources);
 }
 
 Priority::Enum HealthReport::GetPriority(FABRIC_HEALTH_REPORT_KIND kind, std::wstring const & sourceId, std::wstring const & property)
 {
-    if (!StringUtility::StartsWith<wstring>(sourceId, *Constants::EventSystemSourcePrefix))
+    if (!StringUtility::StartsWith<std::wstring>(sourceId, *Constants::EventSystemSourcePrefix))
     {
         // User report
         return Priority::Normal;
@@ -147,11 +146,11 @@ HealthReport HealthReport::CreateSystemHealthReport(
     Common::TimeSpan const timeToLive,
     AttributeList && attributeList)
 {
-    wstring sourceId;
-    wstring property;
+    std::wstring sourceId;
+    std::wstring property;
     FABRIC_HEALTH_STATE healthState;
     bool removeWhenExpired = false;
-    wstring description;
+    std::wstring description;
     switch(reportCode)
     {
     case SystemHealthReportCode::CM_ApplicationCreated:
@@ -968,15 +967,15 @@ HealthReport HealthReport::CreateSystemHealthReport(
     }
 
     HealthReport report(
-        move(entityInformation),
-        move(sourceId),
-        move(property),
+        std::move(entityInformation),
+        std::move(sourceId),
+        std::move(property),
         timeToLive,
         healthState,
-        move(description),
+        std::move(description),
         sequenceNumber,
         removeWhenExpired,
-        move(attributeList));
+        std::move(attributeList));
     auto error = report.TryAcceptUserOrSystemReport();
     ASSERT_IFNOT(error.IsSuccess(), "CreateSystemHealthReport: error validating the error report: {0} {1}", error, error.get_Message());
 
@@ -988,7 +987,7 @@ HealthReport HealthReport::CreateSystemDeleteEntityHealthReport(
     EntityHealthInformationSPtr && entityInformation,
     FABRIC_SEQUENCE_NUMBER sequenceNumber)
 {
-    wstring sourceId;
+    std::wstring sourceId;
     switch(reportCode)
     {
     case SystemHealthReportCode::FM_DeleteService:
@@ -1019,8 +1018,8 @@ HealthReport HealthReport::CreateSystemDeleteEntityHealthReport(
     }
 
     return HealthReport::CreateHealthInformationForDelete(
-        move(entityInformation),
-        move(sourceId),
+        std::move(entityInformation),
+        std::move(sourceId),
         sequenceNumber);
 }
 
@@ -1031,7 +1030,7 @@ HealthReport HealthReport::CreateSystemHealthReport(
     AttributeList && attributeList)
 {
     FABRIC_SEQUENCE_NUMBER sequenceNumber = static_cast<FABRIC_SEQUENCE_NUMBER>(SequenceNumber::GetNext());
-    return CreateSystemHealthReport(reportCode, move(entityInformation), L""/*dynamicProperty*/, extraDescription, sequenceNumber, TimeSpan::MaxValue, move(attributeList));
+    return CreateSystemHealthReport(reportCode, std::move(entityInformation), L""/*dynamicProperty*/, extraDescription, sequenceNumber, TimeSpan::MaxValue, std::move(attributeList));
 }
 
 HealthReport HealthReport::CreateSystemHealthReport(
@@ -1041,7 +1040,7 @@ HealthReport HealthReport::CreateSystemHealthReport(
     FABRIC_SEQUENCE_NUMBER sequenceNumber,
     AttributeList && attributeList)
 {
-    return CreateSystemHealthReport(reportCode, move(entityInformation), L"" /*dynamicProperty*/, extraDescription, sequenceNumber, TimeSpan::MaxValue, move(attributeList));
+    return CreateSystemHealthReport(reportCode, std::move(entityInformation), L"" /*dynamicProperty*/, extraDescription, sequenceNumber, TimeSpan::MaxValue, std::move(attributeList));
 }
 
 HealthReport HealthReport::CreateSystemHealthReport(
@@ -1052,7 +1051,7 @@ HealthReport HealthReport::CreateSystemHealthReport(
     Common::TimeSpan const timeToLive,
     AttributeList && attributeList)
 {
-    return CreateSystemHealthReport(reportCode, move(entityInformation), L"" /*dynamicProperty*/, extraDescription, sequenceNumber, timeToLive, move(attributeList));
+    return CreateSystemHealthReport(reportCode, std::move(entityInformation), L"" /*dynamicProperty*/, extraDescription, sequenceNumber, timeToLive, std::move(attributeList));
 }
 
 HealthReport HealthReport::CreateSystemHealthReport(
@@ -1063,7 +1062,7 @@ HealthReport HealthReport::CreateSystemHealthReport(
     AttributeList && attributeList)
 {
     FABRIC_SEQUENCE_NUMBER sequenceNumber = static_cast<FABRIC_SEQUENCE_NUMBER>(SequenceNumber::GetNext());
-    return CreateSystemHealthReport(reportCode, move(entityInformation), dynamicProperty, extraDescription, sequenceNumber, TimeSpan::MaxValue, move(attributeList));
+    return CreateSystemHealthReport(reportCode, std::move(entityInformation), dynamicProperty, extraDescription, sequenceNumber, TimeSpan::MaxValue, std::move(attributeList));
 }
 
 HealthReport HealthReport::CreateSystemHealthReport(
@@ -1075,7 +1074,7 @@ HealthReport HealthReport::CreateSystemHealthReport(
     AttributeList && attributeList)
 {
     FABRIC_SEQUENCE_NUMBER sequenceNumber = static_cast<FABRIC_SEQUENCE_NUMBER>(SequenceNumber::GetNext());
-    return CreateSystemHealthReport(reportCode, move(entityInformation), dynamicProperty, extraDescription, sequenceNumber, timeToLive, move(attributeList));
+    return CreateSystemHealthReport(reportCode, std::move(entityInformation), dynamicProperty, extraDescription, sequenceNumber, timeToLive, std::move(attributeList));
 }
 
 HealthReport HealthReport::CreateSystemHealthReport(
@@ -1086,7 +1085,7 @@ HealthReport HealthReport::CreateSystemHealthReport(
     FABRIC_SEQUENCE_NUMBER sequenceNumber,
     AttributeList && attributeList)
 {
-    return CreateSystemHealthReport(reportCode, move(entityInformation), dynamicProperty, extraDescription, sequenceNumber, TimeSpan::MaxValue, move(attributeList));
+    return CreateSystemHealthReport(reportCode, std::move(entityInformation), dynamicProperty, extraDescription, sequenceNumber, TimeSpan::MaxValue, std::move(attributeList));
 }
 
 HealthReport HealthReport::CreateSystemRemoveHealthReport(
@@ -1097,7 +1096,7 @@ HealthReport HealthReport::CreateSystemRemoveHealthReport(
     AttributeList attributeList;
     FABRIC_SEQUENCE_NUMBER sequenceNumber = static_cast<FABRIC_SEQUENCE_NUMBER>(SequenceNumber::GetNext());
     TimeSpan ttl = TimeSpan::FromSeconds(1);
-    return CreateSystemHealthReport(reportCode, move(entityInformation), dynamicProperty, L"", sequenceNumber, ttl, move(attributeList));
+    return CreateSystemHealthReport(reportCode, std::move(entityInformation), dynamicProperty, L"", sequenceNumber, ttl, std::move(attributeList));
 }
 
 HealthReport HealthReport::CreateSystemRemoveHealthReport(
@@ -1108,7 +1107,7 @@ HealthReport HealthReport::CreateSystemRemoveHealthReport(
 {
     AttributeList attributeList;
     TimeSpan ttl = TimeSpan::FromMilliseconds(100);
-    return CreateSystemHealthReport(reportCode, move(entityInformation), dynamicProperty, L"", sequenceNumber, ttl, move(attributeList));
+    return CreateSystemHealthReport(reportCode, std::move(entityInformation), dynamicProperty, L"", sequenceNumber, ttl, std::move(attributeList));
 }
 
 HealthReport HealthReport::CreateSystemDeleteEntityHealthReport(
@@ -1116,7 +1115,7 @@ HealthReport HealthReport::CreateSystemDeleteEntityHealthReport(
     EntityHealthInformationSPtr && entityInformation)
 {
     FABRIC_SEQUENCE_NUMBER sequenceNumber = static_cast<FABRIC_SEQUENCE_NUMBER>(SequenceNumber::GetNext());
-    return CreateSystemDeleteEntityHealthReport(reportCode, move(entityInformation), sequenceNumber);
+    return CreateSystemDeleteEntityHealthReport(reportCode, std::move(entityInformation), sequenceNumber);
 }
 
 HealthReport::HealthReport()
@@ -1139,8 +1138,8 @@ HealthReport::HealthReport(
     bool removeWhenExpired,
     AttributeList && attributes)
     : HealthInformation(sourceId, property, timeToLive, state, description, sequenceNumber, DateTime::Now(), removeWhenExpired)
-    , entityInformation_(move(entityInformation))
-    , attributeList_(move(attributes))
+    , entityInformation_(std::move(entityInformation))
+    , attributeList_(std::move(attributes))
     , entityPropertyId_()
     , priority_(Priority::NotAssigned)
 {
@@ -1156,9 +1155,9 @@ HealthReport::HealthReport(
     FABRIC_SEQUENCE_NUMBER sequenceNumber,
     bool removeWhenExpired,
     AttributeList && attributes)
-    : HealthInformation(move(sourceId), move(property), timeToLive, state, description, sequenceNumber, DateTime::Now(), removeWhenExpired)
-    , entityInformation_(move(entityInformation))
-    , attributeList_(move(attributes))
+    : HealthInformation(std::move(sourceId), std::move(property), timeToLive, state, description, sequenceNumber, DateTime::Now(), removeWhenExpired)
+    , entityInformation_(std::move(entityInformation))
+    , attributeList_(std::move(attributes))
     , entityPropertyId_()
     , priority_(Priority::NotAssigned)
 {
@@ -1168,9 +1167,9 @@ HealthReport::HealthReport(
     EntityHealthInformationSPtr && entityInformation,
     HealthInformation && healthInfo,
     AttributeList && attributes)
-    : HealthInformation(move(healthInfo))
-    , entityInformation_(move(entityInformation))
-    , attributeList_(move(attributes))
+    : HealthInformation(std::move(healthInfo))
+    , entityInformation_(std::move(entityInformation))
+    , attributeList_(std::move(attributes))
     , entityPropertyId_()
     , priority_(Priority::NotAssigned)
 {
@@ -1181,11 +1180,11 @@ HealthReport HealthReport::CreateHealthInformationForDelete(
     std::wstring && sourceId,
     FABRIC_SEQUENCE_NUMBER sequenceNumber)
 {
-    wstring property = *HealthInformation::DeleteProperty;
+    std::wstring property = *HealthInformation::DeleteProperty;
     return HealthReport(
-        move(entityInformation),
-        move(sourceId),
-        move(property),
+        std::move(entityInformation),
+        std::move(sourceId),
+        std::move(property),
         *DefaultDeleteTTL,
         FABRIC_HEALTH_STATE_OK,
         L"",
@@ -1228,7 +1227,7 @@ ErrorCode HealthReport::FromPublicApi(
         return error;
     }
 
-    attributeList_ = move(attributeListResult);
+    attributeList_ = std::move(attributeListResult);
 
     // More attributes can be added here.
     error = FromPublicApi(healthReport);
@@ -1256,7 +1255,7 @@ ErrorCode HealthReport::FromPublicApi(FABRIC_HEALTH_REPORT const & healthReport)
     return error;
 }
 
-wstring const& HealthReport::get_EntityPropertyId() const
+std::wstring const& HealthReport::get_EntityPropertyId() const
 {
     if (entityPropertyId_.empty())
     {
@@ -1284,9 +1283,9 @@ void HealthReport::WriteTo(/* [in] */ TextWriter& writer, FormatOptions const &)
         priority_);
 }
 
-wstring HealthReport::ToString() const
+std::wstring HealthReport::ToString() const
 {
-    wstring result;
+    std::wstring result;
     StringWriter(result).Write(*this);
     return result;
 }
@@ -1294,7 +1293,7 @@ wstring HealthReport::ToString() const
 std::string HealthReport::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
     std::string format = "HealthReport({0} instance={1} {2} {3} {4} ttl={5} sn={6} {7} removeWhenExpired={8} {9} priority {10})";
-    size_t index = 0;
+    std::size_t index = 0;
 
     traceEvent.AddEventField<std::wstring>(format, name + ".entityId", index);
     traceEvent.AddEventField<FABRIC_INSTANCE_ID>(format, name + ".entityInstance", index);
@@ -1306,7 +1305,7 @@ std::string HealthReport::AddField(Common::TraceEvent & traceEvent, std::string 
     traceEvent.AddEventField<std::wstring>(format, name + ".description", index);
     traceEvent.AddEventField<bool>(format, name + ".removeWhenExpired", index);
     traceEvent.AddEventField<Common::DateTime>(format, name + ".sourceUtc", index);
-    traceEvent.AddEventField<wstring>(format, name + ".priority", index);
+    traceEvent.AddEventField<std::wstring>(format, name + ".priority", index);
 
     return format;
 }
@@ -1324,7 +1323,7 @@ void HealthReport::FillEventData(Common::TraceEventContext & context) const
     context.Write<std::wstring>(description_);
     context.Write<bool>(removeWhenExpired_);
     context.Write<Common::DateTime>(sourceUtcTimestamp_);
-    context.WriteCopy<wstring>(wformatString(this->ReportPriority));
+    context.WriteCopy<std::wstring>(wformatString(this->ReportPriority));
 }
 
 void HealthReport::CheckEntityExists() const
@@ -1341,9 +1340,9 @@ HealthReport HealthReport::GenerateInstanceHealthReport(
     EntityHealthInformationSPtr entityHealthInformation;
     entityHealthInformation = EntityHealthInformation::CreateStatelessInstanceEntityHealthInformation(partitionId, instanceId);
     AttributeList attributes;
-    return HealthReport(move(entityHealthInformation),
-        move(healthInformation),
-        move(attributes));
+    return HealthReport(std::move(entityHealthInformation),
+        std::move(healthInformation),
+        std::move(attributes));
 }
 
 HealthReport HealthReport::GenerateReplicaHealthReport(
@@ -1354,9 +1353,9 @@ HealthReport HealthReport::GenerateReplicaHealthReport(
     EntityHealthInformationSPtr entityHealthInformation;
     entityHealthInformation = EntityHealthInformation::CreateStatefulReplicaEntityHealthInformation(partitionId, replicaId, opensf::invalid_replica_id);
     AttributeList attributes;
-    return HealthReport(move(entityHealthInformation),
-        move(healthInformation),
-        move(attributes));
+    return HealthReport(std::move(entityHealthInformation),
+        std::move(healthInformation),
+        std::move(attributes));
 }
 
 HealthReport HealthReport::GeneratePartitionHealthReport(
@@ -1366,44 +1365,44 @@ HealthReport HealthReport::GeneratePartitionHealthReport(
     EntityHealthInformationSPtr entityHealthInformation;
     entityHealthInformation = EntityHealthInformation::CreatePartitionEntityHealthInformation(partitionId);
     AttributeList attributes;
-    return HealthReport(move(entityHealthInformation),
-        move(healthInformation),
-        move(attributes));
+    return HealthReport(std::move(entityHealthInformation),
+        std::move(healthInformation),
+        std::move(attributes));
 }
 
 HealthReport HealthReport::GenerateApplicationHealthReport(
     HealthInformation && healthInformation,
-    wstring const & applicationName)
+    std::wstring const & applicationName)
 {
     EntityHealthInformationSPtr entityHealthInformation;
     entityHealthInformation = EntityHealthInformation::CreateApplicationEntityHealthInformation(applicationName, opensf::invalid_sequence_number);
     AttributeList attributes;
-    return HealthReport(move(entityHealthInformation),
-        move(healthInformation),
-        move(attributes));
+    return HealthReport(std::move(entityHealthInformation),
+        std::move(healthInformation),
+        std::move(attributes));
 }
 
 HealthReport HealthReport::GenerateDeployedApplicationHealthReport(
     HealthInformation && healthInformation,
-    wstring const & applicationName,
+    std::wstring const & applicationName,
     LargeInteger const & nodeId,
-    wstring const & nodeName)
+    std::wstring const & nodeName)
 {
     EntityHealthInformationSPtr entityHealthInformation;
     entityHealthInformation = EntityHealthInformation::CreateDeployedApplicationEntityHealthInformation(applicationName, nodeId, nodeName, opensf::invalid_sequence_number);
     AttributeList attributes;
-    return HealthReport(move(entityHealthInformation),
-        move(healthInformation),
-        move(attributes));
+    return HealthReport(std::move(entityHealthInformation),
+        std::move(healthInformation),
+        std::move(attributes));
 }
 
 HealthReport HealthReport::GenerateDeployedServicePackageHealthReport(
     HealthInformation && healthInformation,
-    wstring const & applicationName,
-    wstring const & serviceManifestName,
+    std::wstring const & applicationName,
+    std::wstring const & serviceManifestName,
     std::wstring const & servicePackageActivationId,
     LargeInteger const & nodeId,
-    wstring const & nodeName)
+    std::wstring const & nodeName)
 {
     EntityHealthInformationSPtr entityHealthInformation;
     entityHealthInformation = EntityHealthInformation::CreateDeployedServicePackageEntityHealthInformation(
@@ -1415,7 +1414,7 @@ HealthReport HealthReport::GenerateDeployedServicePackageHealthReport(
         opensf::invalid_sequence_number);
 
     AttributeList attributes;
-    return HealthReport(move(entityHealthInformation),
-        move(healthInformation),
-        move(attributes));
+    return HealthReport(std::move(entityHealthInformation),
+        std::move(healthInformation),
+        std::move(attributes));
 }

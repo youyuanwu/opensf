@@ -3,13 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 import std;
 import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.hosting.activation;
 
-using namespace std;
 using namespace Common;
 using namespace Common::X509FindType;
 using namespace Hosting2;
@@ -27,9 +25,9 @@ EndpointCertificateBinding::EndpointCertificateBinding()
 EndpointCertificateBinding::EndpointCertificateBinding(
     unsigned int port,
     bool isExplicitPort, 
-    wstring const & principalSid,
-    wstring const & x509FindValue,
-    wstring const & x509StoreName,
+    std::wstring const & principalSid,
+    std::wstring const & x509FindValue,
+    std::wstring const & x509StoreName,
     X509FindType::Enum x509FindType) 
     : Port(port),
     IsExplicitPort(isExplicitPort),
@@ -54,9 +52,9 @@ EndpointCertificateBinding::EndpointCertificateBinding(
 EndpointCertificateBinding::EndpointCertificateBinding(EndpointCertificateBinding && other) 
     : Port(other.Port),
     IsExplicitPort(other.IsExplicitPort),
-    PrincipalSid(move(other.PrincipalSid)),
-    X509FindValue(move(other.X509FindValue)),
-    X509StoreName(move(other.X509StoreName)),
+    PrincipalSid(std::move(other.PrincipalSid)),
+    X509FindValue(std::move(other.X509FindValue)),
+    X509StoreName(std::move(other.X509StoreName)),
     CertFindType(other.CertFindType)
 {
 }
@@ -82,9 +80,9 @@ EndpointCertificateBinding const & EndpointCertificateBinding::operator = (Endpo
     {
         this->Port = other.Port;
         this->IsExplicitPort = other.IsExplicitPort;
-        this->PrincipalSid = move(other.PrincipalSid);
-        this->X509FindValue = move(other.X509FindValue);
-        this->X509StoreName = move(other.X509StoreName);
+        this->PrincipalSid = std::move(other.PrincipalSid);
+        this->X509FindValue = std::move(other.X509FindValue);
+        this->X509StoreName = std::move(other.X509StoreName);
         this->CertFindType = other.CertFindType;
     }
 

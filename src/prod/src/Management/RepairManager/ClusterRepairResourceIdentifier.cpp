@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Management::RepairManager;
@@ -24,7 +23,7 @@ ClusterRepairScopeIdentifier::ClusterRepairScopeIdentifier(ClusterRepairScopeIde
 }
 
 ClusterRepairScopeIdentifier::ClusterRepairScopeIdentifier(ClusterRepairScopeIdentifier && other)
-    : RepairScopeIdentifierBase(move(other))
+    : RepairScopeIdentifierBase(std::move(other))
 {
 }
 

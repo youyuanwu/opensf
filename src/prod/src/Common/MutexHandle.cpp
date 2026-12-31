@@ -20,32 +20,31 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 
 static const StringLiteral TraceType("MutexHandle");
 
-MutexHandleSPtr MutexHandle::CreateSPtr(wstring const & name)
+MutexHandleSPtr MutexHandle::CreateSPtr(std::wstring const & name)
 {
-    return make_shared<MutexHandle>(name);
+    return std::make_shared<MutexHandle>(name);
 }
 
-MutexHandleUPtr MutexHandle::CreateUPtr(wstring const & name)
+MutexHandleUPtr MutexHandle::CreateUPtr(std::wstring const & name)
 {
-    return make_unique<MutexHandle>(name);
+    return std::make_unique<MutexHandle>(name);
 }
 
 #ifdef PLATFORM_UNIX
 
-MutexHandle::MutexHandle(wstring const & name)
+MutexHandle::MutexHandle(std::wstring const & name)
     : id_(wformatString("{0}", TextTraceThis))
     , handle_(GetMutexPath(name))
 {
     WriteInfo(TraceType, id_, "name='{0}', path='{1}'", name, GetMutexPath(name));
 }
 
-wstring MutexHandle::NormalizeName(std::wstring const & name)
+std::wstring MutexHandle::NormalizeName(std::wstring const & name)
 {
-    wstring normalizedName;
+    std::wstring normalizedName;
     normalizedName.reserve(name.size());
 
     for(auto ch : name)
@@ -72,7 +71,7 @@ wstring MutexHandle::NormalizeName(std::wstring const & name)
     return normalizedName;
 }
 
-wstring MutexHandle::GetMutexPath(wstring const & name)
+std::wstring MutexHandle::GetMutexPath(std::wstring const & name)
 {
     ASSERT_IF(name.empty(), "empty name not supported, use RwLock instead");
 
@@ -98,7 +97,7 @@ void MutexHandle::Release()
 
 #else
 
-MutexHandle::MutexHandle(wstring const & name)
+MutexHandle::MutexHandle(std::wstring const & name)
     : handle_(nullptr), id_(wformatString("{0}", TextTraceThis))
 {
     ASSERT_IF(name.empty(), "empty name not supported, use Rwlock instead");

@@ -17,7 +17,6 @@ import opensf.common.tracing;
 import opensf.hosting.endpoints;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -25,9 +24,9 @@ using namespace Hosting2;
 StringLiteral const TraceType("EndpointsHelper");
 
 ErrorCode EndpointsHelper::ConvertToJsonString(
-    wstring const & serviceInfo,
-    vector<EndpointDescription> const & endpointDescriptions,
-    /* [out] */ wstring & endpointsJsonString)
+    std::wstring const & serviceInfo,
+    std::vector<EndpointDescription> const & endpointDescriptions,
+    /* [out] */ std::wstring & endpointsJsonString)
 {
     if (endpointDescriptions.size() == 0)
     {
@@ -49,7 +48,7 @@ ErrorCode EndpointsHelper::ConvertToJsonString(
             ASSERT_IF(true, "IpAddressOrFqdn is empty for endpoint resource={0}", endpoint.Name);
         }
 
-        wstring listenerAddress;
+        std::wstring listenerAddress;
 
         if (endpoint.UriScheme.empty())
         {
@@ -82,14 +81,14 @@ ErrorCode EndpointsHelper::ConvertToJsonString(
     return error;
 }
 
-wstring HelperUtilities::GetSecondaryCodePackageEventName(ServicePackageInstanceIdentifier const & servicePackageId, bool forPrimary, bool completionEventName)
+std::wstring HelperUtilities::GetSecondaryCodePackageEventName(ServicePackageInstanceIdentifier const & servicePackageId, bool forPrimary, bool completionEventName)
 {
     auto uniqueId = servicePackageId.PublicActivationId;
     if (uniqueId.empty())
     {
         uniqueId = wformatString("{0}_{1}",servicePackageId.ApplicationId.ToString(), servicePackageId.ServicePackageName);
     }
-    wstring eventName;
+    std::wstring eventName;
     if (forPrimary)
     {
         eventName = wformatString("{0}_{1}_Activate", L"SF", uniqueId);

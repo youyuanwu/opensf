@@ -13,7 +13,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 
 StringLiteral const TraceType_XmlLiteWriter = "XmlLiteWriter";
@@ -57,7 +56,7 @@ ErrorCode ComProxyXmlLiteWriter::Create(
     auto error = ToErrorCode(hr, L"CreateXmlWriter", L"", true, false);
     if (!error.IsSuccess()) { return error; }
 
-    xmlLiteWriter = move(make_unique<ComProxyXmlLiteWriter>(writer));
+    xmlLiteWriter = std::move(std::make_unique<ComProxyXmlLiteWriter>(writer));
 #endif
 
     return ErrorCode(ErrorCodeValue::Success);
@@ -100,7 +99,7 @@ ErrorCode ComProxyXmlLiteWriter::Create(
         if (!error.IsSuccess()) { return error; }
     }
 
-    xmlLiteWriter = move(make_unique<ComProxyXmlLiteWriter>(writer));
+    xmlLiteWriter = std::move(std::make_unique<ComProxyXmlLiteWriter>(writer));
 
 #if !defined(PLATFORM_UNIX)
     error = xmlLiteWriter->SetOutput(L"CustomOutput", output);
@@ -110,7 +109,7 @@ ErrorCode ComProxyXmlLiteWriter::Create(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode ComProxyXmlLiteWriter::SetOutput(wstring const & outputName, ComPointer<IUnknown> const & output)
+ErrorCode ComProxyXmlLiteWriter::SetOutput(std::wstring const & outputName, ComPointer<IUnknown> const & output)
 {
     auto hr = writer_->SetOutput(output.GetRawPointer());
     auto error = ToErrorCode(hr, L"SetOutput", outputName, true, false);
@@ -220,7 +219,7 @@ ErrorCode ComProxyXmlLiteWriter::Close()
 
 ErrorCode ComProxyXmlLiteWriter::ToErrorCode(
     HRESULT hr, 
-    wstring const & operationName,
+    std::wstring const & operationName,
     bool sOkIsSuccess,
     bool sFalseIsSuccess)
 {
@@ -229,8 +228,8 @@ ErrorCode ComProxyXmlLiteWriter::ToErrorCode(
 
 ErrorCode ComProxyXmlLiteWriter::ToErrorCode(
     HRESULT hr, 
-    wstring const & operationName,
-    wstring const & outputName,
+    std::wstring const & operationName,
+    std::wstring const & outputName,
     bool sOkIsSuccess,
     bool sFalseIsSuccess)
 {

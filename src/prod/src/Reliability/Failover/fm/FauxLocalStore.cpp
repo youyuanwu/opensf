@@ -13,7 +13,6 @@ import opensf.common.formatting;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
 using namespace Common;
-using namespace std;
 using namespace Store;
 
 //
@@ -72,7 +71,7 @@ void FauxLocalStore::Abort()
 //
 ErrorCode FauxLocalStore::CreateTransaction(TransactionSPtr & transactionSPtr)
 {
-    transactionSPtr = make_shared<Transaction>();
+    transactionSPtr = std::make_shared<Transaction>();
 
     return ErrorCode::Success();
 }
@@ -88,7 +87,7 @@ ErrorCode FauxLocalStore::CreateEnumerationByTypeAndKey(
     std::wstring const &,
     EnumerationSPtr & enumerationSPtr)
 {
-    enumerationSPtr = make_shared<Enumeration>();
+    enumerationSPtr = std::make_shared<Enumeration>();
 
     return ErrorCode::Success();
 }
@@ -98,7 +97,7 @@ ErrorCode FauxLocalStore::Insert(
     std::wstring const &,
     std::wstring const &,
     /* [in] */ void const *,
-    size_t)
+    std::size_t)
 {
     return ErrorCode::Success();
 }
@@ -110,7 +109,7 @@ ErrorCode FauxLocalStore::Update(
     FABRIC_SEQUENCE_NUMBER,
     std::wstring const &,
     /* [in][optional] */ void const *,
-    size_t)
+    std::size_t)
 {
     return ErrorCode::Success();
 }
@@ -226,7 +225,7 @@ ErrorCode FauxLocalStore::Enumeration::CurrentValue(
 }
 
 ErrorCode FauxLocalStore::Enumeration::CurrentValueSize(
-    /* [in][out] */ size_t &)
+    /* [in][out] */ std::size_t &)
 {
     Assert::CodingError("Not Supported since MoveNext always fails.");
 }

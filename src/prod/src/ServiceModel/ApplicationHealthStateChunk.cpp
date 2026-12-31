@@ -17,7 +17,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -47,10 +46,10 @@ ApplicationHealthStateChunk::ApplicationHealthStateChunk(
     , Serialization::FabricSerializable()
     , Common::ISizeEstimator()
     , applicationName_(applicationName)
-    , applicationTypeName_(move(applicationTypeName))
+    , applicationTypeName_(std::move(applicationTypeName))
     , healthState_(healthState)
-    , serviceHealthStateChunks_(move(serviceHealthStateChunks))
-    , deployedApplicationHealthStateChunks_(move(deployedApplicationHealthStateChunks))
+    , serviceHealthStateChunks_(std::move(serviceHealthStateChunks))
+    , deployedApplicationHealthStateChunks_(std::move(deployedApplicationHealthStateChunks))
 {
 }
 

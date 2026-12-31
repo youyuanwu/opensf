@@ -6,10 +6,10 @@
 #include "Common/PerformanceProvider.h"
 #include "Common/PerformanceProviderCollection.h"
 
-#include <map>
-#include <memory>
 #include "Common/Guid.h"
 #include "Common/RwLock.h"
+
+import std;
 
 using namespace Common;
 

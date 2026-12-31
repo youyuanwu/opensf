@@ -9,7 +9,6 @@
 import std;
 import opensf.loadbalancing.entries;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -19,7 +18,7 @@ ReplicaPlacement::ReplicaPlacement()
 }
 
 ReplicaPlacement::ReplicaPlacement(ReplicaPlacement && other)
-    : replicaCount_(other.replicaCount_), replicaPlacement_(move(other.replicaPlacement_))
+    : replicaCount_(other.replicaCount_), replicaPlacement_(std::move(other.replicaPlacement_))
 {
 }
 
@@ -33,7 +32,7 @@ ReplicaPlacement & ReplicaPlacement::operator = (ReplicaPlacement && other)
     if (this != &other)
     {
         replicaCount_ = other.replicaCount_;
-        replicaPlacement_ = move(other.replicaPlacement_);
+        replicaPlacement_ = std::move(other.replicaPlacement_);
     }
 
     return *this;
@@ -47,7 +46,7 @@ void ReplicaPlacement::Add(NodeEntry const* node, PlacementReplica const* replic
 
         if (nodeIt == replicaPlacement_.end())
         {
-            nodeIt = replicaPlacement_.insert(make_pair(node, PlacementReplicaSet())).first;
+            nodeIt = replicaPlacement_.insert(std::make_pair(node, PlacementReplicaSet())).first;
         }
 
         nodeIt->second.insert(replica);

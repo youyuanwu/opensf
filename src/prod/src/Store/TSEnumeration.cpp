@@ -12,22 +12,21 @@ import opensf.common.tracing;
 using namespace Common;
 using namespace Data;
 using namespace ktl;
-using namespace std;
 using namespace Store;
 
 StringLiteral const TraceComponent("TSEnumeration");
 
 TSEnumeration::TSEnumeration(
     ::Store::PartitionedReplicaId const & partitionedReplicaId,
-    wstring const & type, 
-    wstring const & keyPrefix,
+    std::wstring const & type,
+    std::wstring const & keyPrefix,
     IKvs::SPtr const & innerStore,
     IKvsTransaction::SPtr && storeTx,
     IKvsEnumerator::SPtr && innerEnum)
     : TSEnumerationBase(partitionedReplicaId, type, keyPrefix, false) // strictPrefix check performed in KeyValueStoreEnumeratorBase
     , innerStore_(innerStore)
-    , storeTx_(move(storeTx))
-    , innerEnum_(move(innerEnum)) 
+    , storeTx_(std::move(storeTx))
+    , innerEnum_(std::move(innerEnum))
     , traceId_()
 {
     traceId_ = wformatString("[{0}+{1}]", 
@@ -42,15 +41,15 @@ TSEnumeration::TSEnumeration(
         this->GetTargetKeyPrefix());
 }
 
-shared_ptr<TSEnumeration> TSEnumeration::Create(
+std::shared_ptr<TSEnumeration> TSEnumeration::Create(
     ::Store::PartitionedReplicaId const & partitionedReplicaId,
-    wstring const & type, 
-    wstring const & keyPrefix,
+    std::wstring const & type,
+    std::wstring const & keyPrefix,
     IKvs::SPtr const & innerStore,
     IKvsTransaction::SPtr && storeTx,
     IKvsEnumerator::SPtr && enumerator)
 {
-    return shared_ptr<TSEnumeration>(new TSEnumeration(partitionedReplicaId, type, keyPrefix, innerStore, move(storeTx), move(enumerator)));
+    return std::shared_ptr<TSEnumeration>(new TSEnumeration(partitionedReplicaId, type, keyPrefix, innerStore, std::move(storeTx), std::move(enumerator)));
 }
 
 TSEnumeration::~TSEnumeration()
@@ -150,7 +149,7 @@ ErrorCode TSEnumeration::CurrentValue(/* [in][out] */ std::vector<::byte> & valu
     return ErrorCodeValue::Success;
 }
 
-ErrorCode TSEnumeration::CurrentValueSize(/* [in][out] */ size_t & size)
+ErrorCode TSEnumeration::CurrentValueSize(/* [in][out] */ std::size_t & size)
 {
     IKvsGetEntry currentEntry;
     auto error = this->InnerGetCurrentEntry(currentEntry);
@@ -182,7 +181,7 @@ StringLiteral const & TSEnumeration::GetTraceComponent() const
     return TraceComponent;
 }
 
-wstring const & TSEnumeration::GetTraceId() const
+std::wstring const & TSEnumeration::GetTraceId() const
 {
     return this->TraceId;
 }

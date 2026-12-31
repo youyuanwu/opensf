@@ -12,7 +12,6 @@ import opensf.naming.gateway;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace Transport;
     using namespace Federation;
@@ -66,7 +65,7 @@ namespace Naming
                 (int)networkDescription.NetworkType);
 
             auto operation = Properties.AdminClient.BeginCreateNetwork(
-                    move(networkDescription),
+                    std::move(networkDescription),
                     ActivityHeader,
                     RemainingTime,
                     [this](AsyncOperationSPtr const& operation) { this->OnRequestCompleted(operation, false); },

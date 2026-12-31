@@ -15,7 +15,6 @@ import opensf.common.tracing;
 import opensf.clustermanager.rollout;
 
 using namespace Common;
-using namespace std;
 using namespace Store;
 using namespace Management::ClusterManager;
 
@@ -56,15 +55,15 @@ RolloutContext::RolloutContext(RolloutContext const & other)
 }
 
 RolloutContext::RolloutContext(RolloutContext && other)
-    : StoreData(move(other))
-    , status_(move(other.status_))
-    , contextType_(move(other.contextType_))
-    , clientRequest_(move(other.clientRequest_))
-    , retryTimer_(move(other.retryTimer_))
+    : StoreData(std::move(other))
+    , status_(std::move(other.status_))
+    , contextType_(std::move(other.contextType_))
+    , clientRequest_(std::move(other.clientRequest_))
+    , retryTimer_(std::move(other.retryTimer_))
     , timerLock_()
-    , timeout_(move(other.timeout_))
-    , error_(move(other.error_))
-    , cachedMapKey_(move(other.cachedMapKey_))
+    , timeout_(std::move(other.timeout_))
+    , error_(std::move(other.error_))
+    , cachedMapKey_(std::move(other.cachedMapKey_))
     , isExternallyFailed_(false)
     , shouldKeepInQueue_(false)
     , operationRetryStopwatch_()
@@ -76,15 +75,15 @@ RolloutContext & RolloutContext::operator =(RolloutContext && other)
 {
     if (this != &other)
     {
-        __super::operator = (move(other));
-        status_ = move(other.status_);
-        contextType_ = move(other.contextType_);
-        clientRequest_ = move(other.clientRequest_);
-        retryTimer_ = move(other.retryTimer_);
+        __super::operator = (std::move(other));
+        status_ = std::move(other.status_);
+        contextType_ = std::move(other.contextType_);
+        clientRequest_ = std::move(other.clientRequest_);
+        retryTimer_ = std::move(other.retryTimer_);
         // do not move: timerLock_()
-        timeout_ = move(other.timeout_);
-        error_.Overwrite(move(other.error_));
-        cachedMapKey_ = move(other.cachedMapKey_);
+        timeout_ = std::move(other.timeout_);
+        error_.Overwrite(std::move(other.error_));
+        cachedMapKey_ = std::move(other.cachedMapKey_);
         isExternallyFailed_ = false;
         shouldKeepInQueue_ = false;
     }
@@ -201,11 +200,11 @@ bool RolloutContext::TrySetOperationTimeout(TimeSpan const timeout)
     }
 }
 
-wstring const & RolloutContext::get_MapKey() const
+std::wstring const & RolloutContext::get_MapKey() const
 {
     if (cachedMapKey_.empty())
     {
-        wstring temp;
+        std::wstring temp;
         StringWriter writer(temp);
         writer.Write("{0}:{1}", this->Type, this->Key);
 

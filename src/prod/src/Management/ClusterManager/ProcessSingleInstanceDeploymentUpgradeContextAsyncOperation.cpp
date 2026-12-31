@@ -10,7 +10,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Management::ClusterManager;
 using namespace ServiceModel;
@@ -47,7 +46,7 @@ public:
         auto error = this->LoadTargetStoreData();
         if (!error.IsSuccess())
         {
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
             return;
         }
  
@@ -95,7 +94,7 @@ private:
         switch (owner_.context_.DeploymentType)
         {
         case DeploymentType::Enum::V2Application:
-            targetStoreData_ = make_shared<StoreDataSingleInstanceApplicationInstance>(
+            targetStoreData_ = std::make_shared<StoreDataSingleInstanceApplicationInstance>(
                 owner_.context_.DeploymentName,
                 owner_.context_.TargetTypeVersion);
             break;
@@ -117,7 +116,7 @@ private:
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
     {
-        auto storeDataSingleInstance = dynamic_pointer_cast<StoreDataSingleInstanceApplicationInstance>(targetStoreData_);
+        auto storeDataSingleInstance = std::dynamic_pointer_cast<StoreDataSingleInstanceApplicationInstance>(targetStoreData_);
         TESTASSERT_IF(
             storeDataSingleInstance == nullptr,
             "storeData is not for single instance deployment");
@@ -130,7 +129,7 @@ private:
             {
                 for (auto & containerVolumeRef : codePackage.VolumeRefs)
                 {
-                    wstring const & volumeName = containerVolumeRef.Name;
+                    std::wstring const & volumeName = containerVolumeRef.Name;
                     auto storeDataVolume = StoreDataVolume(volumeName);
                     ErrorCode error = storeTx.ReadExact(storeDataVolume);
 
@@ -184,10 +183,10 @@ private:
 
     ErrorCode EndLoadApplicationDescriptions(
         AsyncOperationSPtr const & operation,
-        /* [out] */ vector<ServiceModelServiceManifestDescription> & serviceManifest,
-        /* [out] */ wstring &applicationManifest,
+        /* [out] */ std::vector<ServiceModelServiceManifestDescription> & serviceManifest,
+        /* [out] */ std::wstring &applicationManifest,
         /* [out] */ ApplicationHealthPolicy &applicationHealthPolicy,
-        /* [out] */ map<wstring, wstring> &defaultParamList)
+        /* [out] */ std::map<std::wstring, std::wstring> &defaultParamList)
     {
         ErrorCode error;
         if (owner_.context_.DeploymentType == DeploymentType::Enum::V2Application)
@@ -217,10 +216,10 @@ private:
             //
             addedPackages_ = currentApplication_.ComputeAddedServicePackages(targetApplication_);
 
-            wstring errorDetails;
+            std::wstring errorDetails;
             if (!currentApplication_.TryValidate(errorDetails) || !targetApplication_.TryValidate(errorDetails))
             {
-                error = this->TraceAndGetErrorDetails(ErrorCodeValue::ImageBuilderValidationError, move(errorDetails));
+                error = this->TraceAndGetErrorDetails(ErrorCodeValue::ImageBuilderValidationError, std::move(errorDetails));
             }
         }
         else
@@ -238,7 +237,7 @@ private:
 
     ErrorCode OnFinishUpgrade(StoreTransaction const & storeTx) override
     {
-        auto singleInstanceDeploymentContext = make_unique<SingleInstanceDeploymentContext>(owner_.context_.DeploymentName);
+        auto singleInstanceDeploymentContext = std::make_unique<SingleInstanceDeploymentContext>(owner_.context_.DeploymentName);
         auto error = this->Replica.GetSingleInstanceDeploymentContext(storeTx, *singleInstanceDeploymentContext);
         if (!error.IsSuccess())
         {
@@ -262,7 +261,7 @@ private:
 
     ErrorCode OnFinishRollback(StoreTransaction const & storeTx) override
     {
-        auto singleInstanceDeploymentContext = make_unique<SingleInstanceDeploymentContext>(owner_.context_.DeploymentName);
+        auto singleInstanceDeploymentContext = std::make_unique<SingleInstanceDeploymentContext>(owner_.context_.DeploymentName);
         auto error = this->Replica.GetSingleInstanceDeploymentContext(storeTx, *singleInstanceDeploymentContext);
         if (!error.IsSuccess())
         {
@@ -297,7 +296,7 @@ private:
             wformatString(GET_RC(Deployment_Rollingback_To_Version), owner_.context_.TargetTypeVersion, owner_.context_.CurrentTypeVersion));
     }
 
-    shared_ptr<StoreData> targetStoreData_;
+    std::shared_ptr<StoreData> targetStoreData_;
     ProcessSingleInstanceDeploymentUpgradeContextAsyncOperation & owner_;
 };
 
@@ -325,10 +324,10 @@ private:
         auto & rootAsyncOperation = owner_.owner_;
         auto storeTx = owner_.CreateTransaction();
 
-        vector<ServiceModelServiceManifestDescription> serviceManifest;
-        wstring applicationManifest;
+        std::vector<ServiceModelServiceManifestDescription> serviceManifest;
+        std::wstring applicationManifest;
         ApplicationHealthPolicy applicationHealthPolicy;
-        map<wstring, wstring> defaultParamList;
+        std::map<std::wstring, std::wstring> defaultParamList;
         auto error = owner_.EndLoadApplicationDescriptions(
             operation,
             serviceManifest,
@@ -338,17 +337,17 @@ private:
 
         if (error.IsSuccess())
         {
-            auto storeDataApplicationManifest = make_shared<StoreDataApplicationManifest>(
+            auto storeDataApplicationManifest = std::make_shared<StoreDataApplicationManifest>(
                 rootAsyncOperation.context_.TypeName,
                 rootAsyncOperation.context_.TargetTypeVersion,
-                move(applicationManifest),
-                move(applicationHealthPolicy),
-                move(defaultParamList));
+                std::move(applicationManifest),
+                std::move(applicationHealthPolicy),
+                std::move(defaultParamList));
 
-            auto storeDataServiceManifest = make_shared<StoreDataServiceManifest>(
+            auto storeDataServiceManifest = std::make_shared<StoreDataServiceManifest>(
                 rootAsyncOperation.context_.TypeName,
                 rootAsyncOperation.context_.TargetTypeVersion,
-                move(serviceManifest));
+                std::move(serviceManifest));
 
             rootAsyncOperation.targetApplicationTypeContext_.ManifestDataInStore = true;
             rootAsyncOperation.targetApplicationTypeContext_.QueryStatusDetails = L"";
@@ -391,7 +390,7 @@ private:
         if (error.IsSuccess())
         {
             auto innerOperation = StoreTransaction::BeginCommit(
-                move(storeTx),
+                std::move(storeTx),
                 rootAsyncOperation.context_, 
                 [this](AsyncOperationSPtr const & operation) { this->OnCommitBuildComplete(operation, false); },
                 thisSPtr);
@@ -400,7 +399,7 @@ private:
         //Let ProcessUpgradeContextAsyncOperationBase schedule retry.
         else
         {
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
             return;
         }
     }
@@ -420,7 +419,7 @@ private:
         //Let ProcessUpgradeContextAsyncOperationBase schedule retry.
         else
         {
-            this->TryComplete(thisSPtr, move(error)); 
+            this->TryComplete(thisSPtr, std::move(error));
         }
     }
 
@@ -460,12 +459,12 @@ protected:
 
         if (!error.IsSuccess())
         {
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
             return;
         }
 
         auto operation = StoreTransaction::BeginCommit(
-            move(storeTx),
+            std::move(storeTx),
             owner_.context_,
             [this](AsyncOperationSPtr const & operation) { this->OnCommitComplete(operation, false); },
             thisSPtr);
@@ -566,7 +565,7 @@ void ProcessSingleInstanceDeploymentUpgradeContextAsyncOperation::OnUpgradeAppli
             error,
             error.Message);
 
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
         return;
     }
 
@@ -587,7 +586,7 @@ void ProcessSingleInstanceDeploymentUpgradeContextAsyncOperation::UnprovisionApp
         this->TryScheduleRetry(error, thisSPtr, [this](AsyncOperationSPtr const & thisSPtr) { this->UnprovisionApplicationType(thisSPtr); });
     }
 
-    applicationTypeContextToUnprovision_ = make_unique<ApplicationTypeContext>(
+    applicationTypeContextToUnprovision_ = std::make_unique<ApplicationTypeContext>(
         context_.TypeName,
         context_.VersionToUnprovision);
 
@@ -665,7 +664,7 @@ void ProcessSingleInstanceDeploymentUpgradeContextAsyncOperation::OnUnprovisionA
             context_.DeploymentName);
     }
 
-    this->TryComplete(thisSPtr, move(error));
+    this->TryComplete(thisSPtr, std::move(error));
 }
 
 void ProcessSingleInstanceDeploymentUpgradeContextAsyncOperation::FinishUpgrade(AsyncOperationSPtr const & thisSPtr, StoreTransaction & storeTx)
@@ -673,12 +672,12 @@ void ProcessSingleInstanceDeploymentUpgradeContextAsyncOperation::FinishUpgrade(
     auto error = this->UpdateContextStatusAfterUnprovision(storeTx);
     if (!error.IsSuccess())
     {
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
         return;
     }
 
     auto operation = StoreTransaction::BeginCommit(
-        move(storeTx),
+        std::move(storeTx),
         context_,
         [this](AsyncOperationSPtr const & operation) { this->OnFinishUpgradeComplete(operation, false); },
         thisSPtr);
@@ -690,7 +689,7 @@ void ProcessSingleInstanceDeploymentUpgradeContextAsyncOperation::OnFinishUpgrad
     if (operation->CompletedSynchronously != expectedCompletedSynchronously) { return; }
 
     ErrorCode error = StoreTransaction::EndCommit(operation);
-    this->TryComplete(operation->Parent, move(error));
+    this->TryComplete(operation->Parent, std::move(error));
 }
 
 ErrorCode ProcessSingleInstanceDeploymentUpgradeContextAsyncOperation::UpdateContextStatusAfterUnprovision(StoreTransaction &storeTx)
@@ -701,12 +700,12 @@ ErrorCode ProcessSingleInstanceDeploymentUpgradeContextAsyncOperation::UpdateCon
         return error;
     }
 
-    unique_ptr<StoreData> storeData;
+    std::unique_ptr<StoreData> storeData;
 
     switch (applicationContext_.ApplicationDefinitionKind)
     {
     case ApplicationDefinitionKind::Enum::MeshApplicationDescription:
-        storeData = make_unique<StoreDataSingleInstanceApplicationInstance>(
+        storeData = std::make_unique<StoreDataSingleInstanceApplicationInstance>(
             context_.DeploymentName,
             context_.VersionToUnprovision);
         break;
@@ -723,7 +722,7 @@ ErrorCode ProcessSingleInstanceDeploymentUpgradeContextAsyncOperation::UpdateCon
         }
     }
 
-    auto singleInstanceDeploymentContext = make_unique<SingleInstanceDeploymentContext>(context_.DeploymentName);
+    auto singleInstanceDeploymentContext = std::make_unique<SingleInstanceDeploymentContext>(context_.DeploymentName);
     error = this->Replica.GetSingleInstanceDeploymentContext(storeTx, *singleInstanceDeploymentContext);
     if (!error.IsSuccess())
     {

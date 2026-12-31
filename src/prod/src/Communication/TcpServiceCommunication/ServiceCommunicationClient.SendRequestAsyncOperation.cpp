@@ -13,7 +13,6 @@ import opensf.communication.tcp.protocol;
 
 using namespace Common;
 using namespace Communication::TcpServiceCommunication;
-using namespace std;
 using namespace Transport;
 using namespace Api;
 
@@ -28,7 +27,7 @@ ServiceCommunicationClient::SendRequestAsyncOperation::SendRequestAsyncOperation
     : AsyncOperation(callback, parent),
     owner_(owner),
     timeoutHelper_(timeout),
-    request_(move(message))
+    request_(std::move(message))
 {
 }
 
@@ -38,7 +37,7 @@ ErrorCode ServiceCommunicationClient::SendRequestAsyncOperation::End(AsyncOperat
 
     if (casted->Error.IsSuccess())
     {
-        reply = move(casted->reply_);
+        reply = std::move(casted->reply_);
     }
 
     return casted->Error;
@@ -124,7 +123,7 @@ void ServiceCommunicationClient::SendRequestAsyncOperation::OnSendRequestComplet
 
 void ServiceCommunicationClient::SendRequestAsyncOperation::SendRequest(AsyncOperationSPtr const& thisSPtr)
 {
-    auto operation = this->owner_.requestReply_.BeginRequest(move(this->request_),
+    auto operation = this->owner_.requestReply_.BeginRequest(std::move(this->request_),
         this->owner_.serverSendTarget_,
         TransportPriority::Normal,
         this->timeoutHelper_.GetRemainingTime(),

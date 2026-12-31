@@ -5,6 +5,7 @@
 
 #include "Test.Utility.ReaderTypes.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -18,7 +19,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -72,7 +72,7 @@ protected:
         ReplicaConfiguration::ConfigurationReplicaStore const & actual);
 
     std::wstring ToString(
-        vector<FABRIC_REPLICA_INFORMATION> const & actual,
+        std::vector<FABRIC_REPLICA_INFORMATION> const & actual,
         bool verifyLSN);
 
     void VerifyCount(
@@ -92,19 +92,19 @@ protected:
 
     void VerifyConfiguration(
         bool verifyLSN,
-        wstring const & tag,
-        wstring const & expected,
-        vector<FABRIC_REPLICA_INFORMATION> const & actual);
+        std::wstring const & tag,
+        std::wstring const & expected,
+        std::vector<FABRIC_REPLICA_INFORMATION> const & actual);
 
     void VerifyConfiguration(
-        wstring const & tag,
-        wstring const & expected,
-        vector<FABRIC_REPLICA_INFORMATION> const & actual);
+        std::wstring const & tag,
+        std::wstring const & expected,
+        std::vector<FABRIC_REPLICA_INFORMATION> const & actual);
 
     ReplicaConfiguration utility_;
 
 private:
-    vector<ReplicaDescription> ReadReplicas(std::wstring const & str) const;
+    std::vector<ReplicaDescription> ReadReplicas(std::wstring const & str) const;
 
     ReplicaConfiguration::ConfigurationReplicaStore ReadStore(std::wstring const & str) const;
 };
@@ -119,7 +119,7 @@ bool TestConfigurationUtility::TestCleanup()
     return true;
 }
 
-vector<ReplicaDescription> TestConfigurationUtility::ReadReplicas(wstring const& str) const
+std::vector<ReplicaDescription> TestConfigurationUtility::ReadReplicas(std::wstring const& str) const
 {
     return Reader::ReadVector<ReplicaDescription>(L'[', L']', str);
 }
@@ -133,7 +133,7 @@ void TestConfigurationUtility::RunStalenessTest(
     std::wstring const & incoming,
     std::wstring const & store)
 {
-    RunTest(incoming, store, wstring());
+    RunTest(incoming, store, std::wstring());
 }
 
 void TestConfigurationUtility::RunNotModifiedTest(
@@ -171,7 +171,7 @@ std::wstring TestConfigurationUtility::ToString(
         return L"";
     }
 
-    wstring rv;
+    std::wstring rv;
     for (auto const & it : store)
     {
         rv += wformatString(it.second);
@@ -227,7 +227,7 @@ void TestConfigurationUtility::VerifyCount(
 
     utility_.GetReplicaCountForPCAndCC(replicas, ccCount, ccNonDroppedCount, pcCount, pcNonDroppedCount);
 
-    function<wstring (wstring)> getMsgFunc = [&](wstring arg)
+    std::function<std::wstring (std::wstring)> getMsgFunc = [&](std::wstring arg)
     {
         return wformatString(
             "{0}. Incoming: {1}. Expected: {2}, {3}, {4}, {5}. Actual: {6} {7} {8} {9}",
@@ -254,9 +254,9 @@ void TestConfigurationUtility::VerifyReplicatorConfiguration(
 
     auto configurationReplicas = ReadStore(store);
 
-    vector<FABRIC_REPLICA_INFORMATION> pc;
-    vector<FABRIC_REPLICA_INFORMATION> cc;
-    vector<ReplicaDescription const *> tombstoneReplicas;
+    std::vector<FABRIC_REPLICA_INFORMATION> pc;
+    std::vector<FABRIC_REPLICA_INFORMATION> cc;
+    std::vector<ReplicaDescription const *> tombstoneReplicas;
     
     utility_.CreateReplicatorConfigurationList(configurationReplicas, isPrimaryChangeBetweenPCAndCC, runCatchup, heap, cc, pc, tombstoneReplicas);
 
@@ -264,14 +264,14 @@ void TestConfigurationUtility::VerifyReplicatorConfiguration(
     VerifyConfiguration(verifyLSN, L"CC", ccExpectedStr, cc);
 }
 
-wstring TestConfigurationUtility::ToString(vector<FABRIC_REPLICA_INFORMATION> const & actual, bool includeLSN)
+std::wstring TestConfigurationUtility::ToString(std::vector<FABRIC_REPLICA_INFORMATION> const & actual, bool includeLSN)
 {
     if (actual.empty())
     {
         return L"";
     }
 
-    wstring rv;
+    std::wstring rv;
     for (auto const & it : actual)
     {
         ASSERT_IF(it.Status == FABRIC_REPLICA_STATUS_INVALID, "Status cannot be invalid");
@@ -282,7 +282,7 @@ wstring TestConfigurationUtility::ToString(vector<FABRIC_REPLICA_INFORMATION> co
             ASSERT_IF(it.CurrentProgress != -1, "CurrentProgress not set to default");
         }
 
-        wstring role;
+        std::wstring role;
         switch (it.Role)
         {
         case ::FABRIC_REPLICA_ROLE_UNKNOWN:
@@ -324,18 +324,18 @@ wstring TestConfigurationUtility::ToString(vector<FABRIC_REPLICA_INFORMATION> co
 
 void TestConfigurationUtility::VerifyConfiguration(
     bool verifyLSN,
-    wstring const & tag,
-    wstring const & expected,
-    vector<FABRIC_REPLICA_INFORMATION> const & actual)
+    std::wstring const & tag,
+    std::wstring const & expected,
+    std::vector<FABRIC_REPLICA_INFORMATION> const & actual)
 {
     auto actualStr = ToString(actual, verifyLSN);
     Verify::AreEqualLogOnError(expected, actualStr, tag);
 }
 
 void TestConfigurationUtility::VerifyConfiguration(
-    wstring const & tag,
-    wstring const & expected,
-    vector<FABRIC_REPLICA_INFORMATION> const & actual)
+    std::wstring const & tag,
+    std::wstring const & expected,
+    std::vector<FABRIC_REPLICA_INFORMATION> const & actual)
 {
     VerifyConfiguration(false, tag, expected, actual);
 }
@@ -354,7 +354,7 @@ namespace Result
 class TestDescription
 {
 public:
-    static TestDescription Create(wstring const & incomingRemote, wstring const & store, Result::Enum result)
+    static TestDescription Create(std::wstring const & incomingRemote, std::wstring const & store, Result::Enum result)
     {
         switch (result)
         {
@@ -371,22 +371,22 @@ public:
         }
     }
 
-    static TestDescription CreateStale(wstring const & incomingRemote, wstring const & store)
+    static TestDescription CreateStale(std::wstring const & incomingRemote, std::wstring const & store)
     {
-        return TestDescription(incomingRemote, store, wstring());
+        return TestDescription(incomingRemote, store, std::wstring());
     }
 
-    static TestDescription CreateNotModified(wstring const & incomingRemote, wstring const & store)
+    static TestDescription CreateNotModified(std::wstring const & incomingRemote, std::wstring const & store)
     {
         return TestDescription(incomingRemote, store, store);
     }
 
-    static TestDescription CreateModified(wstring const & incomingRemote, wstring const & store)
+    static TestDescription CreateModified(std::wstring const & incomingRemote, std::wstring const & store)
     {
         return TestDescription(incomingRemote, store, incomingRemote);
     }
 
-    static TestDescription CreateModified(wstring const & incomingRemote, wstring const & store, wstring const & storeFinal)
+    static TestDescription CreateModified(std::wstring const & incomingRemote, std::wstring const & store, std::wstring const & storeFinal)
     {
         return TestDescription(incomingRemote, store, storeFinal);
     }
@@ -414,9 +414,9 @@ public:
 
 private:
     TestDescription(
-        wstring const & incomingRemote,
-        wstring const & initial,
-        wstring const & storeFinal) :
+        std::wstring const & incomingRemote,
+        std::wstring const & initial,
+        std::wstring const & storeFinal) :
         incomingRemoteReplicas_(incomingRemote),
         initialConfiguration_(initial),
         finalRemoteReplicas_(storeFinal),
@@ -428,7 +428,7 @@ private:
     {
     }
 
-    void Execute(wstring const & incomingPrefix, wstring const & storePrefix, TestConfigurationUtility & utility)
+    void Execute(std::wstring const & incomingPrefix, std::wstring const & storePrefix, TestConfigurationUtility & utility)
     {
         if (!isValid_)
         {
@@ -436,9 +436,9 @@ private:
             return;
         }
 
-        wstring incoming = incomingPrefix + incomingRemoteReplicas_;
-        wstring store = storePrefix + initialConfiguration_;
-        wstring final2 = finalRemoteReplicas_.empty() ? finalRemoteReplicas_ : storePrefix + finalRemoteReplicas_;
+        std::wstring incoming = incomingPrefix + incomingRemoteReplicas_;
+        std::wstring store = storePrefix + initialConfiguration_;
+        std::wstring final2 = finalRemoteReplicas_.empty() ? finalRemoteReplicas_ : storePrefix + finalRemoteReplicas_;
         utility.RunTest(incoming, store, final2);
     }
 
@@ -469,7 +469,7 @@ void Cases::SingleReplicaConfigurationUpdate()
     /*
 Add all tests that are valid for all I/P, P/P, S/P, P/S cases
 */
-    vector<TestDescription> allCases;
+    std::vector<TestDescription> allCases;
 
 #pragma region Local Replica is i1
 

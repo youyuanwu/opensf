@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/AssertWF.h"
 #include "Common/RwLock.h"
 
@@ -13,7 +12,6 @@ import opensf.common.formatting;
 import opensf.hosting.registration;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -60,7 +58,7 @@ RuntimeRegistrationTable::~RuntimeRegistrationTable()
 
 ErrorCode RuntimeRegistrationTable::Add(FabricRuntimeContext const & runtimeContext)
 {
-    auto entry = make_shared<Entry>(runtimeContext);
+    auto entry = std::make_shared<Entry>(runtimeContext);
     {
         AcquireWriteLock lock(lock_);
         if (isClosed_) { return ErrorCode(ErrorCodeValue::ObjectClosed); }
@@ -87,7 +85,7 @@ ErrorCode RuntimeRegistrationTable::Add(FabricRuntimeContext const & runtimeCont
 }
 
 ErrorCode RuntimeRegistrationTable::Validate(
-    wstring const & runtimeId, 
+    std::wstring const & runtimeId,
     /* [out] */ RuntimeRegistrationSPtr & registration)
 {
      {
@@ -101,14 +99,14 @@ ErrorCode RuntimeRegistrationTable::Validate(
         }
 
         iter->second->IsValid = true;
-        registration = make_shared<RuntimeRegistration>(iter->second->RuntimeContext);
+        registration = std::make_shared<RuntimeRegistration>(iter->second->RuntimeContext);
     }
 
     return ErrorCode(ErrorCodeValue::Success);
 }
 
 ErrorCode RuntimeRegistrationTable::Find(
-    wstring const & runtimeId, 
+    std::wstring const & runtimeId,
     /* [out] */ RuntimeRegistrationSPtr & registration)
 {
     {
@@ -121,7 +119,7 @@ ErrorCode RuntimeRegistrationTable::Find(
             return ErrorCode(ErrorCodeValue::HostingFabricRuntimeNotRegistered);
         }
 
-        registration = make_shared<RuntimeRegistration>(iter->second->RuntimeContext);
+        registration = std::make_shared<RuntimeRegistration>(iter->second->RuntimeContext);
     }
 
     return ErrorCode(ErrorCodeValue::Success);
@@ -129,7 +127,7 @@ ErrorCode RuntimeRegistrationTable::Find(
 
 ErrorCode RuntimeRegistrationTable::Find(
     ServicePackageInstanceIdentifier const & servicePackageInstanceId,
-    /* [out] */ vector<RuntimeRegistrationSPtr> & registrations)
+    /* [out] */ std::vector<RuntimeRegistrationSPtr> & registrations)
 {
     {
         AcquireReadLock lock(lock_);
@@ -148,7 +146,7 @@ ErrorCode RuntimeRegistrationTable::Find(
             if ((*entryIter)->IsValid)
             {
                 registrations.push_back(
-                    make_shared<RuntimeRegistration>((*entryIter)->RuntimeContext));           
+                    std::make_shared<RuntimeRegistration>((*entryIter)->RuntimeContext));
             }
         }            
     }
@@ -158,7 +156,7 @@ ErrorCode RuntimeRegistrationTable::Find(
 
 ErrorCode RuntimeRegistrationTable::Find(
     CodePackageInstanceIdentifier const & codePackageInstanceId,
-    /* [out] */ vector<RuntimeRegistrationSPtr> & registrations)
+    /* [out] */ std::vector<RuntimeRegistrationSPtr> & registrations)
 {
     {
         AcquireReadLock lock(lock_);
@@ -177,7 +175,7 @@ ErrorCode RuntimeRegistrationTable::Find(
             if ((*entryIter)->IsValid)
             {
                 registrations.push_back(
-                    make_shared<RuntimeRegistration>((*entryIter)->RuntimeContext));           
+                    std::make_shared<RuntimeRegistration>((*entryIter)->RuntimeContext));
             }
         }            
     }
@@ -185,7 +183,7 @@ ErrorCode RuntimeRegistrationTable::Find(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode RuntimeRegistrationTable::Remove(wstring const & runtimeId, /* [out] */ RuntimeRegistrationSPtr & registration)
+ErrorCode RuntimeRegistrationTable::Remove(std::wstring const & runtimeId, /* [out] */ RuntimeRegistrationSPtr & registration)
 {
     EntrySPtr removed;
     {
@@ -214,7 +212,7 @@ ErrorCode RuntimeRegistrationTable::Remove(wstring const & runtimeId, /* [out] *
 
         if (removed->IsValid)
         {
-            registration = make_shared<RuntimeRegistration>(removed->RuntimeContext);
+            registration = std::make_shared<RuntimeRegistration>(removed->RuntimeContext);
         }
         else
         {
@@ -226,10 +224,10 @@ ErrorCode RuntimeRegistrationTable::Remove(wstring const & runtimeId, /* [out] *
 }
 
 ErrorCode RuntimeRegistrationTable::RemoveRegistrationsFromHost(
-    wstring const & hostId, 
-    /* [out] */ vector<RuntimeRegistrationSPtr> & registrations)
+    std::wstring const & hostId,
+    /* [out] */ std::vector<RuntimeRegistrationSPtr> & registrations)
 {
-    vector<EntrySPtr> removed;
+    std::vector<EntrySPtr> removed;
 
     {
         AcquireWriteLock lock(lock_);
@@ -266,7 +264,7 @@ ErrorCode RuntimeRegistrationTable::RemoveRegistrationsFromHost(
             if ((*iter)->IsValid)
             {
                 registrations.push_back(
-                    make_shared<RuntimeRegistration>((*iter)->RuntimeContext));
+                    std::make_shared<RuntimeRegistration>((*iter)->RuntimeContext));
             }
         }
     }
@@ -277,9 +275,9 @@ ErrorCode RuntimeRegistrationTable::RemoveRegistrationsFromHost(
 ErrorCode RuntimeRegistrationTable::RemoveRegistrationsFromServicePackage(
     ServicePackageInstanceIdentifier const & servicePackageInstanceId,
     std::int64_t servicePackageInstanceSeqNum,
-    /* [out] */ vector<RuntimeRegistrationSPtr> & registrations)
+    /* [out] */ std::vector<RuntimeRegistrationSPtr> & registrations)
 {
-     vector<EntrySPtr> removed;
+     std::vector<EntrySPtr> removed;
     {
         AcquireWriteLock lock(lock_);
         if (isClosed_) { return ErrorCode(ErrorCodeValue::ObjectClosed); }
@@ -318,7 +316,7 @@ ErrorCode RuntimeRegistrationTable::RemoveRegistrationsFromServicePackage(
             if ((*iter)->IsValid)
             {
                 registrations.push_back(
-                    make_shared<RuntimeRegistration>((*iter)->RuntimeContext));
+                    std::make_shared<RuntimeRegistration>((*iter)->RuntimeContext));
             }
         }
     }
@@ -329,9 +327,9 @@ ErrorCode RuntimeRegistrationTable::RemoveRegistrationsFromServicePackage(
 ErrorCode RuntimeRegistrationTable::RemoveRegistrationsFromCodePackage(
     CodePackageInstanceIdentifier const & codePackageInstanceId,
     std::int64_t codePackageInstanceSeqNum,
-    /* [out] */ vector<RuntimeRegistrationSPtr> & registrations)
+    /* [out] */ std::vector<RuntimeRegistrationSPtr> & registrations)
 {
-    vector<EntrySPtr> removed;
+    std::vector<EntrySPtr> removed;
     {
         AcquireWriteLock lock(lock_);
         if (isClosed_) { return ErrorCode(ErrorCodeValue::ObjectClosed); }
@@ -370,7 +368,7 @@ ErrorCode RuntimeRegistrationTable::RemoveRegistrationsFromCodePackage(
             if ((*iter)->IsValid)
             {
                 registrations.push_back(
-                    make_shared<RuntimeRegistration>((*iter)->RuntimeContext));
+                    std::make_shared<RuntimeRegistration>((*iter)->RuntimeContext));
             }
         }
     }
@@ -413,9 +411,9 @@ ErrorCode RuntimeRegistrationTable::UpdateRegistrationsFromCodePackage(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-vector<RuntimeRegistrationSPtr> RuntimeRegistrationTable::Close()
+std::vector<RuntimeRegistrationSPtr> RuntimeRegistrationTable::Close()
 {
-    vector<RuntimeRegistrationSPtr> removedRegistrations;
+    std::vector<RuntimeRegistrationSPtr> removedRegistrations;
     {
         AcquireWriteLock lock(lock_);
         if (!isClosed_)
@@ -425,7 +423,7 @@ vector<RuntimeRegistrationSPtr> RuntimeRegistrationTable::Close()
                 if (entryIter->second->IsValid)
                 {
                     removedRegistrations.push_back(
-                        make_shared<RuntimeRegistration>(entryIter->second->RuntimeContext));
+                        std::make_shared<RuntimeRegistration>(entryIter->second->RuntimeContext));
                 }
             }
 
@@ -449,7 +447,7 @@ void RuntimeRegistrationTable::AddEntryTx_CallerHoldsLock(EntrySPtr const & entr
     {
         hostIndexIter = hostIndex_.insert(
             hostIndexIter, 
-            make_pair(entry->RuntimeContext.HostContext.HostId, vector<EntrySPtr>()));
+            std::make_pair(entry->RuntimeContext.HostContext.HostId, std::vector<EntrySPtr>()));
     }
 
     auto servicePkgInstanceId = entry->RuntimeContext.CodeContext.CodePackageInstanceId.ServicePackageInstanceId;
@@ -458,7 +456,7 @@ void RuntimeRegistrationTable::AddEntryTx_CallerHoldsLock(EntrySPtr const & entr
     {
         servicePackageIndexIter = servicePackageIndex_.insert(
             servicePackageIndexIter,
-            make_pair(servicePkgInstanceId, vector<EntrySPtr>()));
+            std::make_pair(servicePkgInstanceId, std::vector<EntrySPtr>()));
     }
 
     auto codePackageIndexIter = codePackageIndex_.find(entry->RuntimeContext.CodeContext.CodePackageInstanceId);
@@ -466,13 +464,13 @@ void RuntimeRegistrationTable::AddEntryTx_CallerHoldsLock(EntrySPtr const & entr
     {
         codePackageIndexIter = codePackageIndex_.insert(
             codePackageIndexIter,
-            make_pair(entry->RuntimeContext.CodeContext.CodePackageInstanceId, vector<EntrySPtr>()));
+            std::make_pair(entry->RuntimeContext.CodeContext.CodePackageInstanceId, std::vector<EntrySPtr>()));
     }
 
-    EntryMap::iterator newEntryIter = map_.insert(map_.end(), make_pair(entry->RuntimeContext.RuntimeId, entry));
-    vector<EntrySPtr>::iterator hostIndexEntryIter = hostIndexIter->second.end();
-    vector<EntrySPtr>::iterator servicePackageIndexEntryIter = servicePackageIndexIter->second.end();
-    vector<EntrySPtr>::iterator codePackageIndexEntryIter = codePackageIndexIter->second.end();
+    EntryMap::iterator newEntryIter = map_.insert(map_.end(), std::make_pair(entry->RuntimeContext.RuntimeId, entry));
+    std::vector<EntrySPtr>::iterator hostIndexEntryIter = hostIndexIter->second.end();
+    std::vector<EntrySPtr>::iterator servicePackageIndexEntryIter = servicePackageIndexIter->second.end();
+    std::vector<EntrySPtr>::iterator codePackageIndexEntryIter = codePackageIndexIter->second.end();
     try
     {
         // add index entries, if they fail, the main entry and index entries will be cleaned
@@ -517,7 +515,7 @@ void RuntimeRegistrationTable::RemoveFromHostIndex_CallerHoldsLock(EntrySPtr con
         "RuntimeRegistrationEntry {0} not found in hostIndex_",
         *entry);
 
-    auto hostEntryIter = ::find(hostIndexIter->second.begin(), hostIndexIter->second.end(), entry);
+    auto hostEntryIter = std::find(hostIndexIter->second.begin(), hostIndexIter->second.end(), entry);
     ASSERT_IF(hostEntryIter == hostIndexIter->second.end(),
         "RuntimeRegistrationEntry {0} not found in hostIndex_",
         *entry);
@@ -538,7 +536,7 @@ void RuntimeRegistrationTable::RemoveFromServicePackageIndex_CallerHoldsLock(Ent
         "RuntimeRegistrationEntry {0} not find in servicePackageIndex_",
         *entry);
 
-    auto servicePackageEntryIter = ::find(servicePackageIndexIter->second.begin(), servicePackageIndexIter->second.end(), entry);
+    auto servicePackageEntryIter = std::find(servicePackageIndexIter->second.begin(), servicePackageIndexIter->second.end(), entry);
     ASSERT_IF(servicePackageEntryIter == servicePackageIndexIter->second.end(),
         "RuntimeRegistrationEntry {0} not found in servicePackageIndex_",
         *entry);
@@ -559,7 +557,7 @@ void RuntimeRegistrationTable::RemoveFromCodePackageIndex_CallerHoldsLock(EntryS
         "RuntimeRegistrationEntry {0} not find in codePackageIndex_",
         *entry);
 
-    auto codePackageEntryIter = ::find(codePackageIndexIter->second.begin(), codePackageIndexIter->second.end(), entry);
+    auto codePackageEntryIter = std::find(codePackageIndexIter->second.begin(), codePackageIndexIter->second.end(), entry);
     ASSERT_IF(codePackageEntryIter == codePackageIndexIter->second.end(),
         "RuntimeRegistrationEntry {0} not found in codePackageIndex_",
         *entry);

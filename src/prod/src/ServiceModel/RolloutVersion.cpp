@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 import std;
 import opensf.common.error;
 import opensf.common.strings;
@@ -12,7 +11,6 @@ import opensf.servicemodel.upgrades;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 const RolloutVersion RolloutVersion::Zero(0,0);
 
@@ -124,7 +122,7 @@ void RolloutVersion::WriteTo(Common::TextWriter& w, Common::FormatOptions const 
     w.Write(ToString());
 }
 
-wstring RolloutVersion::ToString() const
+std::wstring RolloutVersion::ToString() const
 {
     return wformatString("{0}.{1}", major_, minor_);
 }
@@ -141,8 +139,8 @@ RolloutVersion RolloutVersion::NextMinor() const
 
 ErrorCode RolloutVersion::FromString(std::wstring const & rolloutVersionString, /* [out] */ RolloutVersion & rolloutVersion)
 {
-    vector<wstring> tokens;  
-    StringUtility::Split<wstring>(rolloutVersionString, tokens, L".");
+    std::vector<std::wstring> tokens;
+    StringUtility::Split<std::wstring>(rolloutVersionString, tokens, L".");
 
     std::uint32_t majorVersion, minorVersion;
     if (tokens.size() == 2 &&

@@ -11,7 +11,6 @@ import std;
 import opensf.fabricruntime;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Naming;
 using namespace Reliability;
@@ -31,7 +30,7 @@ RepairManagerServiceFactory::RepairManagerServiceFactory(
     ComPointer<IFabricRuntime> const & fabricRuntimeCPtr,
     FabricNodeConfigSPtr const & fabricNodeConfig,
     std::wstring const & workingDir,
-    shared_ptr<ManualResetEvent> const & exitServiceHostEvent)
+    std::shared_ptr<ManualResetEvent> const & exitServiceHostEvent)
     : NodeTraceComponent(Federation::NodeInstance())
     , fabricRuntimeCPtr_(fabricRuntimeCPtr)
     , fabricNodeConfig_(fabricNodeConfig)
@@ -71,7 +70,7 @@ ErrorCode RepairManagerServiceFactory::Initialize()
         return error;
     }
 
-    this->clusterSecuritySettings_ = move(clusterSecuritySettings);
+    this->clusterSecuritySettings_ = std::move(clusterSecuritySettings);
 
     this->RegisterForConfigUpdate();
 
@@ -82,7 +81,7 @@ ErrorCode RepairManagerServiceFactory::Initialize()
     // fix might be to have fabrictest push all config changes to per-node config files,
     // similar to a real scale-min deployment.
     //
-    wstring testClientEndpoint;
+    std::wstring testClientEndpoint;
     if (Environment::GetEnvironmentVariableW(L"_FabricTest_FabricClientEndpoint", testClientEndpoint, Common::NOTHROW()))
     {
         WriteInfo(TraceComponent,
@@ -90,11 +89,11 @@ ErrorCode RepairManagerServiceFactory::Initialize()
             this->TraceId,
             testClientEndpoint);
 
-        vector<wstring> connectionStrings;
-        connectionStrings.push_back(move(testClientEndpoint));
+        std::vector<std::wstring> connectionStrings;
+        connectionStrings.push_back(std::move(testClientEndpoint));
 
         error = ClientFactory::CreateClientFactory(
-            move(connectionStrings),
+            std::move(connectionStrings),
             clientFactory_);
     }
     else
@@ -241,7 +240,7 @@ ErrorCode RepairManagerServiceFactory::LoadClusterSecuritySettings(SecuritySetti
 void RepairManagerServiceFactory::RegisterForConfigUpdate()
 {
     WriteInfo(TraceComponent, TraceId, "Register for configuration updates");
-    weak_ptr<ComponentRoot> rootWPtr = this->shared_from_this();
+    std::weak_ptr<ComponentRoot> rootWPtr = this->shared_from_this();
 
     // Global security settings
     // X509 related
@@ -278,7 +277,7 @@ void RepairManagerServiceFactory::RegisterForConfigUpdate()
         [this, rootWPtr] (EventArgs const&) { ClusterSecuritySettingUpdateHandler(rootWPtr); });
 }
 
-void RepairManagerServiceFactory::ClusterSecuritySettingUpdateHandler(weak_ptr<ComponentRoot> const & rootWPtr)
+void RepairManagerServiceFactory::ClusterSecuritySettingUpdateHandler(std::weak_ptr<ComponentRoot> const & rootWPtr)
 {
     auto rootSPtr = rootWPtr.lock();
     if (rootSPtr)
@@ -300,9 +299,9 @@ void RepairManagerServiceFactory::ClusterSecuritySettingUpdateHandler(weak_ptr<C
 }
 
 ErrorCode RepairManagerServiceFactory::CreateReplica(
-    wstring const & serviceType,
+    std::wstring const & serviceType,
     NamingUri const & serviceName,
-    vector<::byte> const & initializationData,
+    std::vector<::byte> const & initializationData,
     Guid const & partitionId,
     FABRIC_REPLICA_ID replicaId,
     /* [out] */ IStatefulServiceReplicaPtr & serviceReplica)
@@ -327,7 +326,7 @@ ErrorCode RepairManagerServiceFactory::CreateReplica(
     {
         AcquireWriteLock lock(lock_);
 
-        repairManagerServiceReplicaSPtr = make_shared<RepairManagerServiceReplica>(
+        repairManagerServiceReplicaSPtr = std::make_shared<RepairManagerServiceReplica>(
             partitionId,
             replicaId,
             serviceName.ToString(),
@@ -343,7 +342,7 @@ ErrorCode RepairManagerServiceFactory::CreateReplica(
             Constants::SharedLogFilename,
             config,
             partitionId,
-            move(replicatorSettings),
+            std::move(replicatorSettings),
             Store::ReplicatedStoreSettings(),
             Store::EseLocalStoreSettings(
                 Constants::DatabaseFilename,
@@ -361,7 +360,7 @@ ErrorCode RepairManagerServiceFactory::CreateReplica(
             replicaMap_.erase(iter);
         }
 
-        replicaMap_.insert(make_pair(partitionId, repairManagerServiceReplicaSPtr));
+        replicaMap_.insert(std::make_pair(partitionId, repairManagerServiceReplicaSPtr));
     }
 
     auto selfRoot = this->CreateComponentRoot();
@@ -402,7 +401,7 @@ Common::ErrorCode RepairManagerServiceFactory::UpdateReplicatorSecuritySettings(
 
             if (replica)
             {
-                error = replica->UpdateReplicatorSettings(move(clonedReplicatorSettings));
+                error = replica->UpdateReplicatorSettings(std::move(clonedReplicatorSettings));
                 if (error.IsSuccess())
                 {
                     WriteInfo(

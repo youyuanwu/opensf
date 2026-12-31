@@ -25,6 +25,8 @@ Revision History:
 #include <ktl.h>
 #include <ktrace.h>
 
+import std;
+
 
 KResourceLock::~KResourceLock(
     )

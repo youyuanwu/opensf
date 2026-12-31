@@ -16,6 +16,7 @@ namespace Common
 }
 
 export module opensf.hosting.events;
+import std;
 
 export namespace Hosting2
 {

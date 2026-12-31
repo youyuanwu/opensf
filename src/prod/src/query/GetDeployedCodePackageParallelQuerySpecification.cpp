@@ -2,7 +2,6 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include <map>
 #include "Common/AssertWF.h"
 #include "Common/Global.h"
 #include "Common/TraceTaskCodes.h"
@@ -18,7 +17,6 @@ import opensf.query.specifications;
 
 #include "GetDeployedCodePackageParallelQuerySpecification.h"
 
-using namespace std;
 using namespace Query;
 using namespace Common;
 using namespace ServiceModel;
@@ -26,8 +24,8 @@ using namespace ServiceModel;
 Common::StringLiteral const DeployedCodePackageParallelQueryTraceType("DeployedCodePackageParallelQuery");
 
 GetDeployedCodePackageParallelQuerySpecification::GetDeployedCodePackageParallelQuerySpecification(
-    wstring const & applicationNameString,
-    vector<wstring> const & nodeNames)
+    std::wstring const & applicationNameString,
+    std::vector<std::wstring> const & nodeNames)
     : ParallelQuerySpecification(
         QueryNames::Enum::GetDeployedCodePackageListByApplication,
         Query::QueryAddresses::GetGateway(),
@@ -52,14 +50,14 @@ GetDeployedCodePackageParallelQuerySpecification::GetDeployedCodePackageParallel
         // QuerySpecificationId wouldn't be used anymore, use it to identify node name
         spec.QuerySpecificationId = nodeName;
 
-        ParallelQuerySpecifications.push_back(make_shared<QuerySpecification>(spec));
+        ParallelQuerySpecifications.push_back(std::make_shared<QuerySpecification>(spec));
         queryArgumentMaps_.push_back(argMap);
     }
 }
 
 ErrorCode GetDeployedCodePackageParallelQuerySpecification::OnParallelQueryExecutionComplete(
     ActivityId const & activityId,
-    map<QuerySpecificationSPtr, QueryResult> & queryResults,
+    std::map<QuerySpecificationSPtr, QueryResult> & queryResults,
     /* [out] */ Transport::MessageUPtr & replyMessage)
 {
     WriteInfo(
@@ -68,7 +66,7 @@ ErrorCode GetDeployedCodePackageParallelQuerySpecification::OnParallelQueryExecu
         activityId,
         queryResults.size());
 
-    vector<DeployedCodePackageQueryResult> resultList;
+    std::vector<DeployedCodePackageQueryResult> resultList;
     for (auto itResult = queryResults.begin(); itResult != queryResults.end(); ++itResult)
     {
         ErrorCode error = this->MergeDeployedCodePackageResults(resultList, itResult->second);
@@ -85,13 +83,13 @@ ErrorCode GetDeployedCodePackageParallelQuerySpecification::OnParallelQueryExecu
     }
 
     // TODO: Consider not return message since it is not used.
-    replyMessage = make_unique<Transport::Message>(QueryResult(move(resultList)));
+    replyMessage = std::make_unique<Transport::Message>(QueryResult(std::move(resultList)));
     return ErrorCode::Success();
 }
 
 // Ignore queryProcessingError. This is just the last step of CGS instance sequential query.
 ErrorCode GetDeployedCodePackageParallelQuerySpecification::MergeDeployedCodePackageResults(
-    /* [in][out] */ vector<DeployedCodePackageQueryResult> & mergedQueryResult,
+    /* [in][out] */ std::vector<DeployedCodePackageQueryResult> & mergedQueryResult,
     /* [in] */ QueryResult & results)
 {
     if (mergedQueryResult.size() == 0)
@@ -100,21 +98,21 @@ ErrorCode GetDeployedCodePackageParallelQuerySpecification::MergeDeployedCodePac
     }
     else
     {
-        vector<DeployedCodePackageQueryResult> entityQueryResult;
+        std::vector<DeployedCodePackageQueryResult> entityQueryResult;
         auto error = results.MoveList(entityQueryResult);
         if (error.IsSuccess())
         {
             mergedQueryResult.insert(
                 mergedQueryResult.end(),
-                make_move_iterator(entityQueryResult.begin()),
-                make_move_iterator(entityQueryResult.end()));
+                std::make_move_iterator(entityQueryResult.begin()),
+                std::make_move_iterator(entityQueryResult.end()));
         }
     }
     return ErrorCode::Success();
 }
 
 QueryArgumentMap GetDeployedCodePackageParallelQuerySpecification::GetQueryArgumentMap(
-    size_t index,
+    std::size_t index,
     QueryArgumentMap const &)
 {
     if (index >= queryArgumentMaps_.size())

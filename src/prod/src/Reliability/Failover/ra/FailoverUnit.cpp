@@ -16,8 +16,6 @@ import std;
 import opensf.common.tracing;
 import opensf.common.strings;
 
-using namespace std;
-
 using namespace Common;
 using namespace Federation;
 using namespace Hosting2;
@@ -155,7 +153,7 @@ void FailoverUnit::FinalConstruct(FailoverConfig const & config)
         and then the state is deserialized. WHen it is inserted, UpdateStateOnLFUMLoad calls this method
         3. when an FT is created in test code then this is called after the ft id, service desc and such stuff is loaded
     */
-    auto fmMessageRetryPolicy = make_shared<Infrastructure::LinearRetryPolicy>(config.PerReplicaMinimumIntervalBetweenMessageToFMEntry);
+    auto fmMessageRetryPolicy = std::make_shared<Infrastructure::LinearRetryPolicy>(config.PerReplicaMinimumIntervalBetweenMessageToFMEntry);
     fmMessageState_ = FMMessageState(&localReplicaDeleted_, Owner, fmMessageRetryPolicy);
     replicaUploadState_ = ReplicaUploadState(&fmMessageState_, Owner);
     endpointPublishState_ = EndpointPublishState(&config.MaxWaitBeforePublishEndpointDurationEntry, &reconfigState_, &fmMessageState_);
@@ -265,7 +263,7 @@ Replica & FailoverUnit::StartCreateLocalReplica(
         retryableErrorState_.EnterState(RetryableErrorStateName::ReplicaOpen);
         serviceTypeRegistration_.Start(LocalReplica.State);
         state_ = FailoverUnitStates::Open;
-        EnqueueHealthEvent(ReplicaHealthEvent::OK, queue, make_unique<PartitionHealthEventDescriptor>());
+        EnqueueHealthEvent(ReplicaHealthEvent::OK, queue, std::make_unique<PartitionHealthEventDescriptor>());
     }
     else
     {
@@ -1010,7 +1008,7 @@ void FailoverUnit::FinishActivate(
 
 bool FailoverUnit::IsConfigurationMessageBodyStale(Reliability::ConfigurationMessageBody const & configBody)
 {
-    vector<Reliability::ReplicaDescription> const & replicaDescList = configBody.ReplicaDescriptions;
+    std::vector<Reliability::ReplicaDescription> const & replicaDescList = configBody.ReplicaDescriptions;
 
     for (auto const & replicaInMessage : replicaDescList)
     {
@@ -1357,7 +1355,7 @@ void FailoverUnit::ActivateCompleted(
         TransportUtility.AddSendMessageToFMAction(
             actionQueue,
             RSMessage::GetAddReplicaReply(),
-            move(body));
+            std::move(body));
     }
 }
 
@@ -1999,7 +1997,7 @@ bool FailoverUnit::DoAllReplicasSupportDeactivationInfo(ReplicaPointerList const
 void FailoverUnit::RemoveReplicasWithOldDeactivationEpoch(ReplicaPointerList & replicas) const
 {
     // First consider only the replicas that have completed catchup
-    vector<Reliability::Epoch> deactivationEpochs;
+    std::vector<Reliability::Epoch> deactivationEpochs;
     for (auto const & it : replicas)
     {
         if (it->GetLastAcknowledgedLSN() >= it->ReplicaDeactivationInfo.CatchupLSN)
@@ -2021,12 +2019,12 @@ void FailoverUnit::RemoveReplicasWithOldDeactivationEpoch(ReplicaPointerList & r
         return;
     }
 
-    auto deactivationEpoch = *max_element(deactivationEpochs.cbegin(), deactivationEpochs.cend(), [](Epoch const & left, Epoch const & right)
+    auto deactivationEpoch = *std::max_element(deactivationEpochs.cbegin(), deactivationEpochs.cend(), [](Epoch const & left, Epoch const & right)
     {
         return left.ToPrimaryEpoch() < right.ToPrimaryEpoch();
     });
 
-    auto start = remove_if(replicas.begin(), replicas.end(), [deactivationEpoch](Replica const * replica)
+    auto start = std::remove_if(replicas.begin(), replicas.end(), [deactivationEpoch](Replica const * replica)
     {
         return replica->ReplicaDeactivationInfo.DeactivationEpoch.ToPrimaryEpoch() < deactivationEpoch.ToPrimaryEpoch();
     });
@@ -2045,7 +2043,7 @@ FailoverUnit::ReplicaPointerList::const_iterator FailoverUnit::FindReplicaIterat
 {
     ASSERT_IF(replicas.empty(), "Cannot be empty {0}", *this);
 
-    return max_element(replicas.cbegin(), replicas.cend(), [](Replica const * left, Replica const * right)
+    return std::max_element(replicas.cbegin(), replicas.cend(), [](Replica const * left, Replica const * right)
     {
         return left->GetLastAcknowledgedLSN() < right->GetLastAcknowledgedLSN();
     });
@@ -2193,7 +2191,7 @@ bool FailoverUnit::TryFindPrimary(ReplicaPointerList const & eligibleReplicas, s
     */
     auto highestLastLSN = (*FindReplicaIteratorWithHighestLastLSN(eligibleReplicas))->GetLastAcknowledgedLSN();
 
-    auto candidate = find_if(eligibleReplicas.begin(), eligibleReplicas.end(), [highestLastLSN](Replica const * iter)
+    auto candidate = std::find_if(eligibleReplicas.begin(), eligibleReplicas.end(), [highestLastLSN](Replica const * iter)
     {
         return iter->GetLastAcknowledgedLSN() == highestLastLSN && iter->IsUp;
     });
@@ -2436,7 +2434,7 @@ bool FailoverUnit::SendUpdateDeactivationInfoMessage(Replica const & replica, In
         replica.FederationNodeInstance,
         FailoverUnitDescription,
         ServiceDescription,
-        move(replicaDescList),
+        std::move(replicaDescList),
         deactivationInfo_,
         false /*isForce*/);
 
@@ -2536,7 +2534,7 @@ bool FailoverUnit::SendUpdateConfigurationMessage(StateMachineActionQueue & acti
         ServiceTypeRegistration,
         FailoverUnitDescription,
         LocalReplica.ReplicaDescription,
-        move(replicaDescList),
+        std::move(replicaDescList),
         flags);
 
     return true;
@@ -2595,7 +2593,7 @@ bool FailoverUnit::SendRestartRemoteReplicaMessage(Replica const & replica, Stat
         replica.FederationNodeInstance,
         FailoverUnitDescription,
         ServiceDescription,
-        move(replicaDescList),
+        std::move(replicaDescList),
         Reliability::ReplicaDeactivationInfo(),
         true /*isForce*/);
 
@@ -2702,7 +2700,7 @@ bool FailoverUnit::SendPhase3DeactivateMessage(Replica const & replica, Infrastr
         replica.FederationNodeInstance,
         FailoverUnitDescription,
         ServiceDescription,
-        move(replicaDescList),
+        std::move(replicaDescList),
         deactivationInfo_,
         false /*isForce*/);
 
@@ -2878,7 +2876,7 @@ bool FailoverUnit::SendActivateMessage(Replica const & replica, StateMachineActi
         replica.FederationNodeInstance,
         FailoverUnitDescription,
         ServiceDescription,
-        move(replicaDescriptionList),
+        std::move(replicaDescriptionList),
         deactivationInfo_);
 
     return true;
@@ -3311,8 +3309,8 @@ void FailoverUnit::CheckReconfigurationProgressAndHealthReportStatus(FailoverUni
     if (shouldTraceApiSlow)
     {
         ReconfigurationSlowEventData data(failoverUnitDesc_.FailoverUnitId.Guid, executionContext.NodeInstance, wformatString(ReconfigurationStage), reportDescriptor->GenerateReportDescriptionInternal());
-        auto action = make_unique<TraceEventStateMachineAction<ReconfigurationSlowEventData>>(move(data));
-        executionContext.Queue.Enqueue(move(action));
+        auto action = std::make_unique<TraceEventStateMachineAction<ReconfigurationSlowEventData>>(std::move(data));
+        executionContext.Queue.Enqueue(std::move(action));
     }
 }
 
@@ -3389,7 +3387,7 @@ void FailoverUnit::ResetReconfigurationStates()
     IntermediateConfigurationEpoch = Epoch::InvalidEpoch();
 
     // Reset state of replicas.
-    vector<std::int64_t> replicasToRemove;
+    std::vector<std::int64_t> replicasToRemove;
     for (auto & replica : replicaStore_)
     {
         if (!replica.IsInConfiguration) continue;
@@ -3472,10 +3470,10 @@ void FailoverUnit::SendChangeConfiguration(StateMachineActionQueue & actionQueue
         "Invalid change configuration replica description list, fudesc:{0} list:{1}",
         changeConfigFailoverUnitDesc_, changeConfigReplicaDescList_);
 
-    vector<Reliability::ReplicaDescription> tmpList = changeConfigReplicaDescList_;
-    ConfigurationMessageBody body(changeConfigFailoverUnitDesc_, ServiceDescription, move(tmpList));
+    std::vector<Reliability::ReplicaDescription> tmpList = changeConfigReplicaDescList_;
+    ConfigurationMessageBody body(changeConfigFailoverUnitDesc_, ServiceDescription, std::move(tmpList));
 
-    TransportUtility.AddSendMessageToFMAction(actionQueue, RSMessage::GetChangeConfiguration(), move(body));
+    TransportUtility.AddSendMessageToFMAction(actionQueue, RSMessage::GetChangeConfiguration(), std::move(body));
 }
 
 bool FailoverUnit::SendDataLossReportMessage(Infrastructure::StateMachineActionQueue & actionQueue) const
@@ -3488,9 +3486,9 @@ bool FailoverUnit::SendDataLossReportMessage(Infrastructure::StateMachineActionQ
     // Send reconfiguration completed message
     auto replicaDescList = CreateCurrentConfigurationReplicaDescriptionList();
 
-    ConfigurationMessageBody body(FailoverUnitDescription, ServiceDescription, move(replicaDescList));
+    ConfigurationMessageBody body(FailoverUnitDescription, ServiceDescription, std::move(replicaDescList));
 
-    TransportUtility.AddSendMessageToFMAction(actionQueue, RSMessage::GetDatalossReport(), move(body));
+    TransportUtility.AddSendMessageToFMAction(actionQueue, RSMessage::GetDatalossReport(), std::move(body));
 
     return true;
 }
@@ -3500,16 +3498,16 @@ void FailoverUnit::SendDoReconfigurationReply(
 {
     auto replicaDescList = CreateCurrentConfigurationReplicaDescriptionList();
 
-    ConfigurationReplyMessageBody body(FailoverUnitDescription, move(replicaDescList), ErrorCode::Success());
+    ConfigurationReplyMessageBody body(FailoverUnitDescription, std::move(replicaDescList), ErrorCode::Success());
 
-    TransportUtility.AddSendMessageToFMAction(executionContext.Queue, RSMessage::GetDoReconfigurationReply(), move(body));
+    TransportUtility.AddSendMessageToFMAction(executionContext.Queue, RSMessage::GetDoReconfigurationReply(), std::move(body));
 }
 
 void FailoverUnit::SendContinueSwapPrimaryMessage(
     DoReconfigurationMessageBody const * incomingMessage,
     FailoverUnitEntityExecutionContext const & context) const
 {
-    vector<ReplicaDescription> replicas;
+    std::vector<ReplicaDescription> replicas;
     Reliability::FailoverUnitDescription const * ftDesc = nullptr;
     Reliability::ServiceDescription const * serviceDesc = nullptr;
 
@@ -3534,7 +3532,7 @@ void FailoverUnit::SendContinueSwapPrimaryMessage(
         phase0Duration = TimeSpan::MaxValue;
     }
 
-    auto it = find_if(replicas.cbegin(), replicas.cend(), [](ReplicaDescription const & r) { return r.CurrentConfigurationRole == ReplicaRole::Primary; });
+    auto it = std::find_if(replicas.cbegin(), replicas.cend(), [](ReplicaDescription const & r) { return r.CurrentConfigurationRole == ReplicaRole::Primary; });
     if (it == replicas.cend() || it->FederationNodeId == LocalReplica.FederationNodeId)
     {
         // Assert in test and drop the continue message
@@ -3547,7 +3545,7 @@ void FailoverUnit::SendContinueSwapPrimaryMessage(
         it->FederationNodeInstance, 
         *ftDesc, 
         *serviceDesc, 
-        move(replicas),
+        std::move(replicas),
         phase0Duration);
 }
 
@@ -3570,7 +3568,7 @@ void FailoverUnit::RevertConfiguration()
         IN addition, there could be replicas with PC role as I (I/S)
         Marking the CC Role as I would make these I/N/I which makes no sense so remove these replicas
      */
-    vector<std::int64_t> replicasToRemove;
+    std::vector<std::int64_t> replicasToRemove;
     for (auto & replica : replicaStore_)
     {
         if (!replica.IsInConfiguration) continue;
@@ -3879,7 +3877,7 @@ void FailoverUnit::ReopenDownReplica(FailoverUnitEntityExecutionContext & execut
         serviceTypeRegistration_.Start(LocalReplica.State);
     }
 
-    EnqueueHealthEvent(ReplicaHealthEvent::Restart, queue, make_unique<PartitionHealthEventDescriptor>());
+    EnqueueHealthEvent(ReplicaHealthEvent::Restart, queue, std::make_unique<PartitionHealthEventDescriptor>());
 }
 
 void FailoverUnit::UploadReplicaForInitialDiscovery(
@@ -3889,7 +3887,7 @@ void FailoverUnit::UploadReplicaForInitialDiscovery(
 }
 
 void FailoverUnit::ProcessNodeUpAck(
-    vector<UpgradeDescription> const & upgrades,
+    std::vector<UpgradeDescription> const & upgrades,
     bool isNodeActivated,
     FailoverUnitEntityExecutionContext & context)
 {
@@ -4048,7 +4046,7 @@ bool FailoverUnit::TryGetConfigurationInternal(
         return false;
     }
 
-    vector<ReplicaInfo> replicaDescList;
+    std::vector<ReplicaInfo> replicaDescList;
 
     bool isReportFromPrimary = false;
 
@@ -4120,7 +4118,7 @@ bool FailoverUnit::TryGetConfigurationInternal(
                 }
             }
 
-            replicaDescList.push_back(ReplicaInfo(move(replicaDesc), replica.IntermediateConfigurationRole));
+            replicaDescList.push_back(ReplicaInfo(std::move(replicaDesc), replica.IntermediateConfigurationRole));
         }
     }
 
@@ -4130,14 +4128,14 @@ bool FailoverUnit::TryGetConfigurationInternal(
         icEpoch_,
         isReportFromPrimary,
         false, // local replica deleted is false right now - until fm adds support to handle it
-        move(replicaDescList));
+        std::move(replicaDescList));
 
     return true;
 }
 
-vector<Reliability::ReplicaDescription> FailoverUnit::CreateReplicationConfigurationReplicaDescriptionList() const
+std::vector<Reliability::ReplicaDescription> FailoverUnit::CreateReplicationConfigurationReplicaDescriptionList() const
 {
-    vector<Reliability::ReplicaDescription> replicaDescriptionList;
+    std::vector<Reliability::ReplicaDescription> replicaDescriptionList;
 
     for (auto const & replica : replicaStore_.ConfigurationReplicas())
     {
@@ -4147,9 +4145,9 @@ vector<Reliability::ReplicaDescription> FailoverUnit::CreateReplicationConfigura
     return replicaDescriptionList;
 }
 
-vector<Reliability::ReplicaDescription> FailoverUnit::CreateCurrentConfigurationReplicaDescriptionList() const
+std::vector<Reliability::ReplicaDescription> FailoverUnit::CreateCurrentConfigurationReplicaDescriptionList() const
 {
-    vector<Reliability::ReplicaDescription> replicaDescriptionList;
+    std::vector<Reliability::ReplicaDescription> replicaDescriptionList;
 
     for (auto const & replica : replicaStore_.ConfigurationReplicas())
     {
@@ -4162,9 +4160,9 @@ vector<Reliability::ReplicaDescription> FailoverUnit::CreateCurrentConfiguration
     return replicaDescriptionList;
 }
 
-vector<Reliability::ReplicaDescription> FailoverUnit::CreateChangeConfigurationReplicaDescriptionList(std::int64_t replicaIdOfBestPrimary) const
+std::vector<Reliability::ReplicaDescription> FailoverUnit::CreateChangeConfigurationReplicaDescriptionList(std::int64_t replicaIdOfBestPrimary) const
 {
-    vector<Reliability::ReplicaDescription> replicaDescriptionList;
+    std::vector<Reliability::ReplicaDescription> replicaDescriptionList;
 
     bool primaryFound = false;
     for (auto const & replica : replicaStore_.ConfigurationReplicas())
@@ -4192,7 +4190,7 @@ vector<Reliability::ReplicaDescription> FailoverUnit::CreateChangeConfigurationR
             replicaDescription.LastAcknowledgedLSN = FABRIC_INVALID_SEQUENCE_NUMBER;
         }
 
-        replicaDescriptionList.push_back(move(replicaDescription));
+        replicaDescriptionList.push_back(std::move(replicaDescription));
     }
 
     ASSERT_IF(!primaryFound, "Sending a ChangeConfiguration without any primary replica {0}", *this);
@@ -4200,10 +4198,10 @@ vector<Reliability::ReplicaDescription> FailoverUnit::CreateChangeConfigurationR
     return replicaDescriptionList;
 }
 
-vector<ReplicaDescription> FailoverUnit::CreateConfigurationDescriptionListForDeactivateOrActivate(
+std::vector<ReplicaDescription> FailoverUnit::CreateConfigurationDescriptionListForDeactivateOrActivate(
     std::int64_t replicaIdToWhichMessageIsBeingSent) const
 {
-    vector<Reliability::ReplicaDescription> replicaDescriptionList;
+    std::vector<Reliability::ReplicaDescription> replicaDescriptionList;
 
     for (auto const & replica : replicaStore_.ConfigurationReplicas())
     {
@@ -4216,19 +4214,19 @@ vector<ReplicaDescription> FailoverUnit::CreateConfigurationDescriptionListForDe
         */
         auto description = replica.GetConfigurationDescriptionForDeactivateOrActivate(replica.ReplicaId == replicaIdToWhichMessageIsBeingSent);
 
-        replicaDescriptionList.push_back(move(description));
+        replicaDescriptionList.push_back(std::move(description));
     }
 
     return replicaDescriptionList;
 }
 
 
-vector<Reliability::ReplicaDescription> FailoverUnit::CreateConfigurationReplicaDescriptionListForRestartRemoteReplica() const
+std::vector<Reliability::ReplicaDescription> FailoverUnit::CreateConfigurationReplicaDescriptionListForRestartRemoteReplica() const
 {
     /*
         TODO: Replace Deactivate message with the force flag with ClientReportFault
     */
-    vector<Reliability::ReplicaDescription> replicaDescriptionList;
+    std::vector<Reliability::ReplicaDescription> replicaDescriptionList;
 
     for (auto const & replica : replicaStore_.ConfigurationReplicas())
     {
@@ -4286,7 +4284,7 @@ void FailoverUnit::Test_SetLastStableEpoch(Reliability::Epoch const & epoch)
     lastStableEpoch_ = epoch;
 }
 
-void FailoverUnit::AssertIfReplicaFlagMismatch(bool isAllowed, bool actual, wstring const & flagName, Replica const & r) const
+void FailoverUnit::AssertIfReplicaFlagMismatch(bool isAllowed, bool actual, std::wstring const & flagName, Replica const & r) const
 {
     if (!isAllowed && actual)
     {
@@ -4294,7 +4292,7 @@ void FailoverUnit::AssertIfReplicaFlagMismatch(bool isAllowed, bool actual, wstr
     }
 }
 
-void FailoverUnit::AssertReplicaFlagMismatch(wstring const & flagName, Replica const & r) const
+void FailoverUnit::AssertReplicaFlagMismatch(std::wstring const & flagName, Replica const & r) const
 {
     Assert::TestAssert("Replica flag {0} is set when it is not expected to be set. Replica {1}\r\n{2}", flagName, r, *this);
 }
@@ -4558,7 +4556,7 @@ void FailoverUnit::AssertInvariants() const
     TESTASSERT_IF(!nonLifecycleMessageFlagCanBeSet && messageRetryActiveFlag_.IsSet, "Message retry flag {0}", *this);
     TESTASSERT_IF(!nonLifecycleMessageFlagCanBeSet && LocalReplicaServiceDescriptionUpdatePending.IsSet, "SD Update flag {0}", *this);
 
-    vector<std::int64_t> logicalStoreList;
+    std::vector<std::int64_t> logicalStoreList;
 
     for (auto const & it : replicaStore_.ConfigurationRemoteReplicas())
     {
@@ -4584,25 +4582,25 @@ void FailoverUnit::AssertInvariants() const
         the set of all the replicas in the replicas_ vector and ensure that
         the replica store is consistent
     */
-    vector<std::int64_t> physicalStoreList;
+    std::vector<std::int64_t> physicalStoreList;
     for (auto const & it : replicaStore_)
     {
         physicalStoreList.push_back(it.ReplicaId);
     }
     
-    sort(physicalStoreList.begin(), physicalStoreList.end());
-    sort(logicalStoreList.begin(), logicalStoreList.end());
+    std::sort(physicalStoreList.begin(), physicalStoreList.end());
+    std::sort(logicalStoreList.begin(), logicalStoreList.end());
 
     TESTASSERT_IF(physicalStoreList.size() != logicalStoreList.size(), "Size does not match of enumeration of replica store and replicas_ vector {0}", *this);
 
-    for(size_t i = 0; i < physicalStoreList.size(); ++i)
+    for(std::size_t i = 0; i < physicalStoreList.size(); ++i)
     {
         TESTASSERT_IF(logicalStoreList[i] != physicalStoreList[i], "Mismatch of replica in logical and physical store {0}", *this);
     }
 
-    auto pcPrimaryCount = count_if(replicaStore_.begin(), replicaStore_.end(), [](Replica const & r) { return r.PreviousConfigurationRole == ReplicaRole::Primary; });
-    auto ccPrimaryCount = count_if(replicaStore_.begin(), replicaStore_.end(), [](Replica const & r) { return r.CurrentConfigurationRole == ReplicaRole::Primary; });
-    auto icPrimaryCount = count_if(replicaStore_.begin(), replicaStore_.end(), [](Replica const & r) { return r.IntermediateConfigurationRole == ReplicaRole::Primary; });
+    auto pcPrimaryCount = std::count_if(replicaStore_.begin(), replicaStore_.end(), [](Replica const & r) { return r.PreviousConfigurationRole == ReplicaRole::Primary; });
+    auto ccPrimaryCount = std::count_if(replicaStore_.begin(), replicaStore_.end(), [](Replica const & r) { return r.CurrentConfigurationRole == ReplicaRole::Primary; });
+    auto icPrimaryCount = std::count_if(replicaStore_.begin(), replicaStore_.end(), [](Replica const & r) { return r.IntermediateConfigurationRole == ReplicaRole::Primary; });
     TESTASSERT_IF(pcPrimaryCount > 1, "More than one primary in PC {0}", *this);
     TESTASSERT_IF(ccPrimaryCount > 1, "More than one primary in CC {0}", *this);
     TESTASSERT_IF(icPrimaryCount > 1, "More than one primary in IC {0}", *this);
@@ -4663,7 +4661,7 @@ bool FailoverUnit::IsReplicatorConfigurationUpdated(ProxyReplyMessageBody const 
         return true;
     }
 
-    vector<ReplicaDescription> const & remoteReplicas = ucReply.RemoteReplicaDescriptions;
+    std::vector<ReplicaDescription> const & remoteReplicas = ucReply.RemoteReplicaDescriptions;
     for(auto replicatorReplica = remoteReplicas.cbegin(); replicatorReplica != remoteReplicas.cend(); ++replicatorReplica)
     {
         Replica const & raReplica = GetReplica(replicatorReplica->FederationNodeId);
@@ -4720,7 +4718,7 @@ void FailoverUnit::EnqueueHealthEvent(
         LocalReplicaId,
         LocalReplicaInstanceId,
         queue,
-        move(descriptor));
+        std::move(descriptor));
 }
 
 ReplicaDescription FailoverUnit::CreateDroppedReplicaDescription(NodeInstance const & nodeInstance) const
@@ -4741,15 +4739,15 @@ void FailoverUnit::SendReplicaDroppedMessage(
         return;
     }
 
-    vector<FailoverUnitInfo> droppedReplicas;
-    droppedReplicas.push_back(move(ftInfo));
+    std::vector<FailoverUnitInfo> droppedReplicas;
+    droppedReplicas.push_back(std::move(ftInfo));
 
-    ReplicaUpMessageBody body(vector<FailoverUnitInfo>(), move(droppedReplicas), false, false);
+    ReplicaUpMessageBody body(std::vector<FailoverUnitInfo>(), std::move(droppedReplicas), false, false);
     
     TransportUtility.AddSendMessageToFMAction(
         queue,
         RSMessage::GetReplicaUp(),
-        move(body));
+        std::move(body));
 }
 
 void FailoverUnit::SendReadWriteStatusRevokedNotificationReply(
@@ -4982,8 +4980,8 @@ void FailoverUnit::StartCloseLocalReplica(
         LocalReplicaRole,
         activityDescription);
 
-    auto action = make_unique<Diagnostics::TraceEventStateMachineAction<Diagnostics::ReplicaStateChangeEventData>>(move(data));
-    queue.Enqueue(move(action));
+    auto action = std::make_unique<Diagnostics::TraceEventStateMachineAction<Diagnostics::ReplicaStateChangeEventData>>(std::move(data));
+    queue.Enqueue(std::move(action));
 
     executionContext.UpdateContextObj.EnableInMemoryUpdate();
 
@@ -5124,17 +5122,17 @@ ErrorCode FailoverUnit::TryGetAndAddServiceTypeRegistration(
 
     TESTASSERT_IF(RetryableErrorStateObj.CurrentState == RetryableErrorStateName::None, "retryableErrorState_ must have retryable error state here {0}.", *this);
 
-    auto healthReportInformation = make_pair<ReplicaHealthEvent::Enum, IHealthDescriptorUPtr>(ReplicaHealthEvent::OK, make_unique<ClearWarningErrorHealthReportDescriptor>());
+    auto healthReportInformation = std::make_pair<ReplicaHealthEvent::Enum, IHealthDescriptorUPtr>(ReplicaHealthEvent::OK, std::make_unique<ClearWarningErrorHealthReportDescriptor>());
     auto error = serviceTypeRegistration_.TryGetAndAddServiceTypeRegistration(incomingRegistration, executionContext.Hosting, executionContext.Queue, executionContext.Config, healthReportInformation);
 
     if (healthReportInformation.first == ReplicaHealthEvent::ServiceTypeRegistrationWarning)
     {
-        EnqueueHealthEvent(healthReportInformation.first, executionContext.Queue, move(healthReportInformation.second));
+        EnqueueHealthEvent(healthReportInformation.first, executionContext.Queue, std::move(healthReportInformation.second));
     }
 
     if (healthReportInformation.first == ReplicaHealthEvent::ClearServiceTypeRegistrationWarning)
     {
-        EnqueueHealthEvent(healthReportInformation.first, executionContext.Queue, move(healthReportInformation.second));
+        EnqueueHealthEvent(healthReportInformation.first, executionContext.Queue, std::move(healthReportInformation.second));
     }
 
     if (error.IsSuccess())
@@ -5238,7 +5236,7 @@ void FailoverUnit::ProcessOpenFailure(
         // The reply will be sent by the caller if needed 
         UpdateStateOnLocalReplicaDropped(hosting, queue);
 
-        EnqueueHealthEvent(ReplicaHealthEvent::Close, queue, make_unique<PartitionHealthEventDescriptor>());
+        EnqueueHealthEvent(ReplicaHealthEvent::Close, queue, std::make_unique<PartitionHealthEventDescriptor>());
 
         if (openMode == RAReplicaOpenMode::Reopen)
         {
@@ -5279,8 +5277,8 @@ void FailoverUnit::ProcessReplicaOpenReply(
 
         if (action == RetryableErrorAction::ReportHealthWarning)
         {
-            auto healthDescriptor = make_unique<TransitionHealthReportDescriptor>(transitionErrorCode);
-            EnqueueHealthEvent(ReplicaHealthEvent::OpenWarning, queue, move(healthDescriptor));
+            auto healthDescriptor = std::make_unique<TransitionHealthReportDescriptor>(transitionErrorCode);
+            EnqueueHealthEvent(ReplicaHealthEvent::OpenWarning, queue, std::move(healthDescriptor));
         }
 
         if (transitionErrorCode.IsError(ErrorCodeValue::ApplicationHostCrash))
@@ -5376,7 +5374,7 @@ void FailoverUnit::ProcessReplicaOpenReply(
         auto action = retryableErrorState_.OnSuccessAndTransitionTo(RetryableErrorStateName::None, config);
         if (action == RetryableErrorAction::ClearHealthReport)
         {
-            EnqueueHealthEvent(ReplicaHealthEvent::ClearOpenWarning, queue, make_unique<ClearWarningErrorHealthReportDescriptor>());
+            EnqueueHealthEvent(ReplicaHealthEvent::ClearOpenWarning, queue, std::make_unique<ClearWarningErrorHealthReportDescriptor>());
         }
     }
 }
@@ -5413,8 +5411,8 @@ void FailoverUnit::ProcessReplicaCloseReply(
 
         if (action == RetryableErrorAction::ReportHealthWarning)
         {
-            auto healthDescriptor = make_unique<TransitionHealthReportDescriptor>(transitionErrorCode);
-            EnqueueHealthEvent(ReplicaHealthEvent::CloseWarning, queue, move(healthDescriptor));
+            auto healthDescriptor = std::make_unique<TransitionHealthReportDescriptor>(transitionErrorCode);
+            EnqueueHealthEvent(ReplicaHealthEvent::CloseWarning, queue, std::move(healthDescriptor));
         }
     }
     else
@@ -5424,7 +5422,7 @@ void FailoverUnit::ProcessReplicaCloseReply(
         auto action = retryableErrorState_.OnSuccessAndTransitionTo(RetryableErrorStateName::None, executionContext.Config);
         if (action == RetryableErrorAction::ClearHealthReport)
         {
-            EnqueueHealthEvent(ReplicaHealthEvent::ClearCloseWarning, queue, make_unique<ClearWarningErrorHealthReportDescriptor>());
+            EnqueueHealthEvent(ReplicaHealthEvent::ClearCloseWarning, queue, std::make_unique<ClearWarningErrorHealthReportDescriptor>());
         }
 
         FinishCloseLocalReplica(executionContext);
@@ -5467,8 +5465,8 @@ void FailoverUnit::ProcessHealthOnRoleTransition(
         else if (action == RetryableErrorAction::ReportHealthError)
         {
             // Enqueue health error
-            auto healthDescriptor = make_unique<TransitionHealthReportDescriptor>(proxyErrorCode);
-            EnqueueHealthEvent(ReplicaHealthEvent::Error, queue, move(healthDescriptor));
+            auto healthDescriptor = std::make_unique<TransitionHealthReportDescriptor>(proxyErrorCode);
+            EnqueueHealthEvent(ReplicaHealthEvent::Error, queue, std::move(healthDescriptor));
         }
     }
     else
@@ -5476,7 +5474,7 @@ void FailoverUnit::ProcessHealthOnRoleTransition(
         auto action = retryableErrorState_.OnSuccessAndTransitionTo(RetryableErrorStateName::None, config);
         if (action == RetryableErrorAction::ClearHealthReport)
         {
-            EnqueueHealthEvent(ReplicaHealthEvent::ClearError, queue, make_unique<ClearWarningErrorHealthReportDescriptor>());
+            EnqueueHealthEvent(ReplicaHealthEvent::ClearError, queue, std::make_unique<ClearWarningErrorHealthReportDescriptor>());
         }
     }
 }
@@ -5552,7 +5550,7 @@ void FailoverUnit::FinishCloseLocalReplica(FailoverUnitEntityExecutionContext & 
 
     if (reportClosedHealthEvent)
     {
-        EnqueueHealthEvent(ReplicaHealthEvent::Close, queue, make_unique<PartitionHealthEventDescriptor>());
+        EnqueueHealthEvent(ReplicaHealthEvent::Close, queue, std::make_unique<PartitionHealthEventDescriptor>());
     }
 }
 
@@ -5840,7 +5838,7 @@ bool FailoverUnit::TryComposeFMMessage(
     case FMMessageStage::EndpointAvailable:
     {
         ReplicaMessageBody body(FailoverUnitDescription, LocalReplica.ReplicaDescription, ServiceDescription);
-        message = FMMessageData(FMMessageStage, move(body), sequenceNumber);
+        message = FMMessageData(FMMessageStage, std::move(body), sequenceNumber);
         return true;
     }
 
@@ -5863,10 +5861,10 @@ FMMessageData FailoverUnit::ComposeReplicaUpMessageBody(
     TESTASSERT_IF(FMMessageStage == FMMessageStage::ReplicaDropped && !ftInfo.LocalReplica.IsDropped, "Local replica is not dropped in message when replica dropped is requested {0}\r\n{1}", ftInfo, *this);
     
     bool isInDroppedList = ftInfo.LocalReplica.IsDropped;
-    return FMMessageData(FMMessageStage, move(ftInfo), isInDroppedList, msgSequenceNumber);
+    return FMMessageData(FMMessageStage, std::move(ftInfo), isInDroppedList, msgSequenceNumber);
 }
 
-void FailoverUnit::AssertIfReplicaNotUploaded(wstring const & action) const
+void FailoverUnit::AssertIfReplicaNotUploaded(std::wstring const & action) const
 {
     TESTASSERT_IF(replicaUploadState_.IsUploadPending, "Replica upload still pending but received {0}. FT: {1}", action, *this);
 }
@@ -6048,9 +6046,9 @@ void FailoverUnit::WriteTo(TextWriter & writer, FormatOptions const &) const
     }
 }
 
-wstring FailoverUnit::ToString() const
+std::wstring FailoverUnit::ToString() const
 {
-    wstring result;
+    std::wstring result;
     StringWriter(result).Write(*this);
     return result;
 }
@@ -6079,10 +6077,10 @@ void FailoverUnitTraceWriter::Initialize()
 {
 }
 
-string FailoverUnitTraceWriter::AddField(Common::TraceEvent & traceEvent, string const & name)
+std::string FailoverUnitTraceWriter::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    string format = "{0} {1} {2} {3}/{4}/{5} {6} {7}:{8} {9} {10} {11} | [{12} {13} {14} {15}] {16} {17} {18} {19}";
-    size_t index = 0;
+    std::string format = "{0} {1} {2} {3}/{4}/{5} {6} {7}:{8} {9} {10} {11} | [{12} {13} {14} {15}] {16} {17} {18} {19}";
+    std::size_t index = 0;
 
     traceEvent.AddEventField<Guid>(format, name + ".ftId", index);
     traceEvent.AddEventField<FailoverUnitLifeCycleTraceState::Trace>(format, name + ".traceState", index);

@@ -9,7 +9,6 @@ import opensf.clustermanager.requests;
 
 #include "DeleteSingleInstanceDeploymentAsyncOperation.h"
 
-using namespace std;
 using namespace Common;
 using namespace Management::ClusterManager;
 
@@ -24,7 +23,7 @@ AsyncOperationSPtr DeleteSingleInstanceDeploymentAsyncOperation::BeginAcceptRequ
     {
         return this->Replica.BeginAcceptDeleteSingleInstanceDeployment(
             body.Description,
-            move(clientRequest),
+            std::move(clientRequest),
             timeout,
             callback,
             root);
@@ -32,7 +31,7 @@ AsyncOperationSPtr DeleteSingleInstanceDeploymentAsyncOperation::BeginAcceptRequ
     else
     {
         return this->Replica.RejectInvalidMessage(
-            move(clientRequest),
+            std::move(clientRequest),
             callback,
             root);
     }

@@ -15,6 +15,7 @@
 
 #include "Common/Config.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -23,7 +24,6 @@ using boost::ut::fatal;
 
 namespace Common
 {
-    using namespace std;
 
     class FabricNodeConfigTest : protected TextTraceComponent<Common::TraceTaskCodes::Common>
     {
@@ -31,7 +31,7 @@ namespace Common
         FabricNodeConfigTest() { expect(Setup()) << fatal; }
         bool Setup();
 
-        void CreateConfigSettings(wstring const & nodeVersion, /* [out] */ ConfigSettings & configSettings);
+        void CreateConfigSettings(std::wstring const & nodeVersion, /* [out] */ ConfigSettings & configSettings);
     };
 
     Common::StringLiteral const TraceType("NodeConfigTests");
@@ -48,14 +48,14 @@ namespace Common
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
       
         ConfigSettings configSettings;
-        wstring nodeVersionV1 = L"1.0.960.0:V1:0";
+        std::wstring nodeVersionV1 = L"1.0.960.0:V1:0";
 
         this->CreateConfigSettings(nodeVersionV1, configSettings);
 
-        auto configStore = make_shared<ConfigSettingsConfigStore>(configSettings);
+        auto configStore = std::make_shared<ConfigSettingsConfigStore>(configSettings);
 
         // create fabric node configuration using the config settings config store
-        auto nodeConfig = make_shared<FabricNodeConfig>(configStore);
+        auto nodeConfig = std::make_shared<FabricNodeConfig>(configStore);
 
         // get the node version
         auto nodeVersion= nodeConfig->NodeVersion;
@@ -73,16 +73,16 @@ namespace Common
 
          
           FabricVersionInstance updatedNodeVersion;
-          shared_ptr<ConfigSettingsConfigStore> configStore;
+          std::shared_ptr<ConfigSettingsConfigStore> configStore;
           FabricNodeConfigSPtr nodeConfig;
 
         {
-            wstring nodeVersionString = L"1.0.960.0:V1.100:100";
+            std::wstring nodeVersionString = L"1.0.960.0:V1.100:100";
             ConfigSettings configSettings;
             this->CreateConfigSettings(nodeVersionString, configSettings);
         
-            configStore = make_shared<ConfigSettingsConfigStore>(configSettings);
-            nodeConfig = make_shared<FabricNodeConfig>(configStore);
+            configStore = std::make_shared<ConfigSettingsConfigStore>(configSettings);
+            nodeConfig = std::make_shared<FabricNodeConfig>(configStore);
 
             auto nodeVersion= nodeConfig->NodeVersion;
             WriteInfo(TraceType, "nodeConfig->NodeVersion = {0}", nodeVersion.ToString());
@@ -90,7 +90,7 @@ namespace Common
         }
 
         // register for configuration change notification
-        auto waiter = make_shared<ManualResetEvent>(false);
+        auto waiter = std::make_shared<ManualResetEvent>(false);
         nodeConfig->NodeVersionEntry.AddHandler(
             [nodeConfig, waiter, &updatedNodeVersion] (EventArgs const &)
             {
@@ -102,7 +102,7 @@ namespace Common
             waiter->Reset();
 
             // change config and instance
-            wstring updatedNodeVersionString = L"1.0.960.0:V2.200:200";
+            std::wstring updatedNodeVersionString = L"1.0.960.0:V2.200:200";
             ConfigSettings updatedConfigSettings;
             this->CreateConfigSettings(updatedNodeVersionString, updatedConfigSettings);
 
@@ -117,7 +117,7 @@ namespace Common
             waiter->Reset();
 
             // change instance only
-            wstring updatedNodeVersionString = L"1.0.960.0:V2.201:201";
+            std::wstring updatedNodeVersionString = L"1.0.960.0:V2.201:201";
             ConfigSettings updatedConfigSettings;
             this->CreateConfigSettings(updatedNodeVersionString, updatedConfigSettings);
 
@@ -132,7 +132,7 @@ namespace Common
             waiter->Reset();
 
             // change code 
-            wstring updatedNodeVersionString = L"1.0.961.0:V2.202:202";
+            std::wstring updatedNodeVersionString = L"1.0.961.0:V2.202:202";
             ConfigSettings updatedConfigSettings;
             this->CreateConfigSettings(updatedNodeVersionString, updatedConfigSettings);
 
@@ -147,7 +147,7 @@ namespace Common
             waiter->Reset();
 
             // change code 
-            wstring updatedNodeVersionString = L"2.0.961.0:V2.204:204";
+            std::wstring updatedNodeVersionString = L"2.0.961.0:V2.204:204";
             ConfigSettings updatedConfigSettings;
             this->CreateConfigSettings(updatedNodeVersionString, updatedConfigSettings);
 
@@ -169,7 +169,7 @@ namespace Common
     };
     }
 
-    void FabricNodeConfigTest::CreateConfigSettings(wstring const & nodeVersion, /* [out] */ ConfigSettings & configSettings)
+    void FabricNodeConfigTest::CreateConfigSettings(std::wstring const & nodeVersion, /* [out] */ ConfigSettings & configSettings)
     {
          // create configuration settings store
         ConfigSection fabricNodeConfigSection;

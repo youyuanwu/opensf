@@ -18,6 +18,8 @@
 
 #include <ktl.h>
 
+import std;
+
 //
 //  KLocalTaskManager::Create
 //

@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <memory>
 #include "Common/AssertWF.h"
 #include "Common/FormatHandler.h"
 #include "Common/Global.h"
@@ -17,7 +16,6 @@ import opensf.fabrictypes.internal;
 import opensf.servicemodel.events;
 import opensf.servicemodel.replication;
 
-using namespace std;
 using namespace Common;
 using namespace TxnReplicator;
 using namespace ServiceModel;
@@ -48,7 +46,7 @@ ErrorCode TransactionalReplicatorSettings::FromPublicApi(
     /* [in] */ TRANSACTIONAL_REPLICATOR_SETTINGS const & transactionalReplicatorSettings2,
     /* [out] */ TransactionalReplicatorSettingsUPtr & output)
 {
-    TransactionalReplicatorSettingsUPtr created = unique_ptr<TransactionalReplicatorSettings>(new TransactionalReplicatorSettings());
+    TransactionalReplicatorSettingsUPtr created = std::unique_ptr<TransactionalReplicatorSettings>(new TransactionalReplicatorSettings());
 
     // Populate all member variables
     created->flags_ = transactionalReplicatorSettings2.Flags;
@@ -134,7 +132,7 @@ ErrorCode TransactionalReplicatorSettings::FromPublicApi(
     }
 
     return MoveIfValid(
-        move(created),
+        std::move(created),
         output);
 }
 
@@ -142,7 +140,7 @@ ErrorCode TransactionalReplicatorSettings::FromConfig(
     /* [in] */ TRConfigBase const & trConfig,
     /* [out] */ TransactionalReplicatorSettingsUPtr & output)
 {
-    TransactionalReplicatorSettingsUPtr created = unique_ptr<TransactionalReplicatorSettings>(new TransactionalReplicatorSettings());
+    TransactionalReplicatorSettingsUPtr created = std::unique_ptr<TransactionalReplicatorSettings>(new TransactionalReplicatorSettings());
 
     TRConfigValues config;
     trConfig.GetTransactionalReplicatorSettingsStructValues(config);
@@ -208,7 +206,7 @@ ErrorCode TransactionalReplicatorSettings::FromConfig(
     created->flags_ |= FABRIC_TRANSACTIONAL_REPLICATOR_ENABLE_INCREMENTAL_BACKUPS_ACROSS_REPLICAS;
 
     return MoveIfValid(
-        move(created),
+        std::move(created),
         output);
 }
 
@@ -233,7 +231,7 @@ Common::SfResult TxnReplicator::TransactionalReplicatorSettings::FromConfig(
     if (hr != Common::HResultValues::Success ||
         configPackageCPtr.GetRawPointer() == nullptr)
     {
-        wstring errorMessage;
+        std::wstring errorMessage;
         StringWriter messageWriter(errorMessage);
 
         messageWriter.Write(
@@ -256,7 +254,7 @@ Common::SfResult TxnReplicator::TransactionalReplicatorSettings::FromConfig(
     {
         ASSERT_IFNOT(settings, "Transactional replicator settings cannot be null if validation succeeded");
         return ComTransactionalReplicatorSettingsResult::ReturnTransactionalReplicatorSettingsResult(
-            move(settings),
+            std::move(settings),
             replicatorSettings);
     }
     else
@@ -361,7 +359,7 @@ Common::ErrorCode TxnReplicator::TransactionalReplicatorSettings::ReadFromConfig
     ASSERT_IF(codePackageActivationContextCPtr.GetRawPointer() == nullptr, "activationContext is null");
     ASSERT_IF(configPackageCPtr.GetRawPointer() == nullptr, "configPackageCPtr is null");
 
-    auto created = unique_ptr<TransactionalReplicatorSettings>(new TransactionalReplicatorSettings());
+    auto created = std::unique_ptr<TransactionalReplicatorSettings>(new TransactionalReplicatorSettings());
     bool hasValue = false;
 
     TRConfigValues configNames; // Dummy object used to retrieve key names of settings
@@ -586,7 +584,7 @@ Common::ErrorCode TxnReplicator::TransactionalReplicatorSettings::ReadFromConfig
     if (hasValue) { created->flags_ |= FABRIC_TRANSACTIONAL_REPLICATOR_ENABLE_INCREMENTAL_BACKUPS_ACROSS_REPLICAS; }
 
     return MoveIfValid(
-        move(created),
+        std::move(created),
         output);
 }
 
@@ -694,7 +692,7 @@ ErrorCode TransactionalReplicatorSettings::MoveIfValid(
     /* [in] */ TransactionalReplicatorSettingsUPtr && toBeValidated,
     /* [in] */ TransactionalReplicatorSettingsUPtr & output)
 {
-    wstring errorMessage;
+    std::wstring errorMessage;
     StringWriter messageWriter(errorMessage);
     std::shared_ptr<TRConfigValues> defaultValues = std::make_shared<TRConfigValues>();
 
@@ -785,7 +783,7 @@ ErrorCode TransactionalReplicatorSettings::MoveIfValid(
         }
     }
 
-    output = move(toBeValidated);
+    output = std::move(toBeValidated);
     return ErrorCode();
 }
 

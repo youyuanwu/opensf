@@ -9,7 +9,6 @@ import opensf.clustermanager.requests;
 
 #include "CreateSingleInstanceApplicationAsyncOperation.h"
 
-using namespace std;
 using namespace ClientServerTransport;
 using namespace Common;
 using namespace Management::ClusterManager;
@@ -28,7 +27,7 @@ AsyncOperationSPtr CreateSingleInstanceApplicationAsyncOperation::BeginAcceptReq
     {
         return this->Replica.BeginAcceptCreateSingleInstanceApplication(
             body.TakeDescription(),
-            move(clientRequest),
+            std::move(clientRequest),
             timeout,
             callback,
             root);
@@ -36,7 +35,7 @@ AsyncOperationSPtr CreateSingleInstanceApplicationAsyncOperation::BeginAcceptReq
     else
     {
         return this->Replica.RejectInvalidMessage(
-            move(clientRequest),
+            std::move(clientRequest),
             callback,
             root);
     }

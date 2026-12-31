@@ -25,6 +25,7 @@
 #include "Hosting2/ComFabricNodeContextResult.h"
 #include "Hosting2/SingleCodePackageApplicationHost.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 import opensf.hosting.guest;
@@ -33,7 +34,6 @@ import opensf.win32.errors;
 using boost::ut::expect;
 using boost::ut::fatal;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -41,7 +41,7 @@ using namespace Transport;
 
 #define VERIFY( condition, fmt, ...) \
 { \
-    wstring tmp; \
+    std::wstring tmp; \
     StringWriter writer(tmp); \
     writer.Write(fmt, __VA_ARGS__); \
     expect(condition) << Common::formatString("{0}", tmp.c_str()) << fatal; \
@@ -55,45 +55,45 @@ protected:
     void PrintStatefulServiceType(FABRIC_STATEFUL_SERVICE_TYPE_DESCRIPTION & type, StringWriter & testOutput);
     void PrintStatelessServiceType(FABRIC_STATELESS_SERVICE_TYPE_DESCRIPTION & type, StringWriter & testOutput);
 
-    static const wstring TestDirectory;
-    static const wstring DeploymentRoot;
-    static const wstring ApplicationId;
-    static const wstring ApplicationId_App1;
-    static const wstring PackageName;
-    static const wstring TestStatefulConfigPackage;
-    static const wstring TestStatelessConfigPackage;
-    static const wstring ManifestName;
-    static const wstring Version;
+    static const std::wstring TestDirectory;
+    static const std::wstring DeploymentRoot;
+    static const std::wstring ApplicationId;
+    static const std::wstring ApplicationId_App1;
+    static const std::wstring PackageName;
+    static const std::wstring TestStatefulConfigPackage;
+    static const std::wstring TestStatelessConfigPackage;
+    static const std::wstring ManifestName;
+    static const std::wstring Version;
     static const RolloutVersion ApplicationRolloutVersion;
-    static const wstring CurrentCodePackageName;
-    static const wstring ComSecurityCertIssuerThumbprint1;
-    static const wstring ComSecurityCertIssuerThumbprint2;
+    static const std::wstring CurrentCodePackageName;
+    static const std::wstring ComSecurityCertIssuerThumbprint1;
+    static const std::wstring ComSecurityCertIssuerThumbprint2;
 
-    static wstring GetTestFilePath(wstring testFileName);
-    static wstring GetUnitTestFolder();
-    ComPointer<ComCodePackageActivationContext> TestGetComActivationContext(wstring const & deploymentRoot = DeploymentRoot);
+    static std::wstring GetTestFilePath(std::wstring testFileName);
+    static std::wstring GetUnitTestFolder();
+    ComPointer<ComCodePackageActivationContext> TestGetComActivationContext(std::wstring const & deploymentRoot = DeploymentRoot);
     ComPointer<ComCodePackageActivationContext> TestGetComActivationContext(FabricNodeContextSPtr & config);
     ComPointer<ComCodePackageActivationContext> TestGetComActivationContextSecurityCredentials();
     static void VerifyComSecurityCredentials(SecuritySettings credentials);
 };
 #if !defined(PLATFORM_UNIX)
-const wstring CodePackageActivationContextTest::TestDirectory = Path::Combine(CodePackageActivationContextTest::GetUnitTestFolder(), L"Hosting.Test.Data\\ActivationContextTest");
+const std::wstring CodePackageActivationContextTest::TestDirectory = Path::Combine(CodePackageActivationContextTest::GetUnitTestFolder(), L"Hosting.Test.Data\\ActivationContextTest");
 #else
-const wstring CodePackageActivationContextTest::TestDirectory = Path::Combine(CodePackageActivationContextTest::GetUnitTestFolder(), L"Hosting.Test.Data/ActivationContextTest");
+const std::wstring CodePackageActivationContextTest::TestDirectory = Path::Combine(CodePackageActivationContextTest::GetUnitTestFolder(), L"Hosting.Test.Data/ActivationContextTest");
 #endif
-const wstring CodePackageActivationContextTest::DeploymentRoot = Path::Combine(TestDirectory, L"Applications");
-const wstring CodePackageActivationContextTest::ApplicationId = L"Application_App0";
-const wstring CodePackageActivationContextTest::ApplicationId_App1 = L"Application_App1";
-const wstring CodePackageActivationContextTest::PackageName = L"ServicePackage";
-const wstring CodePackageActivationContextTest::TestStatefulConfigPackage = L"ConfigA";
-const wstring CodePackageActivationContextTest::TestStatelessConfigPackage = L"ConfigB";
-const wstring CodePackageActivationContextTest::ManifestName = L"ServicePackage";
-const wstring CodePackageActivationContextTest::Version = L"1.0";
+const std::wstring CodePackageActivationContextTest::DeploymentRoot = Path::Combine(TestDirectory, L"Applications");
+const std::wstring CodePackageActivationContextTest::ApplicationId = L"Application_App0";
+const std::wstring CodePackageActivationContextTest::ApplicationId_App1 = L"Application_App1";
+const std::wstring CodePackageActivationContextTest::PackageName = L"ServicePackage";
+const std::wstring CodePackageActivationContextTest::TestStatefulConfigPackage = L"ConfigA";
+const std::wstring CodePackageActivationContextTest::TestStatelessConfigPackage = L"ConfigB";
+const std::wstring CodePackageActivationContextTest::ManifestName = L"ServicePackage";
+const std::wstring CodePackageActivationContextTest::Version = L"1.0";
 const RolloutVersion CodePackageActivationContextTest::ApplicationRolloutVersion = RolloutVersion(1, 0);
-const wstring CodePackageActivationContextTest::CurrentCodePackageName = L"CodeA";
+const std::wstring CodePackageActivationContextTest::CurrentCodePackageName = L"CodeA";
 
-const wstring CodePackageActivationContextTest::ComSecurityCertIssuerThumbprint1 = L"b3 44 9b 01 8d 0f 68 39 a2 c5 d6 2b 5b 6c 6a c8 22 b6 f6 62";
-const wstring CodePackageActivationContextTest::ComSecurityCertIssuerThumbprint2 = L"bc 21 ae 9f 0b 88 cf 6e a9 b4 d6 23 3f 97 2a 60 63 b2 25 a9";
+const std::wstring CodePackageActivationContextTest::ComSecurityCertIssuerThumbprint1 = L"b3 44 9b 01 8d 0f 68 39 a2 c5 d6 2b 5b 6c 6a c8 22 b6 f6 62";
+const std::wstring CodePackageActivationContextTest::ComSecurityCertIssuerThumbprint2 = L"bc 21 ae 9f 0b 88 cf 6e a9 b4 d6 23 3f 97 2a 60 63 b2 25 a9";
 
 namespace CodePackageActivationContextTestSuite
 {
@@ -202,31 +202,31 @@ void Cases::TestActivationContext()
         activationContext2CPtr.VoidInitializationAddress());
     expect(SUCCEEDED(hr)) << fatal;
 
-    wstring testOutputString;
+    std::wstring testOutputString;
     StringWriter testOutput(testOutputString);
 
     testOutput.WriteLine("Done Creating CodePackageActivationContext.");
 
-    wstring contextId = wstring(activationContext2CPtr->get_ContextId());
+    std::wstring contextId = std::wstring(activationContext2CPtr->get_ContextId());
     testOutput.WriteLine("ContextId = {0}", contextId);
 
-    wstring codePackageName = wstring(activationContext2CPtr->get_CodePackageName());
+    std::wstring codePackageName = std::wstring(activationContext2CPtr->get_CodePackageName());
     testOutput.WriteLine("CodePackageName = {0}", codePackageName);
 
-    wstring codePackageVersion = wstring(activationContext2CPtr->get_CodePackageVersion());
+    std::wstring codePackageVersion = std::wstring(activationContext2CPtr->get_CodePackageVersion());
     testOutput.WriteLine("CodePackageVersion = {0}", codePackageVersion);
 
-    wstring workingDir = wstring(activationContext2CPtr->get_WorkDirectory());
+    std::wstring workingDir = std::wstring(activationContext2CPtr->get_WorkDirectory());
     testOutput.WriteLine("WorkDirectory = {0}", workingDir);
 
-    wstring logDir = wstring(activationContext2CPtr->get_LogDirectory());
+    std::wstring logDir = std::wstring(activationContext2CPtr->get_LogDirectory());
     testOutput.WriteLine("LogDirectory = {0}", logDir);
 
-    wstring tempDir = wstring(activationContext2CPtr->get_TempDirectory());
+    std::wstring tempDir = std::wstring(activationContext2CPtr->get_TempDirectory());
     testOutput.WriteLine("TempDirectory = {0}", tempDir);
 
-    testOutput.WriteLine("ApplicationName = {0}", wstring(activationContext2CPtr->get_ApplicationName()));
-    testOutput.WriteLine("ApplicationTypeName = {0}", wstring(activationContext2CPtr->get_ApplicationTypeName()));
+    testOutput.WriteLine("ApplicationName = {0}", std::wstring(activationContext2CPtr->get_ApplicationName()));
+    testOutput.WriteLine("ApplicationTypeName = {0}", std::wstring(activationContext2CPtr->get_ApplicationTypeName()));
 
     ComPointer<IFabricStringResult> serviceManifestName;
     ComPointer<IFabricStringResult> serviceManifestVersion;
@@ -237,8 +237,8 @@ void Cases::TestActivationContext()
     hr = activationContext2CPtr->GetServiceManifestVersion(serviceManifestVersion.InitializationAddress());
     expect(SUCCEEDED(hr)) << fatal;
 
-    testOutput.WriteLine("ServiceManifestName = {0}", wstring(serviceManifestName->get_String()));
-    testOutput.WriteLine("ServiceManifestVersion = {0}", wstring(serviceManifestVersion->get_String()));
+    testOutput.WriteLine("ServiceManifestName = {0}", std::wstring(serviceManifestName->get_String()));
+    testOutput.WriteLine("ServiceManifestVersion = {0}", std::wstring(serviceManifestVersion->get_String()));
 
     const FABRIC_SERVICE_TYPE_DESCRIPTION_LIST * serviceTypes = activationContext2CPtr->get_ServiceTypes();
     if (serviceTypes != NULL)
@@ -364,7 +364,7 @@ void Cases::TestActivationContext()
                 hr = activationContext2CPtr->GetServiceEndpointResource(endpointResource->Name, &endpointResourceToRead);
                 expect(SUCCEEDED(hr)) << fatal;
 
-                wstring endpointResourceName(endpointResource->Name);
+                std::wstring endpointResourceName(endpointResource->Name);
                 StringUtility::ToLower(endpointResourceName);
                 hr = activationContext2CPtr->GetServiceEndpointResource(endpointResourceName.c_str(), &endpointResourceToRead);
                 expect(SUCCEEDED(hr)) << fatal;
@@ -505,8 +505,8 @@ void Cases::TestActivationContext()
                     codePackageDescription->ServiceManifestVersion,
                     codePackage->get_Path());
 
-                wstring entryPointType;
-                wstring entryPoint;
+                std::wstring entryPointType;
+                std::wstring entryPoint;
 
                 CodePackageIsolationPolicyType::Enum isolationPolicyType = CodePackageIsolationPolicyType::Invalid;
 
@@ -517,7 +517,7 @@ void Cases::TestActivationContext()
                     auto exeHost = reinterpret_cast<FABRIC_EXEHOST_ENTRY_POINT_DESCRIPTION*>(
                         codePackageDescription->EntryPoint->Value);
                     entryPointType = L"ExeHost";
-                    entryPoint = L" " + wstring(exeHost->Program);
+                    entryPoint = L" " + std::wstring(exeHost->Program);
                 }
                 else if (codePackageDescription->EntryPoint->Kind == FABRIC_CODE_PACKAGE_ENTRY_POINT_KIND_DLLHOST)
                 {
@@ -558,7 +558,7 @@ void Cases::TestActivationContext()
                     entryPointType,
                     entryPoint,
                     codePackageDescription->SetupEntryPoint->Program);
-                wstring packageName(*codePackageName1);
+                std::wstring packageName(*codePackageName1);
                 StringUtility::ToLower(packageName);
                 hr = activationContext2CPtr->GetCodePackage(packageName.c_str(), &codePackage);
                 expect(SUCCEEDED(hr)) << fatal;
@@ -609,7 +609,7 @@ void Cases::TestActivationContext()
 
                     testOutput.WriteLine("]");
                 }
-                wstring packageName(*configPackageName);
+                std::wstring packageName(*configPackageName);
                 StringUtility::ToLower(packageName);
                 hr = activationContext2CPtr->GetConfigurationPackage(packageName.c_str(), &configPackage);
                 expect(SUCCEEDED(hr)) << fatal;
@@ -647,7 +647,7 @@ void Cases::TestActivationContext()
                     dataPackageDescription->Version,
                     dataPackage->get_Path());
 
-                wstring packageName(*dataPackageName);
+                std::wstring packageName(*dataPackageName);
                 StringUtility::ToLower(packageName);
                 hr = activationContext2CPtr->GetDataPackage(packageName.c_str(), &dataPackage);
                 expect(SUCCEEDED(hr)) << fatal;
@@ -657,12 +657,12 @@ void Cases::TestActivationContext()
     }
 
 #if !defined(PLATFORM_UNIX)
-    wstring resultsFile = GetTestFilePath(L"Hosting.Test.Data\\ActivationContextTest\\ActivationContextTestResults.txt");
+    std::wstring resultsFile = GetTestFilePath(L"Hosting.Test.Data\\ActivationContextTest\\ActivationContextTestResults.txt");
 #else
-    wstring resultsFile = GetTestFilePath(L"Hosting.Test.Data/ActivationContextTest/ActivationContextTestResults.txt");
+    std::wstring resultsFile = GetTestFilePath(L"Hosting.Test.Data/ActivationContextTest/ActivationContextTestResults.txt");
 #endif
 
-    wstring resultString;
+    std::wstring resultString;
     try
     {
         File fileReader;
@@ -670,9 +670,9 @@ void Cases::TestActivationContext()
         expect(error.IsSuccess()) << fatal;
 
         std::int64_t fileSize = fileReader.size();
-        size_t size = static_cast<size_t>(fileSize);
+        std::size_t size = static_cast<std::size_t>(fileSize);
 
-        string text;
+        std::string text;
         text.resize(size);
         fileReader.Read(&text[0], static_cast<int>(size));
         fileReader.Close();
@@ -684,23 +684,23 @@ void Cases::TestActivationContext()
         expect(false) << "File read failed" << fatal;
     }
 
-    StringUtility::Replace<wstring>(resultString, L"{0}", Path::GetDirectoryName(resultsFile));
+    StringUtility::Replace<std::wstring>(resultString, L"{0}", Path::GetDirectoryName(resultsFile));
 
     VERIFY(resultString.size() == testOutputString.size(), "Size does not match. Expected '{0}' Actual '{1}'", resultString.size(), testOutputString.size());
-    wstring compareString;
-    for (size_t i = 0; i < testOutputString.size(); ++i)
+    std::wstring compareString;
+    for (std::size_t i = 0; i < testOutputString.size(); ++i)
     {
         wchar_t expected = resultString[i];
         wchar_t actual = testOutputString[i];
         if (actual != 65279)
         {
-            if (StringUtility::AreEqualCaseInsensitive(wstring(1, expected), wstring(1, actual)))
+            if (StringUtility::AreEqualCaseInsensitive(std::wstring(1, expected), std::wstring(1, actual)))
             {
                 compareString = compareString + resultString[i];
             }
             else
             {
-                VERIFY(StringUtility::AreEqualCaseInsensitive(wstring(1, resultString[i]), wstring(1, testOutputString[i])), "Mismatch: {0}: Expected '{1}' Actual '{2}'", compareString, resultString[i], testOutputString[i]);
+                VERIFY(StringUtility::AreEqualCaseInsensitive(std::wstring(1, resultString[i]), std::wstring(1, testOutputString[i])), "Mismatch: {0}: Expected '{1}' Actual '{2}'", compareString, resultString[i], testOutputString[i]);
             }
         }
     }
@@ -709,13 +709,13 @@ void Cases::TestActivationContext()
 
 void Cases::EndpointReservationLifecycle()
 {
-    auto root = make_shared<ComponentRoot>();
+    auto root = std::make_shared<ComponentRoot>();
     EndpointProvider provider(*root, L"node", 8100, 8101);
     EndpointDescription description;
     description.Protocol = ProtocolType::Https;
-    auto first = make_shared<EndpointResource>(description, EndpointBindingPolicyDescription());
-    auto second = make_shared<EndpointResource>(description, EndpointBindingPolicyDescription());
-    auto third = make_shared<EndpointResource>(description, EndpointBindingPolicyDescription());
+    auto first = std::make_shared<EndpointResource>(description, EndpointBindingPolicyDescription());
+    auto second = std::make_shared<EndpointResource>(description, EndpointBindingPolicyDescription());
+    auto third = std::make_shared<EndpointResource>(description, EndpointBindingPolicyDescription());
 
     expect(provider.AddEndpoint(first).IsError(ErrorCodeValue::OperationFailed));
     expect(provider.Open().IsSuccess()) << fatal;
@@ -731,9 +731,9 @@ void Cases::EndpointReservationLifecycle()
 
     PortAclRef acl(L"principal", third->Port, true, {L"/"});
     int changes = 0;
-    HttpPortAclCallback update = [&](wstring, unsigned int port, bool https, vector<wstring> prefixes)
+    HttpPortAclCallback update = [&](std::wstring, unsigned int port, bool https, std::vector<std::wstring> prefixes)
     {
-        expect(port == 8100u && https && prefixes == vector<wstring>{L"/"});
+        expect(port == 8100u && https && prefixes == std::vector<std::wstring>{L"/"});
         ++changes;
         return ErrorCode::Success();
     };
@@ -754,7 +754,7 @@ void Cases::SecurityUserFactory()
 {
     ConfigureSecurityPrincipalRequest request(
         L"node", ApplicationId, 0x80000003u, PrincipalsDescription(), 0, false, false);
-    ApplicationPrincipals principals(move(request));
+    ApplicationPrincipals principals(std::move(request));
     expect(principals.ApplicationGroupName == L"WF-App-2147483651-node");
 
     SecurityUserDescription description;
@@ -764,11 +764,11 @@ void Cases::SecurityUserFactory()
     description.LoadProfile = true;
     description.PerformInteractiveLogon = true;
     auto user = SecurityUser::CreateSecurityUser(ApplicationId, description);
-    auto principal = dynamic_pointer_cast<ISecurityPrincipal>(user);
+    auto principal = std::dynamic_pointer_cast<ISecurityPrincipal>(user);
     expect(principal) << fatal;
     user.reset();
     expect(principal->AccountName == L"local") << fatal;
-    auto local = dynamic_pointer_cast<SecurityUser>(principal);
+    auto local = std::dynamic_pointer_cast<SecurityUser>(principal);
     expect(local) << fatal;
     expect(local->LoadProfile);
     expect(local->PerformInteractiveLogon);
@@ -777,7 +777,7 @@ void Cases::SecurityUserFactory()
         ApplicationId, L"Managed", L"worker@example", L"", false, false, false,
         NTLMAuthenticationPolicyDescription(), SecurityPrincipalAccountType::ManagedServiceAccount);
     expect(managed->AccountName == L"example\\worker$") << fatal;
-    expect(!dynamic_pointer_cast<ISecurityPrincipal>(managed));
+    expect(!std::dynamic_pointer_cast<ISecurityPrincipal>(managed));
 
     description.AccountName = L"worker@example";
     description.AccountType = SecurityPrincipalAccountType::DomainUser;
@@ -789,12 +789,12 @@ void Cases::SecurityUserFactory()
     description.AccountType = SecurityPrincipalAccountType::NetworkService;
     auto builtin = SecurityUser::CreateSecurityUser(ApplicationId, description);
     expect(builtin->AccountName == description.AccountName);
-    expect(!dynamic_pointer_cast<ISecurityPrincipal>(builtin));
+    expect(!std::dynamic_pointer_cast<ISecurityPrincipal>(builtin));
 }
 
 void Cases::GuestServiceEndpoints()
 {
-    wstring address;
+    std::wstring address;
     expect(EndpointsHelper::ConvertToJsonString(L"guest", {}, address).IsSuccess()) << fatal;
     expect(address.empty());
 
@@ -887,7 +887,7 @@ void Cases::PackageDebugEnvironment()
 {
     expect(HostingHelper::ParseDebugEnvironment(L"").empty());
 
-    wstring block = L"Mode=Debug";
+    std::wstring block = L"Mode=Debug";
     block.push_back(L'\0');
     block.append(L"Arguments=option=value");
     auto environment = HostingHelper::ParseDebugEnvironment(block);
@@ -898,7 +898,7 @@ void Cases::PackageDebugEnvironment()
 
 void Cases::CloseHostLeaseMonitor()
 {
-    auto root = make_shared<ComponentRoot>();
+    auto root = std::make_shared<ComponentRoot>();
     IpcClient client(*root, L"lease-test", L"127.0.0.1:0", false, L"Hosting2.Test");
     for (bool direct : {false, true})
     {
@@ -917,14 +917,14 @@ void Cases::GuestServicesOutliveFactories()
     {
         ApplicationHostContext host;
         CodePackageContext code;
-        vector<EndpointDescription> endpoints;
-        vector<wstring> dependencies;
+        std::vector<EndpointDescription> endpoints;
+        std::vector<std::wstring> dependencies;
         ComPointer<ComGuestServiceCodePackageActivationManager> manager;
 
         ApplicationHostContext const & get_HostContext() override { return host; }
         CodePackageContext const & get_CodeContext() override { return code; }
-        vector<EndpointDescription> const & get_Endpoints() override { return endpoints; }
-        vector<wstring> const & get_DependentCodePackages() override { return dependencies; }
+        std::vector<EndpointDescription> const & get_Endpoints() override { return endpoints; }
+        std::vector<std::wstring> const & get_DependentCodePackages() override { return dependencies; }
         ComPointer<ComGuestServiceCodePackageActivationManager> & get_ActivationManager() override { return manager; }
         ErrorCode GetCodePackageActivator(ComPointer<IFabricCodePackageActivator> &) override
         {
@@ -972,10 +972,10 @@ void Cases::CodePackageChangeNotifications()
     {
         COM_INTERFACE_LIST1(Handler, IID_IFabricCodePackageChangeHandler, IFabricCodePackageChangeHandler)
 
-        vector<wstring> removed;
+        std::vector<std::wstring> removed;
         void STDMETHODCALLTYPE OnPackageRemoved(IFabricCodePackageActivationContext * source, IFabricCodePackage * package) override
         {
-            expect(wstring(source->get_CodePackageName()) == L"CodeA");
+            expect(std::wstring(source->get_CodePackageName()) == L"CodeA");
             removed.emplace_back(package->get_Description()->Name);
         }
 
@@ -998,7 +998,7 @@ void Cases::CodePackageChangeNotifications()
     LONGLONG handle;
     expect(context->RegisterCodePackageChangeHandler(handler.GetRawPointer(), &handle) == S_OK) << fatal;
 
-    auto reload = [&](wstring const & app)
+    auto reload = [&](std::wstring const & app)
     {
         auto file = PackageName + L".Package.Current.xml";
         auto source = Path::Combine(Path::Combine(DeploymentRoot, app), file);
@@ -1008,7 +1008,7 @@ void Cases::CodePackageChangeNotifications()
     };
 
     reload(ApplicationId_App1);
-    expect(handler->removed == vector<wstring>{L"CodeB"});
+    expect(handler->removed == std::vector<std::wstring>{L"CodeB"});
     expect(context->UnregisterCodePackageChangeHandler(handle) == S_OK) << fatal;
     reload(ApplicationId);
     ComPointer<IFabricCodePackage> restored;
@@ -1027,29 +1027,29 @@ void Cases::PackagesOutliveActivationContext()
         expect(context->GetDataPackage(L"DataA", data.InitializationAddress()) == S_OK) << fatal;
     }
 
-    expect(wstring(code->get_Description()->Name) == L"CodeA");
+    expect(std::wstring(code->get_Description()->Name) == L"CodeA");
     ComPointer<IFabricCodePackage2> code2;
     expect(code->QueryInterface(IID_IFabricCodePackage2, code2.VoidInitializationAddress()) == S_OK) << fatal;
     auto policy = code2->get_EntryPointRunAsPolicy();
     expect(policy != nullptr) << fatal;
-    expect(wstring(policy->UserName) == L"UserA");
+    expect(std::wstring(policy->UserName) == L"UserA");
 
     BOOLEAN encrypted = true;
     LPCWSTR value = nullptr;
     expect(config->GetValue(L"SectionA", L"Param1", &encrypted, &value) == S_OK) << fatal;
     expect(!encrypted);
-    expect(wstring(value) == L"Override_1000");
+    expect(std::wstring(value) == L"Override_1000");
     ComPointer<IFabricConfigurationPackage2> config2;
     expect(config->QueryInterface(IID_IFabricConfigurationPackage2, config2.VoidInitializationAddress()) == S_OK) << fatal;
     config.Release();
     FABRIC_CONFIGURATION_PARAMETER_LIST * matches = nullptr;
     expect(config2->GetValues(L"sectiona", L"pArAm", &matches) == S_OK) << fatal;
     expect(matches && matches->Count == 2u) << fatal;
-    expect(wstring(matches->Items[0].Value) == L"Override_1000");
+    expect(std::wstring(matches->Items[0].Value) == L"Override_1000");
     expect(config2->GetValues(L"SectionA", L"missing", &matches) == FABRIC_E_CONFIGURATION_PARAMETER_NOT_FOUND);
     expect(config2->GetValues(L"missing", L"Param", &matches) == FABRIC_E_CONFIGURATION_SECTION_NOT_FOUND);
-    expect(wstring(data->get_Description()->Name) == L"DataA");
-    expect(wstring(data->get_Description()->Version) == L"1.0");
+    expect(std::wstring(data->get_Description()->Name) == L"DataA");
+    expect(std::wstring(data->get_Description()->Version) == L"1.0");
 }
 
 void Cases::TestActivationContextErrors()
@@ -1062,7 +1062,7 @@ void Cases::TestActivationContextErrors()
         activationContext2CPtr.VoidInitializationAddress());
     expect(SUCCEEDED(hr)) << fatal;
 
-    wstring invalidPackage(L"Invalid");
+    std::wstring invalidPackage(L"Invalid");
     IFabricCodePackage *codePackage = nullptr;
     IFabricConfigurationPackage *configPackage = nullptr;
     IFabricDataPackage *dataPackage = nullptr;
@@ -1094,7 +1094,7 @@ void Cases::TestActivationRuntimeWorkDirectories()
     // will return work\AppDedicatedDataLog and work\Foo directories.
     // If you try to GetApplicationDirectory and the directory doesn't exist error will be thrown.
 
-    FabricNodeContextSPtr config = make_shared<FabricNodeContext>();
+    FabricNodeContextSPtr config = std::make_shared<FabricNodeContext>();
     Common::FabricNodeConfig::KeyStringValueCollectionMap logicalApplicationDirectoryDirMap;
 
     ComPointer<ComCodePackageActivationContext> comCodePackageActivationContextCPtr = TestGetComActivationContext();
@@ -1115,19 +1115,19 @@ void Cases::TestActivationRuntimeWorkDirectories()
     expect(!SUCCEEDED(hr)) << fatal;
 
     //Add some directories into the map
-    logicalApplicationDirectoryDirMap.insert(make_pair(L"ApplicationDedicatedDataLog", L"."));
-    logicalApplicationDirectoryDirMap.insert(make_pair(L"Foo", L"."));
+    logicalApplicationDirectoryDirMap.insert(std::make_pair(L"ApplicationDedicatedDataLog", L"."));
+    logicalApplicationDirectoryDirMap.insert(std::make_pair(L"Foo", L"."));
 
     //Create directories in work folder
-    wstring appDedicatedDataLogDirectoryPath = Path::Combine(workDirectory, L"ApplicationDedicatedDataLog");
+    std::wstring appDedicatedDataLogDirectoryPath = Path::Combine(workDirectory, L"ApplicationDedicatedDataLog");
     auto error = Directory::Create2(appDedicatedDataLogDirectoryPath);
     expect(error.IsSuccess()) << "Unable to create directory work\\ApplicationDedicatedDataLog" << fatal;
 
-    wstring fooDirectory = Path::Combine(workDirectory, L"Foo");
+    std::wstring fooDirectory = Path::Combine(workDirectory, L"Foo");
     error = Directory::Create2(fooDirectory);
     expect(error.IsSuccess()) << "Unable to create directory work\\Foo" << fatal;
 
-    config->Test_SetLogicalApplicationDirectories(move(logicalApplicationDirectoryDirMap));
+    config->Test_SetLogicalApplicationDirectories(std::move(logicalApplicationDirectoryDirMap));
     comCodePackageActivationContextCPtr = TestGetComActivationContext(config);
 
     ComPointer<IFabricCodePackageActivationContext6> activationContext2CPtr2;
@@ -1150,7 +1150,7 @@ void Cases::TestActivationRuntimeWorkDirectories()
     hr = activationContext2CPtr2->GetDirectory(L"Unknown", unknownDirectoryPath.InitializationAddress());
     expect(!SUCCEEDED(hr)) << fatal;
 
-    expect(StringUtility::AreEqualCaseInsensitive(wstring(fooDirectoryPath->get_String()), fooDirectory)) << fatal;
+    expect(StringUtility::AreEqualCaseInsensitive(std::wstring(fooDirectoryPath->get_String()), fooDirectory)) << fatal;
 
     //Delete the created work directories
     error = Directory::Delete(workDirectory, true, true/*deleteReadOnlyFiles*/);
@@ -1163,17 +1163,17 @@ static const boost::ut::suite<"CodePackageActivationContextTestSuite"> tests = [
     "CodePackageActivationContextTestSuite/NodeContextOwnsDirectories"_test = []
     {
         auto node = make_com<ComFabricNodeContextResult, IFabricNodeContextResult2>(
-            make_shared<FabricNodeContextResult>(
+            std::make_shared<FabricNodeContextResult>(
                 L"1", 0x100000003ULL, L"node", L"type", L"localhost",
-                map<wstring, wstring>{{L"logs", L"/node/logs"}}));
+                std::map<std::wstring, std::wstring>{{L"logs", L"/node/logs"}}));
         expect(node->get_NodeContext()->NodeInstanceId == 0x100000003ULL);
-        expect(wstring(node->get_NodeContext()->NodeName) == L"node");
+        expect(std::wstring(node->get_NodeContext()->NodeName) == L"node");
         ComPointer<IFabricStringResult> path;
         expect(node->GetDirectory(L"missing", path.InitializationAddress()) == FABRIC_E_DIRECTORY_NOT_FOUND);
         expect(!path);
         expect(node->GetDirectory(L"logs", path.InitializationAddress()) == S_OK) << fatal;
         node.Release();
-        expect(wstring(path->get_String()) == L"/node/logs");
+        expect(std::wstring(path->get_String()) == L"/node/logs");
     };
 #if defined(PLATFORM_UNIX)
     "CodePackageActivationContextTestSuite/LoadSecurityCredentialsFromActivationContext"_test = [] { Cases().LoadSecurityCredentialsFromActivationContext(); };
@@ -1199,9 +1199,9 @@ static const boost::ut::suite<"CodePackageActivationContextTestSuite"> tests = [
 };
 }
 
-wstring CodePackageActivationContextTest::GetUnitTestFolder()
+std::wstring CodePackageActivationContextTest::GetUnitTestFolder()
 {
-    wstring unitTestsFolder;
+    std::wstring unitTestsFolder;
 
 #if !defined(PLATFORM_UNIX)
     ASSERT_IF(Environment::ExpandEnvironmentStringsW(L"%_NTTREE%\\FabricUnitTests", unitTestsFolder) == 0, "GetUnitTestFolder() failed.");
@@ -1212,14 +1212,14 @@ wstring CodePackageActivationContextTest::GetUnitTestFolder()
     return unitTestsFolder;
 }
 
-wstring CodePackageActivationContextTest::GetTestFilePath(wstring testFileName)
+std::wstring CodePackageActivationContextTest::GetTestFilePath(std::wstring testFileName)
 {
-    wstring folder = Directory::GetCurrentDirectoryW();
-    wstring filePath = Path::Combine(folder, testFileName);
+    std::wstring folder = Directory::GetCurrentDirectoryW();
+    std::wstring filePath = Path::Combine(folder, testFileName);
 
     if (!File::Exists(filePath))
     {
-        wstring unitTestsFolder = GetUnitTestFolder();
+        std::wstring unitTestsFolder = GetUnitTestFolder();
         return Path::Combine(unitTestsFolder, testFileName);
     }
     else
@@ -1228,12 +1228,12 @@ wstring CodePackageActivationContextTest::GetTestFilePath(wstring testFileName)
     }
 }
 
-ComPointer<ComCodePackageActivationContext> CodePackageActivationContextTest::TestGetComActivationContext(wstring const & deploymentRoot)
+ComPointer<ComCodePackageActivationContext> CodePackageActivationContextTest::TestGetComActivationContext(std::wstring const & deploymentRoot)
 {
     CodePackageActivationContextSPtr activationContextSPtr;
     Client::IpcHealthReportingClientSPtr ipcHealthReportingClientSPtr;
-    std::map<wstring, wstring> testMap;
-    Hosting2::FabricNodeContextSPtr fabricNodeContextSPtr = make_shared<FabricNodeContext>(
+    std::map<std::wstring, std::wstring> testMap;
+    Hosting2::FabricNodeContextSPtr fabricNodeContextSPtr = std::make_shared<FabricNodeContext>(
         L"TestNode",
         L"TestNodeId",
         0,
@@ -1267,7 +1267,7 @@ ComPointer<ComCodePackageActivationContext> CodePackageActivationContextTest::Te
 
     auto comCodePackageActivationContextCPtr = make_com<ComCodePackageActivationContext>(activationContextSPtr);
 
-    return move(comCodePackageActivationContextCPtr);
+    return std::move(comCodePackageActivationContextCPtr);
 
 }
 
@@ -1275,8 +1275,8 @@ ComPointer<ComCodePackageActivationContext> CodePackageActivationContextTest::Te
 {
     CodePackageActivationContextSPtr activationContextSPtr;
     Client::IpcHealthReportingClientSPtr ipcHealthReportingClientSPtr;
-    std::map<wstring, wstring> testMap;
-    Hosting2::FabricNodeContextSPtr fabricNodeContextSPtr = make_shared<FabricNodeContext>(
+    std::map<std::wstring, std::wstring> testMap;
+    Hosting2::FabricNodeContextSPtr fabricNodeContextSPtr = std::make_shared<FabricNodeContext>(
         L"TestNode",
         L"TestNodeId",
         0,
@@ -1310,7 +1310,7 @@ ComPointer<ComCodePackageActivationContext> CodePackageActivationContextTest::Te
 
     auto comCodePackageActivationContextCPtr = make_com<ComCodePackageActivationContext>(activationContextSPtr);
 
-    return move(comCodePackageActivationContextCPtr);
+    return std::move(comCodePackageActivationContextCPtr);
 
 }
 
@@ -1341,7 +1341,7 @@ ComPointer<ComCodePackageActivationContext> CodePackageActivationContextTest::Te
 
     auto comCodePackageActivationContextCPtr = make_com<ComCodePackageActivationContext>(activationContextSPtr);
 
-    return move(comCodePackageActivationContextCPtr);
+    return std::move(comCodePackageActivationContextCPtr);
 
 }
 
@@ -1416,7 +1416,7 @@ void CodePackageActivationContextTest::PrintStatelessServiceType(FABRIC_STATELES
         for (ULONG i = 0; i < type.Extensions->Count; ++i)
         {
             const FABRIC_SERVICE_TYPE_DESCRIPTION_EXTENSION* descriptionExtension = type.Extensions->Items + i;
-            wstring descriptionExtensionValue = wstring(descriptionExtension->Value);
+            std::wstring descriptionExtensionValue = std::wstring(descriptionExtension->Value);
             descriptionExtensionValue.erase(descriptionExtensionValue.begin());
             testOutput.Write(" (Name = {0}, Value = {1}) ", descriptionExtension->Name, descriptionExtension->Value);
         }
@@ -1435,7 +1435,7 @@ void CodePackageActivationContextTest::VerifyComSecurityCredentials(SecuritySett
         findValue,
         cert);
     expect(error.IsSuccess()) << fatal;
-    X509PubKey::SPtr certIssuerPubKey = make_shared<X509PubKey>(cert.get());
+    X509PubKey::SPtr certIssuerPubKey = std::make_shared<X509PubKey>(cert.get());
     Thumbprint::SPtr certIssuerThumbprint;
     error = Thumbprint::Create(cert.get(), certIssuerThumbprint);
     expect(error.IsSuccess()) << fatal;
@@ -1449,12 +1449,12 @@ void CodePackageActivationContextTest::VerifyComSecurityCredentials(SecuritySett
         findValue,
         cert2);
     expect(error.IsSuccess()) << fatal;
-    X509PubKey::SPtr certIssuerPubKey2 = make_shared<X509PubKey>(cert2.get());
+    X509PubKey::SPtr certIssuerPubKey2 = std::make_shared<X509PubKey>(cert2.get());
     Thumbprint::SPtr certIssuerThumbprint2;
     error = Thumbprint::Create(cert2.get(), certIssuerThumbprint2);
     expect(error.IsSuccess()) << fatal;
 
-    wstring certCName = L"WinFabric-Test-SAN1-Alice";
+    std::wstring certCName = L"WinFabric-Test-SAN1-Alice";
     SecurityConfig::X509NameMapBase::const_iterator match;
     bool matched = credentials.RemoteX509Names().Match(
         certCName,

@@ -11,7 +11,6 @@ import std;
 import opensf.fabrictypes;
 import opensf.api.store;
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 
@@ -31,9 +30,9 @@ ComProxyStatelessServiceFactory::~ComProxyStatelessServiceFactory()
 }
         
 ErrorCode ComProxyStatelessServiceFactory::CreateInstance(
-    wstring const & serviceType, 
-    wstring const & serviceName, 
-    vector<::byte> const & initializationData,
+    std::wstring const & serviceType,
+    std::wstring const & serviceName,
+    std::vector<::byte> const & initializationData,
     Guid const & partitionId,
     const FABRIC_INSTANCE_ID instanceId, 
     /* [out] */ IStatelessServiceInstancePtr & )

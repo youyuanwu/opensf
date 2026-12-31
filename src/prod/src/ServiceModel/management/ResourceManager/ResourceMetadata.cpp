@@ -6,7 +6,6 @@
 import std;
 import opensf.servicemodel.management;
 
-using namespace std;
 using namespace Management::ResourceManager;
 
 ResourceMetadata::ResourceMetadata()
@@ -15,7 +14,7 @@ ResourceMetadata::ResourceMetadata()
 {
 }
 
-ResourceMetadata::ResourceMetadata(wstring const & resourceType)
+ResourceMetadata::ResourceMetadata(std::wstring const & resourceType)
 	: resourceType_(resourceType)
 	, metadata_()
 {

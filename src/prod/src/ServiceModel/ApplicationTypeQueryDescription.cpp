@@ -16,7 +16,6 @@ import opensf.common.tracing;
 import opensf.servicemodel.query;
 
 using namespace ServiceModel;
-using namespace std;
 using namespace Common;
 
 StringLiteral const TraceComponent("ApplicationTypeQueryDescription");

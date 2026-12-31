@@ -14,7 +14,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 
 StringLiteral const TraceType_XmlLiteReader = "XmlLiteReader";
@@ -63,7 +62,7 @@ ErrorCode ComProxyXmlLiteReader::Create(
         return ErrorCode::FromHResult(hr);
     }
 
-    xmlLiteReader = move(make_unique<ComProxyXmlLiteReader>(reader));
+    xmlLiteReader = std::move(std::make_unique<ComProxyXmlLiteReader>(reader));
 
 #if !defined(PLATFORM_UNIX)
     ComPointer<IStream> xmlMemoryStream;
@@ -104,7 +103,7 @@ ErrorCode ComProxyXmlLiteReader::Create(
         return ErrorCode::FromHResult(hr);
     }
 
-    xmlLiteReader = move(make_unique<ComProxyXmlLiteReader>(reader));
+    xmlLiteReader = std::move(std::make_unique<ComProxyXmlLiteReader>(reader));
 
 #if !defined(PLATFORM_UNIX)
     ComPointer<IStream> xmlFileStream;
@@ -126,12 +125,12 @@ ErrorCode ComProxyXmlLiteReader::Create(
     ComPointer<IXmlReader> xmlReader;
     auto hr = XmlLiteReader::CreateXmlReader(xmlString, xmlReader.VoidInitializationAddress());
     if (hr != S_OK) { return ErrorCode::FromHResult(hr); }
-    xmlLiteReader = move(make_unique<ComProxyXmlLiteReader>(xmlReader));
+    xmlLiteReader = std::move(std::make_unique<ComProxyXmlLiteReader>(xmlReader));
     return ErrorCode::Success();
 }
 #endif
 
-ErrorCode ComProxyXmlLiteReader::SetInput(wstring const & inputName, ComPointer<IStream> const & stream)
+ErrorCode ComProxyXmlLiteReader::SetInput(std::wstring const & inputName, ComPointer<IStream> const & stream)
 {
     auto hr = reader_->SetInput(stream.GetRawPointer());
     if (hr != S_OK)
@@ -176,7 +175,7 @@ ErrorCode ComProxyXmlLiteReader::GetLinePosition(/* [out] */ UINT & linePosition
         L"GetLinePosition");
 }
 
-ErrorCode ComProxyXmlLiteReader::GetLocalName(/* [out] */ wstring & localName)
+ErrorCode ComProxyXmlLiteReader::GetLocalName(/* [out] */ std::wstring & localName)
 {
     
     LPCWSTR outString;
@@ -187,7 +186,7 @@ ErrorCode ComProxyXmlLiteReader::GetLocalName(/* [out] */ wstring & localName)
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode ComProxyXmlLiteReader::GetNamespaceUri(/* [out] */ wstring & namespaceUri)
+ErrorCode ComProxyXmlLiteReader::GetNamespaceUri(/* [out] */ std::wstring & namespaceUri)
 {
     LPCWSTR outString;
     auto hr = reader_->GetNamespaceUri(&outString, NULL);
@@ -204,7 +203,7 @@ ErrorCode ComProxyXmlLiteReader::GetNodeType(/* [out] */ ::XmlNodeType & nodeTyp
         L"GetNodeType");
 }
 
-ErrorCode ComProxyXmlLiteReader::GetPrefix(/* [out] */ wstring & prefix)
+ErrorCode ComProxyXmlLiteReader::GetPrefix(/* [out] */ std::wstring & prefix)
 {
     LPCWSTR outString;
     auto hr = reader_->GetPrefix(&outString, NULL);
@@ -214,7 +213,7 @@ ErrorCode ComProxyXmlLiteReader::GetPrefix(/* [out] */ wstring & prefix)
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode ComProxyXmlLiteReader::GetQualifiedName(/* [out] */ wstring & qualifiedName)
+ErrorCode ComProxyXmlLiteReader::GetQualifiedName(/* [out] */ std::wstring & qualifiedName)
 {
     LPCWSTR outString;
     auto hr = reader_->GetQualifiedName(&outString, NULL);
@@ -224,7 +223,7 @@ ErrorCode ComProxyXmlLiteReader::GetQualifiedName(/* [out] */ wstring & qualifie
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode ComProxyXmlLiteReader::GetValue(/* [out] */ wstring & value)
+ErrorCode ComProxyXmlLiteReader::GetValue(/* [out] */ std::wstring & value)
 {
     LPCWSTR outString;
     auto hr = reader_->GetValue(&outString, NULL);
@@ -244,7 +243,7 @@ bool ComProxyXmlLiteReader::IsEOF()
     return (reader_->IsEOF() != 0);
 }
 
-ErrorCode ComProxyXmlLiteReader::MoveToAttributeByName(wstring const & attrName, wstring const & namespaceUri, /* [out] */ bool & attrFound)
+ErrorCode ComProxyXmlLiteReader::MoveToAttributeByName(std::wstring const & attrName, std::wstring const & namespaceUri, /* [out] */ bool & attrFound)
 {
     HRESULT hr;
     if (namespaceUri.length() > 0)
@@ -269,7 +268,7 @@ ErrorCode ComProxyXmlLiteReader::MoveToAttributeByName(wstring const & attrName,
     {
         return OnReaderError(
             hr, 
-            wstring(L"MoveToAttributeByName(" + attrName + L"," + namespaceUri + L")"));
+            std::wstring(L"MoveToAttributeByName(" + attrName + L"," + namespaceUri + L")"));
     }
 }
 
@@ -346,7 +345,7 @@ ErrorCode ComProxyXmlLiteReader::Read(/* [out] */ ::XmlNodeType & nodeType, /* [
 
 ErrorCode ComProxyXmlLiteReader::ToErrorCode(
     HRESULT hr, 
-    wstring const & operationName)
+    std::wstring const & operationName)
 {
     if (hr != S_OK)
     {
@@ -360,7 +359,7 @@ ErrorCode ComProxyXmlLiteReader::ToErrorCode(
 
 ErrorCode ComProxyXmlLiteReader::OnReaderError(
     HRESULT hr, 
-    wstring const & operationName)
+    std::wstring const & operationName)
 {
    
     UINT lineNumber = 0;

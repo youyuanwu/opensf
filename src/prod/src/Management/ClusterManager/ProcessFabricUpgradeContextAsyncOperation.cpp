@@ -10,7 +10,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Naming;
 using namespace Reliability;
 using namespace ServiceModel;
@@ -91,12 +90,12 @@ private:
         // Ensure that HM has the correct policy throughout the upgrade since it could failover to nodes
         // with different cluster manifests.
         //
-        auto healthPolicy = make_shared<ClusterHealthPolicy>(
+        auto healthPolicy = std::make_shared<ClusterHealthPolicy>(
             owner_.UpgradeContext.UpgradeDescription.IsHealthPolicyValid 
                 ? owner_.UpgradeContext.UpgradeDescription.HealthPolicy 
                 : owner_.UpgradeContext.ManifestHealthPolicy);
 
-        auto upgradeHealthPolicy = make_shared<ClusterUpgradeHealthPolicy>(
+        auto upgradeHealthPolicy = std::make_shared<ClusterUpgradeHealthPolicy>(
             owner_.UpgradeContext.UpgradeDescription.IsUpgradeHealthPolicyValid
                 ? owner_.UpgradeContext.UpgradeDescription.UpgradeHealthPolicy
                 : owner_.UpgradeContext.ManifestUpgradeHealthPolicy);
@@ -154,7 +153,7 @@ ProcessFabricUpgradeContextAsyncOperation::ProcessFabricUpgradeContextAsyncOpera
         TimeSpan::MaxValue,
         callback, 
         root)
-    , clusterStateSnapshotData_(make_unique<StoreDataClusterUpgradeStateSnapshot>())
+    , clusterStateSnapshotData_(std::make_unique<StoreDataClusterUpgradeStateSnapshot>())
 {
 }
 
@@ -354,7 +353,7 @@ ErrorCode ProcessFabricUpgradeContextAsyncOperation::OnFinishStartUpgrade(StoreT
 
         // Update is committed by base class
         //
-        clusterStateSnapshotData_ = make_unique<StoreDataClusterUpgradeStateSnapshot>(move(snapshot));
+        clusterStateSnapshotData_ = std::make_unique<StoreDataClusterUpgradeStateSnapshot>(std::move(snapshot));
         return storeTx.UpdateOrInsertIfNotFound(*clusterStateSnapshotData_);
     }
     else
@@ -384,7 +383,7 @@ ErrorCode ProcessFabricUpgradeContextAsyncOperation::OnProcessFMReply(StoreTrans
     // Handle the edge-case where the FM discovers new UDs after the cluster
     // upgrade has already started.
     //
-    vector<wstring> unknownUDs;
+    std::vector<std::wstring> unknownUDs;
 
     for (auto const & ud : this->UpgradeContext.CompletedUpgradeDomains)
     {
@@ -470,13 +469,13 @@ AsyncOperationSPtr ProcessFabricUpgradeContextAsyncOperation::BeginUpdateHealthP
     ClusterHealthPolicySPtr healthPolicy;
     if (this->UpgradeContext.UpgradeDescription.IsHealthPolicyValid)
     { 
-        healthPolicy = make_shared<ClusterHealthPolicy>(this->UpgradeContext.UpgradeDescription.HealthPolicy);
+        healthPolicy = std::make_shared<ClusterHealthPolicy>(this->UpgradeContext.UpgradeDescription.HealthPolicy);
     }
 
     ClusterUpgradeHealthPolicySPtr upgradeHealthPolicy;
     if (this->UpgradeContext.UpgradeDescription.IsUpgradeHealthPolicyValid)
     {
-        upgradeHealthPolicy = make_shared<ClusterUpgradeHealthPolicy>(this->UpgradeContext.UpgradeDescription.UpgradeHealthPolicy);
+        upgradeHealthPolicy = std::make_shared<ClusterUpgradeHealthPolicy>(this->UpgradeContext.UpgradeDescription.UpgradeHealthPolicy);
     }
 
     auto applicationHealthPolicies = this->UpgradeContext.UpgradeDescription.ApplicationHealthPolicies;
@@ -505,7 +504,7 @@ ErrorCode ProcessFabricUpgradeContextAsyncOperation::EvaluateHealth(
     ClusterUpgradeStateSnapshot invalidSnapshot;
     bool enableDeltas = this->UpgradeContext.UpgradeDescription.EnableDeltaHealthEvaluation;
 
-    vector<wstring> applicationsWithoutAppType;
+    std::vector<std::wstring> applicationsWithoutAppType;
     auto error = this->HealthAggregator.IsClusterHealthy(
         this->ActivityId,
         this->UpgradeContext.CompletedUpgradeDomains,
@@ -526,12 +525,12 @@ ErrorCode ProcessFabricUpgradeContextAsyncOperation::LoadVerifiedUpgradeDomains(
     /* [in] */ StoreTransaction & storeTx,
     /* [out] */ std::vector<std::wstring> & verifiedDomains)
 {
-    auto storeData = make_unique<StoreDataVerifiedFabricUpgradeDomains>();
+    auto storeData = std::make_unique<StoreDataVerifiedFabricUpgradeDomains>();
     auto error = storeTx.ReadExact(*storeData);
 
     if (error.IsSuccess())
     {
-        verifiedDomains = move(storeData->UpgradeDomains);
+        verifiedDomains = std::move(storeData->UpgradeDomains);
     }
 
     return error;
@@ -541,7 +540,7 @@ ErrorCode ProcessFabricUpgradeContextAsyncOperation::UpdateVerifiedUpgradeDomain
     /* [in] */ StoreTransaction & storeTx,
     std::vector<std::wstring> && verifiedDomains)
 {
-    auto storeData = make_unique<StoreDataVerifiedFabricUpgradeDomains>(move(verifiedDomains));
+    auto storeData = std::make_unique<StoreDataVerifiedFabricUpgradeDomains>(std::move(verifiedDomains));
     return storeTx.UpdateOrInsertIfNotFound(*storeData);
 }
 
@@ -579,8 +578,8 @@ void ProcessFabricUpgradeContextAsyncOperation::PrepareFinishUpgrade(AsyncOperat
     // the cluster manifest will be consistent throughout the cluster after upgrade has finished
     //
     auto const & config = Management::ManagementConfig::GetConfig();
-    auto healthPolicy = make_shared<ClusterHealthPolicy>(config.GetClusterHealthPolicy());
-    auto upgradeHealthPolicy = make_shared<ClusterUpgradeHealthPolicy>(config.GetClusterUpgradeHealthPolicy());
+    auto healthPolicy = std::make_shared<ClusterHealthPolicy>(config.GetClusterHealthPolicy());
+    auto upgradeHealthPolicy = std::make_shared<ClusterUpgradeHealthPolicy>(config.GetClusterUpgradeHealthPolicy());
     
     WriteInfo(
         TraceComponent, 
@@ -647,7 +646,7 @@ void ProcessFabricUpgradeContextAsyncOperation::FinishUpgrade(AsyncOperationSPtr
         return;
     }
 
-    error = this->ClearVerifiedUpgradeDomains<StoreDataVerifiedFabricUpgradeDomains>(storeTx, *make_unique<StoreDataVerifiedFabricUpgradeDomains>());
+    error = this->ClearVerifiedUpgradeDomains<StoreDataVerifiedFabricUpgradeDomains>(storeTx, *std::make_unique<StoreDataVerifiedFabricUpgradeDomains>());
     if (!error.IsSuccess())
     {
         this->TrySchedulePrepareFinishUpgrade(error, thisSPtr);
@@ -655,7 +654,7 @@ void ProcessFabricUpgradeContextAsyncOperation::FinishUpgrade(AsyncOperationSPtr
     }
 
     auto operation = this->BeginCommitUpgradeContext(
-        move(storeTx),
+        std::move(storeTx),
         [this](AsyncOperationSPtr const & operation) { this->OnFinishUpgradeCommitComplete(operation, false); },
         thisSPtr);
     this->OnFinishUpgradeCommitComplete(operation, true);
@@ -742,7 +741,7 @@ void ProcessFabricUpgradeContextAsyncOperation::FinalizeRollback(AsyncOperationS
         return;
     }
 
-    error = this->ClearVerifiedUpgradeDomains<StoreDataVerifiedFabricUpgradeDomains>(storeTx, *make_unique<StoreDataVerifiedFabricUpgradeDomains>());
+    error = this->ClearVerifiedUpgradeDomains<StoreDataVerifiedFabricUpgradeDomains>(storeTx, *std::make_unique<StoreDataVerifiedFabricUpgradeDomains>());
     if (!error.IsSuccess())
     {
         this->TryScheduleFinalizeRollback(error, thisSPtr);
@@ -750,7 +749,7 @@ void ProcessFabricUpgradeContextAsyncOperation::FinalizeRollback(AsyncOperationS
     }
 
     auto operation = this->BeginCommitUpgradeContext(
-        move(storeTx),
+        std::move(storeTx),
         [this](AsyncOperationSPtr const & operation) { this->OnFinalizeRollbackCommitComplete(operation, false); },
         thisSPtr);
     this->OnFinalizeRollbackCommitComplete(operation, true);
@@ -817,8 +816,8 @@ void ProcessFabricUpgradeContextAsyncOperation::TryScheduleFinalizeRollback(
 
 void ProcessFabricUpgradeContextAsyncOperation::PrepareStartRollback(AsyncOperationSPtr const & thisSPtr)
 {
-    auto healthPolicy = make_shared<ClusterHealthPolicy>(this->UpgradeContext.ManifestHealthPolicy);
-    auto upgradeHealthPolicy = make_shared<ClusterUpgradeHealthPolicy>(this->UpgradeContext.ManifestUpgradeHealthPolicy);
+    auto healthPolicy = std::make_shared<ClusterHealthPolicy>(this->UpgradeContext.ManifestHealthPolicy);
+    auto upgradeHealthPolicy = std::make_shared<ClusterUpgradeHealthPolicy>(this->UpgradeContext.ManifestUpgradeHealthPolicy);
     
     WriteInfo(
         TraceComponent, 
@@ -887,7 +886,7 @@ void ProcessFabricUpgradeContextAsyncOperation::StartRollback(AsyncOperationSPtr
 
             if (error.IsSuccess())
             {
-                error = this->ClearVerifiedUpgradeDomains<StoreDataVerifiedFabricUpgradeDomains>(storeTx, *make_unique<StoreDataVerifiedFabricUpgradeDomains>());
+                error = this->ClearVerifiedUpgradeDomains<StoreDataVerifiedFabricUpgradeDomains>(storeTx, *std::make_unique<StoreDataVerifiedFabricUpgradeDomains>());
             }
         }
     }
@@ -900,7 +899,7 @@ void ProcessFabricUpgradeContextAsyncOperation::StartRollback(AsyncOperationSPtr
     if (error.IsSuccess())
     {
         auto operation = this->BeginCommitUpgradeContext(
-            move(storeTx),
+            std::move(storeTx),
             [this](AsyncOperationSPtr const & operation) { this->OnStartRollbackCommitComplete(operation, false); },
             thisSPtr);
         this->OnStartRollbackCommitComplete(operation, true);
@@ -997,9 +996,9 @@ ErrorCode ProcessFabricUpgradeContextAsyncOperation::LoadMessageBody(
         isManual);
 
     requestMessage = UpgradeFabricRequestMessageBody(
-        move(upgradeSpecification),
+        std::move(upgradeSpecification),
         replicaSetCheckTimeout,
-        vector<wstring>(),
+        std::vector<std::wstring>(),
         sequenceNumber,
         isRollback);
 

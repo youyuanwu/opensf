@@ -11,7 +11,6 @@ import opensf.common.formatting;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -39,13 +38,13 @@ ApplicationPackageDescription::ApplicationPackageDescription(
 }
 
 ApplicationPackageDescription::ApplicationPackageDescription(ApplicationPackageDescription && other) 
-    : ApplicationId(move(other.ApplicationId)),    
-    RolloutVersionValue(move(other.RolloutVersionValue)),
-    ApplicationTypeName(move(other.ApplicationTypeName)),
-    ApplicationName(move(other.ApplicationName)),
-    DigestedEnvironment(move(other.DigestedEnvironment)),
-    DigestedCertificates(move(other.DigestedCertificates)),
-    ContentChecksum(move(other.ContentChecksum))
+    : ApplicationId(std::move(other.ApplicationId)),
+    RolloutVersionValue(std::move(other.RolloutVersionValue)),
+    ApplicationTypeName(std::move(other.ApplicationTypeName)),
+    ApplicationName(std::move(other.ApplicationName)),
+    DigestedEnvironment(std::move(other.DigestedEnvironment)),
+    DigestedCertificates(std::move(other.DigestedCertificates)),
+    ContentChecksum(std::move(other.ContentChecksum))
 {
 }
 
@@ -69,13 +68,13 @@ ApplicationPackageDescription const & ApplicationPackageDescription::operator = 
 {
     if (this != &other)
     {
-        this->ApplicationId = move(other.ApplicationId);        
-        this->RolloutVersionValue = move(other.RolloutVersionValue);
-        this->ApplicationTypeName = move(other.ApplicationTypeName);       
-        this->ApplicationName = move(other.ApplicationName);       
-        this->DigestedEnvironment = move(other.DigestedEnvironment);        
-        this->DigestedCertificates = move(other.DigestedCertificates);        
-        this->ContentChecksum = move(other.ContentChecksum); 
+        this->ApplicationId = std::move(other.ApplicationId);
+        this->RolloutVersionValue = std::move(other.RolloutVersionValue);
+        this->ApplicationTypeName = std::move(other.ApplicationTypeName);
+        this->ApplicationName = std::move(other.ApplicationName);
+        this->DigestedEnvironment = std::move(other.DigestedEnvironment);
+        this->DigestedCertificates = std::move(other.DigestedCertificates);
+        this->ContentChecksum = std::move(other.ContentChecksum);
     }
 
     return *this;
@@ -109,7 +108,7 @@ void ApplicationPackageDescription::ReadFromXml(
     this->ApplicationTypeName = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ApplicationTypeName);
     this->ApplicationName = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_NameUri);
             
-    wstring rolloutVersionString = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_RolloutVersion);    
+    std::wstring rolloutVersionString = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_RolloutVersion);
     if(!RolloutVersion::FromString(rolloutVersionString, this->RolloutVersionValue).IsSuccess())
     {
         Assert::CodingError("Format of RolloutVersion is invalid. RolloutVersion: {0}", rolloutVersionString);

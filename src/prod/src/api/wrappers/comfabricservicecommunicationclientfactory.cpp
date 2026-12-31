@@ -14,7 +14,6 @@
 import std;
 import opensf.api.communication;
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 using namespace Communication::TcpServiceCommunication;
@@ -48,7 +47,7 @@ ComFabricServiceCommunicationClientFactory::~ComFabricServiceCommunicationClient
         return ComUtility::OnPublicApiReturn(E_POINTER);
     }
 
-    wstring address;
+    std::wstring address;
     auto hr = StringUtility::LpcwstrToWstring(connectionAddress, false, address);
     if (FAILED(hr))
     {

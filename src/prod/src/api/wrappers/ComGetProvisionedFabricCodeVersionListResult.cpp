@@ -11,14 +11,13 @@ import opensf.servicemodel.queryresults;
 
 #include "api/wrappers/ComGetProvisionedFabricCodeVersionListResult.h"
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
 namespace Api
 {
     ComGetProvisionedFabricCodeVersionListResult::ComGetProvisionedFabricCodeVersionListResult(
-        vector<ProvisionedFabricCodeVersionQueryResultItem> && clusterCodeVersionList)
+        std::vector<ProvisionedFabricCodeVersionQueryResultItem> && clusterCodeVersionList)
         : codeVersionList_(),
         heap_()
     {
@@ -28,7 +27,7 @@ namespace Api
             FABRIC_PROVISIONED_CODE_VERSION_QUERY_RESULT_ITEM,
             FABRIC_PROVISIONED_CODE_VERSION_QUERY_RESULT_LIST>(
                 heap_, 
-                move(clusterCodeVersionList), 
+                std::move(clusterCodeVersionList),
                 *codeVersionList_);
     }
 

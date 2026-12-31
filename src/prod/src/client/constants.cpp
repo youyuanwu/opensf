@@ -6,6 +6,7 @@
 #include "Common/StringLiteral.h"
 #include <cstdint>
 
+import std;
 import opensf.client.config;
 
 namespace Client

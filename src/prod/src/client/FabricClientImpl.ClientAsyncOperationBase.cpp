@@ -10,7 +10,6 @@ import opensf.common.tracing;
 
 using namespace Common;
 using namespace Transport;
-using namespace std;
 
 using namespace Client;
 
@@ -23,8 +22,8 @@ FabricClientImpl::ClientAsyncOperationBase::ClientAsyncOperationBase(
     Common::AsyncOperationSPtr const& parent)
     : AsyncOperation(callback, parent)
     , client_(client)
-    , activityHeader_(move(activityHeader))
-    , passThroughError_(move(passThroughError))
+    , activityHeader_(std::move(activityHeader))
+    , passThroughError_(std::move(passThroughError))
     , timeoutHelper_(timeout)
 {
 }

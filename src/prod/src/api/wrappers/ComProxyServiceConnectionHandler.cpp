@@ -57,7 +57,6 @@ namespace Api
     };
 }
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 
@@ -71,7 +70,7 @@ class ComProxyServiceConnectionHandler::DisconnectAsyncOperation : public ComPro
 public:
     DisconnectAsyncOperation(
         /* [in] */ IFabricServiceConnectionHandler & comImpl,
-        wstring clientId,
+        std::wstring clientId,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -112,7 +111,7 @@ protected:
 
 
     IFabricServiceConnectionHandler & comImpl_;
-    wstring clientId_;
+    std::wstring clientId_;
     TimeSpan const timeout_;
 };
 

@@ -15,7 +15,6 @@ import opensf.common.serialization;
 import opensf.fabrictypes;
 import opensf.servicemodel.queryresults;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -80,7 +79,7 @@ NodeQueryResult::NodeQueryResult(
     , faultDomain_(faultDomain)
     , nodeId_(nodeId)
     , instanceId_(instanceId)
-    , nodeDeactivationInfo_(move(nodeDeactivationInfo))
+    , nodeDeactivationInfo_(std::move(nodeDeactivationInfo))
     , httpGatewayPort_(httpGatewayPort)
     , clusterConnectionPort_(clusterConnectionPort)
     , isStopped_(isStopped)
@@ -95,9 +94,9 @@ NodeQueryResult::NodeQueryResult(
     std::wstring && upgradeDomain,
     std::wstring && faultDomain,
     Federation::NodeId const & nodeId)
-    : nodeName_(move(nodeName))
-    , ipAddressOrFQDN_(move(ipAddressOrFQDN))
-    , nodeType_(move(nodeType))
+    : nodeName_(std::move(nodeName))
+    , ipAddressOrFQDN_(std::move(ipAddressOrFQDN))
+    , nodeType_(std::move(nodeType))
     , codeVersion_(L"unknown")
     , configVersion_(L"unknown")
     , nodeStatus_(FABRIC_QUERY_NODE_STATUS_INVALID)
@@ -107,8 +106,8 @@ NodeQueryResult::NodeQueryResult(
     , nodeDownAt_(DateTime::Zero)
     , healthState_(FABRIC_HEALTH_STATE_UNKNOWN)
     , isSeedNode_(isSeedNode)
-    , upgradeDomain_(move(upgradeDomain))
-    , faultDomain_(move(faultDomain))
+    , upgradeDomain_(std::move(upgradeDomain))
+    , faultDomain_(std::move(faultDomain))
     , nodeId_(nodeId)
     , instanceId_(FABRIC_INVALID_NODE_INSTANCE_ID)
     , nodeDeactivationInfo_()
@@ -264,11 +263,11 @@ void NodeQueryResult::WriteTo(Common::TextWriter& w, Common::FormatOptions const
 std::wstring NodeQueryResult::ToString() const
 {
     // TODO: ToString needs to be changed since JSON doesnt serialize the clusterconnectionport
-    wstring objectString;
+    std::wstring objectString;
     auto error = opensf::serialize_json(const_cast<NodeQueryResult&>(*this), objectString);
     if (!error.IsSuccess())
     {
-        return wstring();
+        return std::wstring();
     }
 
     return objectString;

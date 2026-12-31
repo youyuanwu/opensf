@@ -10,7 +10,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -68,7 +67,7 @@ void ServiceTypeMap::OnWorkManagerRetry(
     bool isPending = false;
     
     typedef Infrastructure::EntityRetryComponent<ServiceTypeInfo>::RetryContext RetryContext;
-    vector<pair<ServiceTypeMapEntitySPtr, RetryContext>> retryContexts;
+    std::vector<std::pair<ServiceTypeMapEntitySPtr, RetryContext>> retryContexts;
 
     auto generationTime = Stopwatch::Now();
 
@@ -85,14 +84,14 @@ void ServiceTypeMap::OnWorkManagerRetry(
             auto retryContext = serviceType->CreateRetryContext(generationTime);
             if (retryContext.HasData)
             {
-                retryContexts.push_back(make_pair(move(serviceType), move(retryContext)));
+                retryContexts.push_back(std::make_pair(std::move(serviceType), std::move(retryContext)));
             }
         }
     }
 
     // Generate the data that goes into the message
-    vector<ServiceTypeInfo> serviceTypeInfos;
-    size_t maxIndex = min(static_cast<size_t>(numberOfEntriesInMessage_.GetValue()), retryContexts.size());
+    std::vector<ServiceTypeInfo> serviceTypeInfos;
+    std::size_t maxIndex = std::min(static_cast<std::size_t>(numberOfEntriesInMessage_.GetValue()), retryContexts.size());
     for (int i = 0; i < maxIndex; i++)
     {
         retryContexts[i].second.Generate(serviceTypeInfos);
@@ -100,7 +99,7 @@ void ServiceTypeMap::OnWorkManagerRetry(
 
     if (!serviceTypeInfos.empty())
     {
-        ServiceTypeNotificationRequestMessageBody body(move(serviceTypeInfos));
+        ServiceTypeNotificationRequestMessageBody body(std::move(serviceTypeInfos));
         ra.FMTransportObj.SendServiceTypeInfoMessage(activityId, body);
     }
 
@@ -140,8 +139,8 @@ void ServiceTypeMap::Add(
     auto it = map_.find(registration->ServiceTypeId);
     if (it == map_.end())
     {
-        auto entry = make_shared<ServiceTypeMapEntity>(ServiceTypeMapEntity(ra_.NodeInstance, registration, ra_.Config.PerServiceTypeMinimumIntervalBetweenMessageToFMEntry));
-        auto result = map_.insert(make_pair(registration->ServiceTypeId, entry));
+        auto entry = std::make_shared<ServiceTypeMapEntity>(ServiceTypeMapEntity(ra_.NodeInstance, registration, ra_.Config.PerServiceTypeMinimumIntervalBetweenMessageToFMEntry));
+        auto result = map_.insert(std::make_pair(registration->ServiceTypeId, entry));
         ASSERT_IF(!result.second, "Element must have been inserted");
         it = result.first;
     }

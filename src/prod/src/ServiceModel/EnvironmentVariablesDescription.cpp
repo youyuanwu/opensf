@@ -8,7 +8,6 @@ import opensf.common.error;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -23,7 +22,7 @@ EnvironmentVariablesDescription::EnvironmentVariablesDescription(EnvironmentVari
 }
 
 EnvironmentVariablesDescription::EnvironmentVariablesDescription(EnvironmentVariablesDescription && other)
-    : EnvironmentVariables(move(other.EnvironmentVariables))
+    : EnvironmentVariables(std::move(other.EnvironmentVariables))
 {
 }
 
@@ -41,7 +40,7 @@ EnvironmentVariablesDescription const & EnvironmentVariablesDescription::operato
 {
     if (this != &other)
     {
-        this->EnvironmentVariables = move(other.EnvironmentVariables);
+        this->EnvironmentVariables = std::move(other.EnvironmentVariables);
     }
 
     return *this;

@@ -9,7 +9,6 @@ import std;
 import opensf.common.tracing;
 import opensf.os.system;
 
-using namespace std;
 using namespace Management::CentralSecretService;
 
 SecretDataItem::SecretDataItem() 
@@ -76,14 +75,14 @@ Secret SecretDataItem::ToSecret() const
         this->Description);
 }
 
-wstring SecretDataItem::ConstructKey() const
+std::wstring SecretDataItem::ConstructKey() const
 {
     return SecretDataItem::ToKeyName(this->Name, this->version_);
 }
 
-static const wstring KeyNameFormat(L"{0}::{1}");
+static const std::wstring KeyNameFormat(L"{0}::{1}");
 
-wstring SecretDataItem::ToKeyName(wstring const & secretName, wstring const & secretVersion)
+std::wstring SecretDataItem::ToKeyName(std::wstring const & secretName, std::wstring const & secretVersion)
 {
     return Common::wformatString(KeyNameFormat, secretName, secretVersion);
 }

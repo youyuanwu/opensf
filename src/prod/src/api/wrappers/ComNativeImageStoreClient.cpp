@@ -39,7 +39,6 @@ import std;
 import opensf.common.tracing;
 import opensf.api.conversion;
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 using namespace ServiceModel;
@@ -66,12 +65,12 @@ HRESULT ComNativeImageStoreClient::SetSecurityCredentials(
 {
     Transport::SecuritySettings securitySettings;
     auto error = Transport::SecuritySettings::FromPublicApi(*securityCredentials, securitySettings);
-    if(!error.IsSuccess()) {return ComUtility::OnPublicApiReturn(move(error));}
+    if(!error.IsSuccess()) {return ComUtility::OnPublicApiReturn(std::move(error));}
 
-    Common::ErrorCode errorCode = client_->SetSecurity(move(securitySettings));
+    Common::ErrorCode errorCode = client_->SetSecurity(std::move(securitySettings));
     if (!errorCode.IsSuccess())
     {
-        return ComUtility::OnPublicApiReturn(move(errorCode));
+        return ComUtility::OnPublicApiReturn(std::move(errorCode));
     }
 
     return S_OK;
@@ -84,11 +83,11 @@ HRESULT ComNativeImageStoreClient::UploadContent2(
     DWORD timeoutMilliseconds,
     FABRIC_IMAGE_STORE_COPY_FLAG copyFlag)
 {
-    wstring dest;
+    std::wstring dest;
     auto hr = StringUtility::LpcwstrToWstring(remoteDestination, false, dest);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    wstring src;
+    std::wstring src;
     hr = StringUtility::LpcwstrToWstring(localSource, false, src);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
@@ -98,7 +97,7 @@ HRESULT ComNativeImageStoreClient::UploadContent2(
         ComProxyNativeImageStoreProgressEventHandler::Create(progressHandler),
         this->GetTimeSpan(timeoutMilliseconds),
         Management::ImageStore::CopyFlag::FromPublicApi(copyFlag));
-    return ComUtility::OnPublicApiReturn(move(error));
+    return ComUtility::OnPublicApiReturn(std::move(error));
 }
 
 HRESULT ComNativeImageStoreClient::UploadContent(
@@ -145,22 +144,22 @@ HRESULT ComNativeImageStoreClient::CopyContent(
     auto skipFileList = static_cast<FABRIC_STRING_LIST*>(skipFiles);
     if (skipFileList == nullptr) { return ErrorCodeValue::InvalidArgument; }
 
-    vector<wstring> nativeSkipFiles;
+    std::vector<std::wstring> nativeSkipFiles;
 
     for (ULONG ix = 0; ix < skipFileList->Count; ++ix)
     {
-        wstring fileName;
+        std::wstring fileName;
         HRESULT hr = StringUtility::LpcwstrToWstring(skipFileList->Items[ix], false, fileName);
         if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
         nativeSkipFiles.push_back(fileName);
     }
 
-    wstring src;
+    std::wstring src;
     auto hr = StringUtility::LpcwstrToWstring(remoteSource, false, src);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    wstring dest;
+    std::wstring dest;
     hr = StringUtility::LpcwstrToWstring(remoteDestination, false, dest);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }    
 
@@ -168,7 +167,7 @@ HRESULT ComNativeImageStoreClient::CopyContent(
         src,
         dest,
         this->GetTimeSpan(timeoutMilliseconds),
-        shared_ptr<vector<wstring>>(new vector<wstring>(nativeSkipFiles)),
+        std::shared_ptr<std::vector<std::wstring>>(new std::vector<std::wstring>(nativeSkipFiles)),
         Management::ImageStore::CopyFlag::FromPublicApi(copyFlag),
         checkMarkFile != 0);
     
@@ -177,7 +176,7 @@ HRESULT ComNativeImageStoreClient::CopyContent(
         Trace.WriteInfo(TraceComponent, "CopyContent returning error {0}", error);
     }
 
-    return ComUtility::OnPublicApiReturn(move(error));
+    return ComUtility::OnPublicApiReturn(std::move(error));
 }
 
 HRESULT ComNativeImageStoreClient::BeginCopyContent(
@@ -222,11 +221,11 @@ HRESULT ComNativeImageStoreClient::DownloadContent2(
     DWORD timeoutMilliseconds,
     FABRIC_IMAGE_STORE_COPY_FLAG copyFlag)
 {
-    wstring dest;
+    std::wstring dest;
     auto hr = StringUtility::LpcwstrToWstring(localDestination, false, dest);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
-    wstring src;
+    std::wstring src;
     hr = StringUtility::LpcwstrToWstring(remoteSource, false, src);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
@@ -236,7 +235,7 @@ HRESULT ComNativeImageStoreClient::DownloadContent2(
         ComProxyNativeImageStoreProgressEventHandler::Create(progressHandler),
         this->GetTimeSpan(timeoutMilliseconds),
         Management::ImageStore::CopyFlag::FromPublicApi(copyFlag));
-    return ComUtility::OnPublicApiReturn(move(error));
+    return ComUtility::OnPublicApiReturn(std::move(error));
 }
 
 HRESULT ComNativeImageStoreClient::ListContent(
@@ -244,7 +243,7 @@ HRESULT ComNativeImageStoreClient::ListContent(
     DWORD timeoutMilliseconds,
     IFabricStringListResult ** result)
 {
-    wstring location;
+    std::wstring location;
     auto hr = StringUtility::LpcwstrToWstring(remoteLocation, true, location);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
@@ -257,7 +256,7 @@ HRESULT ComNativeImageStoreClient::ListContent(
 
     if (!error.IsSuccess())
     {
-        return ComUtility::OnPublicApiReturn(move(error));
+        return ComUtility::OnPublicApiReturn(std::move(error));
     }
     else
     {
@@ -270,7 +269,7 @@ HRESULT ComNativeImageStoreClient::ListContent(
             }
         }
 
-        return ComStringCollectionResult::ReturnStringCollectionResult(move(innerResult), result);
+        return ComStringCollectionResult::ReturnStringCollectionResult(std::move(innerResult), result);
     }
 }
 
@@ -294,11 +293,11 @@ HRESULT ComNativeImageStoreClient::ListPagedContent(
 
     if (!error.IsSuccess())
     {
-        return ComUtility::OnPublicApiReturn(move(error));
+        return ComUtility::OnPublicApiReturn(std::move(error));
     }
     else
     {
-        vector<wstring> relativePaths;
+        std::vector<std::wstring> relativePaths;
         if (content.StoreFiles.size() > 0)
         {
             for (auto ix = 0; ix != content.StoreFiles.size(); ++ix)
@@ -336,7 +335,7 @@ HRESULT ComNativeImageStoreClient::ListContentWithDetails(
     if (!error.IsSuccess())
     {
         Trace.WriteInfo(TraceComponent, "ListContentWithDetails returning error {0}", error);
-        return ComUtility::OnPublicApiReturn(move(error));
+        return ComUtility::OnPublicApiReturn(std::move(error));
     }
     else
     {
@@ -345,10 +344,10 @@ HRESULT ComNativeImageStoreClient::ListContentWithDetails(
         Common::ReferencePointer<FABRIC_IMAGE_STORE_FOLDER_INFO_QUERY_RESULT_LIST> folderList = this->heap_.AddItem<FABRIC_IMAGE_STORE_FOLDER_INFO_QUERY_RESULT_LIST>();
 
         ComConversionUtility::ToPublicList<Management::FileStoreService::StoreFileInfo, FABRIC_IMAGE_STORE_FILE_INFO_QUERY_RESULT_ITEM, FABRIC_IMAGE_STORE_FILE_INFO_QUERY_RESULT_LIST>(
-            heap_, move(content.get_StoreFiles()), *fileList);
+            heap_, std::move(content.get_StoreFiles()), *fileList);
 
         ComConversionUtility::ToPublicList<Management::FileStoreService::StoreFolderInfo, FABRIC_IMAGE_STORE_FOLDER_INFO_QUERY_RESULT_ITEM, FABRIC_IMAGE_STORE_FOLDER_INFO_QUERY_RESULT_LIST>(
-            heap_, move(content.get_StoreFolders()), *folderList);
+            heap_, std::move(content.get_StoreFolders()), *folderList);
 
         (*result)->Files = fileList.GetRawPointer();
         (*result)->Folders = folderList.GetRawPointer();
@@ -392,10 +391,10 @@ HRESULT ComNativeImageStoreClient::ListPagedContentWithDetails(
         Common::ReferencePointer<FABRIC_IMAGE_STORE_FOLDER_INFO_QUERY_RESULT_LIST> folderList = this->heap_.AddItem<FABRIC_IMAGE_STORE_FOLDER_INFO_QUERY_RESULT_LIST>();
 
         ComConversionUtility::ToPublicList<Management::FileStoreService::StoreFileInfo, FABRIC_IMAGE_STORE_FILE_INFO_QUERY_RESULT_ITEM, FABRIC_IMAGE_STORE_FILE_INFO_QUERY_RESULT_LIST>(
-            heap_, move(content.get_StoreFiles()), *fileList);
+            heap_, std::move(content.get_StoreFiles()), *fileList);
 
         ComConversionUtility::ToPublicList<Management::FileStoreService::StoreFolderInfo, FABRIC_IMAGE_STORE_FOLDER_INFO_QUERY_RESULT_ITEM, FABRIC_IMAGE_STORE_FOLDER_INFO_QUERY_RESULT_LIST>(
-            heap_, move(content.get_StoreFolders()), *folderList);
+            heap_, std::move(content.get_StoreFolders()), *folderList);
 
         (*result)->Files = fileList.GetRawPointer();
         (*result)->Folders = folderList.GetRawPointer();
@@ -448,7 +447,7 @@ HRESULT ComNativeImageStoreClient::DoesContentExist(
 {
     if (result == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }
 
-    wstring location;
+    std::wstring location;
     auto hr = StringUtility::LpcwstrToWstring(remoteLocation, false, location);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
@@ -458,7 +457,7 @@ HRESULT ComNativeImageStoreClient::DoesContentExist(
         this->GetTimeSpan(timeoutMilliseconds),
         innerResult);
 
-    if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(move(error)); }
+    if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(std::move(error)); }
 
     *result = innerResult;
 
@@ -469,12 +468,12 @@ HRESULT ComNativeImageStoreClient::DeleteContent(
     LPCWSTR remoteLocation,
     DWORD timeoutMilliseconds)
 {
-    wstring location;
+    std::wstring location;
     auto hr = StringUtility::LpcwstrToWstring(remoteLocation, false, location);
     if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
 
     auto error = client_->DeleteContent(location, this->GetTimeSpan(timeoutMilliseconds));
-    return ComUtility::OnPublicApiReturn(move(error));
+    return ComUtility::OnPublicApiReturn(std::move(error));
 }
 
 HRESULT ComNativeImageStoreClient::BeginDeleteContent(

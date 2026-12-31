@@ -17,7 +17,6 @@ import opensf.fabrictypes;
 import opensf.servicemodel.events;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Management::HealthManager;
@@ -36,13 +35,13 @@ ClusterHealth::ClusterHealth()
 ClusterHealth::ClusterHealth(
     FABRIC_HEALTH_STATE aggregatedHealthState,
     std::vector<HealthEvaluation> && unhealthyEvaluations,
-    vector<NodeAggregatedHealthState> && nodesAggregatedHealthStates,
-    vector<ApplicationAggregatedHealthState> && applicationsAggregatedHealthStates,
-    vector<HealthEvent> && events,
+    std::vector<NodeAggregatedHealthState> && nodesAggregatedHealthStates,
+    std::vector<ApplicationAggregatedHealthState> && applicationsAggregatedHealthStates,
+    std::vector<HealthEvent> && events,
     HealthStatisticsUPtr && healthStatistics)
-    : EntityHealthBase(move(events), aggregatedHealthState, move(unhealthyEvaluations), move(healthStatistics))
-    , nodesAggregatedHealthStates_(move(nodesAggregatedHealthStates))
-    , applicationsAggregatedHealthStates_(move(applicationsAggregatedHealthStates))
+    : EntityHealthBase(std::move(events), aggregatedHealthState, std::move(unhealthyEvaluations), std::move(healthStatistics))
+    , nodesAggregatedHealthStates_(std::move(nodesAggregatedHealthStates))
+    , applicationsAggregatedHealthStates_(std::move(applicationsAggregatedHealthStates))
 {
 }
 
@@ -162,7 +161,7 @@ Common::ErrorCode ClusterHealth::FromPublicApi(
                 // HealthStatistics
                 if (ex3->HealthStatistics != nullptr)
                 {
-                    healthStats_ = make_unique<HealthStatistics>();
+                    healthStats_ = std::make_unique<HealthStatistics>();
                     error = healthStats_->FromPublicApi(ex3->HealthStatistics);
                     if (!error.IsSuccess()) { return error; }
                 }
@@ -221,19 +220,19 @@ void ClusterHealth::WriteToEtw(std::uint16_t contextSequenceId) const
     }
 }
 
-wstring ClusterHealth::ToString() const
+std::wstring ClusterHealth::ToString() const
 {
-    wstring objectString;
+    std::wstring objectString;
     auto error = opensf::serialize_json(const_cast<ClusterHealth&>(*this), objectString);
     if (!error.IsSuccess())
     {
-        return wstring();
+        return std::wstring();
     }
 
     return objectString;
 }
 
-ErrorCode ClusterHealth::FromString(wstring const & clusterHealthStr, /* [out] */ ClusterHealth & clusterHealth)
+ErrorCode ClusterHealth::FromString(std::wstring const & clusterHealthStr, /* [out] */ ClusterHealth & clusterHealth)
 {
     return opensf::deserialize_json(clusterHealth, clusterHealthStr);
 }

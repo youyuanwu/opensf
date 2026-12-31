@@ -4,10 +4,10 @@
 // ------------------------------------------------------------
 
 #include "Common/ScopedHeap.h"
-#include <string>
 #include <stddef.h>
 #include "Common/AssertWF.h"
 
+import std;
 import boost.ut;
 import opensf.common.error;
 import opensf.common.formatting;

@@ -17,7 +17,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 using namespace ServiceModel;
@@ -41,14 +40,14 @@ PLBDiagnostics::PLBDiagnostics(Client::HealthReportingComponentSPtr healthClient
     placementQueue_(),
     upgradeSwapQueue_(),
     constraintDiagnosticsReplicas_(),
-    placementDiagnosticsTableSPtr_(make_shared<PlacementDiagnosticsTable>()),
-    constraintDiagnosticsTableSPtr_(make_shared<PlacementDiagnosticsTable>()),
-    cachedConstraintDiagnosticsTableSPtr_(make_shared<PlacementDiagnosticsTable>()),
-    queryableDiagnosticsTableSPtr_(make_shared<PlacementDiagnosticsTable>()),
-    upgradeSwapDiagnosticsTableSPtr_(make_shared<PartitionDiagnosticsTable>()),
-    queryableUpgradeSwapDiagnosticsTableSPtr_(make_shared<PartitionDiagnosticsTable>()),
-    fmConsecutiveDroppedPLBMovementsTableSPtr_(make_shared<FMConsecutiveDroppedPLBMovementsTable>()),
-    schedulingDiagnosticsSPtr_(make_shared<SchedulingDiagnostics>())
+    placementDiagnosticsTableSPtr_(std::make_shared<PlacementDiagnosticsTable>()),
+    constraintDiagnosticsTableSPtr_(std::make_shared<PlacementDiagnosticsTable>()),
+    cachedConstraintDiagnosticsTableSPtr_(std::make_shared<PlacementDiagnosticsTable>()),
+    queryableDiagnosticsTableSPtr_(std::make_shared<PlacementDiagnosticsTable>()),
+    upgradeSwapDiagnosticsTableSPtr_(std::make_shared<PartitionDiagnosticsTable>()),
+    queryableUpgradeSwapDiagnosticsTableSPtr_(std::make_shared<PartitionDiagnosticsTable>()),
+    fmConsecutiveDroppedPLBMovementsTableSPtr_(std::make_shared<FMConsecutiveDroppedPLBMovementsTable>()),
+    schedulingDiagnosticsSPtr_(std::make_shared<SchedulingDiagnostics>())
 {
 }
 
@@ -109,7 +108,7 @@ void PLBDiagnostics::TrackDroppedPLBMovement(Common::Guid  const & partitionId)
     }
     else
     {
-        fmConsecutiveDroppedPLBMovementsTableSPtr_->insert(std::pair<Common::Guid, size_t>(partitionId, 1));
+        fmConsecutiveDroppedPLBMovementsTableSPtr_->insert(std::pair<Common::Guid, std::size_t>(partitionId, 1));
     }
 
     if (healthClient_
@@ -124,13 +123,13 @@ void PLBDiagnostics::TrackDroppedPLBMovement(Common::Guid  const & partitionId)
 
         ServiceModel::HealthReport consecutiveDroppedMovementsHealthReport = ServiceModel::HealthReport::CreateSystemHealthReport(
             config.UseCRMPublicName ? SystemHealthReportCode::CRM_MovementsDropped : SystemHealthReportCode::PLB_MovementsDropped,
-            move(healthInfo),
-            move(violationString),
-            move(healthDetails),
+            std::move(healthInfo),
+            std::move(violationString),
+            std::move(healthDetails),
             timeSpan,
-            move(attributeList));
+            std::move(attributeList));
 
-        consecutiveDroppedMovementsHealthReports_.push_back(move(consecutiveDroppedMovementsHealthReport));
+        consecutiveDroppedMovementsHealthReports_.push_back(std::move(consecutiveDroppedMovementsHealthReport));
     }
 }
 
@@ -162,7 +161,7 @@ void PLBDiagnostics::TrackNodeCapacityViolation(std::function< Common::ErrorCode
 
     if (healthClient_)
     {
-        vector<ServiceModel::HealthReport> nodeViolationReports;
+        std::vector<ServiceModel::HealthReport> nodeViolationReports;
 
         for (auto const& it : plbNodes_)
         {
@@ -182,11 +181,11 @@ void PLBDiagnostics::TrackNodeCapacityViolation(std::function< Common::ErrorCode
 
                     nodeViolationReports.push_back(ServiceModel::HealthReport::CreateSystemHealthReport(
                         config.UseCRMPublicName ? SystemHealthReportCode::CRM_NodeCapacityViolation : SystemHealthReportCode::PLB_NodeCapacityViolation,
-                        move(healthInfo),
+                        std::move(healthInfo),
                         itMetricInfo->Name,
                         wformatString("[Node, Metric, Capacity, Load] = [{0}, {1}, {2}, {3}]", nodeName, itMetricInfo->Name, itMetricInfo->NodeCapacity, itMetricInfo->NodeLoad),
                         timeSpan,
-                        move(attributeList)));
+                        std::move(attributeList)));
                 }
             }
             else
@@ -196,7 +195,7 @@ void PLBDiagnostics::TrackNodeCapacityViolation(std::function< Common::ErrorCode
         }
 
         //Emit NodeCapacity Health Warnings
-         healthClient_->AddHealthReports(move(nodeViolationReports));
+         healthClient_->AddHealthReports(std::move(nodeViolationReports));
     }
 
 }
@@ -219,20 +218,20 @@ void PLBDiagnostics::TrackConstraintViolation(PlacementReplica const* itReplica,
             StringUtility::ToWString((itReplica)->Role),
             ConstraintDetails((it)->Type, (itReplica), diagnosticsDataSPtr));
 
-        attributeList.AddAttribute(*ServiceModel::HealthAttributeNames::ServiceName, move(reportingName));
+        attributeList.AddAttribute(*ServiceModel::HealthAttributeNames::ServiceName, std::move(reportingName));
 
         auto reportCode1 = config.UseCRMPublicName ? SystemHealthReportCode::CRM_ReplicaConstraintViolation : SystemHealthReportCode::PLB_ReplicaConstraintViolation;
         auto reportCode2 = config.UseCRMPublicName ? SystemHealthReportCode::CRM_ReplicaSoftConstraintViolation : SystemHealthReportCode::PLB_ReplicaSoftConstraintViolation;
 
         ServiceModel::HealthReport constraintViolationHealthReport = ServiceModel::HealthReport::CreateSystemHealthReport(
             ReportAsHealthWarning(itReplica, it) ? reportCode1 : reportCode2,
-            move(healthInfo),
-            move(violationString),
-            move(healthDetails),
+            std::move(healthInfo),
+            std::move(violationString),
+            std::move(healthDetails),
             timeSpan,
-            move(attributeList));
+            std::move(attributeList));
 
-        constraintViolationHealthReports_.push_back(move(constraintViolationHealthReport));
+        constraintViolationHealthReports_.push_back(std::move(constraintViolationHealthReport));
     }
 }
 
@@ -297,13 +296,13 @@ void PLBDiagnostics::TrackBalancingFailure(CandidateSolution & oldSolution, Cand
 
         ServiceModel::HealthReport balancingFailureHealthReport = ServiceModel::HealthReport::CreateSystemHealthReport(
             config.UseCRMPublicName ? SystemHealthReportCode::CRM_BalancingUnsuccessful : SystemHealthReportCode::PLB_BalancingUnsuccessful,
-            move(healthInfo),
-            move(metricsString),
-            move(healthDetails),
+            std::move(healthInfo),
+            std::move(metricsString),
+            std::move(healthDetails),
             timeSpan,
-            move(attributeList));
+            std::move(attributeList));
 
-        balancingViolationHealthReports_.push_back(move(balancingFailureHealthReport));
+        balancingViolationHealthReports_.push_back(std::move(balancingFailureHealthReport));
     }
 }
 
@@ -375,18 +374,18 @@ bool PLBDiagnostics::TrackUpgradeUnswappedPartition(PartitionEntry const* p, std
         }
         else
         {
-            std::pair<size_t, std::wstring> newPRdiagnosticPair(1, traceMessage);
-            upgradeSwapDiagnosticsTableSPtr_->at(p->Service->Name).insert(std::pair<PartitionKeyType, std::pair<size_t, std::wstring>>(pHash, newPRdiagnosticPair));
+            std::pair<std::size_t, std::wstring> newPRdiagnosticPair(1, traceMessage);
+            upgradeSwapDiagnosticsTableSPtr_->at(p->Service->Name).insert(std::pair<PartitionKeyType, std::pair<std::size_t, std::wstring>>(pHash, newPRdiagnosticPair));
         }
     }
     else
     {
         //Replica to Diagnostic Info map
-        std::map<PartitionKeyType, std::pair<size_t, std::wstring>> partitionToDiagnosticInfo;
-        std::pair<size_t, std::wstring> diagnosticPair(1, traceMessage);
+        std::map<PartitionKeyType, std::pair<std::size_t, std::wstring>> partitionToDiagnosticInfo;
+        std::pair<std::size_t, std::wstring> diagnosticPair(1, traceMessage);
 
-        partitionToDiagnosticInfo.insert(std::pair<PartitionKeyType, std::pair<size_t, std::wstring>>(pHash, diagnosticPair));
-        upgradeSwapDiagnosticsTableSPtr_->insert(std::pair<std::wstring, std::map<PartitionKeyType, std::pair<size_t, std::wstring>>>(p->Service->Name, partitionToDiagnosticInfo));
+        partitionToDiagnosticInfo.insert(std::pair<PartitionKeyType, std::pair<std::size_t, std::wstring>>(pHash, diagnosticPair));
+        upgradeSwapDiagnosticsTableSPtr_->insert(std::pair<std::wstring, std::map<PartitionKeyType, std::pair<std::size_t, std::wstring>>>(p->Service->Name, partitionToDiagnosticInfo));
     }
 
     if (VerbosePlacementHealthReportingEnabled && (healthClient_) && (upgradeSwapDiagnosticsTableSPtr_->at(p->Service->Name).count(pHash) ? (upgradeSwapDiagnosticsTableSPtr_->at(p->Service->Name).at(pHash).first > PLBConfig::GetConfig().VerboseHealthReportLimit) : false))
@@ -403,13 +402,13 @@ bool PLBDiagnostics::TrackUpgradeUnswappedPartition(PartitionEntry const* p, std
 
         ServiceModel::HealthReport servicePlacementHealthReport = ServiceModel::HealthReport::CreateSystemHealthReport(
             config.UseCRMPublicName ? SystemHealthReportCode::CRM_UpgradePrimarySwapViolation : SystemHealthReportCode::PLB_UpgradePrimarySwapViolation,
-            move(healthInfo),
-            move(healthString),
-            move(traceMessage),
+            std::move(healthInfo),
+            std::move(healthString),
+            std::move(traceMessage),
             timeSpan,
-            move(attributeList));
+            std::move(attributeList));
 
-        unswappableUpgradePartitionHealthReports_.push_back(move(servicePlacementHealthReport));
+        unswappableUpgradePartitionHealthReports_.push_back(std::move(servicePlacementHealthReport));
         //Only do detailed tracing a small fraction of the time to save space
         return (countAlias % PLBConfig::GetConfig().DetailedVerboseHealthReportLimit == 0);
     }
@@ -437,18 +436,18 @@ bool PLBDiagnostics::TrackUnplacedReplica(PlacementReplica const* r, std::wstrin
         }
         else
         {
-            std::pair<size_t, std::wstring> newPRdiagnosticPair(1, traceMessage);
-            placementDiagnosticsTableSPtr_->at(r->Partition->Service->Name).insert(std::pair<ReplicaKeyType, std::pair<size_t, std::wstring>>(rHash, newPRdiagnosticPair));
+            std::pair<std::size_t, std::wstring> newPRdiagnosticPair(1, traceMessage);
+            placementDiagnosticsTableSPtr_->at(r->Partition->Service->Name).insert(std::pair<ReplicaKeyType, std::pair<std::size_t, std::wstring>>(rHash, newPRdiagnosticPair));
         }
     }
     else
     {
         //Replica to Diagnostic Info map
-        std::map<ReplicaKeyType, std::pair<size_t, std::wstring>> replicaToDiagnosticInfo;
-        std::pair<size_t, std::wstring> diagnosticPair(1, traceMessage);
+        std::map<ReplicaKeyType, std::pair<std::size_t, std::wstring>> replicaToDiagnosticInfo;
+        std::pair<std::size_t, std::wstring> diagnosticPair(1, traceMessage);
 
-        replicaToDiagnosticInfo.insert(std::pair<ReplicaKeyType, std::pair<size_t, std::wstring>>(rHash, diagnosticPair));
-        placementDiagnosticsTableSPtr_->insert(std::pair<std::wstring, std::map<ReplicaKeyType, std::pair<size_t, std::wstring>>>(r->Partition->Service->Name, replicaToDiagnosticInfo));
+        replicaToDiagnosticInfo.insert(std::pair<ReplicaKeyType, std::pair<std::size_t, std::wstring>>(rHash, diagnosticPair));
+        placementDiagnosticsTableSPtr_->insert(std::pair<std::wstring, std::map<ReplicaKeyType, std::pair<std::size_t, std::wstring>>>(r->Partition->Service->Name, replicaToDiagnosticInfo));
     }
 
     if (VerbosePlacementHealthReportingEnabled && (healthClient_) && (placementDiagnosticsTableSPtr_->at(r->Partition->Service->Name).count(rHash) ? (placementDiagnosticsTableSPtr_->at(r->Partition->Service->Name).at(rHash).first > PLBConfig::GetConfig().VerboseHealthReportLimit) : false))
@@ -468,13 +467,13 @@ bool PLBDiagnostics::TrackUnplacedReplica(PlacementReplica const* r, std::wstrin
 
         ServiceModel::HealthReport servicePlacementHealthReport = ServiceModel::HealthReport::CreateSystemHealthReport(
             config.UseCRMPublicName ? SystemHealthReportCode::CRM_UnplacedReplicaViolation : SystemHealthReportCode::PLB_UnplacedReplicaViolation,
-            move(healthInfo),
-            move(healthString),
-            move(traceMessage),
+            std::move(healthInfo),
+            std::move(healthString),
+            std::move(traceMessage),
             timeSpan,
-            move(attributeList));
+            std::move(attributeList));
 
-        unplacedReplicaHealthReports_.push_back(move(servicePlacementHealthReport));
+        unplacedReplicaHealthReports_.push_back(std::move(servicePlacementHealthReport));
         //Only do detailed tracing a small fraction of the time to save space
         return (countAlias % PLBConfig::GetConfig().DetailedVerboseHealthReportLimit == 0);
     }
@@ -486,9 +485,9 @@ bool PLBDiagnostics::TrackUnfixableConstraint(ConstraintViolation const & constr
     // modify std::vector<PlacementReplica const*> constraintDiagnosticsReplicas_ so that it has both the replica and the constraint
     //Use the ConstraintViolation Class in DiagnosticSubspace.h
 
-    wstring const & cHash = constraintViolation.ViolationHash;
-    wstring const & sName = constraintViolation.Replica->Partition->Service->Name;
-    size_t fixAttempts = 1;
+    std::wstring const & cHash = constraintViolation.ViolationHash;
+    std::wstring const & sName = constraintViolation.Replica->Partition->Service->Name;
+    std::size_t fixAttempts = 1;
 
     if (cachedConstraintDiagnosticsTableSPtr_->count(sName))
     {
@@ -520,22 +519,22 @@ bool PLBDiagnostics::TrackUnfixableConstraint(ConstraintViolation const & constr
         traceMessage = Environment::NewLine + wformatString("{0} {1} Partition {2} constraint violation could not be fixed, possibly, due to the following constraints and properties: {3}", sName, StringUtility::ToWString(constraintViolation.Replica->Role), constraintViolation.Replica->Partition->PartitionId, (fixAttempts >= PLBConfig::GetConfig().DetailedConstraintViolationHealthReportLimit) ? (traceMessage + nodeDetailMessage) : traceMessage);
 
         auto attributeList = ServiceModel::AttributeList();
-        attributeList.AddAttribute(*ServiceModel::HealthAttributeNames::ServiceName, move(reportingName));
+        attributeList.AddAttribute(*ServiceModel::HealthAttributeNames::ServiceName, std::move(reportingName));
 
         if (cvNodeName !=  L"Unknown")
         {
-            attributeList.AddAttribute(*ServiceModel::HealthAttributeNames::NodeId, move(cvNodeName));
+            attributeList.AddAttribute(*ServiceModel::HealthAttributeNames::NodeId, std::move(cvNodeName));
         }
 
         ServiceModel::HealthReport unfixableConstraintHealthReport = ServiceModel::HealthReport::CreateSystemHealthReport(
             config.UseCRMPublicName ? SystemHealthReportCode::CRM_ConstraintFixUnsuccessful : SystemHealthReportCode::PLB_ConstraintFixUnsuccessful,
-            move(healthInfo),
-            move(healthString),
-            move(traceMessage),
+            std::move(healthInfo),
+            std::move(healthString),
+            std::move(traceMessage),
             timeSpan,
-            move(attributeList));
+            std::move(attributeList));
 
-        unfixableConstraintViolationHealthReports_.push_back(move(unfixableConstraintHealthReport));
+        unfixableConstraintViolationHealthReports_.push_back(std::move(unfixableConstraintHealthReport));
 
         return !(fixAttempts % PLBConfig::GetConfig().ConstraintViolationHealthReportLimit);
     }
@@ -550,7 +549,7 @@ bool PLBDiagnostics::UpdateConstraintFixFailureLedger(PlacementReplica const* it
     auto rHash = itReplica->ReplicaHash(true) + StringUtility::ToWString(it->Type);
 
     // Change the offset in test mode so that we can enable running diagnostics
-    size_t offset = PLBConfig::GetConfig().IsTestMode ? 1 : 0;
+    std::size_t offset = PLBConfig::GetConfig().IsTestMode ? 1 : 0;
 
     if (constraintDiagnosticsTableSPtr_->count(itReplica->Partition->Service->Name))
     {
@@ -567,19 +566,19 @@ bool PLBDiagnostics::UpdateConstraintFixFailureLedger(PlacementReplica const* it
     }
 
     //Blank string for now. Already filed a work item to clean up the diagnostics data structures.
-    std::pair<size_t, std::wstring> diagnosticPair(offset + 1, L"");
+    std::pair<std::size_t, std::wstring> diagnosticPair(offset + 1, L"");
 
     if (cachedConstraintDiagnosticsTableSPtr_->count(itReplica->Partition->Service->Name))
     {
-        cachedConstraintDiagnosticsTableSPtr_->at(itReplica->Partition->Service->Name).insert(std::pair<ReplicaKeyType, std::pair<size_t, std::wstring>>(rHash, diagnosticPair));
+        cachedConstraintDiagnosticsTableSPtr_->at(itReplica->Partition->Service->Name).insert(std::pair<ReplicaKeyType, std::pair<std::size_t, std::wstring>>(rHash, diagnosticPair));
     }
     else
     {
         //Replica to Diagnostic Info map
-        std::map<ReplicaKeyType, std::pair<size_t, std::wstring>> replicaToDiagnosticInfo;
+        std::map<ReplicaKeyType, std::pair<std::size_t, std::wstring>> replicaToDiagnosticInfo;
 
-        replicaToDiagnosticInfo.insert(std::pair<ReplicaKeyType, std::pair<size_t, std::wstring>>(rHash, diagnosticPair));
-        cachedConstraintDiagnosticsTableSPtr_->insert(std::pair<std::wstring, std::map<ReplicaKeyType, std::pair<size_t, std::wstring>>>(itReplica->Partition->Service->Name, replicaToDiagnosticInfo));
+        replicaToDiagnosticInfo.insert(std::pair<ReplicaKeyType, std::pair<std::size_t, std::wstring>>(rHash, diagnosticPair));
+        cachedConstraintDiagnosticsTableSPtr_->insert(std::pair<std::wstring, std::map<ReplicaKeyType, std::pair<std::size_t, std::wstring>>>(itReplica->Partition->Service->Name, replicaToDiagnosticInfo));
     }
 
     return needToRunDiagnostics;
@@ -598,7 +597,7 @@ void PLBDiagnostics::ReportSearchForPlacementHealth()
     {
         if (!unplacedReplicaHealthReports_.empty())
         {
-            auto addHealthError = healthClient_->AddHealthReports(move(unplacedReplicaHealthReports_));
+            auto addHealthError = healthClient_->AddHealthReports(std::move(unplacedReplicaHealthReports_));
             if (!addHealthError.IsSuccess())
             {
                 Trace.HealthReportingFailure(addHealthError);
@@ -610,7 +609,7 @@ void PLBDiagnostics::ReportSearchForPlacementHealth()
 
         if (!unswappableUpgradePartitionHealthReports_.empty())
         {
-            auto addHealthError = healthClient_->AddHealthReports(move(unswappableUpgradePartitionHealthReports_));
+            auto addHealthError = healthClient_->AddHealthReports(std::move(unswappableUpgradePartitionHealthReports_));
             if (!addHealthError.IsSuccess())
             {
                 Trace.HealthReportingFailure(addHealthError);
@@ -625,7 +624,7 @@ void PLBDiagnostics::ReportConstraintHealth()
 {
     if (!constraintViolationHealthReports_.empty() && healthClient_)
     {
-        auto addHealthError = healthClient_->AddHealthReports(move(constraintViolationHealthReports_));
+        auto addHealthError = healthClient_->AddHealthReports(std::move(constraintViolationHealthReports_));
         if (!addHealthError.IsSuccess())
         {
             Trace.HealthReportingFailure(addHealthError);
@@ -636,7 +635,7 @@ void PLBDiagnostics::ReportConstraintHealth()
 
     if (!unfixableConstraintViolationHealthReports_.empty() && healthClient_)
     {
-        auto addHealthError = healthClient_->AddHealthReports(move(unfixableConstraintViolationHealthReports_));
+        auto addHealthError = healthClient_->AddHealthReports(std::move(unfixableConstraintViolationHealthReports_));
         if (!addHealthError.IsSuccess())
         {
             Trace.HealthReportingFailure(addHealthError);
@@ -650,7 +649,7 @@ void PLBDiagnostics::ReportBalancingHealth()
 {
     if (!balancingViolationHealthReports_.empty() && healthClient_)
     {
-        auto addHealthError = healthClient_->AddHealthReports(move(balancingViolationHealthReports_));
+        auto addHealthError = healthClient_->AddHealthReports(std::move(balancingViolationHealthReports_));
         if (!addHealthError.IsSuccess())
         {
             Trace.HealthReportingFailure(addHealthError);
@@ -664,7 +663,7 @@ void PLBDiagnostics::ReportDroppedPLBMovementsHealth()
 {
     if (!consecutiveDroppedMovementsHealthReports_.empty() && healthClient_)
     {
-        auto addHealthError = healthClient_->AddHealthReports(move(consecutiveDroppedMovementsHealthReports_));
+        auto addHealthError = healthClient_->AddHealthReports(std::move(consecutiveDroppedMovementsHealthReports_));
         if (!addHealthError.IsSuccess())
         {
             Trace.HealthReportingFailure(addHealthError);
@@ -676,7 +675,7 @@ void PLBDiagnostics::ReportDroppedPLBMovementsHealth()
 
 void PLBDiagnostics::ReportServiceCorrelationError(ServiceDescription const& service)
 {
-    wstring reportingName = SystemServiceApplicationNameHelper::IsSystemServiceName(service.Name)
+    std::wstring reportingName = SystemServiceApplicationNameHelper::IsSystemServiceName(service.Name)
         ? SystemServiceApplicationNameHelper::GetPublicServiceName(service.Name)
         : service.Name;
 
@@ -690,31 +689,31 @@ void PLBDiagnostics::ReportServiceCorrelationError(ServiceDescription const& ser
     //  - Maximum TTL, never expires.
     //  - Will be cleared when successful update happens - ReportServiceDescriptionOK() will send the report.
     ReportServiceHealth(
-        move(reportingName),
+        std::move(reportingName),
         service,
         config.UseCRMPublicName ? SystemHealthReportCode::CRM_ServiceCorrelationError : SystemHealthReportCode::PLB_ServiceCorrelationError,
-        move(healthDetails),
+        std::move(healthDetails),
         Common::TimeSpan::MaxValue);
 }
 
 void PLBDiagnostics::ReportServiceDescriptionOK(ServiceDescription const& service)
 {
-    wstring reportingName = SystemServiceApplicationNameHelper::IsSystemServiceName(service.Name)
+    std::wstring reportingName = SystemServiceApplicationNameHelper::IsSystemServiceName(service.Name)
         ? SystemServiceApplicationNameHelper::GetPublicServiceName(service.Name)
         : service.Name;
 
     auto const & config = PLBConfig::GetConfig();
 
-    wstring healthDetails = wformatString("Service {0} was updated successfully.", reportingName);
+    std::wstring healthDetails = wformatString("Service {0} was updated successfully.", reportingName);
 
     // Report that health is OK:
     //  - TTL as all other PLB reports, remove when expired.
     //  - Will clear previous correlation error (if any).
     ReportServiceHealth(
-        move(reportingName),
+        std::move(reportingName),
         service,
         config.UseCRMPublicName ? SystemHealthReportCode::CRM_ServiceDescriptionOK : SystemHealthReportCode::PLB_ServiceDescriptionOK,
-        move(healthDetails),
+        std::move(healthDetails),
         PLBConfig::GetConfig().PLBHealthEventTTL);
 }
 
@@ -732,7 +731,7 @@ void PLBDiagnostics::ReportServiceHealth(
     // Some services may not have application set (created before 4.5). Ignore the attribute in that case.
     if (serviceDescription.ApplicationName != L"")
     {
-        attributeList.AddAttribute(*ServiceModel::HealthAttributeNames::ApplicationName, move(serviceDescription.ApplicationName));
+        attributeList.AddAttribute(*ServiceModel::HealthAttributeNames::ApplicationName, std::move(serviceDescription.ApplicationName));
     }
 
     // Obtaining service type name from qualified service type name
@@ -750,15 +749,15 @@ void PLBDiagnostics::ReportServiceHealth(
 
     ServiceModel::HealthReport serviceHealthReport = HealthReport::CreateSystemHealthReport(
         reportCode,
-        move(healthInfo),
-        move(healthDetails),
+        std::move(healthInfo),
+        std::move(healthDetails),
         static_cast<FABRIC_SEQUENCE_NUMBER>(SequenceNumber::GetNext()),
         ttl,
-        move(attributeList));
+        std::move(attributeList));
 
     if (healthClient_)
     {
-        auto addHealthError = healthClient_->AddHealthReport(move(serviceHealthReport));
+        auto addHealthError = healthClient_->AddHealthReport(std::move(serviceHealthReport));
         if (!addHealthError.IsSuccess())
         {
             Trace.HealthReportingFailure(addHealthError);
@@ -902,7 +901,7 @@ void PLBDiagnostics::CleanupSearchForPlacementDiagnostics()
                         {
                             //Though substring matching is slow, this is an edge case and this portion of this method isn't expected to be run very often.
                             //A quick and dirty alternative is to simply call RemoveService to clean up the entire service instead of just one failoverUnit
-                            if (mapIter->first.find(fUId.ToString()) != wstring::npos)
+                            if (mapIter->first.find(fUId.ToString()) != std::wstring::npos)
                             {
                                 mapIter = replicaDiagMap.erase(mapIter);
                             }
@@ -967,7 +966,7 @@ void PLBDiagnostics::RemoveService(std::wstring && serviceName)
     {
         AcquireWriteLock grab(serviceDiagnosticLock_);
 
-        removedServiceQueue_.push(move(serviceName));
+        removedServiceQueue_.push(std::move(serviceName));
     }
 }
 
@@ -976,13 +975,13 @@ void PLBDiagnostics::RemoveFailoverUnit(std::wstring && serviceName, Common::Gui
     {
         AcquireWriteLock grab(partitionDiagnosticLock_);
 
-        removedFUQueue_.push(std::make_pair(move(serviceName), fUId));
+        removedFUQueue_.push(std::make_pair(std::move(serviceName), fUId));
     }
 }
 
-std::vector<wstring> PLBDiagnostics::GetUnplacedReplicaInformation(std::wstring const& serviceName, Common::Guid const& partitionId, bool onlyQueryPrimaries)
+std::vector<std::wstring> PLBDiagnostics::GetUnplacedReplicaInformation(std::wstring const& serviceName, Common::Guid const& partitionId, bool onlyQueryPrimaries)
 {
-    std::vector<wstring> unplacedReasons;
+    std::vector<std::wstring> unplacedReasons;
 
     //We take the queryLock_ below and hence should only access queryable structures, not functional ones
     {
@@ -1013,7 +1012,7 @@ std::vector<wstring> PLBDiagnostics::GetUnplacedReplicaInformation(std::wstring 
                 ReplicaDiagnosticMap & replicaDiagMap = queryableDiagnosticsTableSPtr_->at(serviceName);
                 for (auto mapIter = replicaDiagMap.begin(); mapIter != replicaDiagMap.end(); ++mapIter)
                 {
-                    if (mapIter->first.find(L"Primary") != wstring::npos)
+                    if (mapIter->first.find(L"Primary") != std::wstring::npos)
                     {
                         unplacedReasons.push_back(wformatString("\n{0}\n{1} Failed Placement Attempts\n{2}", mapIter->first, mapIter->second.first, mapIter->second.second));
                     }
@@ -1033,7 +1032,7 @@ std::vector<wstring> PLBDiagnostics::GetUnplacedReplicaInformation(std::wstring 
                 ReplicaDiagnosticMap & replicaDiagMap = queryableDiagnosticsTableSPtr_->at(serviceName);
                 for (auto mapIter = replicaDiagMap.begin(); mapIter != replicaDiagMap.end(); ++mapIter)
                 {
-                    if ((mapIter->first.find(L"Primary") != wstring::npos) && (mapIter->first.find(partitionId.ToString()) != wstring::npos))
+                    if ((mapIter->first.find(L"Primary") != std::wstring::npos) && (mapIter->first.find(partitionId.ToString()) != std::wstring::npos))
                     {
                         unplacedReasons.push_back(wformatString("\n{0}\n{1} Failed Placement Attempts\n{2}", mapIter->first, mapIter->second.first, mapIter->second.second));
                     }
@@ -1058,7 +1057,7 @@ std::vector<wstring> PLBDiagnostics::GetUnplacedReplicaInformation(std::wstring 
                 ReplicaDiagnosticMap & replicaDiagMap = queryableDiagnosticsTableSPtr_->at(serviceName);
                 for (auto mapIter = replicaDiagMap.begin(); mapIter != replicaDiagMap.end(); ++mapIter)
                 {
-                    if ((mapIter->first.find(partitionId.ToString()) != wstring::npos))
+                    if ((mapIter->first.find(partitionId.ToString()) != std::wstring::npos))
                     {
                         unplacedReasons.push_back(wformatString("\n{0}\n{1} Failed Placement Attempts\n{2}", mapIter->first, mapIter->second.first, mapIter->second.second));
                     }
@@ -1332,7 +1331,7 @@ std::wstring PLBDiagnostics::ConstraintDetails(IConstraint::Enum type, Placement
                             primaryUpgrade = primaryNodeDescObj.NodeName;
                         }
 
-                        wstring tempSecondaryUpgrade = L"";
+                        std::wstring tempSecondaryUpgrade = L"";
                         for (auto it = r->Partition->SecondaryUpgradeLocations.begin(); it != r->Partition->SecondaryUpgradeLocations.end(); ++it)
                         {
                             if (it != r->Partition->SecondaryUpgradeLocations.begin())
@@ -1447,13 +1446,13 @@ void PLBDiagnostics::GenerateUnplacedTraceandNodeDetailMessages(
     std::vector<IConstraintUPtr> const & constraints,
     std::vector<DiagnosticSubspace> & subspaces,
     PlacementReplica const* r,
-    size_t totalNodeCount,
+    std::size_t totalNodeCount,
     std::wstring & traceMessage,
     std::wstring & nodeDetailMessage,
     bool trackEliminatedNodes,
     bool plbMovementsBeingDropped)
 {
-    size_t runningCount = 0;
+    std::size_t runningCount = 0;
     traceMessage = PLBDiagnostics::PartitionDetailString(r->Partition);
     nodeDetailMessage = trackEliminatedNodes ? (Environment::NewLine + L"Nodes Eliminated By Constraints:" + Environment::NewLine + Environment::NewLine) : L"";
 
@@ -1461,7 +1460,7 @@ void PLBDiagnostics::GenerateUnplacedTraceandNodeDetailMessages(
 
     for (auto subIter = subspaces.begin(); subIter != subspaces.end(); ++subIter)
     {
-        if ((subIter->Count != 0) && (subIter->Count != std::numeric_limits<size_t>::max()))
+        if ((subIter->Count != 0) && (subIter->Count != std::numeric_limits<std::size_t>::max()))
         {
             std::wstring constraintName;
             std::wstring friendlyConstraintName;
@@ -1536,7 +1535,7 @@ void PLBDiagnostics::GenerateUnplacedTraceandNodeDetailMessages(
                         friendlyConstraintName = L"PlacementConstraint + ServiceTypeDisabled/NodesBlockListed -- PlacementProperties must Satisfy Service's PlacementConstraint, and Nodes must not have had the ServiceType Disabled or be BlockListed due to Node's Pause/Deactivate Status";
                     }
 
-                    size_t appropriateBlockListCount = r->Partition->Service->ServiceBlockListCount;
+                    std::size_t appropriateBlockListCount = r->Partition->Service->ServiceBlockListCount;
                     traceMessage += wformatString("{0} eliminated {1} possible node(s) for placement -- {2}/{3} node(s) remain (total of {4} nodes blocklisted for this service).",
                         constraintName,
                         subIter->Count,
@@ -1562,13 +1561,13 @@ void PLBDiagnostics::GenerateUnswappedUpgradeTraceMessage(
    std::vector<IConstraintUPtr> const & constraints,
    std::vector<DiagnosticSubspace> & subspaces,
    PartitionEntry const* p,
-   size_t totalNodeCount,
+   std::size_t totalNodeCount,
    std::wstring & traceMessage,
    std::wstring & nodeDetailMessage,
    bool trackEliminatedNodes,
    bool plbMovementsBeingDropped)
 {
-    size_t runningCount = 0;
+    std::size_t runningCount = 0;
     traceMessage = PLBDiagnostics::PartitionDetailString(p);
     nodeDetailMessage = trackEliminatedNodes ? (Environment::NewLine + L"Nodes Eliminated By Constraints:" + Environment::NewLine + Environment::NewLine) : L"";
 
@@ -1576,7 +1575,7 @@ void PLBDiagnostics::GenerateUnswappedUpgradeTraceMessage(
 
     for (auto subIter = subspaces.begin(); subIter != subspaces.end(); ++subIter)
     {
-        if ((subIter->Count != 0) && (subIter->Count != std::numeric_limits<size_t>::max()))
+        if ((subIter->Count != 0) && (subIter->Count != std::numeric_limits<std::size_t>::max()))
         {
             std::wstring constraintName;
             std::wstring friendlyConstraintName;

@@ -3,14 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 import std;
 import opensf.common.error;
 import opensf.common.strings;
 import opensf.fabrictypes;
 import opensf.servicemodel.upgrades;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -63,14 +61,14 @@ Common::ErrorCode ApplicationDescriptionWrapper::FromPublicApi(/* [in] */ FABRIC
 
     if(appDesc.ApplicationParameters != nullptr)
     {
-        size_t maxParamLength = ServiceModelConfig::GetConfig().MaxApplicationParameterLength;
+        std::size_t maxParamLength = ServiceModelConfig::GetConfig().MaxApplicationParameterLength;
         for(std::uint32_t i = 0; i < appDesc.ApplicationParameters->Count; i++)
         {
-            wstring name;
+            std::wstring name;
             error = StringUtility::LpcwstrToWstring2(appDesc.ApplicationParameters->Items[i].Name, false, name);
             if (!error.IsSuccess()) { return error; }
 
-            wstring value;
+            std::wstring value;
             error = StringUtility::LpcwstrToWstring2(appDesc.ApplicationParameters->Items[i].Value, true, 0, maxParamLength, value);
             if (!error.IsSuccess()) { return error; }
 

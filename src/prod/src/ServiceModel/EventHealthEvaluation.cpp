@@ -17,7 +17,6 @@ import opensf.fabrictypes;
 import opensf.servicemodel.health;
 import opensf.servicemodel.events;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -95,7 +94,7 @@ Common::ErrorCode EventHealthEvaluation::FromPublicApi(
     return ErrorCode::Success();
 }
 
-wstring EventHealthEvaluation::GetUnhealthyEvaluationDescription(wstring const & indent) const
+std::wstring EventHealthEvaluation::GetUnhealthyEvaluationDescription(std::wstring const & indent) const
 {
     return wformatString("{0}{1} '{2}'", indent, description_, unhealthyEvent_.get_Description());
 }

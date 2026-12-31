@@ -21,7 +21,6 @@ import opensf.common.strings;
 import opensf.common.tracing;
 import opensf.os.error;
 
-using namespace std;
 using namespace Common;
 
 const DWORD UninitializedTid = 0;
@@ -52,8 +51,8 @@ ErrorCode::ErrorCode(ErrorCode const& other)
 
 ErrorCode::ErrorCode(ErrorCode && other)
     : value_(other.ReadValue()),
-      message_(move(other.message_)),
-      messageTid_(move(other.messageTid_)),
+      message_(std::move(other.message_)),
+      messageTid_(std::move(other.messageTid_)),
       read_(false),
       enableOverwriteCheck_(false)
 {
@@ -68,9 +67,9 @@ ErrorCode::ErrorCode(ErrorCodeValue::Enum value)
 {
 }
 
-ErrorCode::ErrorCode(ErrorCodeValue::Enum value, wstring && msg)
+ErrorCode::ErrorCode(ErrorCodeValue::Enum value, std::wstring && msg)
     : value_(value),
-      message_(move(msg)),
+      message_(std::move(msg)),
       messageTid_(UninitializedTid),
       read_(false),
       enableOverwriteCheck_(false)
@@ -103,7 +102,7 @@ ErrorCode & ErrorCode::operator=(ErrorCode && other)
 {
     if (this->TryAssignFrom(other, false))
     {
-        message_ = move(other.message_);
+        message_ = std::move(other.message_);
     }
 
     return *this;
@@ -121,7 +120,7 @@ void ErrorCode::Overwrite(ErrorCode && other)
 {
     if (this->TryAssignFrom(other, true))
     {
-        message_ = move(other.message_);
+        message_ = std::move(other.message_);
     }
 }
 
@@ -184,19 +183,19 @@ void ErrorCode::SetThreadErrorMessage() const
     }
 }
 
-wstring ErrorCode::GetAndClearThreadErrorMessage() 
+std::wstring ErrorCode::GetAndClearThreadErrorMessage()
 {
     return GetThreadErrorMessage(true);
 }
 
-wstring ErrorCode::GetThreadErrorMessage()
+std::wstring ErrorCode::GetThreadErrorMessage()
 {
     return GetThreadErrorMessage(false);
 }
 
-wstring ErrorCode::GetThreadErrorMessage(bool clear)
+std::wstring ErrorCode::GetThreadErrorMessage(bool clear)
 {
-    wstring result;
+    std::wstring result;
     ComPointer<IFabricStringResult> stringCPtr;
     auto hr = ::FabricGetLastErrorMessage(stringCPtr.InitializationAddress());
 
@@ -232,7 +231,7 @@ void ErrorCode::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) c
 
 void ErrorCode::WriteToEtw(std::uint16_t contextSequenceId) const
 {
-    wstring temp;
+    std::wstring temp;
     StringWriter(temp).Write("{0}", value_);
 
     CommonEventSource::Events->ErrorCode(contextSequenceId, temp);
@@ -292,10 +291,10 @@ ErrorCode ErrorCode::FromHResult(SfResult hr, std::wstring && message)
 {
     if (SUCCEEDED(hr))
     {
-        return ErrorCode(ErrorCodeValue::Success, move(message));
+        return ErrorCode(ErrorCodeValue::Success, std::move(message));
     }
     
-    return ErrorCode(static_cast<ErrorCodeValue::Enum>(hr), move(message));
+    return ErrorCode(static_cast<ErrorCodeValue::Enum>(hr), std::move(message));
 }
 
 ErrorCode ErrorCode::FromWin32Error()
@@ -333,7 +332,7 @@ ErrorCode ErrorCode::TraceReturn(
     ErrorCode const error, 
     TraceTaskCodes::Enum const & taskCode, 
     StringLiteral const & traceType,
-    wstring const & traceId,
+    std::wstring const & traceId,
     StringLiteral const & operation)
 {
     
@@ -368,9 +367,9 @@ ErrorCode ErrorCode::TraceReturn(
     return error;
 }
 
-wstring ErrorCode::ErrorCodeValueToString() const
+std::wstring ErrorCode::ErrorCodeValueToString() const
 {
-    wstring valueString;
+    std::wstring valueString;
     StringWriter writer(valueString);
     writer.Write(static_cast<ErrorCodeValue::Enum>(value_));
     return valueString;
@@ -441,7 +440,7 @@ bool ErrorCode::TryAssignFrom(ErrorCode const& other, bool allowOverwrite)
 std::string ErrorCode::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
     std::string format = "{0}";
-    size_t index = 0;
+    std::size_t index = 0;
 
     traceEvent.AddEventField<Common::ErrorCodeValue::Trace>(format, name + ".val", index);
 

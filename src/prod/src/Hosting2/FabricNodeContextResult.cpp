@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/ComponentRoot.h"
 #include "Common/LargeInteger.h"
 
@@ -12,7 +11,6 @@ import opensf.common.error;
 import opensf.fabrictypes;
 import opensf.hosting.com;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -21,12 +19,12 @@ using namespace Hosting2;
 //
 
 FabricNodeContextResult::FabricNodeContextResult(
-    wstring const & nodeId,
+    std::wstring const & nodeId,
     std::uint64_t nodeInstanceId,
-    wstring const & nodeName,
-    wstring const & nodeType,
-    wstring const & ipAddressOrFQDN,
-    map<wstring, wstring> const& logicalNodeDirectories)
+    std::wstring const & nodeName,
+    std::wstring const & nodeType,
+    std::wstring const & ipAddressOrFQDN,
+    std::map<std::wstring, std::wstring> const& logicalNodeDirectories)
     : ComponentRoot(),
     nodeId_(nodeId),
     nodeInstanceId_(nodeInstanceId),

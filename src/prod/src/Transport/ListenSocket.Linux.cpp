@@ -16,15 +16,14 @@ import opensf.transport.endpoints;
 
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
 static const StringLiteral TraceType("ListenSocket");
 
 ListenSocket::ListenSocket(
     Endpoint const & endpoint,
     AcceptCompleteCallback && acceptCompleteCallback,
-    wstring const & traceId)
-    : IListenSocket(endpoint, move(acceptCompleteCallback), traceId)
+    std::wstring const & traceId)
+    : IListenSocket(endpoint, std::move(acceptCompleteCallback), traceId)
     , eventLoop_(IDatagramTransport::GetDefaultTransportEventLoopPool()->Assign())
     , fdContext_(nullptr)
 {

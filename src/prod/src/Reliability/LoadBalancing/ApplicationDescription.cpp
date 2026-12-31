@@ -10,20 +10,19 @@ import std;
 import opensf.common.formatting;
 import opensf.loadbalancing.descriptions;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
-GlobalWString const ApplicationDescription::FormatHeader = make_global<wstring>(L"Application Descriptions :");
+GlobalWString const ApplicationDescription::FormatHeader = make_global<std::wstring>(L"Application Descriptions :");
 
 ApplicationDescription::ApplicationDescription(std::wstring && name)
-    : appName_(move(name)),
-    capacities_(map<std::wstring, ApplicationCapacitiesDescription>()),
+    : appName_(std::move(name)),
+    capacities_(std::map<std::wstring, ApplicationCapacitiesDescription>()),
     minimumNodes_(0),
     scaleoutCount_(0),
     applicationId_(0),
     upgradeInProgess_(false),
-    upgradeCompletedUDs_(set<wstring>()),
+    upgradeCompletedUDs_(std::set<std::wstring>()),
     servicePackages_(),
     upgradingServicePackages_(),
     applicationIdentifer_()
@@ -34,13 +33,13 @@ ApplicationDescription::ApplicationDescription(
     std::wstring && name,
     std::map<std::wstring, ApplicationCapacitiesDescription> && capacities,
     int scaleoutCount)
-    : appName_(move(name)),
-    capacities_(move(capacities)),
+    : appName_(std::move(name)),
+    capacities_(std::move(capacities)),
     minimumNodes_(0),
     scaleoutCount_(scaleoutCount),
     applicationId_(0),
     upgradeInProgess_(false),
-    upgradeCompletedUDs_(set<wstring>()),
+    upgradeCompletedUDs_(std::set<std::wstring>()),
     servicePackages_(),
     upgradingServicePackages_(),
     packagesToCheck_(),
@@ -58,15 +57,15 @@ ApplicationDescription::ApplicationDescription(
     bool isUpgradeInProgress,
     std::set<std::wstring> && completedUDs,
     ServiceModel::ApplicationIdentifier applicationIdentifier)
-    : appName_(move(name)),
-    capacities_(move(capacities)),
+    : appName_(std::move(name)),
+    capacities_(std::move(capacities)),
     minimumNodes_(minimumNodes),
     scaleoutCount_(scaleoutCount),
     applicationId_(0),
     upgradeInProgess_(isUpgradeInProgress),
-    upgradeCompletedUDs_(move(completedUDs)),
-    servicePackages_(move(servicePackages)),
-    upgradingServicePackages_(move(upgradingServicePackages)),
+    upgradeCompletedUDs_(std::move(completedUDs)),
+    servicePackages_(std::move(servicePackages)),
+    upgradingServicePackages_(std::move(upgradingServicePackages)),
     packagesToCheck_(),
     applicationIdentifer_(applicationIdentifier)
 {
@@ -109,17 +108,17 @@ ApplicationDescription::ApplicationDescription(ApplicationDescription const & ot
 }
 
 ApplicationDescription::ApplicationDescription(ApplicationDescription && other)
-    : appName_(move(other.appName_)),
-    capacities_(move(other.capacities_)),
+    : appName_(std::move(other.appName_)),
+    capacities_(std::move(other.capacities_)),
     minimumNodes_(other.minimumNodes_),
     scaleoutCount_(other.scaleoutCount_),
     applicationId_(other.applicationId_),
     upgradeInProgess_(other.upgradeInProgess_),
-    upgradeCompletedUDs_(move(other.upgradeCompletedUDs_)),
-    servicePackages_(move(other.servicePackages_)),
-    upgradingServicePackages_(move(other.upgradingServicePackages_)),
-    packagesToCheck_(move(other.packagesToCheck_)),
-    applicationIdentifer_(move(other.applicationIdentifer_))
+    upgradeCompletedUDs_(std::move(other.upgradeCompletedUDs_)),
+    servicePackages_(std::move(other.servicePackages_)),
+    upgradingServicePackages_(std::move(other.upgradingServicePackages_)),
+    packagesToCheck_(std::move(other.packagesToCheck_)),
+    applicationIdentifer_(std::move(other.applicationIdentifer_))
 {
 }
 
@@ -127,17 +126,17 @@ ApplicationDescription & ApplicationDescription::operator = (ApplicationDescript
 {
     if (this != &other)
     {
-        appName_ = move(other.appName_);
-        capacities_ = move(other.capacities_);
+        appName_ = std::move(other.appName_);
+        capacities_ = std::move(other.capacities_);
         minimumNodes_ = other.minimumNodes_;
-        scaleoutCount_ = move(other.scaleoutCount_);
+        scaleoutCount_ = std::move(other.scaleoutCount_);
         applicationId_ = other.applicationId_;
         upgradeInProgess_ = other.upgradeInProgess_;
-        upgradeCompletedUDs_ = move(other.upgradeCompletedUDs_);
-        servicePackages_ = move(other.servicePackages_);
-        upgradingServicePackages_ = move((other.upgradingServicePackages_));
-        packagesToCheck_ = move(other.packagesToCheck_);
-        applicationIdentifer_ = move(other.applicationIdentifer_);
+        upgradeCompletedUDs_ = std::move(other.upgradeCompletedUDs_);
+        servicePackages_ = std::move(other.servicePackages_);
+        upgradingServicePackages_ = std::move((other.upgradingServicePackages_));
+        packagesToCheck_ = std::move(other.packagesToCheck_);
+        applicationIdentifer_ = std::move(other.applicationIdentifer_);
     }
 
     return *this;

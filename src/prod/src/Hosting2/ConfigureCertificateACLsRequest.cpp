@@ -3,12 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 import std;
 import opensf.hosting.activation;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 
 using namespace Hosting2;
@@ -25,12 +23,12 @@ ConfigureResourceACLsRequest::ConfigureResourceACLsRequest()
 }
 
 ConfigureResourceACLsRequest::ConfigureResourceACLsRequest(
-    vector<CertificateAccessDescription> const & certificateAccessDescriptions,
-    vector<wstring> const & sids,
+    std::vector<CertificateAccessDescription> const & certificateAccessDescriptions,
+    std::vector<std::wstring> const & sids,
     std::uint32_t accessMask,
-    vector<wstring> const & applicationFolders,
+    std::vector<std::wstring> const & applicationFolders,
     std::uint32_t applicationCounter,
-    wstring const & nodeId, 
+    std::wstring const & nodeId,
     std::int64_t timeoutTicks)
     : sids_(sids),
     accessMask_(accessMask),

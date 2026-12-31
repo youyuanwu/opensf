@@ -12,7 +12,6 @@ import opensf.common.serialization;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -24,13 +23,13 @@ ClusterEntityHealthInformation::ClusterEntityHealthInformation()
 }
 
 ClusterEntityHealthInformation::ClusterEntityHealthInformation(ClusterEntityHealthInformation && other)
-    : EntityHealthInformation(move(other))
+    : EntityHealthInformation(std::move(other))
 {
 }
 
 ClusterEntityHealthInformation & ClusterEntityHealthInformation::operator = (ClusterEntityHealthInformation && other)
 {
-    EntityHealthInformation::operator=(move(other));
+    EntityHealthInformation::operator=(std::move(other));
 
     return *this;
 }
@@ -62,7 +61,7 @@ ErrorCode ClusterEntityHealthInformation::FromPublicApi(
     return commonHealthInformation.FromCommonPublicApi(*clusterHealthReport->HealthInformation);
 }
 
-wstring const& ClusterEntityHealthInformation::get_EntityId() const
+std::wstring const& ClusterEntityHealthInformation::get_EntityId() const
 {
     return entityId_;
 }

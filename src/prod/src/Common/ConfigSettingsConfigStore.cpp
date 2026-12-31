@@ -13,7 +13,6 @@ import std;
 import opensf.common.strings;
 
 using namespace Common;
-using namespace std;
 
 // ********************************************************************************************************************
 // ConfigSettingsConfigStore Implementation
@@ -21,7 +20,7 @@ using namespace std;
 ConfigSettingsConfigStore::ConfigSettingsConfigStore(ConfigSettings && configSettings)
     : ConfigStore(),
     lock_(),
-    settings_(move(configSettings))
+    settings_(std::move(configSettings))
 
 {
 }
@@ -38,7 +37,7 @@ ConfigSettingsConfigStore::~ConfigSettingsConfigStore()
 {
 }
 
-void ConfigSettingsConfigStore::GetSections(StringCollection & sectionNames, wstring const & partialName) const
+void ConfigSettingsConfigStore::GetSections(StringCollection & sectionNames, std::wstring const & partialName) const
 {
     AcquireReadLock lock(lock_);
 
@@ -53,7 +52,7 @@ void ConfigSettingsConfigStore::GetSections(StringCollection & sectionNames, wst
     }
 }
 
-void ConfigSettingsConfigStore::GetKeys(wstring const & sectionName, StringCollection & keyNames, wstring const & partialName) const
+void ConfigSettingsConfigStore::GetKeys(std::wstring const & sectionName, StringCollection & keyNames, std::wstring const & partialName) const
 {
     AcquireReadLock lock(lock_);
     
@@ -72,7 +71,7 @@ void ConfigSettingsConfigStore::GetKeys(wstring const & sectionName, StringColle
     }
 }
 
-wstring ConfigSettingsConfigStore::ReadString(wstring const & section, wstring const & key, /* [out] */ bool & isEncrypted) const
+std::wstring ConfigSettingsConfigStore::ReadString(std::wstring const & section, std::wstring const & key, /* [out] */ bool & isEncrypted) const
 {
     AcquireReadLock lock(lock_);
 
@@ -92,13 +91,13 @@ wstring ConfigSettingsConfigStore::ReadString(wstring const & section, wstring c
     return L"";
 }
 
-void ConfigSettingsConfigStore::Set(wstring const & sectionName, ConfigParameter && parameter)
+void ConfigSettingsConfigStore::Set(std::wstring const & sectionName, ConfigParameter && parameter)
 {
     AcquireWriteLock lock(lock_);
-    settings_.Set(sectionName, move(parameter));
+    settings_.Set(sectionName, std::move(parameter));
 }
 
-void ConfigSettingsConfigStore::Remove(wstring const & sectionName)
+void ConfigSettingsConfigStore::Remove(std::wstring const & sectionName)
 {
     AcquireWriteLock lock(lock_);
     settings_.Remove(sectionName);
@@ -106,7 +105,7 @@ void ConfigSettingsConfigStore::Remove(wstring const & sectionName)
 
 bool ConfigSettingsConfigStore::Update(ConfigSettings const & updatedSettings)
 {
-    vector<pair<wstring, wstring>> changes;
+    std::vector<std::pair<std::wstring, std::wstring>> changes;
 
     {
         AcquireWriteLock lock(lock_);
@@ -157,20 +156,20 @@ bool ConfigSettingsConfigStore::Update(ConfigSettings const & updatedSettings)
 
 void ConfigSettingsConfigStore::ProcessAddedOrRemovedSection(
     ConfigSection const & section,
-    /* [in][out] */ vector<pair<wstring, wstring>> & changes)
+    /* [in][out] */ std::vector<std::pair<std::wstring, std::wstring>> & changes)
 {
     for(auto paramIter = section.Parameters.begin(); 
         paramIter != section.Parameters.end(); 
         ++paramIter)
     {
-        changes.push_back(make_pair(section.Name, paramIter->second.Name));
+        changes.push_back(std::make_pair(section.Name, paramIter->second.Name));
     }
 }
 
 void ConfigSettingsConfigStore::ProcessModifiedSection(
     ConfigSection const & existingSection,
     ConfigSection const & updatedSection,
-    /* [in][out] */ vector<pair<wstring, wstring>> & changes)
+    /* [in][out] */ std::vector<std::pair<std::wstring, std::wstring>> & changes)
 {
     for(auto existingParamIter = existingSection.Parameters.begin(); 
         existingParamIter != existingSection.Parameters.end(); 
@@ -182,14 +181,14 @@ void ConfigSettingsConfigStore::ProcessModifiedSection(
             if (existingParamIter->second.Value != updatedParamIter->second.Value)
             {
                 // parameter modified
-                changes.push_back(make_pair(existingSection.Name, existingParamIter->second.Name));
+                changes.push_back(std::make_pair(existingSection.Name, existingParamIter->second.Name));
             }
             // else parameter value is same in existing and update config
         }
         else
         {
             // parameter removed
-            changes.push_back(make_pair(existingSection.Name, existingParamIter->second.Name));
+            changes.push_back(std::make_pair(existingSection.Name, existingParamIter->second.Name));
         }
     }
 
@@ -200,7 +199,7 @@ void ConfigSettingsConfigStore::ProcessModifiedSection(
         if (existingSection.Parameters.find(updatedParamIter->first) == existingSection.Parameters.end())
         {
             // parameter added
-            changes.push_back(make_pair(updatedSection.Name, updatedParamIter->second.Name));
+            changes.push_back(std::make_pair(updatedSection.Name, updatedParamIter->second.Name));
         }
     }
 }

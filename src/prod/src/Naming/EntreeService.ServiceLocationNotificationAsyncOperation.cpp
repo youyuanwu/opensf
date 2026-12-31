@@ -17,7 +17,6 @@ import opensf.common.tracing;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace Transport;
     using namespace Reliability;
@@ -41,7 +40,7 @@ namespace Naming
       , waitingForBroadcast_(false)
       , noNewerData_(false)
     {
-        replyBuilder_ = make_unique<GatewayNotificationReplyBuilder>(this->Properties.Trace, this->TraceId);
+        replyBuilder_ = std::make_unique<GatewayNotificationReplyBuilder>(this->Properties.Trace, this->TraceId);
     }
 
     EntreeService::ServiceLocationNotificationAsyncOperation::~ServiceLocationNotificationAsyncOperation()
@@ -233,7 +232,7 @@ namespace Naming
             {
                 this->OnBroadcastNotification(changedCuids, thisSPtr);
             },
-            move(broadcastRequests_));
+            std::move(broadcastRequests_));
 
         broadcastRequests_.Clear();
     }
@@ -277,7 +276,7 @@ namespace Naming
 
             this->Properties.BroadcastEventManager.RemoveRequests(
                 thisSPtr,
-                move(broadcastRegisteredNames_));
+                std::move(broadcastRegisteredNames_));
 
             broadcastRegisteredNames_.clear();
 
@@ -363,7 +362,7 @@ namespace Naming
                         psd->Version,
                         nullptr);
 
-                    return replyBuilder_->TryAdd(request, move(newRsp));
+                    return replyBuilder_->TryAdd(request, std::move(newRsp));
                 }
             }
             else
@@ -409,7 +408,7 @@ namespace Naming
             request.Partition, 
             newError, 
             storeVersion);
-        return replyBuilder_->TryAdd(request, move(failure));
+        return replyBuilder_->TryAdd(request, std::move(failure));
     }
 
     void EntreeService::ServiceLocationNotificationAsyncOperation::CompleteWithCurrentResultsOrError(

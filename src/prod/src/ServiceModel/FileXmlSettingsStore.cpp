@@ -14,7 +14,6 @@ import opensf.common.error;
 import opensf.common.tracing;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -23,7 +22,7 @@ using namespace ServiceModel;
 //
 
 FileXmlSettingsStore::FileXmlSettingsStore(
-    wstring const & fileName, 
+    std::wstring const & fileName,
     ConfigSettingsConfigStore::Preprocessor const & preprocessor)
     : MonitoredConfigSettingsConfigStore(fileName, preprocessor),
     fileName_(fileName)
@@ -36,11 +35,11 @@ FileXmlSettingsStore::~FileXmlSettingsStore()
 }
 
 FileXmlSettingsStoreSPtr FileXmlSettingsStore::Create(
-    wstring const & fileName, 
+    std::wstring const & fileName,
     ConfigSettingsConfigStore::Preprocessor const & preprocessor,
     bool doNotEnableChangeMonitoring)
  {
-    auto store = make_shared<FileXmlSettingsStore>(fileName, preprocessor);
+    auto store = std::make_shared<FileXmlSettingsStore>(fileName, preprocessor);
 
     if (!doNotEnableChangeMonitoring)
     {

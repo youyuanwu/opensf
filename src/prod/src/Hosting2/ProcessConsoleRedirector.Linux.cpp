@@ -13,7 +13,6 @@ import std;
 import opensf.common.error;
 import opensf.hosting.process;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -22,8 +21,8 @@ StringLiteral const ThreadpoolWaitTraceType("ProcessConsoleRedirector.Threadpool
 
 ProcessConsoleRedirector::ProcessConsoleRedirector(
     int & pipeHandle,
-    string const & redirectedFileLocation,
-    string const & redirectedFileNamePrefix,
+    std::string const & redirectedFileLocation,
+    std::string const & redirectedFileNamePrefix,
     bool isOutFile,
     int maxRetentionCount,
     std::int32_t maxFileSizeInKb):
@@ -44,7 +43,7 @@ ProcessConsoleRedirector::ProcessConsoleRedirector(
         return;
     }
 
-    string fname = formatString("{0}_{1}.{2}.{3}",
+    std::string fname = formatString("{0}_{1}.{2}.{3}",
                           redirectedFileNamePrefix_,
                           L"0",
                           Guid::NewGuid().ToString(),
@@ -128,7 +127,7 @@ ErrorCode ProcessConsoleRedirector::Create(
     int & pipeHandle,
     /* [out] */ ProcessConsoleRedirectorSPtr & processRedirector)
 {
-    processRedirector = make_shared<ProcessConsoleRedirector>(
+    processRedirector = std::make_shared<ProcessConsoleRedirector>(
             pipeHandle,
             redirectedFileLocation,
             redirectedFileNamePrefix,

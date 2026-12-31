@@ -17,7 +17,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace Common;
 
 StringLiteral const TraceSource("ServicePackageActivationContext");
@@ -71,7 +70,7 @@ namespace ServiceModel
         ENUM_STRUCTURED_TRACE(ServicePackageActivationMode, FirstValidEnum, LastValidEnum)
     }
 
-    GlobalWString ServicePackageActivationContext::EnvVarName_ActivationGuid = make_global<wstring>(L"Fabric_ServicePackageActivationGuid");
+    GlobalWString ServicePackageActivationContext::EnvVarName_ActivationGuid = make_global<std::wstring>(L"Fabric_ServicePackageActivationGuid");
 
     ServicePackageActivationContext::ServicePackageActivationContext()
         : activationGuid_()
@@ -141,7 +140,7 @@ namespace ServiceModel
     }
 
     ErrorCode ServicePackageActivationContext::FromString(
-        wstring const & activationContextStr, 
+        std::wstring const & activationContextStr,
         /* [out] */ ServicePackageActivationContext & activationContext)
     {
         if (activationContextStr.empty())

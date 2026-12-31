@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/ScopedHeap.h"
 
 import std;
@@ -12,7 +11,6 @@ import opensf.common.formatting;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -31,12 +29,12 @@ ContainerActivationArgs::ContainerActivationArgs()
 
 ContainerActivationArgs::ContainerActivationArgs(
     bool isUserLocalSystem,
-    wstring const & appHostId,
-    wstring const & nodeId,
+    std::wstring const & appHostId,
+    std::wstring const & nodeId,
     ContainerDescription const & containerDesc,
     ProcessDescription const & processDesc,
-    wstring const & fabricBinPath,
-    vector<wstring> const & gatewayIpAddresses)
+    std::wstring const & fabricBinPath,
+    std::vector<std::wstring> const & gatewayIpAddresses)
     : IsUserLocalSystem(isUserLocalSystem)
     , AppHostId(appHostId)
     , NodeId(nodeId)

@@ -14,7 +14,6 @@ import opensf.common.strings;
 import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -32,7 +31,7 @@ ApplicationLoadInformationQueryResult::ApplicationLoadInformationQueryResult(
     , minimumNodes_(minimumNodes)
     , maximumNodes_(maximumNodes)
     , nodeCount_(nodeCount)
-    , applicationLoadMetricInformation_(move(applicationLoadMetricInformation))
+    , applicationLoadMetricInformation_(std::move(applicationLoadMetricInformation))
 {
 }
     
@@ -46,11 +45,11 @@ ApplicationLoadInformationQueryResult::ApplicationLoadInformationQueryResult(App
 }
 
 ApplicationLoadInformationQueryResult::ApplicationLoadInformationQueryResult(ApplicationLoadInformationQueryResult && other)
-    : applicationName_(move(other.applicationName_))
+    : applicationName_(std::move(other.applicationName_))
     , minimumNodes_(other.minimumNodes_)
     , maximumNodes_(other.maximumNodes_)
     , nodeCount_(other.nodeCount_)
-    , applicationLoadMetricInformation_(move(other.applicationLoadMetricInformation_))
+    , applicationLoadMetricInformation_(std::move(other.applicationLoadMetricInformation_))
 {
 }
 
@@ -72,11 +71,11 @@ ApplicationLoadInformationQueryResult const & ApplicationLoadInformationQueryRes
 {
     if (this != &other)
     {
-        applicationName_ = move(other.applicationName_);
+        applicationName_ = std::move(other.applicationName_);
         minimumNodes_ = other.minimumNodes_;
         maximumNodes_ = other.maximumNodes_;
         nodeCount_ = other.nodeCount_;
-        applicationLoadMetricInformation_ = move(other.applicationLoadMetricInformation_);
+        applicationLoadMetricInformation_ = std::move(other.applicationLoadMetricInformation_);
     }
 
     return *this;
@@ -129,11 +128,11 @@ void ApplicationLoadInformationQueryResult::WriteTo(Common::TextWriter& w, Commo
 
 std::wstring ApplicationLoadInformationQueryResult::ToString() const
 {
-    wstring objectString;
+    std::wstring objectString;
     auto error = opensf::serialize_json(const_cast<ApplicationLoadInformationQueryResult&>(*this), objectString);
     if (!error.IsSuccess())
     {
-        return wstring();
+        return std::wstring();
     }
 
     return objectString;

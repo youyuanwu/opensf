@@ -16,10 +16,9 @@ import std;
 import opensf.common.strings;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 
-GlobalWString FabricVersionInstance::Delimiter = make_global<wstring>(L":");
+GlobalWString FabricVersionInstance::Delimiter = make_global<std::wstring>(L":");
 
 FabricVersionInstance::FabricVersionInstance()
     : version_()
@@ -44,7 +43,7 @@ FabricVersionInstance::FabricVersionInstance(
 
 FabricVersionInstance::FabricVersionInstance(
     FabricVersionInstance && other)
-    : version_(move(other.version_))
+    : version_(std::move(other.version_))
     , instanceId_(other.instanceId_)
 {
 }
@@ -68,7 +67,7 @@ FabricVersionInstance const & FabricVersionInstance::operator = (FabricVersionIn
 {
     if (this != &other)
     {
-        this->version_ = move(other.version_);
+        this->version_ = std::move(other.version_);
         this->instanceId_ = other.instanceId_;
     }
 
@@ -115,7 +114,7 @@ void FabricVersionInstance::WriteTo(Common::TextWriter& w, Common::FormatOptions
     w.Write(ToString());
 }
 
-wstring FabricVersionInstance::ToString() const
+std::wstring FabricVersionInstance::ToString() const
 {
     return wformatString("{0}{1}{2}", version_.ToString(), Delimiter, instanceId_); 
 }
@@ -126,10 +125,10 @@ bool Common::Config::TryParse<FabricVersionInstance>(FabricVersionInstance & res
     return FabricVersionInstance::FromString(value, result).IsSuccess();
 }
 
-ErrorCode FabricVersionInstance::FromString(wstring const & fabricVersionInstanceString, /* [out] */ FabricVersionInstance & fabricVersionInstance)
+ErrorCode FabricVersionInstance::FromString(std::wstring const & fabricVersionInstanceString, /* [out] */ FabricVersionInstance & fabricVersionInstance)
 {
-    vector<wstring> tokens;  
-    StringUtility::Split<wstring>(fabricVersionInstanceString, tokens, Delimiter);
+    std::vector<std::wstring> tokens;
+    StringUtility::Split<std::wstring>(fabricVersionInstanceString, tokens, Delimiter);
     
     std::uint64_t instanceId;
     if((tokens.size() != 3) || 
@@ -151,10 +150,10 @@ ErrorCode FabricVersionInstance::FromString(wstring const & fabricVersionInstanc
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-string FabricVersionInstance::AddField(Common::TraceEvent & traceEvent, string const & name)
+std::string FabricVersionInstance::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {   
-    string format = "{0}:{1}";
-    size_t index = 0;
+    std::string format = "{0}:{1}";
+    std::size_t index = 0;
 
     traceEvent.AddEventField<FabricVersion>(format, name + ".version", index);
     traceEvent.AddEventField<std::uint64_t>(format, name + ".instanceId", index);

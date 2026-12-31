@@ -15,7 +15,6 @@ import opensf.failover.fm.manager;
 import opensf.failover.fm.nodes;
 import opensf.failover.fm.replicas;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace ServiceModel;
@@ -36,15 +35,15 @@ ReplicaUpdateTask::ReplicaUpdateAction::ReplicaUpdateAction(
 
 int ReplicaUpdateTask::ReplicaUpdateAction::OnPerformAction(FailoverManager & fm)
 {
-    ReplicasUpdateOperationSPtr operation = move(task_.operation_);
+    ReplicasUpdateOperationSPtr operation = std::move(task_.operation_);
 
     if (isFullyProcessed_)
     {
-        operation->AddResult(fm, move(task_.failoverUnitInfo_), dropNeeded_);
+        operation->AddResult(fm, std::move(task_.failoverUnitInfo_), dropNeeded_);
     }
     else
     {
-        operation->AddRetry(fm, move(task_.failoverUnitInfo_));
+        operation->AddRetry(fm, std::move(task_.failoverUnitInfo_));
     }
 
     return 0;
@@ -68,7 +67,7 @@ ReplicaUpdateTask::ReplicaUpdateTask(
     Federation::NodeInstance const & from)
     : fm_(fm),
       operation_(operation),
-      failoverUnitInfo_(move(failoverUnitInfo)),
+      failoverUnitInfo_(std::move(failoverUnitInfo)),
       isDropped_(isDropped),
       from_(from)
 {
@@ -76,7 +75,7 @@ ReplicaUpdateTask::ReplicaUpdateTask(
 
 void ReplicaUpdateTask::CheckFailoverUnit(
     LockedFailoverUnitPtr & lockedFailoverUnit,
-    vector<StateMachineActionUPtr> & actions)
+    std::vector<StateMachineActionUPtr> & actions)
 {
     fm_.FTEvents.FTReplicaUpdateProcess(lockedFailoverUnit->Id.Guid, from_);
 
@@ -99,7 +98,7 @@ void ReplicaUpdateTask::CheckFailoverUnit(
         failoverUnitInfo_.ServiceDescription = targetServiceDescription;
     }
 
-    actions.push_back(make_unique<ReplicaUpdateAction>(*this, dropNeeded, isFullyProcessed));
+    actions.push_back(std::make_unique<ReplicaUpdateAction>(*this, dropNeeded, isFullyProcessed));
 }
 
 void ReplicaUpdateTask::ProcessNormalReplica(LockedFailoverUnitPtr & failoverUnit, /* [out] */ bool & isDropped, /* [out] */ bool & isFullyProcessed)
@@ -129,7 +128,7 @@ void ReplicaUpdateTask::ProcessNormalReplica(LockedFailoverUnitPtr & failoverUni
 
             failoverUnit.EnableUpdate();
             auto it = failoverUnit->AddReplica(
-                move(nodeInfo),
+                std::move(nodeInfo),
                 incomingReplica.ReplicaId,
                 incomingReplica.InstanceId,
                 incomingReplica.State,
@@ -359,11 +358,11 @@ ErrorCode ReplicaUpdateTask::ProcessMissingFailoverUnit()
 
     if (error.IsSuccess())
     {
-        operation_->AddResult(fm_, move(failoverUnitInfo_), false);
+        operation_->AddResult(fm_, std::move(failoverUnitInfo_), false);
     }
     else if (error.ReadValue() == ErrorCodeValue::FMServiceDeleteInProgress)
     {
-        operation_->AddResult(fm_, move(failoverUnitInfo_), !isDropped_);
+        operation_->AddResult(fm_, std::move(failoverUnitInfo_), !isDropped_);
         error = ErrorCode::Success();
     }
 

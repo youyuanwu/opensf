@@ -9,15 +9,14 @@ import opensf.common.formatting;
 import opensf.common.json;
 import opensf.hosting.activation;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
-ContainerApiResult::ContainerApiResult(unsigned status, wstring && contentType, wstring && contentEncoding, wstring && body)
+ContainerApiResult::ContainerApiResult(unsigned status, std::wstring && contentType, std::wstring && contentEncoding, std::wstring && body)
     : status_(status)
-    , contentType_(move(contentType))
-    , contentEncoding_(move(contentEncoding))
-    , body_(move(body))
+    , contentType_(std::move(contentType))
+    , contentEncoding_(std::move(contentEncoding))
+    , body_(std::move(body))
 {
 }
 
@@ -26,30 +25,30 @@ void ContainerApiResult::WriteTo(Common::TextWriter & w, Common::FormatOptions c
     w.Write(ToString());
 }
 
-wstring ContainerApiResult::ToString() const
+std::wstring ContainerApiResult::ToString() const
 {
-    wstring objectString;
+    std::wstring objectString;
     auto error = opensf::serialize_json(const_cast<ContainerApiResult&>(*this), objectString);
     if (!error.IsSuccess())
     {
-        return wstring();
+        return std::wstring();
     }
 
     return objectString;
 }
 
-ContainerApiResponse::ContainerApiResponse(unsigned status, wstring && contentType, wstring && contentEncoding, wstring && body)
-    : result_(status, move(contentType), move(contentEncoding), move(body))
+ContainerApiResponse::ContainerApiResponse(unsigned status, std::wstring && contentType, std::wstring && contentEncoding, std::wstring && body)
+    : result_(status, std::move(contentType), std::move(contentEncoding), std::move(body))
 {
 }
 
-wstring ContainerApiResponse::ToString() const
+std::wstring ContainerApiResponse::ToString() const
 {
-    wstring objectString;
+    std::wstring objectString;
     auto error = opensf::serialize_json(const_cast<ContainerApiResponse&>(*this), objectString);
     if (!error.IsSuccess())
     {
-        return wstring();
+        return std::wstring();
     }
 
     return objectString;

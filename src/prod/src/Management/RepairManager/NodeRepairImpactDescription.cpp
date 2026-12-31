@@ -9,7 +9,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Management::RepairManager;
@@ -27,8 +26,8 @@ NodeRepairImpactDescription::NodeRepairImpactDescription(NodeRepairImpactDescrip
 }
 
 NodeRepairImpactDescription::NodeRepairImpactDescription(NodeRepairImpactDescription && other)
-    : RepairImpactDescriptionBase(move(other))
-    , nodeImpactList_(move(other.nodeImpactList_))
+    : RepairImpactDescriptionBase(std::move(other))
+    , nodeImpactList_(std::move(other.nodeImpactList_))
 {
 }
 
@@ -48,7 +47,7 @@ ErrorCode NodeRepairImpactDescription::FromPublicApi(FABRIC_REPAIR_IMPACT_DESCRI
     auto publicNodeImpactList = static_cast<FABRIC_REPAIR_NODE_IMPACT_LIST*>(publicDescription.Value);
     if (publicNodeImpactList == nullptr) { return ErrorCodeValue::InvalidArgument; }
 
-    vector<NodeImpact> nodeImpactList;
+    std::vector<NodeImpact> nodeImpactList;
 
     auto error = PublicApiHelper::FromPublicApiList<NodeImpact, FABRIC_REPAIR_NODE_IMPACT_LIST>(
         publicNodeImpactList,
@@ -114,5 +113,5 @@ bool NodeRepairImpactDescription::IsZeroImpact() const
 
 RepairImpactDescriptionBaseSPtr NodeRepairImpactDescription::Clone() const
 {
-    return make_shared<NodeRepairImpactDescription>(*this);
+    return std::make_shared<NodeRepairImpactDescription>(*this);
 }

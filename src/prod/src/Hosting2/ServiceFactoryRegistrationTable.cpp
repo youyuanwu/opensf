@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/LinkableAsyncOperation.h"
 
 import std;
@@ -11,7 +10,6 @@ import opensf.common.error;
 import opensf.hosting.registration;
 import opensf.servicemodel.deployment;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -124,9 +122,9 @@ ErrorCode ServiceFactoryRegistrationTable::Add(ServiceFactoryRegistrationSPtr co
         }
 
         map_.insert(
-            make_pair(
+            std::make_pair(
             registration->ServiceTypeId,
-            make_shared<Entry>(registration)));
+            std::make_shared<Entry>(registration)));
     }
 
     return ErrorCode(ErrorCodeValue::Success);

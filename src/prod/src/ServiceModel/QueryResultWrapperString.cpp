@@ -8,7 +8,6 @@
 import std;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -21,7 +20,7 @@ QueryResultListWrapper<std::wstring>::QueryResultListWrapper()
                                                                                                       
 QueryResultListWrapper<std::wstring>::QueryResultListWrapper(/* [in] */ std::vector<std::wstring> && itemList)
     : QueryResultListWrapperBase(QueryResultHelpers::String)
-    , serviceModelTypeList_(move(itemList))
+    , serviceModelTypeList_(std::move(itemList))
     , serviceModelTypeItem_() 
 { 
 }
@@ -29,18 +28,18 @@ QueryResultListWrapper<std::wstring>::QueryResultListWrapper(/* [in] */ std::vec
 QueryResultListWrapper<std::wstring>::QueryResultListWrapper(/* [in] */ std::unique_ptr<std::wstring> && item)
     : QueryResultListWrapperBase(QueryResultHelpers::String)
     , serviceModelTypeList_()
-    , serviceModelTypeItem_(move(*item)) 
+    , serviceModelTypeItem_(std::move(*item))
 { 
 }
                                                                                                       
 std::unique_ptr<QueryResultListWrapper<std::wstring>> QueryResultListWrapper<std::wstring>::CreateListWrapper(/* [in] */ std::vector<std::wstring> && itemList)
 {                                                                                             
-    return std::make_unique<QueryResultListWrapper>(move(itemList));
+    return std::make_unique<QueryResultListWrapper>(std::move(itemList));
 }                                                                                             
                                                                                                       
 std::unique_ptr<QueryResultListWrapper<std::wstring>> QueryResultListWrapper<std::wstring>::CreateItemWrapper(/* [in] */ std::unique_ptr<std::wstring> && item)
 {                                                                                             
-    return std::make_unique<QueryResultListWrapper>(move(item));
+    return std::make_unique<QueryResultListWrapper>(std::move(item));
 }                                                                                             
                                                                                                       
 QueryResultListWrapperBase* QueryResultSerializationTypeActivator<QueryResultHelpers::String>::CreateNew()                                       

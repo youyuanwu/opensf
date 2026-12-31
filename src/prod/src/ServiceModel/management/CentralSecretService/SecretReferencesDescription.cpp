@@ -13,7 +13,6 @@ import opensf.servicemodel.management;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 using namespace Management::CentralSecretService;
 

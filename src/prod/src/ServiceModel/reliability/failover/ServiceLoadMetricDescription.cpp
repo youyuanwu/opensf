@@ -13,7 +13,6 @@ import opensf.fabrictypes.internal;
 import opensf.servicemodel.events;
 import opensf.servicemodel.failover;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 
@@ -72,7 +71,7 @@ ServiceLoadMetricDescription & ServiceLoadMetricDescription::operator = (Service
 {
     if (this != &other)
     {
-        name_ = move(other.name_);
+        name_ = std::move(other.name_);
         weight_ = other.weight_;
         primaryDefaultLoad_ = other.primaryDefaultLoad_;
         secondaryDefaultLoad_ = other.secondaryDefaultLoad_;

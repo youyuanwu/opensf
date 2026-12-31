@@ -8,14 +8,13 @@
 import std;
 import opensf.servicemodel.resourcemonitor;
 
-using namespace std;
 using namespace Common;
 using namespace Management::ResourceMonitor;
 
-GlobalWString ResourceMeasurementRequest::ResourceMeasureRequestAction = make_global<wstring>(L"ResourceMeasureRequestAction");
+GlobalWString ResourceMeasurementRequest::ResourceMeasureRequestAction = make_global<std::wstring>(L"ResourceMeasureRequestAction");
 
 ResourceMeasurementRequest::ResourceMeasurementRequest(std::vector<std::wstring> && hosts, std::wstring const & nodeId)
-    : hosts_(move(hosts)),
+    : hosts_(std::move(hosts)),
       nodeId_(nodeId)
 {
 }

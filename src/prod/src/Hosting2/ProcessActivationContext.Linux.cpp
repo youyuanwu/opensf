@@ -14,13 +14,12 @@ import opensf.common.strings;
 import opensf.common.tracing;
 import opensf.hosting.process;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
 StringLiteral const Trace_ProcessActivationContext("ProcessActivationContext");
 
-ProcessActivationContext::ProcessActivationContext(std::uint32_t processId, wstring cgroupName):
+ProcessActivationContext::ProcessActivationContext(std::uint32_t processId, std::wstring cgroupName):
     processMonitor_(nullptr),
     debugprocessMonitor_(nullptr),
     jobHandle_(nullptr),
@@ -39,7 +38,7 @@ ProcessActivationContext::ProcessActivationContext(std::uint32_t processId, wstr
 
 }
 
-void ProcessActivationContext::CreateProcessActivationContext(std::uint32_t processId, wstring cgroupName, ProcessActivationContextSPtr& activationContext)
+void ProcessActivationContext::CreateProcessActivationContext(std::uint32_t processId, std::wstring cgroupName, ProcessActivationContextSPtr& activationContext)
 {
     activationContext = ProcessActivationContextSPtr(new ProcessActivationContext(processId, cgroupName));
 }
@@ -48,7 +47,7 @@ ProcessActivationContext::~ProcessActivationContext()
 {
     if (!cgroupName_.empty())
     {
-        string cgroupName;
+        std::string cgroupName;
         StringUtility::Utf16ToUtf8(cgroupName_, cgroupName);
         int error = ProcessActivator::RemoveCgroup(cgroupName);
         WriteTrace(error ? Common::LogLevel::Warning : Common::LogLevel::Info,
@@ -73,7 +72,7 @@ ErrorCode ProcessActivationContext::TerminateAndCleanup(bool processGracefulExit
 
     if (!cgroupName_.empty())
     {
-        string cgroupName;
+        std::string cgroupName;
         StringUtility::Utf16ToUtf8(cgroupName_, cgroupName);
         int error = ProcessActivator::RemoveCgroup(cgroupName);
         WriteTrace(error ? Common::LogLevel::Warning : Common::LogLevel::Info,

@@ -10,7 +10,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 
 namespace Store
@@ -23,7 +22,7 @@ namespace Store
         ErrorCodeValue::Enum const creationError,
         int enumerationPerfTraceThreshold)
         : txWPtr_(transaction)
-        , innerEnumeration_(move(innerEnumeration))
+        , innerEnumeration_(std::move(innerEnumeration))
         , creationError_(creationError)
         , enumerationPerfTraceThreshold_(enumerationPerfTraceThreshold)
         , perfDetails_()
@@ -93,12 +92,12 @@ namespace Store
         this->InitializePerfDetails(L"CurrentLastModifiedOnPrimaryFILETIME");
     }
 
-    void ReplicatedStore::Enumeration::InitializePerfDetails(wstring const & name)
+    void ReplicatedStore::Enumeration::InitializePerfDetails(std::wstring const & name)
     {
-        perfDetails_.push_back(make_pair(name, TimeSpan::Zero));
+        perfDetails_.push_back(std::make_pair(name, TimeSpan::Zero));
     }
 
-    void ReplicatedStore::Enumeration::TrackElapsedTime(TransactionBaseSPtr const & txSPtr, size_t opIndex)
+    void ReplicatedStore::Enumeration::TrackElapsedTime(TransactionBaseSPtr const & txSPtr, std::size_t opIndex)
     {
         if (opIndex >= perfDetails_.size())
         {
@@ -143,7 +142,7 @@ namespace Store
                 {
                     ++itemCount_;
 
-                    size_t size;
+                    std::size_t size;
                     error = innerEnumeration_->CurrentValueSize(size);
                     if (error.IsSuccess())
                     {
@@ -165,22 +164,22 @@ namespace Store
         return this->CheckAndPerform([this, &fileTime]() { return innerEnumeration_->CurrentLastModifiedFILETIME(fileTime); }, 3);
     }
 
-    ErrorCode ReplicatedStore::Enumeration::CurrentType(/* [out] */ wstring & buffer)
+    ErrorCode ReplicatedStore::Enumeration::CurrentType(/* [out] */ std::wstring & buffer)
     {
         return this->CheckAndPerform([this, &buffer]() { return innerEnumeration_->CurrentType(buffer); }, 4);
     }
 
-    ErrorCode ReplicatedStore::Enumeration::CurrentKey(/* [out] */ wstring & buffer)
+    ErrorCode ReplicatedStore::Enumeration::CurrentKey(/* [out] */ std::wstring & buffer)
     {
         return this->CheckAndPerform([this, &buffer]() { return innerEnumeration_->CurrentKey(buffer); }, 5);
     }
 
-    ErrorCode ReplicatedStore::Enumeration::CurrentValue(/* [out] */ vector<byte> & buffer)
+    ErrorCode ReplicatedStore::Enumeration::CurrentValue(/* [out] */ std::vector<byte> & buffer)
     {
         return this->CheckAndPerform([this, &buffer]() { return innerEnumeration_->CurrentValue(buffer); }, 6);
     }
 
-    ErrorCode ReplicatedStore::Enumeration::CurrentValueSize(/* [out] */ size_t & size)
+    ErrorCode ReplicatedStore::Enumeration::CurrentValueSize(/* [out] */ std::size_t & size)
     {
         return this->CheckAndPerform([this, &size]() { return innerEnumeration_->CurrentValueSize(size); }, 7);
     }
@@ -190,7 +189,7 @@ namespace Store
         return this->CheckAndPerform([this, &fileTime]() { return innerEnumeration_->CurrentLastModifiedOnPrimaryFILETIME(fileTime); }, 8);
     }
 
-    ErrorCode ReplicatedStore::Enumeration::CheckAndPerform(EnumerationOperationFunc const & operation, size_t opIndex)
+    ErrorCode ReplicatedStore::Enumeration::CheckAndPerform(EnumerationOperationFunc const & operation, std::size_t opIndex)
     {
         if (this->IsPerfDetailsEnabled())
         {

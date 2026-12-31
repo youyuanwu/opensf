@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 
-#include <memory>
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 #include "ServiceModel/PublicApiHelper.h"
@@ -18,7 +17,6 @@ import opensf.servicemodel.chaos;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 using namespace Management::FaultAnalysisService;
 
@@ -33,10 +31,10 @@ ChaosReport::ChaosReport()
 }
 
 ChaosReport::ChaosReport(ChaosReport && other)
-    : chaosParametersUPtr_(move(other.chaosParametersUPtr_))
-    , status_(move(other.status_))
-    , continuationToken_(move(other.continuationToken_))
-    , history_(move(other.history_))
+    : chaosParametersUPtr_(std::move(other.chaosParametersUPtr_))
+    , status_(std::move(other.status_))
+    , continuationToken_(std::move(other.continuationToken_))
+    , history_(std::move(other.history_))
 {
 }
 
@@ -52,7 +50,7 @@ ErrorCode ChaosReport::FromPublicApi(
         return error;
     }
 
-    chaosParametersUPtr_ = make_unique<ChaosParameters>(move(chaosParameters));
+    chaosParametersUPtr_ = std::make_unique<ChaosParameters>(std::move(chaosParameters));
 
     error = ChaosStatus::FromPublicApi(publicReport.Status, status_);
 

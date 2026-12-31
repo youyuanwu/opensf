@@ -14,7 +14,6 @@ using namespace Transport;
 using namespace Store;
 using namespace Query;
 using namespace ServiceModel;
-using namespace std;
 
 using namespace Management::HealthManager;
 
@@ -55,7 +54,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::End(
     {
         if (casted->reply_)
         {
-            reply = move(casted->reply_);
+            reply = std::move(casted->reply_);
             if (reply->Action.empty())
             {
                 TRACE_LEVEL_AND_TESTASSERT(
@@ -91,7 +90,7 @@ void ProcessInnerQueryRequestAsyncOperation::OnStart(Common::AsyncOperationSPtr 
     if (!passedThroughError_.IsSuccess())
     {
         entityManager_.HealthManagerReplicaObj.HealthManagerCounters->OnHealthQueryDropped();
-        this->TryComplete(thisSPtr, move(passedThroughError_));
+        this->TryComplete(thisSPtr, std::move(passedThroughError_));
         return;
     }
 
@@ -105,7 +104,7 @@ void ProcessInnerQueryRequestAsyncOperation::OnStart(Common::AsyncOperationSPtr 
             queryName_,
             error,
             error.Message);
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 }
 
@@ -210,7 +209,7 @@ void ProcessInnerQueryRequestAsyncOperation::StartProcessQuery(Common::AsyncOper
         {
             auto result = context.MoveQueryResult();
             reply_ = HealthManagerMessage::GetQueryReply(
-                move(result),
+                std::move(result),
                 this->ActivityId);
             this->FinishComplete(thisSPtr, ErrorCode(ErrorCodeValue::Success));
         }
@@ -218,13 +217,13 @@ void ProcessInnerQueryRequestAsyncOperation::StartProcessQuery(Common::AsyncOper
     else
     {
         HMEvents::Trace->QueryFailed(context, error, error.Message);
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 }
 
 ErrorCode ProcessInnerQueryRequestAsyncOperation::GetNodeIdFromQueryArguments(/* [out] */ NodeHealthId & nodeId)
 {
-    wstring nodeIdArg;
+    std::wstring nodeIdArg;
     if (!queryArgs_.TryGetValue(QueryResourceProperties::Node::Id, nodeIdArg))
     {
         if (!queryArgs_.TryGetValue(QueryResourceProperties::Node::Name, nodeIdArg))
@@ -270,7 +269,7 @@ Common::ErrorCode ProcessInnerQueryRequestAsyncOperation::GetStringQueryArgument
 }
 
 ErrorCode ProcessInnerQueryRequestAsyncOperation::GetStringQueryArgument(
-    wstring const & queryParameterName,
+    std::wstring const & queryParameterName,
     bool acceptEmpty,
     bool isOptionalArg,
     /* [in][out] */ std::wstring & queryParameterValue)
@@ -377,21 +376,21 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateNodeQueryListContext(
     /* [in] */ QueryRequestContext & context)
 {
     // Go to cluster then return all Nodes children
-    wstring const & clusterId = *Constants::StoreType_ClusterTypeString;
+    std::wstring const & clusterId = *Constants::StoreType_ClusterTypeString;
 
     AttributesMap filters;
 
-    wstring nodeName;
+    std::wstring nodeName;
     // Filter for specific node name
     if (queryArgs_.TryGetValue(QueryResourceProperties::Node::Name, nodeName))
     {
-        filters.insert(make_pair(HealthAttributeNames::NodeName, move(nodeName)));
+        filters.insert(std::make_pair(HealthAttributeNames::NodeName, std::move(nodeName)));
     }
 
     context.ContextKind = RequestContextKind::QueryEntityChildren;
     context.ContextId = wformatString("{0}:Get{1}List", clusterId, HealthEntityKind::Node);
     context.ChildrenKind = HealthEntityKind::Node;
-    context.Filters = move(filters);
+    context.Filters = std::move(filters);
     context.SetPagingStatus();
 
     auto error = context.SetClusterHealthPolicy();
@@ -408,7 +407,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreatePartitionQueryContext(
     /* [in] */ QueryRequestContext & context)
 {
     // Find the PartitionId argument (required).
-    wstring partitionIdArg;
+    std::wstring partitionIdArg;
     auto error = GetStringQueryArgument(QueryResourceProperties::Partition::PartitionId, false, /*out*/ partitionIdArg);
     if (!error.IsSuccess())
     {
@@ -418,7 +417,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreatePartitionQueryContext(
     PartitionHealthId partitionId(partitionIdArg);
 
     context.ContextKind = RequestContextKind::QueryEntityDetail;
-    context.ContextId = move(partitionIdArg);
+    context.ContextId = std::move(partitionIdArg);
 
     error = context.SetApplicationHealthPolicy();
     if (!error.IsSuccess())
@@ -434,10 +433,10 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreatePartitionQueryListContex
     /* [in] */ QueryRequestContext & context)
 {
     // Find the service name
-    wstring serviceName;
+    std::wstring serviceName;
     bool serviceNameFound = queryArgs_.TryGetValue(QueryResourceProperties::Service::ServiceName, serviceName);
 
-    wstring partitionIdArg;
+    std::wstring partitionIdArg;
     bool partitionIdFound = queryArgs_.TryGetValue(QueryResourceProperties::Partition::PartitionId, partitionIdArg);
 
     context.SetContinuationToken();
@@ -452,13 +451,13 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreatePartitionQueryListContex
         if (serviceNameFound)
         {
             AttributesMap filters;
-            filters.insert(make_pair(HealthAttributeNames::ServiceName, move(serviceName)));
-            context.Filters = move(filters);
+            filters.insert(std::make_pair(HealthAttributeNames::ServiceName, std::move(serviceName)));
+            context.Filters = std::move(filters);
         }
 
         PartitionHealthId partitionId(partitionIdArg);
         context.ContextKind = RequestContextKind::QueryEntityHealthState;
-        context.ContextId = move(partitionIdArg);
+        context.ContextId = std::move(partitionIdArg);
         context.ChildrenKind = HealthEntityKind::Partition;
         return entityManager_.Partitions.ProcessQuery(partitionId, context);
     }
@@ -468,7 +467,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreatePartitionQueryListContex
         context.ContextKind = RequestContextKind::QueryEntityChildren;
         context.ContextId = wformatString("{0}:Get{1}List", serviceName, HealthEntityKind::Partition);
         context.ChildrenKind = HealthEntityKind::Partition;
-        ServiceHealthId id(move(serviceName));
+        ServiceHealthId id(std::move(serviceName));
         return entityManager_.Services.ProcessQuery(id, context);
     }
     else
@@ -478,7 +477,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreatePartitionQueryListContex
             ErrorCodeValue::InvalidArgument,
             wformatString("{0} {1} {2}", Resources::GetResources().MissingQueryParameter, wformatString(queryName_), QueryResourceProperties::Service::ServiceName));
         HMEvents::Trace->QueryInvalidConfig(this->TraceId, wformatString(queryName_), error);
-        return move(error);
+        return std::move(error);
     }
 }
 
@@ -486,14 +485,14 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateReplicaQueryContext(
     /* [in] */ QueryRequestContext & context)
 {
     // Find the PartitionId and Replica Id arguments (required).
-    wstring partitionIdArg;
+    std::wstring partitionIdArg;
     auto error = GetStringQueryArgument(QueryResourceProperties::Partition::PartitionId, false, /*out*/ partitionIdArg);
     if (!error.IsSuccess())
     {
         return error;
     }
 
-    wstring replicaIdArg;
+    std::wstring replicaIdArg;
     error = GetStringQueryArgument(QueryResourceProperties::Replica::ReplicaId, false, /*out*/ replicaIdArg);
     if (!error.IsSuccess())
     {
@@ -528,7 +527,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateReplicaQueryContext(
 ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateReplicaQueryListContext(
     /* [in] */ QueryRequestContext & context)
 {
-    wstring partitionIdArg;
+    std::wstring partitionIdArg;
     auto error = GetStringQueryArgument(QueryResourceProperties::Partition::PartitionId, false, /*out*/ partitionIdArg);
     if (!error.IsSuccess())
     {
@@ -540,17 +539,17 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateReplicaQueryListContext(
 
     AttributesMap filters;
 
-    wstring replicaIdArg;
+    std::wstring replicaIdArg;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Replica::ReplicaId, replicaIdArg) ||
         queryArgs_.TryGetValue(QueryResourceProperties::Replica::InstanceId, replicaIdArg))
     {
-        filters.insert(make_pair(QueryResourceProperties::Replica::ReplicaId, move(replicaIdArg)));
+        filters.insert(std::make_pair(QueryResourceProperties::Replica::ReplicaId, std::move(replicaIdArg)));
     }
 
     // Go to parent partition and get all replica children
     context.ContextKind = RequestContextKind::QueryEntityChildren;
     context.ContextId = wformatString("{0}:Get{1}List", partitionIdArg, HealthEntityKind::Replica);
-    context.Filters = move(filters);
+    context.Filters = std::move(filters);
     error = context.SetApplicationHealthPolicy();
     if (!error.IsSuccess()) { return error; }
 
@@ -562,7 +561,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateServiceQueryContext(
     /* [in] */ QueryRequestContext & context)
 {
     // Find the service name (required)
-    wstring serviceName;
+    std::wstring serviceName;
     auto error = GetStringQueryArgument(QueryResourceProperties::Service::ServiceName, true, /*out*/ serviceName);
     if (!error.IsSuccess())
     {
@@ -575,14 +574,14 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateServiceQueryContext(
     error = context.SetApplicationHealthPolicy();
     if (!error.IsSuccess()) { return error; }
 
-    ServiceHealthId id(move(serviceName));
+    ServiceHealthId id(std::move(serviceName));
     return entityManager_.Services.ProcessQuery(id, context);
 }
 
 ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateServiceQueryListContext(
     /* [in] */ QueryRequestContext & context)
 {
-    wstring applicationName;
+    std::wstring applicationName;
     // Application name can be null for ad-hoc services
     auto error = GetStringQueryArgument(QueryResourceProperties::Application::ApplicationName, true, /*out*/ applicationName);
     if (!error.IsSuccess())
@@ -593,16 +592,16 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateServiceQueryListContext(
     context.SetPagingStatus();
 
     AttributesMap filters;
-    wstring serviceName;
+    std::wstring serviceName;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Service::ServiceName, serviceName))
     {
-        filters.insert(make_pair(HealthAttributeNames::ServiceName, move(serviceName)));
+        filters.insert(std::make_pair(HealthAttributeNames::ServiceName, std::move(serviceName)));
     }
 
-    wstring serviceTypeName;
+    std::wstring serviceTypeName;
     if (queryArgs_.TryGetValue(QueryResourceProperties::ServiceType::ServiceTypeName, serviceTypeName))
     {
-        filters.insert(make_pair(HealthAttributeNames::ServiceTypeName, move(serviceTypeName)));
+        filters.insert(std::make_pair(HealthAttributeNames::ServiceTypeName, std::move(serviceTypeName)));
     }
 
     context.ChildrenKind = HealthEntityKind::Service;
@@ -610,19 +609,19 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateServiceQueryListContext(
     // Go to application cache, find parent entity and return the aggregated health of Service children
     context.ContextKind = RequestContextKind::QueryEntityChildren;
     context.ContextId = wformatString("{0}:Get{1}List", applicationName, HealthEntityKind::Service);
-    context.Filters = move(filters);
+    context.Filters = std::move(filters);
 
     error = context.SetApplicationHealthPolicy();
     if (!error.IsSuccess()) { return error; }
 
-    ApplicationHealthId id(move(applicationName));
+    ApplicationHealthId id(std::move(applicationName));
     return entityManager_.Applications.ProcessQuery(id, context);
 }
 
 ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateApplicationQueryContext(
     /* [in] */ QueryRequestContext & context)
 {
-    wstring applicationName;
+    std::wstring applicationName;
     auto error = GetStringQueryArgument(QueryResourceProperties::Application::ApplicationName, false, /*out*/ applicationName);
     if (!error.IsSuccess())
     {
@@ -635,7 +634,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateApplicationQueryContext(
     error = context.SetApplicationHealthPolicy();
     if (!error.IsSuccess()) { return error; }
 
-    ApplicationHealthId id(move(applicationName));
+    ApplicationHealthId id(std::move(applicationName));
     return entityManager_.Applications.ProcessQuery(id, context);
 }
 
@@ -644,26 +643,26 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateApplicationQueryListCont
 {
     // Go to cluster then return all Applications children
     AttributesMap filters;
-    wstring applicationName;
+    std::wstring applicationName;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Application::ApplicationName, applicationName))
     {
-        filters.insert(make_pair(HealthAttributeNames::ApplicationName, move(applicationName)));
+        filters.insert(std::make_pair(HealthAttributeNames::ApplicationName, std::move(applicationName)));
     }
 
-    wstring applicationTypeName;
+    std::wstring applicationTypeName;
     if (queryArgs_.TryGetValue(QueryResourceProperties::ApplicationType::ApplicationTypeName, applicationTypeName))
     {
-        filters.insert(make_pair(HealthAttributeNames::ApplicationTypeName, move(applicationTypeName)));
+        filters.insert(std::make_pair(HealthAttributeNames::ApplicationTypeName, std::move(applicationTypeName)));
     }
 
-    wstring applicationDefinitionKindFilter;
+    std::wstring applicationDefinitionKindFilter;
     DWORD applicationDefinitionKindFilterDW;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Deployment::ApplicationDefinitionKindFilter, applicationDefinitionKindFilter))
     {
         if (StringUtility::TryFromWString<DWORD>(applicationDefinitionKindFilter, applicationDefinitionKindFilterDW)
             && applicationDefinitionKindFilterDW != FABRIC_APPLICATION_DEFINITION_KIND_FILTER_DEFAULT)
         {
-            filters.insert(make_pair(HealthAttributeNames::ApplicationDefinitionKind, applicationDefinitionKindFilter));
+            filters.insert(std::make_pair(HealthAttributeNames::ApplicationDefinitionKind, applicationDefinitionKindFilter));
         }
     }
 
@@ -671,7 +670,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateApplicationQueryListCont
     context.ContextId = wformatString("{0}:Get{1}List", *Constants::StoreType_ClusterTypeString, HealthEntityKind::Application);
     context.ChildrenKind = HealthEntityKind::Application;
     context.SetPagingStatus();
-    context.Filters = move(filters);
+    context.Filters = std::move(filters);
 
     // TODO: add application health policy map
 
@@ -681,17 +680,17 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateApplicationQueryListCont
 ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateApplicationUnhealthyEvaluationContext(/* [in] */ QueryRequestContext & context)
 {
     AttributesMap filters;
-    wstring applicationName;
+    std::wstring applicationName;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Application::ApplicationName, applicationName))
     {
-        filters.insert(make_pair(HealthAttributeNames::ApplicationName, move(applicationName)));
+        filters.insert(std::make_pair(HealthAttributeNames::ApplicationName, std::move(applicationName)));
     }
 
     context.ContextKind = RequestContextKind::QueryEntityUnhealthyChildren;
     context.ContextId = wformatString("{0}:Get{1}UnhealthyList", *Constants::StoreType_ClusterTypeString, HealthEntityKind::Application);
     context.ChildrenKind = HealthEntityKind::Application;
     context.SetPagingStatus();
-    context.Filters = move(filters);
+    context.Filters = std::move(filters);
 
     return entityManager_.Cluster.ProcessQuery(*Constants::StoreType_ClusterTypeString, context);
 }
@@ -699,7 +698,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateApplicationUnhealthyEval
 ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateDeployedApplicationQueryContext(
     /* [in] */ QueryRequestContext & context)
 {
-    wstring applicationName;
+    std::wstring applicationName;
     auto error = GetStringQueryArgument(QueryResourceProperties::Application::ApplicationName, false, /*out*/ applicationName);
     if (!error.IsSuccess())
     {
@@ -715,16 +714,16 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateDeployedApplicationQuery
     }
 
     AttributesMap filters;
-    wstring deployedServicePackagesFilterString;
+    std::wstring deployedServicePackagesFilterString;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Health::DeployedServicePackagesFilter, deployedServicePackagesFilterString))
     {
-        filters.insert(make_pair(QueryResourceProperties::Health::DeployedServicePackagesFilter, deployedServicePackagesFilterString));
+        filters.insert(std::make_pair(QueryResourceProperties::Health::DeployedServicePackagesFilter, deployedServicePackagesFilterString));
     }
 
     context.ContextKind = RequestContextKind::QueryEntityDetail;
-    DeployedApplicationHealthId id(move(applicationName), nodeId);
+    DeployedApplicationHealthId id(std::move(applicationName), nodeId);
     context.ContextId = wformatString("{0}", id);
-    context.Filters = move(filters);
+    context.Filters = std::move(filters);
 
     error = context.SetApplicationHealthPolicy();
     if (!error.IsSuccess()) { return error; }
@@ -735,7 +734,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateDeployedApplicationQuery
 ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateDeployedApplicationQueryListContext(
     /* [in] */ QueryRequestContext & context)
 {
-    wstring applicationName;
+    std::wstring applicationName;
     auto error = GetStringQueryArgument(QueryResourceProperties::Application::ApplicationName, false, /*out*/ applicationName);
     if (!error.IsSuccess())
     {
@@ -754,7 +753,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateDeployedApplicationQuery
     error = context.SetApplicationHealthPolicy();
     if (!error.IsSuccess()) { return error; }
 
-    ApplicationHealthId id(move(applicationName));
+    ApplicationHealthId id(std::move(applicationName));
     return entityManager_.Applications.ProcessQuery(id, context);
 }
 
@@ -766,7 +765,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateDeployedApplicationsOnNo
 {
     // Get the node name
     // queryArgs_ is where the following method tries to get the node name from
-    wstring nodeName;
+    std::wstring nodeName;
 
     // This configuration doesn't allow empty and requires a parameter.
     auto error = GetStringQueryArgument(QueryResourceProperties::Node::Name, false, /*out*/ nodeName);
@@ -783,11 +782,11 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateDeployedApplicationsOnNo
 
     // Set the query filter in the attribute map.
     AttributesMap filters;
-    filters.insert(make_pair(QueryResourceProperties::Node::Name, nodeName));
+    filters.insert(std::make_pair(QueryResourceProperties::Node::Name, nodeName));
 
     // See if there is an application name provided. If so, then get only the deployed node matching that name.
     // This is an optional parameter. Do not allow empty.
-    wstring applicationName;
+    std::wstring applicationName;
     bool hasApplicationName = false;
     error = GetStringQueryArgument(QueryResourceProperties::Application::ApplicationName, false, true, /*out*/ applicationName);
     if (!error.IsSuccess() && !error.IsError(ErrorCodeValue::NotFound))
@@ -802,7 +801,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateDeployedApplicationsOnNo
 
     if (hasApplicationName)
     {
-        filters.insert(make_pair(HealthAttributeNames::ApplicationName, applicationName));
+        filters.insert(std::make_pair(HealthAttributeNames::ApplicationName, applicationName));
     }
     else
     {
@@ -813,7 +812,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateDeployedApplicationsOnNo
     context.ChildrenKind = HealthEntityKind::DeployedApplication;
     context.ContextKind = RequestContextKind::QueryEntityChildren;
     context.ContextId = wformatString("{0}:Get{1}List", nodeName, HealthEntityKind::DeployedApplication);
-    context.Filters = move(filters);
+    context.Filters = std::move(filters);
 
     // Set the entityID
     return entityManager_.Cluster.ProcessQuery(*Constants::StoreType_ClusterTypeString, context);
@@ -822,7 +821,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateDeployedApplicationsOnNo
 ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateDeployedServicePackageQueryContext(
     /* [in] */ QueryRequestContext & context)
 {
-    wstring applicationName;
+    std::wstring applicationName;
     auto error = GetStringQueryArgument(QueryResourceProperties::Application::ApplicationName, false, /*out*/ applicationName);
     if (!error.IsSuccess())
     {
@@ -830,7 +829,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateDeployedServicePackageQu
     }
 
     // Find the service package name (required)
-    wstring serviceManifestName;
+    std::wstring serviceManifestName;
     error = GetStringQueryArgument(QueryResourceProperties::ServicePackage::ServiceManifestName, false, /*out*/ serviceManifestName);
     if (!error.IsSuccess())
     {
@@ -838,7 +837,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateDeployedServicePackageQu
     }
 
     // Find ServicePackageActivationId (optional)
-    wstring servicePackageActivationId;
+    std::wstring servicePackageActivationId;
     error = GetStringQueryArgument(QueryResourceProperties::ServicePackage::ServicePackageActivationId, true, true, /*out*/ servicePackageActivationId);
     if (!error.IsSuccess() && !error.IsError(ErrorCodeValue::NotFound))
     {
@@ -855,7 +854,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateDeployedServicePackageQu
 
     context.ContextKind = RequestContextKind::QueryEntityDetail;
 
-    DeployedServicePackageHealthId id(move(applicationName), move(serviceManifestName), servicePackageActivationId, nodeId);
+    DeployedServicePackageHealthId id(std::move(applicationName), std::move(serviceManifestName), servicePackageActivationId, nodeId);
     context.ContextId = wformatString("{0}", id);
 
     error = context.SetApplicationHealthPolicy();
@@ -867,7 +866,7 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateDeployedServicePackageQu
 ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateDeployedServicePackageQueryListContext(
     /* [in] */ QueryRequestContext & context)
 {
-    wstring applicationName;
+    std::wstring applicationName;
     auto error = GetStringQueryArgument(QueryResourceProperties::Application::ApplicationName, false, /*out*/ applicationName);
     if (!error.IsSuccess())
     {
@@ -888,9 +887,9 @@ ErrorCode ProcessInnerQueryRequestAsyncOperation::CreateDeployedServicePackageQu
 
     AttributesMap filters;
     // Go to deployed application cache, find parent entity and return the aggregated health of DeployedServicePackage children
-    DeployedApplicationHealthId id(move(applicationName), nodeId);
+    DeployedApplicationHealthId id(std::move(applicationName), nodeId);
     context.ContextId = wformatString("{0}:Get{1}List", id, HealthEntityKind::DeployedServicePackage);
-    context.Filters = move(filters);
+    context.Filters = std::move(filters);
 
     error = context.SetApplicationHealthPolicy();
     if (!error.IsSuccess()) { return error; }

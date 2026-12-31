@@ -23,13 +23,12 @@ import opensf.os.system;
 
 namespace Common
 {
-    using namespace std;
 
     StringLiteral TraceType_Environment = "Environment";
 
-    wstring const Environment::NewLine = L"\r\n";
+    std::wstring const Environment::NewLine = L"\r\n";
 
-    void Environment::GetEnvironmentVariableW(wstring const & name, wstring& outValue, NOCLEAR)
+    void Environment::GetEnvironmentVariableW(std::wstring const & name, std::wstring& outValue, NOCLEAR)
     {
         auto value = opensf::os::getenv(StringUtility::Utf16ToUtf8(name));
         if (!value) THROW_SYSTEM_ERROR(value.error(), "GetEnvironmentVariable");
@@ -38,15 +37,15 @@ namespace Common
         outValue += StringUtility::Utf8ToUtf16(*value);
     }
 
-    bool Environment::GetEnvironmentVariableW(wstring const & name, wstring& outValue, NOTHROW)
+    bool Environment::GetEnvironmentVariableW(std::wstring const & name, std::wstring& outValue, NOTHROW)
     {
         auto value = opensf::os::getenv(StringUtility::Utf16ToUtf8(name));
-        outValue = value ? StringUtility::Utf8ToUtf16(*value) : wstring();
+        outValue = value ? StringUtility::Utf8ToUtf16(*value) : std::wstring();
         return !outValue.empty();
     }
 
     void Environment::GetEnvironmentVariableW(
-        wstring const & name, wstring& outValue, wstring const & defaultValue)
+        std::wstring const & name, std::wstring& outValue, std::wstring const & defaultValue)
     {
         if (!GetEnvironmentVariableW(name, outValue, NOTHROW()))
         {
@@ -54,41 +53,41 @@ namespace Common
         }
     }
 
-    void Environment::GetEnvironmentVariableW(wstring const & name, wstring& outValue)
+    void Environment::GetEnvironmentVariableW(std::wstring const & name, std::wstring& outValue)
     {
         outValue.clear();
         GetEnvironmentVariableW(name, outValue, NOCLEAR());
     }
 
-    wstring Environment::GetEnvironmentVariableW(wstring const & name)
+    std::wstring Environment::GetEnvironmentVariableW(std::wstring const & name)
     {
-        wstring variable;
+        std::wstring variable;
         GetEnvironmentVariableW(name, variable, NOCLEAR());
         return variable;
     }
 
-    bool Environment::SetEnvironmentVariableW(wstring const & name, wstring const& value)
+    bool Environment::SetEnvironmentVariableW(std::wstring const & name, std::wstring const& value)
     {
         auto key = StringUtility::Utf16ToUtf8(name);
         return value.empty() ? !opensf::os::unsetenv(key)
                              : !opensf::os::setenv(key, StringUtility::Utf16ToUtf8(value));
     }
 
-    void Environment::GetMachineName( wstring& buffer)
+    void Environment::GetMachineName( std::wstring& buffer)
     {
         auto host = opensf::os::hostname();
         if (!host) throw std::system_error(host.error());
         StringUtility::Utf8ToUtf16(*host, buffer);
     }
 
-    void Environment::GetMachineFQDN( wstring& buffer)
+    void Environment::GetMachineFQDN( std::wstring& buffer)
     {
         auto name = opensf::os::fully_qualified_hostname();
         if (!name) throw std::system_error(name.error());
         StringUtility::Utf8ToUtf16(*name, buffer);
     }
 
-    void Environment::GetUserName(wstring & buffer)
+    void Environment::GetUserName(std::wstring & buffer)
     {
         if (GetEnvironmentVariableW(L"USERNAME", buffer, NOTHROW())) return;
         auto user = opensf::os::current_user();
@@ -96,40 +95,40 @@ namespace Common
         StringUtility::Utf8ToUtf16(user->name, buffer);
     }
 
-    void Environment::GetExecutablePath(wstring & buffer)
+    void Environment::GetExecutablePath(std::wstring & buffer)
     {
         GetExecutableFileName(buffer);
         buffer = Path::GetDirectoryName(buffer);
     }
 
-    wstring Environment::GetExecutablePath()
+    std::wstring Environment::GetExecutablePath()
     {
-        wstring path;
+        std::wstring path;
         GetExecutablePath(path);
         return path;
     }
 
     // Returns the name of the dll/exe that linked this Common.lib instance.
-    void Environment::GetCurrentModuleFileName(wstring & buffer)
+    void Environment::GetCurrentModuleFileName(std::wstring & buffer)
     {
         auto error = GetCurrentModuleFileName2(buffer);
         if (!error.IsSuccess()) THROW(WinError(error.ToHResult()), "GetCurrentModuleFileName");
     }
 
-    void Environment::GetExecutableFileName(wstring & buffer)
+    void Environment::GetExecutableFileName(std::wstring & buffer)
     {
         GetModuleFileName(nullptr, buffer);
     }
 
-    void Environment::GetModuleFileName(ModuleHandle module, wstring & buffer)
+    void Environment::GetModuleFileName(ModuleHandle module, std::wstring & buffer)
     {
         auto error = GetModuleFileName2(module, buffer);
         if (!error.IsSuccess()) THROW(WinError(error.ToHResult()), "GetModuleFileName");
     }
 
-    wstring Environment::GetExecutableFileName()
+    std::wstring Environment::GetExecutableFileName()
     {
-        wstring result;
+        std::wstring result;
         GetExecutableFileName(result);
         return result;
     }
@@ -151,7 +150,7 @@ namespace Common
         return opensf::os::processor_count();
     }
 
-    ErrorCode Environment::Expand(wstring const & str, /* [out] */ wstring & expandedStr)
+    ErrorCode Environment::Expand(std::wstring const & str, /* [out] */ std::wstring & expandedStr)
     {
         if (str.length() == 0) { return ErrorCode(ErrorCodeValue::Success); }
 
@@ -161,9 +160,9 @@ namespace Common
         return ErrorCode(ErrorCodeValue::Success);
     }
 
-    wstring Environment::Expand(wstring const & str)
+    std::wstring Environment::Expand(std::wstring const & str)
     {
-        wstring expandedStr(L"");
+        std::wstring expandedStr(L"");
         auto error = Environment::Expand(str, expandedStr);
         if (!error.IsSuccess())
         {
@@ -176,7 +175,7 @@ namespace Common
         return expandedStr;
     }
 
-    bool Environment::ExpandEnvironmentStringsW(wstring const & str, /* [out] */ wstring & expandedStr)
+    bool Environment::ExpandEnvironmentStringsW(std::wstring const & str, /* [out] */ std::wstring & expandedStr)
     {
         return Environment::Expand(str, expandedStr).IsSuccess();
     }
@@ -199,10 +198,10 @@ namespace Common
             // SF blocks are UTF-16, not the host C library's wide strings.
             auto const begin = current;
             while (*current) ++current;
-            wstring_view variable(begin, current - begin);
+            std::wstring_view variable(begin, current - begin);
             ++current;
             auto const pos = variable.find(L'=');
-            if (pos != 0 && pos != wstring_view::npos)
+            if (pos != 0 && pos != std::wstring_view::npos)
             {
                 envMap.emplace(variable.substr(0, pos), variable.substr(pos + 1));
             }
@@ -211,7 +210,7 @@ namespace Common
 
     void Environment::ToEnvironmentBlock(
         Common::EnvironmentMap const & envMap,
-        /* [out] */ vector<wchar_t> & envBlock)
+        /* [out] */ std::vector<wchar_t> & envBlock)
     {
         envBlock.resize(0);
 
@@ -239,9 +238,9 @@ namespace Common
         envBlock.push_back(L'\0');
     }
 
-    wstring Environment::ToString(EnvironmentMap const & envMap)
+    std::wstring Environment::ToString(EnvironmentMap const & envMap)
     {
-        wstring result;
+        std::wstring result;
         result.append(L"{");
         for(auto iter = envMap.cbegin(); iter != envMap.cend(); ++iter)
         {
@@ -256,12 +255,12 @@ namespace Common
         return result;
     }
 
-    ErrorCode Environment::GetCurrentModuleFileName2(/* [out] */ wstring & moduleFileName)
+    ErrorCode Environment::GetCurrentModuleFileName2(/* [out] */ std::wstring & moduleFileName)
     {
         auto path = opensf::os::module_path();
         if (!path) return GetModuleFileName2(nullptr, moduleFileName);
         auto bytes = path->u8string();
-        StringUtility::Utf8ToUtf16(string(bytes.begin(), bytes.end()), moduleFileName);
+        StringUtility::Utf8ToUtf16(std::string(bytes.begin(), bytes.end()), moduleFileName);
         return ErrorCodeValue::Success;
     }
 
@@ -276,7 +275,7 @@ namespace Common
     //
     // Adds the new path value at the end of the current path value
     //
-    wstring EnvironmentVariable::AppendDirectoryToPathEnvVarValue(wstring const& currentPathValue, wstring const& pathValueToBeAdded)
+    std::wstring EnvironmentVariable::AppendDirectoryToPathEnvVarValue(std::wstring const& currentPathValue, std::wstring const& pathValueToBeAdded)
     {
         return currentPathValue + static_cast<wchar_t>(opensf::os::path_list_separator()) + pathValueToBeAdded;
     }
@@ -288,14 +287,14 @@ namespace Common
         return DateTime::Now() - TimeSpan::FromMilliseconds(static_cast<double>(uptime->count()));
     }
 
-    string Environment::GetHomeFolder()
+    std::string Environment::GetHomeFolder()
     {
         auto user = opensf::os::current_user();
         if (!user) throw std::system_error(user.error());
         return std::move(user->home_directory);
     }
 
-    wstring Environment::GetHomeFolderW()
+    std::wstring Environment::GetHomeFolderW()
     {
         return StringUtility::Utf8ToUtf16(GetHomeFolder());
     }

@@ -11,14 +11,13 @@ import opensf.servicemodel.queryresults;
 
 #include "api/wrappers/ComGetServiceGroupMemberTypeListResult.h"
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
 namespace Api
 {
     ComGetServiceGroupMemberTypeListResult::ComGetServiceGroupMemberTypeListResult(
-        vector<ServiceGroupMemberTypeQueryResult> && ServiceGroupMemberTypeList)
+        std::vector<ServiceGroupMemberTypeQueryResult> && ServiceGroupMemberTypeList)
         : ServiceGroupMemberTypeList_(),
         heap_()
     {
@@ -28,7 +27,7 @@ namespace Api
             FABRIC_SERVICE_GROUP_MEMBER_TYPE_QUERY_RESULT_ITEM,
             FABRIC_SERVICE_GROUP_MEMBER_TYPE_QUERY_RESULT_LIST>(
                 heap_, 
-                move(ServiceGroupMemberTypeList),
+                std::move(ServiceGroupMemberTypeList),
                 *ServiceGroupMemberTypeList_);
     }
 

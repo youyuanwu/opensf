@@ -6,8 +6,9 @@
 #include "Common/SequenceNumber.h"
 #include <cstdint>
 
-#include <atomic>
 #include "Common/DateTime.h"
+
+import std;
 
 namespace Common
 {

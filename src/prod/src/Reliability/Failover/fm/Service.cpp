@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
@@ -54,7 +53,7 @@ ErrorCode FailoverManagerService::OnOpen(ComPointer<IFabricStatefulServicePartit
     if (snapshot)
     {
         auto componentRoot = shared_from_this();
-        auto failoverManagerServiceSPtr = static_pointer_cast<FailoverManagerService>(componentRoot);
+        auto failoverManagerServiceSPtr = std::static_pointer_cast<FailoverManagerService>(componentRoot);
         snapshot(failoverManagerServiceSPtr);
     }
 
@@ -63,7 +62,7 @@ ErrorCode FailoverManagerService::OnOpen(ComPointer<IFabricStatefulServicePartit
     return ErrorCodeValue::Success;
 }
 
-ErrorCode FailoverManagerService::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, /* [out] */ wstring & serviceLocation)
+ErrorCode FailoverManagerService::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, /* [out] */ std::wstring & serviceLocation)
 {
     TraceInfo(
         TraceTaskCodes::FM,

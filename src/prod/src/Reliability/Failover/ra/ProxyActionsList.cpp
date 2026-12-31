@@ -15,7 +15,6 @@ import std;
 import opensf.common.formatting;
 import opensf.failover.ra.actions;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -314,7 +313,7 @@ void ProxyActionsList::WriteTo(Common::TextWriter& w, Common::FormatOptions cons
 {
     static_cast<void>(options);
 
-    for (size_t i = 0; i < actions_.size(); i++)
+    for (std::size_t i = 0; i < actions_.size(); i++)
     {
         w << i << L":" << actions_[i] << L" ";
     }

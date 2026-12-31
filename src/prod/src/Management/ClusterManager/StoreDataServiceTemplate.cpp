@@ -8,7 +8,6 @@ import opensf.common.tracing;
 import opensf.clustermanager.rollout;
 
 using namespace Common;
-using namespace std;
 using namespace Naming;
 using namespace Store;
 using namespace Management::ClusterManager;
@@ -58,7 +57,7 @@ std::wstring const & StoreDataServiceTemplate::get_Type() const
 
 std::wstring StoreDataServiceTemplate::ConstructKey() const
 {
-    wstring temp;
+    std::wstring temp;
     StringWriter writer(temp);
     writer.Write("{0}{1}",
         ApplicationContext::GetKeyPrefix(applicationId_),

@@ -9,13 +9,12 @@
 
 import std;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using  namespace Communication::TcpServiceCommunication;
 
 Common::AsyncOperationSPtr DummyService::BeginProcessRequest(
-    wstring const & clientId,
+    std::wstring const & clientId,
     MessageUPtr && message, 
 	TimeSpan const & timeout,
     AsyncCallback const & callback,
@@ -32,7 +31,7 @@ Common::ErrorCode DummyService::EndProcessRequest(
     AsyncOperationSPtr const &  operation,
     MessageUPtr & reply)
 {
-    reply = make_unique<Message>();
+    reply = std::make_unique<Message>();
     Common::AsyncOperation::End<CompletedAsyncOperation>(operation);
     return ErrorCodeValue::Success;
 }

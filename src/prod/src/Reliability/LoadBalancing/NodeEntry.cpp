@@ -9,20 +9,19 @@ import std;
 import opensf.common.formatting;
 import opensf.loadbalancing.descriptions;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
-LoadEntry NodeEntry::ConvertToFlatEntries(vector<LoadEntry> const& entries)
+LoadEntry NodeEntry::ConvertToFlatEntries(std::vector<LoadEntry> const& entries)
 {
-    vector<std::int64_t> newEntries;
+    std::vector<std::int64_t> newEntries;
 
-    for (size_t i = 0; i < entries.size(); ++i)
+    for (std::size_t i = 0; i < entries.size(); ++i)
     {
         newEntries.insert(newEntries.end(), entries[i].Values.begin(), entries[i].Values.end());
     }
 
-    return LoadEntry(move(newEntries));
+    return LoadEntry(std::move(newEntries));
 }
 
 NodeEntry::NodeEntry(
@@ -39,23 +38,23 @@ NodeEntry::NodeEntry(
     bool isUp,
     std::vector<std::wstring> && nodeImages,
     bool isValid,
-    wstring && nodeTypeName)
+    std::wstring && nodeTypeName)
     : nodeIndex_(nodeIndex),
     nodeId_(nodeId),
-    loads_(move(loads)),
-    shouldDisappearLoads_(move(shouldDisappearLoads)),
-    capacityRatios_(move(capacityRatios)),
-    bufferedCapacities_(move(bufferedCapacities)),
-    totalCapacities_(move(totalCapacities)),
+    loads_(std::move(loads)),
+    shouldDisappearLoads_(std::move(shouldDisappearLoads)),
+    capacityRatios_(std::move(capacityRatios)),
+    bufferedCapacities_(std::move(bufferedCapacities)),
+    totalCapacities_(std::move(totalCapacities)),
     hasCapacity_(false),
-    faultDomainIndex_(move(faultDomainIndex)),
-    upgradeDomainIndex_(move(upgradeDomainIndex)),
+    faultDomainIndex_(std::move(faultDomainIndex)),
+    upgradeDomainIndex_(std::move(upgradeDomainIndex)),
     isDeactivated_(isDeactivated),
     isUp_(isUp),
-    nodeImages_(move(nodeImages)),
+    nodeImages_(std::move(nodeImages)),
     maxConcurrentBuilds_(0),
     isValid_(isValid),
-    nodeTypeName_(move(nodeTypeName))
+    nodeTypeName_(std::move(nodeTypeName))
 {
     ASSERT_IFNOT(capacityRatios_.Values.size() == bufferedCapacities_.Values.size(),
         "Buffered capacities size {0} and CapacityRatios size {1} should be equal",
@@ -70,7 +69,7 @@ NodeEntry::NodeEntry(
         "Total load metric count {0} and total shouldDisappear metric count should be equal",
         loads_.Values.size(), shouldDisappearLoads_.Values.size());
 
-    auto it = find_if(bufferedCapacities_.Values.begin(), bufferedCapacities_.Values.end(), [](std::int64_t value) { return value >= 0; });
+    auto it = std::find_if(bufferedCapacities_.Values.begin(), bufferedCapacities_.Values.end(), [](std::int64_t value) { return value >= 0; });
     if (it != bufferedCapacities_.Values.end())
     {
         hasCapacity_ = true;
@@ -79,21 +78,21 @@ NodeEntry::NodeEntry(
 
 NodeEntry::NodeEntry(NodeEntry && other)
     : nodeIndex_(other.nodeIndex_),
-    nodeId_(move(other.nodeId_)),
-    loads_(move(other.loads_)),
-    shouldDisappearLoads_(move(other.shouldDisappearLoads_)),
-    capacityRatios_(move(other.capacityRatios_)),
-    bufferedCapacities_(move(other.bufferedCapacities_)),
-    totalCapacities_(move(other.totalCapacities_)),
+    nodeId_(std::move(other.nodeId_)),
+    loads_(std::move(other.loads_)),
+    shouldDisappearLoads_(std::move(other.shouldDisappearLoads_)),
+    capacityRatios_(std::move(other.capacityRatios_)),
+    bufferedCapacities_(std::move(other.bufferedCapacities_)),
+    totalCapacities_(std::move(other.totalCapacities_)),
     hasCapacity_(other.hasCapacity_),
-    faultDomainIndex_(move(other.faultDomainIndex_)),
-    upgradeDomainIndex_(move(other.upgradeDomainIndex_)),
+    faultDomainIndex_(std::move(other.faultDomainIndex_)),
+    upgradeDomainIndex_(std::move(other.upgradeDomainIndex_)),
     isDeactivated_(other.isDeactivated_),
     isUp_(other.isUp_),
-    nodeImages_(move(other.nodeImages_)),
+    nodeImages_(std::move(other.nodeImages_)),
     maxConcurrentBuilds_(other.maxConcurrentBuilds_),
     isValid_(other.isValid_),
-    nodeTypeName_(move(other.nodeTypeName_))
+    nodeTypeName_(std::move(other.nodeTypeName_))
 {
 }
 
@@ -102,27 +101,27 @@ NodeEntry & NodeEntry::operator = (NodeEntry && other)
     if (this != &other)
     {
         nodeIndex_ = other.nodeIndex_;
-        nodeId_ = move(other.nodeId_);
-        loads_ = move(other.loads_);
-        shouldDisappearLoads_ = move(other.shouldDisappearLoads_);
-        capacityRatios_ = move(other.capacityRatios_);
-        bufferedCapacities_ = move(other.bufferedCapacities_);
-        totalCapacities_ = move(other.totalCapacities_);
+        nodeId_ = std::move(other.nodeId_);
+        loads_ = std::move(other.loads_);
+        shouldDisappearLoads_ = std::move(other.shouldDisappearLoads_);
+        capacityRatios_ = std::move(other.capacityRatios_);
+        bufferedCapacities_ = std::move(other.bufferedCapacities_);
+        totalCapacities_ = std::move(other.totalCapacities_);
         hasCapacity_ = other.hasCapacity_;
-        faultDomainIndex_ = move(other.faultDomainIndex_);
-        upgradeDomainIndex_ = move(other.upgradeDomainIndex_);
+        faultDomainIndex_ = std::move(other.faultDomainIndex_);
+        upgradeDomainIndex_ = std::move(other.upgradeDomainIndex_);
         isDeactivated_ = other.isDeactivated_;
         isUp_ = other.isUp_;
-        nodeImages_ = move(other.nodeImages_);
+        nodeImages_ = std::move(other.nodeImages_);
         isValid_ = other.isValid_;
         maxConcurrentBuilds_ = other.maxConcurrentBuilds_;
-        nodeTypeName_ = move(other.nodeTypeName_);
+        nodeTypeName_ = std::move(other.nodeTypeName_);
     }
 
     return *this;
 }
 
-std::int64_t NodeEntry::GetLoadLevel(size_t metricIndex) const
+std::int64_t NodeEntry::GetLoadLevel(std::size_t metricIndex) const
 {
     ASSERT_IFNOT(metricIndex < loads_.Values.size(), "Metric index {0} out of bound {1}", metricIndex, loads_.Values.size());
 
@@ -132,7 +131,7 @@ std::int64_t NodeEntry::GetLoadLevel(size_t metricIndex) const
     return load;
 }
 
-std::int64_t NodeEntry::GetLoadLevel(size_t metricIndex, std::int64_t diff) const
+std::int64_t NodeEntry::GetLoadLevel(std::size_t metricIndex, std::int64_t diff) const
 {
     std::int64_t load = loads_.TryAddLoad(metricIndex, diff);
 
@@ -140,7 +139,7 @@ std::int64_t NodeEntry::GetLoadLevel(size_t metricIndex, std::int64_t diff) cons
     return load;
 }
 
-std::int64_t NodeEntry::GetNodeCapacity(size_t metricIndex) const
+std::int64_t NodeEntry::GetNodeCapacity(std::size_t metricIndex) const
 {
     TESTASSERT_IFNOT(metricIndex < totalCapacities_.Values.size(), "Metric index {0} out of bound {1}", metricIndex, totalCapacities_.Values.size());
 
@@ -149,7 +148,7 @@ std::int64_t NodeEntry::GetNodeCapacity(size_t metricIndex) const
     return capacity;
 }
 
-GlobalWString const NodeEntry::TraceDescription = make_global<wstring>(
+GlobalWString const NodeEntry::TraceDescription = make_global<std::wstring>(
     L"[Nodes]\r\n#nodeId #nodeIndex faultDomainIndex upgradeDomainIndex loads disappearingLoads capacityRatios bufferedCapacities totalCapacities isDeactivated isUp");
 
 void NodeEntry::WriteTo(TextWriter& writer, FormatOptions const&) const

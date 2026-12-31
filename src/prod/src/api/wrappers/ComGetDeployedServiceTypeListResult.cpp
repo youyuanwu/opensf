@@ -11,14 +11,13 @@ import opensf.servicemodel.queryresults;
 
 #include "api/wrappers/ComGetDeployedServiceTypeListResult.h"
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
 namespace Api
 {
     ComGetDeployedServiceTypeListResult::ComGetDeployedServiceTypeListResult(
-        vector<DeployedServiceTypeQueryResult> && deployedServiceTypeList)
+        std::vector<DeployedServiceTypeQueryResult> && deployedServiceTypeList)
         : deployedServiceTypeList_(),
         heap_()
     {
@@ -28,7 +27,7 @@ namespace Api
             FABRIC_DEPLOYED_SERVICE_TYPE_QUERY_RESULT_ITEM,
             FABRIC_DEPLOYED_SERVICE_TYPE_QUERY_RESULT_LIST>(
                 heap_, 
-                move(deployedServiceTypeList), 
+                std::move(deployedServiceTypeList),
                 *deployedServiceTypeList_);
     }
 

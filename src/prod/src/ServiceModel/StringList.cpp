@@ -13,7 +13,6 @@ import opensf.common.formatting;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -30,7 +29,7 @@ void StringList::ToPublicAPI(
     {
         auto items = heap.AddArray<wchar_t const *>(count);
 
-        for (size_t i = 0; i < items.GetCount(); ++i)
+        for (std::size_t i = 0; i < items.GetCount(); ++i)
         {
             items[i] = heap.AddString(stringCollection[i]);
         }
@@ -47,7 +46,7 @@ Common::ErrorCode StringList::FromPublicApi(/* [in] */ FABRIC_STRING_LIST const 
 {
     for (std::uint32_t i = 0; i < publicStringList.Count; ++i)
     {
-        stringCollection.push_back(wstring(publicStringList.Items[i]));
+        stringCollection.push_back(std::wstring(publicStringList.Items[i]));
     }
 
     return ErrorCode::Success();
@@ -70,7 +69,7 @@ std::wstring StringList::ToString(
     std::wstring const & stringCollectionDescription,
     Common::StringCollection const & v)
 {
-    wstring collectionContent = wformatString("{0} = { ", stringCollectionDescription);
+    std::wstring collectionContent = wformatString("{0} = { ", stringCollectionDescription);
     for (auto it = v.begin(); it != v.end(); ++it)
     {
         collectionContent.append(*it);

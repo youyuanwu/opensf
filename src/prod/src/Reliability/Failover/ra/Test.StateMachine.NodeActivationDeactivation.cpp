@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <iostream>
 #include "Common/Config.h"
 #include "Common/FormatHandler.h"
 #include "Common/ConfigEntry.h"
 #include "Common/Stopwatch.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
@@ -23,7 +23,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -38,7 +37,7 @@ protected:
     bool TestCleanup();
 public:
     template<MessageType::Enum T, MessageType::Enum TReply>
-    void StalenessCheckHelper(wstring const & message, bool isFmm)
+    void StalenessCheckHelper(std::wstring const & message, bool isFmm)
     {
         scenarioTest_->ActivateNode(4);
         SetupFTsForActivationNoOpScenario();
@@ -71,12 +70,12 @@ protected:
         scenarioTest_->UTContext.Config.NodeDeactivationMaxReplicaCloseDuration = TimeSpan::FromSeconds(0);
     }
 
-    void AddOpenFT(wstring const & shortName)
+    void AddOpenFT(std::wstring const & shortName)
     {
         scenarioTest_->AddFT(shortName, L"O None 000/000/411 1:1 CM [N/N/P SB U N F 1:1]");
     }
 
-    void AddDownFT(wstring const & shortName)
+    void AddDownFT(std::wstring const & shortName)
     {
         scenarioTest_->AddFT(shortName, L"O None 000/000/411 1:1 - [N/N/P SB D N F 1:1]");
     }

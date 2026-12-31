@@ -3,12 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 import std;
 import opensf.common.formatting;
 import opensf.hosting.ipc;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -20,8 +18,8 @@ DeactivateProcessRequest::DeactivateProcessRequest()
 }
 
 DeactivateProcessRequest::DeactivateProcessRequest(
-    wstring const & parentId,
-    wstring const & appServiceId,
+    std::wstring const & parentId,
+    std::wstring const & appServiceId,
     std::int64_t timeoutTicks)
     : parentId_(parentId), 
     appServiceId_(appServiceId),

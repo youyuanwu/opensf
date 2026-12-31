@@ -13,6 +13,7 @@
 
 #include "RouterTestHelper.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -22,7 +23,6 @@ using boost::ut::fatal;
 using namespace Transport;
 using namespace Common;
 using namespace Federation;
-using namespace std;
 
 namespace Naming
 {
@@ -45,7 +45,7 @@ namespace Naming
         ErrorCode RouteAsyncOperation::End(AsyncOperationSPtr const & asyncOperation, MessageUPtr & result)
         {
             auto casted = AsyncOperation::End<RouteAsyncOperation>(asyncOperation);
-            swap(casted->reply_, result);
+            std::swap(casted->reply_, result);
 
             return casted->Error;
         }
@@ -93,7 +93,7 @@ namespace Naming
 
             AcquireExclusiveLock lock(lock_);
 
-            auto iter = find_if(serviceNodes_.begin(), serviceNodes_.end(),
+            auto iter = std::find_if(serviceNodes_.begin(), serviceNodes_.end(),
                 [&](ServiceNodeEntry const & entry) -> bool { return entry.MessageProcessor.Id == thisNodeId; });
             CODING_ERROR_ASSERT(iter == serviceNodes_.end());
 
@@ -166,7 +166,7 @@ namespace Naming
             MessageUPtr && request,
             NodeId nodeId,
             std::uint64_t,
-            wstring const &,
+            std::wstring const &,
             bool,
             TimeSpan,
             TimeSpan timeout,
@@ -185,25 +185,25 @@ namespace Naming
                 {
                     Trace.WriteNoise(Constants::TestSource, "Blocking request from {0}: object closed", nodeId);
 
-                    routeOperation = make_shared<CompletedAsyncOperation>(
+                    routeOperation = std::make_shared<CompletedAsyncOperation>(
                         ErrorCode(ErrorCodeValue::ObjectClosed),
                         callback,
                         parent);
                 }
                 else
                 {
-                    auto iter = find_if(serviceNodes_.begin(), serviceNodes_.end(), 
+                    auto iter = std::find_if(serviceNodes_.begin(), serviceNodes_.end(),
                         [&](ServiceNodeEntry const & entry) -> bool { return entry.Range.Contains(nodeId); });
                     expect(iter != serviceNodes_.end()) << fatal;
                     messageProcessor = &(iter->MessageProcessor);
                            
-                    if (find(blocking_.begin(), blocking_.end(), nodeId) == blocking_.end())
+                    if (std::find(blocking_.begin(), blocking_.end(), nodeId) == blocking_.end())
                     {
                         shouldRoute = true;
                     }
                     else
                     {
-                        blocking_.erase(find(blocking_.begin(), blocking_.end(), nodeId));
+                        blocking_.erase(std::find(blocking_.begin(), blocking_.end(), nodeId));
                         shouldRoute = false;
                     }
 
@@ -215,7 +215,7 @@ namespace Naming
                         auto messageId = request->MessageId;
                         Trace.WriteNoise(Constants::TestSource, "Routing request {0} for {1} to {2}", *request, nodeId, messageProcessor->Id);
 
-                        routeOperation = make_shared<RouteAsyncOperation>(
+                        routeOperation = std::make_shared<RouteAsyncOperation>(
                             std::move(request),
                             *messageProcessor, 
                             timeout,
@@ -227,7 +227,7 @@ namespace Naming
                     {
                         Trace.WriteNoise(Constants::TestSource, "Blocking request for {0} to {1}", nodeId, messageProcessor->Id);
 
-                        routeOperation = make_shared<CompletedAsyncOperation>(
+                        routeOperation = std::make_shared<CompletedAsyncOperation>(
                             ErrorCode(ErrorCodeValue::Timeout),
                             callback,
                             parent);

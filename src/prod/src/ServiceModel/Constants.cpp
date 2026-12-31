@@ -13,7 +13,6 @@ import std;
 import opensf.common.formatting; // DEFINE_TEST_MUTABLE_CONSTANT generates a WriteTo overload.
 
 using namespace Common;
-using namespace std;
 
 namespace ServiceModel
 {
@@ -179,19 +178,19 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::NodeInstanceId(L"NodeInstanceId");
     Common::WStringLiteral const Constants::Content(L"Content");
     WStringLiteral const Constants::HttpVerb(L"HttpVerb");
-    GlobalWString const StringConstants::HttpVerb = make_global<wstring>(Constants::HttpVerb.cbegin());
+    GlobalWString const StringConstants::HttpVerb = make_global<std::wstring>(Constants::HttpVerb.cbegin());
     WStringLiteral const Constants::UriPath(L"UriPath");
-    GlobalWString const StringConstants::UriPath = make_global<wstring>(Constants::UriPath.cbegin());
+    GlobalWString const StringConstants::UriPath = make_global<std::wstring>(Constants::UriPath.cbegin());
     WStringLiteral const Constants::HttpContentType(L"Content-Type");
-    GlobalWString const StringConstants::HttpContentType = make_global<wstring>(Constants::HttpContentType.cbegin());
+    GlobalWString const StringConstants::HttpContentType = make_global<std::wstring>(Constants::HttpContentType.cbegin());
     WStringLiteral const Constants::HttpContentEncoding(L"Content-Encoding");
 #ifdef PLATFORM_UNIX
-    GlobalString const StringConstants::HttpContentEncoding = make_global<string>("Content-Encoding");
+    GlobalString const StringConstants::HttpContentEncoding = make_global<std::string>("Content-Encoding");
 #else
-    GlobalWString const StringConstants::HttpContentEncoding = make_global<wstring>(Constants::HttpContentEncoding.cbegin());
+    GlobalWString const StringConstants::HttpContentEncoding = make_global<std::wstring>(Constants::HttpContentEncoding.cbegin());
 #endif
     WStringLiteral const Constants::HttpRequestBody(L"Body");
-    GlobalWString const StringConstants::HttpRequestBody = make_global<wstring>(Constants::HttpRequestBody.cbegin());
+    GlobalWString const StringConstants::HttpRequestBody = make_global<std::wstring>(Constants::HttpRequestBody.cbegin());
     WStringLiteral const Constants::HttpResponseBody(L"Body");
     WStringLiteral const Constants::HttpStatus(L"Status");
     Common::WStringLiteral const Constants::CreateFabricDump(L"CreateFabricDump");
@@ -811,8 +810,8 @@ namespace ServiceModel
     Common::GlobalWString const Constants::SystemMetricNameMemoryInMB = make_global<std::wstring>(L"servicefabric:/_MemoryInMB");
     unsigned int const Constants::ResourceGovernanceCpuCorrectionFactor(1000000);
 
-    Common::Global<vector<wstring>> const Constants::ValidNodeIdGeneratorVersionList = [] {
-        Global<vector<wstring>> v = make_global<vector<wstring>>();
+    Common::Global<std::vector<std::wstring>> const Constants::ValidNodeIdGeneratorVersionList = [] {
+        Global<std::vector<std::wstring>> v = make_global<std::vector<std::wstring>>();
         v->push_back(L"v3");
         v->push_back(L"V3");
         v->push_back(L"v4");
@@ -843,8 +842,8 @@ namespace ServiceModel
     //
     // ContinuationToken Constants
     //
-    wstring const Constants::ContinuationTokenParserDelimiter(L"+");
-    wstring const Constants::ContinuationTokenCreationFailedMessage(L"ContinuationTokenUnableToBeCreated");
+    std::wstring const Constants::ContinuationTokenParserDelimiter(L"+");
+    std::wstring const Constants::ContinuationTokenCreationFailedMessage(L"ContinuationTokenUnableToBeCreated");
 
-    DEFINE_TEST_MUTABLE_CONSTANT(size_t, NamedPropertyMaxValueSize, 1 * 1024 * 1024)
+    DEFINE_TEST_MUTABLE_CONSTANT(std::size_t, NamedPropertyMaxValueSize, 1 * 1024 * 1024)
 }

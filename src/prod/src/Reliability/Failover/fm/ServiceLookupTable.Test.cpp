@@ -13,6 +13,7 @@
 #include "FederationTypes.h"
 #include "Reliability/LoadBalancing/PLBConfig.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -23,7 +24,6 @@ namespace FailoverManagerUnitTest
 {
     using namespace Common;
     using namespace Client;
-    using namespace std;
     using namespace Federation;
     using namespace Reliability;
     using namespace Reliability::FailoverManagerComponent;
@@ -38,7 +38,7 @@ namespace FailoverManagerUnitTest
         ~TestFMServiceLookupTable() { expect(MethodCleanup()) << fatal; }
         bool MethodCleanup();
 
-        vector<ConsistencyUnitDescription> GetConsistencyUnitDescriptions(int count) const;
+        std::vector<ConsistencyUnitDescription> GetConsistencyUnitDescriptions(int count) const;
         LockedFailoverUnitPtr GetFailoverUnit(std::int64_t lookupVersion);
 
         ComponentRootSPtr root_;
@@ -55,40 +55,40 @@ namespace FailoverManagerUnitTest
 
     void Cases::TestServiceLookupTable()
     {
-        auto pageSizeLimit = static_cast<size_t>(
+        auto pageSizeLimit = static_cast<std::size_t>(
             Federation::FederationConfig::GetConfig().SendQueueSizeLimit * FailoverConfig::GetConfig().MessageContentBufferRatio);
 
         // Test an empty ServiceLookupTable.
-        vector<ServiceTableEntry> entriesToUpdate;
+        std::vector<ServiceTableEntry> entriesToUpdate;
         VersionRangeCollection versionRangesToUpdate;
         std::int64_t endVersion;
-        fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, vector<ConsistencyUnitId>(), VersionRangeCollection(0, 0), entriesToUpdate, versionRangesToUpdate, endVersion);
+        fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, std::vector<ConsistencyUnitId>(), VersionRangeCollection(0, 0), entriesToUpdate, versionRangesToUpdate, endVersion);
 
-        expect(static_cast<size_t>(0) == entriesToUpdate.size()) << fatal;
+        expect(static_cast<std::size_t>(0) == entriesToUpdate.size()) << fatal;
         expect(versionRangesToUpdate.IsEmpty) << fatal;
         expect(1 == endVersion) << fatal;
 
         // Add 3 services having 5 FailoverUnits each.
         for (int i = 0; i < 3; i++)
         {
-            wstring serviceName = L"TestService" + StringUtility::ToWString(i);
-            wstring serviceType = L"ServiceType" + StringUtility::ToWString(i);
+            std::wstring serviceName = L"TestService" + StringUtility::ToWString(i);
+            std::wstring serviceType = L"ServiceType" + StringUtility::ToWString(i);
             ServiceModel::ServiceTypeIdentifier typeId(ServiceModel::ServicePackageIdentifier(L"TestApp_App0", L"TestPackage"), serviceType);
 
-            wstring placementConstraints = L"";
+            std::wstring placementConstraints = L"";
             int scaleoutCount = 0;
-            ServiceDescription serviceDescription = ServiceDescription(serviceName, 0, 0, 5, 3, 2, true, true, TimeSpan::FromSeconds(60.0), TimeSpan::MaxValue, TimeSpan::FromSeconds(300.0), typeId, vector<ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, vector<ServiceLoadMetricDescription>(), 0, vector<::byte>());
-            vector<ConsistencyUnitDescription> consistencyUnitDescriptions = GetConsistencyUnitDescriptions(5);
+            ServiceDescription serviceDescription = ServiceDescription(serviceName, 0, 0, 5, 3, 2, true, true, TimeSpan::FromSeconds(60.0), TimeSpan::MaxValue, TimeSpan::FromSeconds(300.0), typeId, std::vector<ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, std::vector<ServiceLoadMetricDescription>(), 0, std::vector<::byte>());
+            std::vector<ConsistencyUnitDescription> consistencyUnitDescriptions = GetConsistencyUnitDescriptions(5);
 
-            ErrorCode error = fm_->ServiceCacheObj.CreateService(move(serviceDescription), move(consistencyUnitDescriptions), false);
+            ErrorCode error = fm_->ServiceCacheObj.CreateService(std::move(serviceDescription), std::move(consistencyUnitDescriptions), false);
             expect(error.IsSuccess()) << fatal;
         }
 
         entriesToUpdate.clear();
-        fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, vector<ConsistencyUnitId>(), VersionRangeCollection(0, 0), entriesToUpdate, versionRangesToUpdate, endVersion);
+        fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, std::vector<ConsistencyUnitId>(), VersionRangeCollection(0, 0), entriesToUpdate, versionRangesToUpdate, endVersion);
 
-        expect(static_cast<size_t>(15) == entriesToUpdate.size()) << fatal;
-        expect(static_cast<size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
+        expect(static_cast<std::size_t>(15) == entriesToUpdate.size()) << fatal;
+        expect(static_cast<std::size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
         expect(1 == versionRangesToUpdate.VersionRanges[0].StartVersion) << fatal;
         expect(16 == versionRangesToUpdate.VersionRanges[0].EndVersion) << fatal;
         expect(16 == fm_->FailoverUnitCacheObj.ServiceLookupTable.EndVersion) << fatal;
@@ -100,10 +100,10 @@ namespace FailoverManagerUnitTest
         fm_->FailoverUnitCacheObj.ServiceLookupTable.Update(*failoverUnit);
 
         entriesToUpdate.clear();
-        fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, vector<ConsistencyUnitId>(), VersionRangeCollection(0, 0), entriesToUpdate, versionRangesToUpdate, endVersion);
+        fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, std::vector<ConsistencyUnitId>(), VersionRangeCollection(0, 0), entriesToUpdate, versionRangesToUpdate, endVersion);
 
-        expect(static_cast<size_t>(15) == entriesToUpdate.size()) << fatal;
-        expect(static_cast<size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
+        expect(static_cast<std::size_t>(15) == entriesToUpdate.size()) << fatal;
+        expect(static_cast<std::size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
         expect(1 == versionRangesToUpdate.VersionRanges[0].StartVersion) << fatal;
         expect(17 == versionRangesToUpdate.VersionRanges[0].EndVersion) << fatal;
         expect(17 == fm_->FailoverUnitCacheObj.ServiceLookupTable.EndVersion) << fatal;
@@ -114,10 +114,10 @@ namespace FailoverManagerUnitTest
         fm_->FailoverUnitCacheObj.ServiceLookupTable.OnUpdateFailed(*failoverUnit);
 
         entriesToUpdate.clear();
-        fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, vector<ConsistencyUnitId>(), VersionRangeCollection(0, 0), entriesToUpdate, versionRangesToUpdate, endVersion);
+        fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, std::vector<ConsistencyUnitId>(), VersionRangeCollection(0, 0), entriesToUpdate, versionRangesToUpdate, endVersion);
 
-        expect(static_cast<size_t>(15) == entriesToUpdate.size()) << fatal;
-        expect(static_cast<size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
+        expect(static_cast<std::size_t>(15) == entriesToUpdate.size()) << fatal;
+        expect(static_cast<std::size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
         expect(1 == versionRangesToUpdate.VersionRanges[0].StartVersion) << fatal;
         expect(18 == versionRangesToUpdate.VersionRanges[0].EndVersion) << fatal;
         expect(18 == fm_->FailoverUnitCacheObj.ServiceLookupTable.EndVersion) << fatal;
@@ -128,10 +128,10 @@ namespace FailoverManagerUnitTest
         fm_->FailoverUnitCacheObj.ServiceLookupTable.Update(*failoverUnit);
 
         entriesToUpdate.clear();
-        fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, vector<ConsistencyUnitId>(), VersionRangeCollection(0, 0), entriesToUpdate, versionRangesToUpdate, endVersion);
+        fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, std::vector<ConsistencyUnitId>(), VersionRangeCollection(0, 0), entriesToUpdate, versionRangesToUpdate, endVersion);
 
-        expect(static_cast<size_t>(15) == entriesToUpdate.size()) << fatal;
-        expect(static_cast<size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
+        expect(static_cast<std::size_t>(15) == entriesToUpdate.size()) << fatal;
+        expect(static_cast<std::size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
         expect(1 == versionRangesToUpdate.VersionRanges[0].StartVersion) << fatal;
         expect(19 == versionRangesToUpdate.VersionRanges[0].EndVersion) << fatal;
         expect(19 == fm_->FailoverUnitCacheObj.ServiceLookupTable.EndVersion) << fatal;
@@ -149,10 +149,10 @@ namespace FailoverManagerUnitTest
         fm_->FailoverUnitCacheObj.ServiceLookupTable.Update(*failoverUnit2);
 
         entriesToUpdate.clear();
-        fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, vector<ConsistencyUnitId>(), VersionRangeCollection(0, 0), entriesToUpdate, versionRangesToUpdate, endVersion);
+        fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, std::vector<ConsistencyUnitId>(), VersionRangeCollection(0, 0), entriesToUpdate, versionRangesToUpdate, endVersion);
 
-        expect(static_cast<size_t>(15) == entriesToUpdate.size()) << fatal;
-        expect(static_cast<size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
+        expect(static_cast<std::size_t>(15) == entriesToUpdate.size()) << fatal;
+        expect(static_cast<std::size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
         expect(1 == versionRangesToUpdate.VersionRanges[0].StartVersion) << fatal;
         expect(22 == versionRangesToUpdate.VersionRanges[0].EndVersion) << fatal;
         expect(22 == fm_->FailoverUnitCacheObj.ServiceLookupTable.EndVersion) << fatal;
@@ -160,30 +160,30 @@ namespace FailoverManagerUnitTest
 
         // Client has partial data
         entriesToUpdate.clear();
-        fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, vector<ConsistencyUnitId>(), VersionRangeCollection(1, 6), entriesToUpdate, versionRangesToUpdate, endVersion);
+        fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, std::vector<ConsistencyUnitId>(), VersionRangeCollection(1, 6), entriesToUpdate, versionRangesToUpdate, endVersion);
 
-        expect(static_cast<size_t>(13) == entriesToUpdate.size()) << fatal; // version 2 & 5 will not be included
-        expect(static_cast<size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
+        expect(static_cast<std::size_t>(13) == entriesToUpdate.size()) << fatal; // version 2 & 5 will not be included
+        expect(static_cast<std::size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
         expect(6 == versionRangesToUpdate.VersionRanges[0].StartVersion) << fatal;
         expect(22 == versionRangesToUpdate.VersionRanges[0].EndVersion) << fatal;
 
         // Test too many entries
         pageSizeLimit = 1500;
         entriesToUpdate.clear();
-        fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, vector<ConsistencyUnitId>(), VersionRangeCollection(1, 6), entriesToUpdate, versionRangesToUpdate, endVersion);
+        fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, std::vector<ConsistencyUnitId>(), VersionRangeCollection(1, 6), entriesToUpdate, versionRangesToUpdate, endVersion);
 
-        expect(static_cast<size_t>(12) == entriesToUpdate.size()) << fatal; // version 2 & 5 will not be included
-        expect(static_cast<size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
+        expect(static_cast<std::size_t>(12) == entriesToUpdate.size()) << fatal; // version 2 & 5 will not be included
+        expect(static_cast<std::size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
         expect(6 == versionRangesToUpdate.VersionRanges[0].StartVersion) << fatal;
         expect(21 == versionRangesToUpdate.VersionRanges[0].EndVersion) << fatal;
         expect(21 == endVersion) << fatal;
 
         pageSizeLimit = 700;
         entriesToUpdate.clear();
-        fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, vector<ConsistencyUnitId>(), VersionRangeCollection(1, 6), entriesToUpdate, versionRangesToUpdate, endVersion);
+        fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, std::vector<ConsistencyUnitId>(), VersionRangeCollection(1, 6), entriesToUpdate, versionRangesToUpdate, endVersion);
 
-        expect(static_cast<size_t>(5) == entriesToUpdate.size()) << fatal; // version 2 & 5 will not be included
-        expect(static_cast<size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
+        expect(static_cast<std::size_t>(5) == entriesToUpdate.size()) << fatal; // version 2 & 5 will not be included
+        expect(static_cast<std::size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
         expect(6 == versionRangesToUpdate.VersionRanges[0].StartVersion) << fatal;
         expect(11 == versionRangesToUpdate.VersionRanges[0].EndVersion) << fatal;
         expect(11 == endVersion) << fatal;
@@ -195,40 +195,40 @@ namespace FailoverManagerUnitTest
         fm_->FailoverUnitCacheObj.ServiceLookupTable.Update(*failoverUnit1);
 
         entriesToUpdate.clear();
-        fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, vector<ConsistencyUnitId>(), VersionRangeCollection(0, 0), entriesToUpdate, versionRangesToUpdate, endVersion);
+        fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, std::vector<ConsistencyUnitId>(), VersionRangeCollection(0, 0), entriesToUpdate, versionRangesToUpdate, endVersion);
 
-        expect(static_cast<size_t>(15) == entriesToUpdate.size()) << fatal;
-        expect(static_cast<size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
+        expect(static_cast<std::size_t>(15) == entriesToUpdate.size()) << fatal;
+        expect(static_cast<std::size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
         expect(1 == versionRangesToUpdate.VersionRanges[0].StartVersion) << fatal;
         expect(23 == versionRangesToUpdate.VersionRanges[0].EndVersion) << fatal;
         expect(23 == fm_->FailoverUnitCacheObj.ServiceLookupTable.EndVersion) << fatal;
         expect(23 == endVersion) << fatal;
 
         // Add another service.
-        wstring serviceName = L"TestService4";
-        wstring serviceType = L"ServiceType4";
+        std::wstring serviceName = L"TestService4";
+        std::wstring serviceType = L"ServiceType4";
         ServiceModel::ServiceTypeIdentifier typeId(ServiceModel::ServicePackageIdentifier(L"TestApp_App0", L"TestPackage"), serviceType);
 
-        wstring placementConstraints = L"";
+        std::wstring placementConstraints = L"";
         int scaleoutCount = 0;
-        ServiceDescription serviceDescription = ServiceDescription(serviceName, 0, 0, 5, 3, 2, true, true, TimeSpan::FromSeconds(60.0), TimeSpan::MaxValue, TimeSpan::FromSeconds(300.0), typeId, vector<ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, vector<ServiceLoadMetricDescription>(), 0, vector<::byte>());
-        vector<ConsistencyUnitDescription> consistencyUnitDescriptions = GetConsistencyUnitDescriptions(5);
+        ServiceDescription serviceDescription = ServiceDescription(serviceName, 0, 0, 5, 3, 2, true, true, TimeSpan::FromSeconds(60.0), TimeSpan::MaxValue, TimeSpan::FromSeconds(300.0), typeId, std::vector<ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, std::vector<ServiceLoadMetricDescription>(), 0, std::vector<::byte>());
+        std::vector<ConsistencyUnitDescription> consistencyUnitDescriptions = GetConsistencyUnitDescriptions(5);
 
-        ErrorCode error = fm_->ServiceCacheObj.CreateService(move(serviceDescription), move(consistencyUnitDescriptions), false);
+        ErrorCode error = fm_->ServiceCacheObj.CreateService(std::move(serviceDescription), std::move(consistencyUnitDescriptions), false);
         expect(error.IsSuccess()) << fatal;
 
         entriesToUpdate.clear();
-        fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, vector<ConsistencyUnitId>(), VersionRangeCollection(0, 0), entriesToUpdate, versionRangesToUpdate, endVersion);
+        fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, std::vector<ConsistencyUnitId>(), VersionRangeCollection(0, 0), entriesToUpdate, versionRangesToUpdate, endVersion);
 
-        expect(static_cast<size_t>(20) == entriesToUpdate.size()) << fatal;
-        expect(static_cast<size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
+        expect(static_cast<std::size_t>(20) == entriesToUpdate.size()) << fatal;
+        expect(static_cast<std::size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
         expect(1 == versionRangesToUpdate.VersionRanges[0].StartVersion) << fatal;
         expect(28 == versionRangesToUpdate.VersionRanges[0].EndVersion) << fatal;
         expect(28 == fm_->FailoverUnitCacheObj.ServiceLookupTable.EndVersion) << fatal;
         expect(28 == endVersion) << fatal;
 
         // Resolve request includes explicit ConsistencyUnitIds when incoming generation is equal to FM generation
-        vector<ConsistencyUnitId> consistencyUnitIds;
+        std::vector<ConsistencyUnitId> consistencyUnitIds;
         for (FailoverUnitId const& failoverUnitId : fm_->ServiceCacheObj.GetService(L"TestService4")->FailoverUnitIds)
         {
             consistencyUnitIds.push_back(ConsistencyUnitId(failoverUnitId.Guid));
@@ -237,8 +237,8 @@ namespace FailoverManagerUnitTest
         entriesToUpdate.clear();
         fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, consistencyUnitIds, VersionRangeCollection(0, 0), entriesToUpdate, versionRangesToUpdate, endVersion);
         
-        expect(static_cast<size_t>(20) == entriesToUpdate.size()) << fatal;
-        expect(static_cast<size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
+        expect(static_cast<std::size_t>(20) == entriesToUpdate.size()) << fatal;
+        expect(static_cast<std::size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
         expect(1 == versionRangesToUpdate.VersionRanges[0].StartVersion) << fatal;
         expect(28 == versionRangesToUpdate.VersionRanges[0].EndVersion) << fatal;
         expect(28 == fm_->FailoverUnitCacheObj.ServiceLookupTable.EndVersion) << fatal;
@@ -247,8 +247,8 @@ namespace FailoverManagerUnitTest
         entriesToUpdate.clear();
         fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, consistencyUnitIds, VersionRangeCollection(1, 6), entriesToUpdate, versionRangesToUpdate, endVersion);
 
-        expect(static_cast<size_t>(19) == entriesToUpdate.size()) << fatal;
-        expect(static_cast<size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
+        expect(static_cast<std::size_t>(19) == entriesToUpdate.size()) << fatal;
+        expect(static_cast<std::size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
         expect(6 == versionRangesToUpdate.VersionRanges[0].StartVersion) << fatal;
         expect(28 == versionRangesToUpdate.VersionRanges[0].EndVersion) << fatal;
         expect(28 == fm_->FailoverUnitCacheObj.ServiceLookupTable.EndVersion) << fatal;
@@ -258,8 +258,8 @@ namespace FailoverManagerUnitTest
         entriesToUpdate.clear();
         fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, GenerationNumber(), consistencyUnitIds, VersionRangeCollection(0, 0), entriesToUpdate, versionRangesToUpdate, endVersion);
 
-        expect(static_cast<size_t>(20) == entriesToUpdate.size()) << fatal;
-        expect(static_cast<size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
+        expect(static_cast<std::size_t>(20) == entriesToUpdate.size()) << fatal;
+        expect(static_cast<std::size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
         expect(1 == versionRangesToUpdate.VersionRanges[0].StartVersion) << fatal;
         expect(28 == versionRangesToUpdate.VersionRanges[0].EndVersion) << fatal;
         expect(28 == fm_->FailoverUnitCacheObj.ServiceLookupTable.EndVersion) << fatal;
@@ -268,8 +268,8 @@ namespace FailoverManagerUnitTest
         entriesToUpdate.clear();
         fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, GenerationNumber(), consistencyUnitIds, VersionRangeCollection(1, 6), entriesToUpdate, versionRangesToUpdate, endVersion);
 
-        expect(static_cast<size_t>(20) == entriesToUpdate.size()) << fatal;
-        expect(static_cast<size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
+        expect(static_cast<std::size_t>(20) == entriesToUpdate.size()) << fatal;
+        expect(static_cast<std::size_t>(1) == versionRangesToUpdate.VersionRanges.size()) << fatal;
         expect(1 == versionRangesToUpdate.VersionRanges[0].StartVersion) << fatal;
         expect(28 == versionRangesToUpdate.VersionRanges[0].EndVersion) << fatal;
         expect(28 == fm_->FailoverUnitCacheObj.ServiceLookupTable.EndVersion) << fatal;
@@ -290,16 +290,16 @@ namespace FailoverManagerUnitTest
         // Add 3 services having 5 FailoverUnits each.
         for (int i = 0; i < 3; i++)
         {
-            wstring serviceName = L"TestService" + StringUtility::ToWString(i);
-            wstring serviceType = L"ServiceType" + StringUtility::ToWString(i);
+            std::wstring serviceName = L"TestService" + StringUtility::ToWString(i);
+            std::wstring serviceType = L"ServiceType" + StringUtility::ToWString(i);
             ServiceModel::ServiceTypeIdentifier typeId(ServiceModel::ServicePackageIdentifier(L"TestApp_App0", L"TestPackage"), serviceType);
 
-            wstring placementConstraints = L"";
+            std::wstring placementConstraints = L"";
             int scaleoutCount = 0;
-            ServiceDescription serviceDescription = ServiceDescription(serviceName, 0, 0, 5, 3, 2, true, true, TimeSpan::FromSeconds(60.0), TimeSpan::MaxValue, TimeSpan::FromSeconds(300.0), typeId, vector<ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, vector<ServiceLoadMetricDescription>(), 0, vector<::byte>());
-            vector<ConsistencyUnitDescription> consistencyUnitDescriptions = GetConsistencyUnitDescriptions(5);
+            ServiceDescription serviceDescription = ServiceDescription(serviceName, 0, 0, 5, 3, 2, true, true, TimeSpan::FromSeconds(60.0), TimeSpan::MaxValue, TimeSpan::FromSeconds(300.0), typeId, std::vector<ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, std::vector<ServiceLoadMetricDescription>(), 0, std::vector<::byte>());
+            std::vector<ConsistencyUnitDescription> consistencyUnitDescriptions = GetConsistencyUnitDescriptions(5);
 
-            ErrorCode error = fm_->ServiceCacheObj.CreateService(move(serviceDescription), move(consistencyUnitDescriptions), false);
+            ErrorCode error = fm_->ServiceCacheObj.CreateService(std::move(serviceDescription), std::move(consistencyUnitDescriptions), false);
             expect(error.IsSuccess()) << fatal;
         }
 
@@ -494,7 +494,7 @@ namespace FailoverManagerUnitTest
         config.ServiceLocationBroadcastInterval = TimeSpan::MaxValue;
         config.PeriodicStateScanInterval = TimeSpan::MaxValue;
 
-        root_ = make_shared<ComponentRoot>();
+        root_ = std::make_shared<ComponentRoot>();
         fm_ = TestHelper::CreateFauxFM(*root_);
 
         GenerationNumber generationNumber = GenerationNumber(DateTime::Now().Ticks, fm_->Federation.Id);
@@ -535,9 +535,9 @@ namespace FailoverManagerUnitTest
 #endif
     }
 
-    vector<ConsistencyUnitDescription> TestFMServiceLookupTable::GetConsistencyUnitDescriptions(int count) const
+    std::vector<ConsistencyUnitDescription> TestFMServiceLookupTable::GetConsistencyUnitDescriptions(int count) const
     {
-        vector<ConsistencyUnitDescription> consistencyUnitDescriptions;
+        std::vector<ConsistencyUnitDescription> consistencyUnitDescriptions;
         for (int i = 0; i < count; i++)
         {
             consistencyUnitDescriptions.push_back(ConsistencyUnitDescription());

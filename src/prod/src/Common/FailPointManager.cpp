@@ -6,8 +6,6 @@
 #include "Common/FailPointManager.h"
 #include "Common/FailPointList.h"
 
-using namespace std;
-
 namespace Common
 {
     FailPointList FailPointManager::list_;

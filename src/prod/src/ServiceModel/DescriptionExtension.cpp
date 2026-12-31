@@ -14,7 +14,6 @@ import opensf.common.xml;
 import opensf.fabrictypes;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -24,7 +23,7 @@ DescriptionExtension::DescriptionExtension() :
 {
 }
 
-DescriptionExtension::DescriptionExtension(wstring name, wstring value) :
+DescriptionExtension::DescriptionExtension(std::wstring name, std::wstring value) :
     Name(name),
     Value(value)
 {
@@ -37,8 +36,8 @@ DescriptionExtension::DescriptionExtension(DescriptionExtension const & other) :
 }
 
 DescriptionExtension::DescriptionExtension(DescriptionExtension && other) :
-    Name(move(other.Name)),
-    Value(move(other.Value))
+    Name(std::move(other.Name)),
+    Value(std::move(other.Value))
 {
 }
 
@@ -57,8 +56,8 @@ DescriptionExtension const & DescriptionExtension::operator = (DescriptionExtens
 {
     if (this != & other)
     {
-        this->Name = move(other.Name);
-        this->Value = move(other.Value);
+        this->Name = std::move(other.Name);
+        this->Value = std::move(other.Value);
     }
 
     return *this;
@@ -145,7 +144,7 @@ void DescriptionExtension::clear()
     this->Value.clear();
 }
 
-wstring DescriptionExtension::ToString() const
+std::wstring DescriptionExtension::ToString() const
 {
     return wformatString("Name = '{0}'; Value = '{1}'", Name, Value);    
 }

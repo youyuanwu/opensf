@@ -23,7 +23,6 @@ import opensf.common.tracing;
 using namespace Common;
 using namespace FabricHost;
 using namespace ServiceModel;
-using namespace std;
 
 void RunAsService(bool, bool);
 void RunAsConsoleApplication(Common::StringCollection const &, bool, bool);
@@ -42,11 +41,11 @@ int __cdecl wmain(int argc, __in_ecount(argc) wchar_t* argv[])
 int main(int argc, char* argva[])
 {
     int argv_num = 0;
-    vector<wstring> vec;
+    std::vector<std::wstring> vec;
     for(int i = 0; argva[i]; i++)
     {
-        string astr(argva[i]);
-        wstring wstr;
+        std::string astr(argva[i]);
+        std::wstring wstr;
         StringUtility::Utf8ToUtf16(astr, wstr);
         vec.push_back(wstr);
         argv_num++;
@@ -67,7 +66,7 @@ int main(int argc, char* argva[])
     {
         Common::StringCollection args(argv, argv+argc);
         
-        size_t count = 1;
+        std::size_t count = 1;
         
         bool activateHidden = false;
         bool runAsConsoleApp = false;
@@ -188,7 +187,7 @@ void RunAsConsoleApplication(Common::StringCollection const & args, bool activat
 #if !defined(PLATFORM_UNIX)
     consoleLocal.WriteLine(StringResource::Get(IDS_FABRIC_SERVICE_EXIT_PROMPT));
     wchar_t singleChar;
-    wcin.getline(&singleChar, 1);
+    std::wcin.getline(&singleChar, 1);
     service.OnStop(true);
 #else
     WaitAndStop(service);
@@ -240,7 +239,7 @@ void InstallService()
     console.WriteLine("Installing as service");
     console.WriteLine("Service name: {0}", FabricHost::Constants::ServiceName);
     console.WriteLine("Service displanname: {0}", FabricHost::Constants::ServiceDisplayName);
-    wstring serviceCommandLine = Common::Environment::GetExecutableFileName();
+    std::wstring serviceCommandLine = Common::Environment::GetExecutableFileName();
     console.WriteLine("Service executable commandline: {0}", serviceCommandLine);
     ServiceController serviceController(FabricHost::Constants::ServiceName);
     serviceController.Install(FabricHost::Constants::ServiceDisplayName, serviceCommandLine);

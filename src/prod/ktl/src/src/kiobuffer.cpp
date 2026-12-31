@@ -30,6 +30,8 @@ Revision History:
 
 #include <ktrace.h>
 
+import std;
+
 class KIoBufferStandard : public KIoBuffer {
 
     K_FORCE_SHARED(KIoBufferStandard);

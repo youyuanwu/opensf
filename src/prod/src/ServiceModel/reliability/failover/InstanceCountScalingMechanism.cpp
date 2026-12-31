@@ -18,7 +18,6 @@ import opensf.common.xml;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.failover;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ServiceModel;
@@ -51,7 +50,7 @@ bool InstanceCountScalingMechanism::Equals(ScalingMechanismSPtr const & other, b
         return false;
     }
 
-    auto castedOther = static_pointer_cast<InstanceCountScalingMechanism> (other);
+    auto castedOther = std::static_pointer_cast<InstanceCountScalingMechanism> (other);
 
     if (!ignoreDynamicContent)
     {
@@ -143,21 +142,21 @@ void InstanceCountScalingMechanism::ReadFromXml(XmlReaderUPtr const & xmlReader)
             true);
 
         std::int64_t minInstanceCount;
-        wstring attrValueMinCount = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ScalingPolicyMinInstanceCount);
+        std::wstring attrValueMinCount = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ScalingPolicyMinInstanceCount);
         if (StringUtility::TryFromWString<std::int64_t>(attrValueMinCount, minInstanceCount))
         {
             this->minimumInstanceCount_ = (int)minInstanceCount;
         }
 
         std::int64_t maxInstanceCount;
-        wstring attrValueMaxCount = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ScalingPolicyMaxInstanceCount);
+        std::wstring attrValueMaxCount = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ScalingPolicyMaxInstanceCount);
         if (StringUtility::TryFromWString<std::int64_t>(attrValueMaxCount, maxInstanceCount))
         {
             this->maximumInstanceCount_ = (int)maxInstanceCount;
         }
 
         std::int64_t scaleIncrement;
-        wstring attrValueScaleIncrement = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ScalingPolicyScaleIncrement);
+        std::wstring attrValueScaleIncrement = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ScalingPolicyScaleIncrement);
         if (StringUtility::TryFromWString<std::int64_t>(attrValueScaleIncrement, scaleIncrement))
         {
             this->scaleIncrement_ = (int)scaleIncrement;

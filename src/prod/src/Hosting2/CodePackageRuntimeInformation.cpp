@@ -7,7 +7,6 @@
 
 import std;
 
-using namespace std;
 using namespace Hosting2;
 
 CodePackageRuntimeInformation::CodePackageRuntimeInformation(std::wstring const & processPath, std::uint32_t processId)
@@ -16,7 +15,7 @@ CodePackageRuntimeInformation::CodePackageRuntimeInformation(std::wstring const 
 {
 }
 
-wstring const & CodePackageRuntimeInformation::get_ExePath() const
+std::wstring const & CodePackageRuntimeInformation::get_ExePath() const
 {
 	return processPath_;
 }

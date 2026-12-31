@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sstream>
-#include <unordered_set>
 #include "Common/DateTime.h"
 #include "Common/ComponentRoot.h"
 #include "Common/AsyncOperation.h"
@@ -16,7 +14,6 @@ import std;
 import opensf.common.tracing;
 import opensf.hosting.network;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -57,7 +54,7 @@ public:
         auto thisPtr = AsyncOperation::End<ReserveWithRetryAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
         {
-            networkResource = move(thisPtr->networkResource_);
+            networkResource = std::move(thisPtr->networkResource_);
         }
         return thisPtr->Error;
     }
@@ -129,7 +126,7 @@ class OverlayIPAM::ReleaseWithRetryAsyncOperation
 public:
     ReleaseWithRetryAsyncOperation(
         OverlayIPAM & owner,
-        wstring reservationId,
+        std::wstring reservationId,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -202,7 +199,7 @@ private:
     TimeoutHelper timeoutHelper_;
     Common::TimerSPtr retryTimer_;
     int retryCount_;
-    wstring reservationId_;
+    std::wstring reservationId_;
 };
 
 OverlayIPAM::OverlayIPAM(
@@ -247,7 +244,7 @@ Common::ErrorCode OverlayIPAM::EndReserveWithRetry(Common::AsyncOperationSPtr co
     return ReserveWithRetryAsyncOperation::End(operation, networkResource);
 }
 
-ErrorCode OverlayIPAM::Reserve(wstring const & reservationId, OverlayNetworkResourceSPtr & networkResource)
+ErrorCode OverlayIPAM::Reserve(std::wstring const & reservationId, OverlayNetworkResourceSPtr & networkResource)
 {
     { //lock
         AcquireExclusiveLock lock(this->lock_);
@@ -313,7 +310,7 @@ Common::ErrorCode OverlayIPAM::EndReleaseWithRetry(
     return ReleaseWithRetryAsyncOperation::End(operation);
 }
 
-ErrorCode OverlayIPAM::Release(wstring const & reservationId)
+ErrorCode OverlayIPAM::Release(std::wstring const & reservationId)
 {
     { //lock
         AcquireExclusiveLock lock(this->lock_);
@@ -349,9 +346,9 @@ int OverlayIPAM::get_GhostCount()
     return (int) this->ghosts_.size();
 }
 
-list<wstring> OverlayIPAM::GetGhostReservations()
+std::list<std::wstring> OverlayIPAM::GetGhostReservations()
 {
-    list<wstring> ghosts;
+    std::list<std::wstring> ghosts;
 
     { //lock
         AcquireExclusiveLock lock(this->lock_);
@@ -365,7 +362,7 @@ list<wstring> OverlayIPAM::GetGhostReservations()
     return ghosts;
 }
 
-void OverlayIPAM::RemoveGhostIf(wstring const & reservationId)
+void OverlayIPAM::RemoveGhostIf(std::wstring const & reservationId)
 {
     AcquireExclusiveLock lock(this->lock_);
 
@@ -447,16 +444,16 @@ void OverlayIPAM::OnNewIpamData(std::unordered_set<OverlayNetworkResourceSPtr> c
     this->SetupPoolRefreshTimer();
 }
 
-wstring OverlayIPAM::FormatSetAsWString(unordered_set<wstring> const & entries)
+std::wstring OverlayIPAM::FormatSetAsWString(std::unordered_set<std::wstring> const & entries)
 {
     bool first = true;
-    wstringstream ss;
+    std::wstringstream ss;
 
     for (auto const & item : entries)
     {
         if (!first)
         {
-            ss << endl;
+            ss << std::endl;
         }
 
         ss << item;

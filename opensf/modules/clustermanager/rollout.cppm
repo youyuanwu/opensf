@@ -3,6 +3,7 @@ module;
 #include "Management/ClusterManager/RolloutTypes.h"
 
 export module opensf.clustermanager.rollout;
+import std;
 
 // Parse delayed template bodies here before Clang serializes them.
 using namespace Common;

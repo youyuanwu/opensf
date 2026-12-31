@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Reliability;
@@ -28,14 +27,14 @@ public:
     NotificationPage(
         ServiceNotificationSPtr && notification,
         VersionRangeCollectionSPtr && cacheVersions)
-        : notification_(move(notification))
-        , cacheVersionsBackup_(move(cacheVersions))
+        : notification_(std::move(notification))
+        , cacheVersionsBackup_(std::move(cacheVersions))
     {
     }
 
     ServiceNotificationPageId const & GetPageId() { return notification_->GetNotificationPageId(); }
-    ServiceNotificationSPtr && TakeNotification() { return move(notification_); }
-    VersionRangeCollectionSPtr && TakeCacheVersionsBackup() { return move(cacheVersionsBackup_); }
+    ServiceNotificationSPtr && TakeNotification() { return std::move(notification_); }
+    VersionRangeCollectionSPtr && TakeCacheVersionsBackup() { return std::move(cacheVersionsBackup_); }
 
 private:
     ServiceNotificationSPtr notification_;
@@ -64,9 +63,9 @@ public:
         bool isForClientSynchronization)
         : activityId_(activityId)
         , cacheGeneration_(cacheGeneration)
-        , cacheVersions_(move(cacheVersions))
-        , matchedPartitions_(move(matchedPartitions))
-        , updateVersions_(move(updateVersions))
+        , cacheVersions_(std::move(cacheVersions))
+        , matchedPartitions_(std::move(matchedPartitions))
+        , updateVersions_(std::move(updateVersions))
         , isForClientSynchronization_(isForClientSynchronization)
     {
     }
@@ -74,7 +73,7 @@ public:
     __declspec (property(get=get_IsForClientSynchronization)) bool IsForClientSynchronization;
     bool get_IsForClientSynchronization() const { return isForClientSynchronization_; }
 
-    vector<NotificationPageSPtr> CreateNotificationPages(
+    std::vector<NotificationPageSPtr> CreateNotificationPages(
         /* [in] */ ServiceNotificationSender & owner)
     { 
         //
@@ -114,19 +113,19 @@ public:
         auto estimatedClientVersions = owner.GetEstimatedClientVersions();
 
         std::uint64_t pageIndex = 0;
-        vector<NotificationPageSPtr> notificationPages;
-        vector<ServiceTableEntryNotificationSPtr> partitionNotifications;
+        std::vector<NotificationPageSPtr> notificationPages;
+        std::vector<ServiceTableEntryNotificationSPtr> partitionNotifications;
 
-        auto pageSizeLimit = static_cast<size_t>(
+        auto pageSizeLimit = static_cast<std::size_t>(
             ServiceModelConfig::GetConfig().MaxMessageSize * ServiceModelConfig::GetConfig().MessageContentBufferRatio);
 
-        size_t serializationOverhead = 
+        std::size_t serializationOverhead =
             ServiceNotification::SerializationOverheadEstimate 
             + ServiceNotificationRequestBody::SerializationOverheadEstimate;
 
-        size_t estimatedVersionsSize = this->EstimateCurrentVersionsSize();
+        std::size_t estimatedVersionsSize = this->EstimateCurrentVersionsSize();
 
-        size_t estimatedPartitionsSize = 0;
+        std::size_t estimatedPartitionsSize = 0;
 
         auto it = matchedPartitions_.begin();
         while (it != matchedPartitions_.end())
@@ -179,19 +178,19 @@ public:
                             serializationOverhead,
                             partitionSize);
 
-                        auto remainingCacheVersions = make_shared<VersionRangeCollection>(); 
-                        auto remainingUpdateVersions = make_shared<VersionRangeCollection>(); 
+                        auto remainingCacheVersions = std::make_shared<VersionRangeCollection>();
+                        auto remainingUpdateVersions = std::make_shared<VersionRangeCollection>();
 
                         cacheVersions_->Split(partition->Version, *remainingCacheVersions);
                         updateVersions_->Split(partition->Version, *remainingUpdateVersions);
 
                         notificationPages.push_back(this->CreateNotificationPage(
-                            move(partitionNotifications),
+                            std::move(partitionNotifications),
                             index,
                             initializeWithCacheVersions));
                         
-                        cacheVersions_ = move(remainingCacheVersions);
-                        updateVersions_ = move(remainingUpdateVersions);
+                        cacheVersions_ = std::move(remainingCacheVersions);
+                        updateVersions_ = std::move(remainingUpdateVersions);
 
                         // Update estimate after the version split.
                         //
@@ -232,7 +231,7 @@ public:
         if (!partitionNotifications.empty() || (isForClientSynchronization_ && notificationPages.empty()))
         {
             notificationPages.push_back(this->CreateNotificationPage(
-                move(partitionNotifications),
+                std::move(partitionNotifications),
                 ++pageIndex,
                 initializeWithCacheVersions));
         }
@@ -242,7 +241,7 @@ public:
 
 private:
 
-    size_t EstimateCurrentVersionsSize()
+    std::size_t EstimateCurrentVersionsSize()
     {
         // This is an upper bound estimate since the version ranges after
         // any splitting due to paging will be less than or equal to
@@ -253,9 +252,9 @@ private:
         // We use this upper bound estimate to avoid repeated splitting and merging
         // as we calculate the page boundaries.
         //
-        size_t estimatedCacheVersionsSize = cacheVersions_->EstimateSize();
-        size_t estimatedUpdateVersionsSize = updateVersions_->EstimateSize();
-        size_t estimatedVersionsSize = (estimatedCacheVersionsSize < estimatedUpdateVersionsSize)
+        std::size_t estimatedCacheVersionsSize = cacheVersions_->EstimateSize();
+        std::size_t estimatedUpdateVersionsSize = updateVersions_->EstimateSize();
+        std::size_t estimatedVersionsSize = (estimatedCacheVersionsSize < estimatedUpdateVersionsSize)
             ? estimatedUpdateVersionsSize 
             : estimatedCacheVersionsSize;
 
@@ -263,7 +262,7 @@ private:
     }
 
     NotificationPageSPtr CreateNotificationPage(
-        vector<ServiceTableEntryNotificationSPtr> && partitionNotifications,
+        std::vector<ServiceTableEntryNotificationSPtr> && partitionNotifications,
         std::uint64_t pageIndex,
         bool initializeWithCacheVersions)
     {
@@ -278,18 +277,18 @@ private:
         // to the front of the pending queue and/or the client has 
         // synchronized by the time we send (or retry sending) this notification.
         //
-        auto notification = make_shared<ServiceNotification>(
+        auto notification = std::make_shared<ServiceNotification>(
             ServiceNotificationPageId(activityId_, pageIndex),
             cacheGeneration_,
-            initializeWithCacheVersions ? move(cacheVersions_) : move(updateVersions_),
-            move(partitionNotifications));
+            initializeWithCacheVersions ? std::move(cacheVersions_) : std::move(updateVersions_),
+            std::move(partitionNotifications));
 
         // Cache versions will (intentionally) be empty if they've been
         // used in the initial notification already.
         //
-        auto notificationPage = make_shared<NotificationPage>(
-            move(notification), 
-            move(cacheVersions_));
+        auto notificationPage = std::make_shared<NotificationPage>(
+            std::move(notification),
+            std::move(cacheVersions_));
 
         return notificationPage;
     }
@@ -358,7 +357,7 @@ public:
                 pageId_,
                 initialNotification_->GetVersions());
 
-            body_ = make_shared<ServiceNotificationRequestBody>(move(initialNotification_));
+            body_ = std::make_shared<ServiceNotificationRequestBody>(std::move(initialNotification_));
 
             this->BuildRequestFromCurrentBody();
 
@@ -560,13 +559,13 @@ private:
                 pageId_,
                 *cacheVersionsBackup_);
 
-            auto newNotification = make_shared<ServiceNotification>(
+            auto newNotification = std::make_shared<ServiceNotification>(
                 currentNotification->GetNotificationPageId(),
                 currentNotification->GetGenerationNumber(),
-                move(cacheVersionsBackup_),
+                std::move(cacheVersionsBackup_),
                 currentNotification->TakePartitions());
 
-            body_ = make_shared<ServiceNotificationRequestBody>(move(newNotification));
+            body_ = std::make_shared<ServiceNotificationRequestBody>(std::move(newNotification));
 
             return true;
         }
@@ -686,9 +685,9 @@ void ServiceNotificationSender::CreateAndEnqueueNotificationForClientSynchroniza
     this->CreateAndEnqueueNotification(
         activityId,
         cacheGeneration,
-        move(cacheVersions),
-        move(matchedPartitions),
-        move(updateVersions),
+        std::move(cacheVersions),
+        std::move(matchedPartitions),
+        std::move(updateVersions),
         true);
 }
 
@@ -702,9 +701,9 @@ void ServiceNotificationSender::CreateAndEnqueueNotification(
     this->CreateAndEnqueueNotification(
         activityId,
         cacheGeneration,
-        move(cacheVersions),
-        move(matchedPartitions),
-        move(updateVersions),
+        std::move(cacheVersions),
+        std::move(matchedPartitions),
+        std::move(updateVersions),
         false);
 }
 
@@ -716,12 +715,12 @@ void ServiceNotificationSender::CreateAndEnqueueNotification(
     VersionRangeCollectionSPtr && updateVersions,
     bool isForClientSynchronization)
 {
-    if (notificationQueue_->EnqueueWithoutDispatch(make_unique<QueuedNotification>(
+    if (notificationQueue_->EnqueueWithoutDispatch(std::make_unique<QueuedNotification>(
         activityId,
         cacheGeneration,
-        move(cacheVersions),
-        move(matchedPartitions),
-        move(updateVersions),
+        std::move(cacheVersions),
+        std::move(matchedPartitions),
+        std::move(updateVersions),
         isForClientSynchronization)))
     {
         auto root = this->Root.CreateComponentRoot();
@@ -784,7 +783,7 @@ bool ServiceNotificationSender::OnDequeueComplete(
         return false;
     }
 
-    this->SendNotification(move(queuedNotificationUPtr));
+    this->SendNotification(std::move(queuedNotificationUPtr));
 
     if (!completedSynchronously)
     {
@@ -804,7 +803,7 @@ void ServiceNotificationSender::SendNotification(QueuedNotificationUPtr && queue
         {
             auto operation = AsyncOperation::CreateAndStart<SendNotificationPageAsyncOperation>(
                 *this,
-                move(page),
+                std::move(page),
                 [this](AsyncOperationSPtr const & operation) { this->OnSendNotificationPageComplete(operation, false); },
                 this->Root.CreateAsyncOperationRoot());
             this->OnSendNotificationPageComplete(operation, true);
@@ -829,12 +828,12 @@ void ServiceNotificationSender::OnSendNotificationPageComplete(
 }
 
 bool ServiceNotificationSender::TryStartSendNotificationPages(
-    vector<NotificationPageSPtr> const & notificationPages,
+    std::vector<NotificationPageSPtr> const & notificationPages,
     bool isForClientSynchronization)
 {
     AcquireWriteLock lock(notificationPagesLock_);
 
-    auto pendingLimit = static_cast<size_t>(ServiceModelConfig::GetConfig().MaxOutstandingNotificationsPerClient);
+    auto pendingLimit = static_cast<std::size_t>(ServiceModelConfig::GetConfig().MaxOutstandingNotificationsPerClient);
 
     if (pendingNotificationPages_.size() + notificationPages.size() > pendingLimit)
     {
@@ -872,7 +871,7 @@ bool ServiceNotificationSender::TryStartSendNotificationPages(
             "synchronization page ID={0}",
             pageId);
 
-        synchronizationPageId_ = make_unique<ServiceNotificationPageId>(pageId);
+        synchronizationPageId_ = std::make_unique<ServiceNotificationPageId>(pageId);
     }
 
     return true;
@@ -888,7 +887,7 @@ void ServiceNotificationSender::FinishSendNotificationPage(ServiceNotificationPa
 
         pendingNotificationPages_.pop();
 
-        size_t count = 1;
+        std::size_t count = 1;
         ServiceNotificationPageId endPageId = pageId;
 
         bool isDone = false;
@@ -966,7 +965,7 @@ void ServiceNotificationSender::RaiseTargetFault()
         auto request = NamingMessage::GetDisconnectClient(Actor::EntreeServiceProxy);
         WrapForEntreeServiceProxy(request);
         auto operation = transport_->BeginNotification(
-            move(request),
+            std::move(request),
             ServiceModelConfig::GetConfig().ServiceNotificationTimeout,
             [this](AsyncOperationSPtr const & operation) { this->OnTargetFaultNotificationComplete(operation); },
             Root.CreateAsyncOperationRoot());
@@ -1012,7 +1011,7 @@ void ServiceNotificationSender::UpdateEstimatedClientVersions(
     estimatedClientVersions_->Merge(*versions);
 }
 
-size_t ServiceNotificationSender::GetPendingNotificationPagesCount(/* [out] */ ServiceNotificationPageId & next) const
+std::size_t ServiceNotificationSender::GetPendingNotificationPagesCount(/* [out] */ ServiceNotificationPageId & next) const
 {
     AcquireReadLock lock(notificationPagesLock_);
 

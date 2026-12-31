@@ -12,7 +12,6 @@ import opensf.common.strings;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -33,8 +32,8 @@ SecurityAccessPolicyDescription::SecurityAccessPolicyDescription(SecurityAccessP
 }
 
 SecurityAccessPolicyDescription::SecurityAccessPolicyDescription(SecurityAccessPolicyDescription && other)
-    : ResourceRef(move(other.ResourceRef)),
-    PrincipalRef(move(other.PrincipalRef)),
+    : ResourceRef(std::move(other.ResourceRef)),
+    PrincipalRef(std::move(other.PrincipalRef)),
     Rights((other.Rights)),
 	ResourceType((other.ResourceType))
 
@@ -58,8 +57,8 @@ SecurityAccessPolicyDescription const & SecurityAccessPolicyDescription::operato
 {
     if (this != &other)
     {
-        this->ResourceRef = move(other.ResourceRef);
-        this->PrincipalRef = move(other.PrincipalRef);
+        this->ResourceRef = std::move(other.ResourceRef);
+        this->PrincipalRef = std::move(other.PrincipalRef);
         this->Rights = other.Rights;
 		this->ResourceType = other.ResourceType;
     }
@@ -111,7 +110,7 @@ void SecurityAccessPolicyDescription::ReadFromXml(
     if (xmlReader->HasAttribute(
         *SchemaNames::Attribute_GrantRights))
     {
-        wstring rightsString = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_GrantRights);
+        std::wstring rightsString = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_GrantRights);
         this->Rights = GrantAccessType::GetGrantAccessType(rightsString);
     }
     

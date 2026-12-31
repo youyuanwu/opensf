@@ -13,10 +13,9 @@ import opensf.common.tracing;
 
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
-size_t MessageHeaders::compactThreshold_ = 1024;
-size_t MessageHeaders::outgoingChunkSize_ = MessageHeaders::defaultOutgoingChunkSize_;
+std::size_t MessageHeaders::compactThreshold_ = 1024;
+std::size_t MessageHeaders::outgoingChunkSize_ = MessageHeaders::defaultOutgoingChunkSize_;
 
 MessageHeaders::MessageHeaders() 
     : sharedHeaders_(EmptyByteBique.begin(), EmptyByteBique.end(), false),
@@ -54,14 +53,14 @@ void MessageHeaders::WriteTo(Common::TextWriter & w, Common::FormatOptions const
     w.Write(" ~ {0} deleted bytes ~]", deletedHeaderByteCount_);
 }
 
-wstring MessageHeaders::ToString() const
+std::wstring MessageHeaders::ToString() const
 {
-    wstring result;
+    std::wstring result;
     StringWriter(result).Write(*this);
     return result;
 }
 
-Common::SfStatus MessageHeaders::CheckSizeLimitBeforeAdd(size_t toAdd)
+Common::SfStatus MessageHeaders::CheckSizeLimitBeforeAdd(std::size_t toAdd)
 {
     auto beforeSize = SerializedSize(); 
     auto afterSize = beforeSize + toAdd;
@@ -140,7 +139,7 @@ Common::SfStatus MessageHeaders::Add(
     Serialization::FabricIOBuffer bufferListOnStack[16];
     Serialization::FabricIOBuffer* bufferList = bufferListOnStack;
 
-    size_t count = sizeof(bufferListOnStack) / sizeof(Serialization::FabricIOBuffer);
+    std::size_t count = sizeof(bufferListOnStack) / sizeof(Serialization::FabricIOBuffer);
     auto status = serializedHeaders.GetAllBuffers(bufferList, count);
     if (status < 0)
     {
@@ -173,7 +172,7 @@ Common::SfStatus MessageHeaders::Serialize(Serialization::IFabricSerializableStr
     MessageHeaderSize headerSize = 0;
     stream.WriteRawBytes(sizeof(headerSize), &headerSize);
 
-    size_t beforeSize = stream.Size();
+    std::size_t beforeSize = stream.Size();
 
     Serialization::IFabricSerializable * serializable = const_cast<Serialization::IFabricSerializable*>(&header);
     Common::SfStatus status = stream.WriteSerializable(serializable);
@@ -239,7 +238,7 @@ bool MessageHeaders::HeaderReference::TryDeserializeInternal(Serialization::IFab
         Common::const_buffer buffer;
         this->bufferStream_->GetCurrentSegment(buffer);
 
-        auto const count = std::min<size_t>(buffer.size(), bytesLeft);
+        auto const count = std::min<std::size_t>(buffer.size(), bytesLeft);
         status = memoryStream->CaptureBorrowed({const_cast<unsigned char*>(buffer.data()), count});
 
         if (FabricSerializationStatus::IsError(status))
@@ -489,7 +488,7 @@ void MessageHeaders::HeaderIterator::OnFault(Common::SfStatus status)
     parent_.Fault(status);
 }
 
-MessageHeaders::HeaderReference::HeaderReference(HeaderIterator* headerIterator, BiqueRangeStream* biqueStream, size_t skippedBytes)
+MessageHeaders::HeaderReference::HeaderReference(HeaderIterator* headerIterator, BiqueRangeStream* biqueStream, std::size_t skippedBytes)
     : headerIterator_(headerIterator), bufferStream_(biqueStream), start_(biqueStream->GetBookmark()), deletedBytesBetweenThisAndPredecessor_(skippedBytes)
 {
     while (!bufferStream_->Eos())
@@ -567,7 +566,7 @@ void MessageHeaders::CompactIfNeeded()
     }
 }
 
-size_t MessageHeaders::SetCompactThreshold(size_t threshold)
+std::size_t MessageHeaders::SetCompactThreshold(std::size_t threshold)
 {
     compactThreshold_ = threshold;
     return compactThreshold_;
@@ -872,7 +871,7 @@ Common::SfStatus MessageHeaders::UpdateCommonHeaders()
     return this->Status;
 }
 
-void MessageHeaders::Test_SetOutgoingChunkSize(size_t value)
+void MessageHeaders::Test_SetOutgoingChunkSize(std::size_t value)
 {
     outgoingChunkSize_ = value;
 }

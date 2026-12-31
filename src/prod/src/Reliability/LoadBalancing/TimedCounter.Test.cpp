@@ -4,13 +4,13 @@
 // ------------------------------------------------------------
 
 #include <cstdint>
-#include <deque>
 #include "Common/DateTime.h"
 #include "Common/StopwatchTime.h"
 #include "Common/macro.h"
 #include "TimedCounter.h"
 #include "IntervalCounter.h"
 
+import std;
 import boost.ut;
 import opensf.common.formatting;
 
@@ -19,7 +19,6 @@ using boost::ut::fatal;
 
 namespace PlacementAndLoadBalancingUnitTest
 {
-    using namespace std;
     using namespace Common;
     using namespace Reliability::LoadBalancingComponent;
 
@@ -29,18 +28,18 @@ namespace PlacementAndLoadBalancingUnitTest
         TestTimedCounter() { expect(TestSetup()) << fatal; }
         bool TestSetup();
 
-        void Record(TimedCounter & counter, size_t count, wstring const & time)
+        void Record(TimedCounter & counter, std::size_t count, std::wstring const & time)
         {
             counter.Record(count, GetTime(time));
         }
 
-        size_t GetCount(TimedCounter & counter, wstring const & time)
+        std::size_t GetCount(TimedCounter & counter, std::wstring const & time)
         {
             counter.Refresh(GetTime(time));
             return counter.GetCount();
         }
 
-        StopwatchTime GetTime(wstring const & time)
+        StopwatchTime GetTime(std::wstring const & time)
         {
             DateTime now;
             DateTime::TryParse(GetTimeString(time), now);
@@ -54,7 +53,7 @@ namespace PlacementAndLoadBalancingUnitTest
             return StartStopwatchTime + (now - startDateTime_);
         }
 
-        wstring GetTimeString(wstring const & time) const
+        std::wstring GetTimeString(std::wstring const & time) const
         {
             return L"2012/04/10-" + time + L".000";
         }
@@ -94,25 +93,25 @@ namespace PlacementAndLoadBalancingUnitTest
         expect(0u == GetCount(counter, L"10:26:00")) << fatal;
 
         std::int64_t expectedCount = 0;
-        for (size_t i = 0; i < 60; i += 5)
+        for (std::size_t i = 0; i < 60; i += 5)
         {
-            size_t toAdd = 1 + i / 5;
+            std::size_t toAdd = 1 + i / 5;
             Record(counter, toAdd, wformatString("11:25:{0:02}", i));
             expectedCount += toAdd;
         }
-        expect(static_cast<size_t>(expectedCount) == GetCount(counter, L"11:25:59")) << fatal;
+        expect(static_cast<std::size_t>(expectedCount) == GetCount(counter, L"11:25:59")) << fatal;
         
-        for (size_t i = 0; i < 60; i += 5)
+        for (std::size_t i = 0; i < 60; i += 5)
         {
             if (i % 10 == 0)
             {
                 expectedCount -= (1 + i / 5) * 2 + 1;
             }
-            size_t toAdd = 101 + i / 5;
+            std::size_t toAdd = 101 + i / 5;
             Record(counter, toAdd, wformatString("11:26:{0:02}", i));
             expectedCount += toAdd;
         }
-        expect(static_cast<size_t>(expectedCount) == GetCount(counter, L"11:26:59")) << fatal;
+        expect(static_cast<std::size_t>(expectedCount) == GetCount(counter, L"11:26:59")) << fatal;
     }
 
     void Cases::ManyWindowsTest()
@@ -120,29 +119,29 @@ namespace PlacementAndLoadBalancingUnitTest
         TimedCounter counter(TimeSpan::FromMinutes(1), 120);
 
         std::int64_t expectedCount = 0;
-        for (size_t i = 0; i < 60; i += 5)
+        for (std::size_t i = 0; i < 60; i += 5)
         {
-            size_t toAdd = 1 + i / 5;
+            std::size_t toAdd = 1 + i / 5;
             Record(counter, toAdd, wformatString("11:25:{0:02}", i));
             expectedCount += toAdd;
         }
-        expect(static_cast<size_t>(expectedCount) == GetCount(counter, L"11:25:59")) << fatal;
+        expect(static_cast<std::size_t>(expectedCount) == GetCount(counter, L"11:25:59")) << fatal;
         
-        for (size_t i = 0; i < 60; i += 5)
+        for (std::size_t i = 0; i < 60; i += 5)
         {
             expectedCount -= 1 + i / 5;
 
-            size_t toAdd = 101 + i / 5;
+            std::size_t toAdd = 101 + i / 5;
             Record(counter, toAdd, wformatString("11:26:{0:02}", i));
             expectedCount += toAdd;
 
-            expect(static_cast<size_t>(expectedCount) == GetCount(counter, wformatString("11:26:{0:02}", i + 1))) << fatal;
+            expect(static_cast<std::size_t>(expectedCount) == GetCount(counter, wformatString("11:26:{0:02}", i + 1))) << fatal;
         }
         
         for (int i = 0; i < 60; i += 5)
         {
             expectedCount -= 101 + i / 5;
-            expect(static_cast<size_t>(expectedCount) == GetCount(counter, wformatString("11:27:{0:02}", i + 4))) << fatal;
+            expect(static_cast<std::size_t>(expectedCount) == GetCount(counter, wformatString("11:27:{0:02}", i + 4))) << fatal;
         }
         expect(0u == GetCount(counter, L"11:28:00")) << fatal;
     }
@@ -153,14 +152,14 @@ namespace PlacementAndLoadBalancingUnitTest
 
         std::int64_t expectedCount = 0;
 
-        for (size_t i = 0; i < 60; i += 5)
+        for (std::size_t i = 0; i < 60; i += 5)
         {
-            size_t toAdd = 1 + i / 5;
+            std::size_t toAdd = 1 + i / 5;
             Record(counter, toAdd, wformatString("11:25:{0:02}", i));
             expectedCount += toAdd;
         }
 
-        expect(static_cast<size_t>(expectedCount) == GetCount(counter, L"11:25:59")) << fatal;
+        expect(static_cast<std::size_t>(expectedCount) == GetCount(counter, L"11:25:59")) << fatal;
         expect(0u == GetCount(counter, L"11:26:00")) << fatal;
     }
 
@@ -229,7 +228,7 @@ namespace PlacementAndLoadBalancingUnitTest
     {
         IntervalCounter counter(TimeSpan::FromSeconds(1));
 
-        for (size_t i = 1u; i <= 100u; i++)
+        for (std::size_t i = 1u; i <= 100u; i++)
         {
             counter.Record(i, GetTime(L"11:11:11"));
         }
@@ -252,7 +251,7 @@ namespace PlacementAndLoadBalancingUnitTest
         counter.Record(5u, GetTime(L"10:10:14"));
 
         IntervalCounter copiedCounter(counter);
-        IntervalCounter movedCounter(move(counter));
+        IntervalCounter movedCounter(std::move(counter));
 
         expect(5u == copiedCounter.GetCountsSize()) << fatal;
         expect(15u == copiedCounter.GetCount()) << fatal;
@@ -278,7 +277,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         counter.Record(9999u, StopwatchTime::Zero);
 
-        for (size_t i = 1u; i <= 100u; i++)
+        for (std::size_t i = 1u; i <= 100u; i++)
         {
             counter.Record(i, StopwatchTime::Zero + TimeSpan::FromSeconds(static_cast<double>(i)));
         }

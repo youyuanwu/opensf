@@ -8,10 +8,9 @@
 #include <chrono>
 #include <thread>
 
-using namespace std;
 using namespace Common;
 
-const wstring ProcessSyncEventName = L"HostingProcessSync";
+const std::wstring ProcessSyncEventName = L"HostingProcessSync";
 
 void StringConsoleOut();
 void SetEvent();
@@ -22,7 +21,7 @@ RealConsole console;
 
 int __cdecl wmain(int argc, __in_ecount(argc) wchar_t* argv[])
 {
-    wstring arg = L"";
+    std::wstring arg = L"";
     if (argc >= 2)
     {
         arg = argv[1];
@@ -77,7 +76,7 @@ BOOL WINAPI CtrlCHandlerRoutine(__in  DWORD)
 
 void SetEvent()
 {
-    HandleUPtr handle = make_unique<Handle>(
+    HandleUPtr handle = std::make_unique<Handle>(
     ::CreateEventW(
         NULL,
         true,
@@ -86,14 +85,14 @@ void SetEvent()
     ::SetEvent(handle->Value);
 }
 #else
-#include <charconv>
 #include <csignal>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
-#include <string_view>
 #include <strings.h>
 #include <unistd.h>
+
+import std;
 
 volatile sig_atomic_t CtrlCAction = false;
 int syncEventFD = -1;

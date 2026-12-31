@@ -182,7 +182,6 @@ namespace Api
     };
 }
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 using namespace Management::FaultAnalysisService;
@@ -277,7 +276,7 @@ public:
 
         if (casted->get_Error().IsSuccess())
         {
-            *reply = move(casted->result);
+            *reply = std::move(casted->result);
         }
 
         return casted->get_Error();
@@ -391,7 +390,7 @@ public:
 
         if (casted->get_Error().IsSuccess())
         {
-            *reply = move(casted->result);
+            *reply = std::move(casted->result);
         }
 
         return casted->get_Error();
@@ -504,7 +503,7 @@ public:
 
         if (casted->get_Error().IsSuccess())
         {
-            *reply = move(casted->result);
+            *reply = std::move(casted->result);
         }
 
         return casted->get_Error();
@@ -560,7 +559,7 @@ public:
 
         if (casted->get_Error().IsSuccess())
         {
-            *reply = move(casted->result_);
+            *reply = std::move(casted->result_);
         }
 
         return casted->get_Error();
@@ -769,7 +768,7 @@ public:
 
         if (casted->get_Error().IsSuccess())
         {
-            *reply = move(casted->result);
+            *reply = std::move(casted->result);
         }
 
         return casted->get_Error();
@@ -835,7 +834,7 @@ public:
 
         if (casted->get_Error().IsSuccess())
         {
-            *reply = move(casted->result);
+            *reply = std::move(casted->result);
         }
 
         Trace.WriteWarning(TraceComponent, "GetNodeTransitionProgressAsyncOperation::End returning error {0}", casted->get_Error());
@@ -938,13 +937,13 @@ public:
 
     virtual ~GetStoppedNodeListAsyncOperation() { }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, wstring & reply)
+    static ErrorCode End(AsyncOperationSPtr const & operation, std::wstring & reply)
     {
         auto casted = AsyncOperation::End<GetStoppedNodeListAsyncOperation>(operation);
 
         if (casted->get_Error().IsSuccess())
         {
-            reply = move(casted->result_);
+            reply = std::move(casted->result_);
         }
 
         return casted->get_Error();
@@ -982,7 +981,7 @@ protected:
     }
 
     IFabricFaultAnalysisService & comImpl_;
-    wstring result_;
+    std::wstring result_;
 
     TimeSpan const timeout_;
 };
@@ -1269,7 +1268,7 @@ AsyncOperationSPtr ComProxyFaultAnalysisService::BeginGetStoppedNodeList(
 
 ErrorCode ComProxyFaultAnalysisService::EndGetStoppedNodeList(
     AsyncOperationSPtr const & asyncOperation,
-    wstring & reply)
+    std::wstring & reply)
 {
     return GetStoppedNodeListAsyncOperation::End(asyncOperation, reply);
 };

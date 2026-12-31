@@ -47,7 +47,6 @@ import opensf.common.tracing;
 import opensf.win32.errors;
 
 using namespace Federation;
-using namespace std;
 using namespace Transport;
 using namespace Common;
 using namespace LeaseWrapper;
@@ -128,7 +127,7 @@ protected:
 
             if (false == this->siteNode_.isAborted  && !this->siteNode_.leaseAgentUPtr_)
             {
-                this->siteNode_.leaseAgentUPtr_ = make_unique<LeaseAgent>(
+                this->siteNode_.leaseAgentUPtr_ = std::make_unique<LeaseAgent>(
                     this->siteNode_,
                     this->siteNode_,
                     LeaseAgentConfiguration(
@@ -195,7 +194,7 @@ protected:
             thisSPtr->TryComplete(thisSPtr, ErrorCodeValue::VoteStoreAccessError);
         }
 
-        this->siteNode_.multicastChannelUPtr_ = make_unique<MulticastDatagramSender>(this->siteNode_.channelSPtr_);
+        this->siteNode_.multicastChannelUPtr_ = std::make_unique<MulticastDatagramSender>(this->siteNode_.channelSPtr_);
 
         this->siteNode_.channelSPtr_->SetMessageHandler([siteNode](MessageUPtr & message, ISendTarget::SPtr const & sender) -> void
         {
@@ -236,7 +235,7 @@ AsyncOperationSPtr SiteNode::OnBeginOpen(
 {
     WriteInfo(TraceState, IdString, "Opening {0} with timeout {1}", Instance, timeout);
 
-    openOperation_ = make_shared<OpenSiteNodeAsyncOperation>(*this, timeout, callback, parent);
+    openOperation_ = std::make_shared<OpenSiteNodeAsyncOperation>(*this, timeout, callback, parent);
     openOperation_->Start(openOperation_);
 
     return openOperation_;
@@ -286,7 +285,7 @@ SiteNode::SiteNode(
     workingDir_(config.WorkingDir),
     codeVersion_(codeVersion),
     securitySettings_(securitySettings),
-    globalStoreUPtr_(make_unique<GlobalStore>()),
+    globalStoreUPtr_(std::make_unique<GlobalStore>()),
     isAborted(false),
     storeFactory_(storeFactory)
 {
@@ -314,7 +313,7 @@ SiteNode::SiteNode(
 
     securitySettings_.EnablePeerToPeerMode();
 
-    leaseAgentUPtr_ = make_unique<LeaseAgent>(
+    leaseAgentUPtr_ = std::make_unique<LeaseAgent>(
         *this,
         *this,
         LeaseAgentConfiguration(
@@ -324,7 +323,7 @@ SiteNode::SiteNode(
         securitySettings_
         );
 
-    this->routingManager_ = unique_ptr<RoutingManager>(new RoutingManager(*this));
+    this->routingManager_ = std::unique_ptr<RoutingManager>(new RoutingManager(*this));
 }
 
 SiteNode::~SiteNode()
@@ -334,7 +333,7 @@ SiteNode::~SiteNode()
 
 void SiteNode::InitializeInternal()
 {
-    this->pointToPointManager_ = unique_ptr<PointToPointManager>(new PointToPointManager(*this));
+    this->pointToPointManager_ = std::unique_ptr<PointToPointManager>(new PointToPointManager(*this));
 }
 
 ErrorCode SiteNode::SetSecurity(Transport::SecuritySettings const & securitySettings)
@@ -399,16 +398,16 @@ ErrorCode SiteNode::Initialize(SiteNodeSPtr & siteNodeSPtr)
 
     if (errorCode.IsSuccess())
     {
-        siteNodeSPtr->routingTableUPtr_ = make_unique<RoutingTable>(siteNodeSPtr, FederationConfig::GetConfig().NeighborhoodSize);
-        siteNodeSPtr->voteManagerUPtr_ = make_unique<VoteManager>(*this);
-        siteNodeSPtr->joinManagerUPtr_ = make_unique<JoinManager>(*this);
-        siteNodeSPtr->joinLockManagerUPtr_ = make_unique<JoinLockManager>(*this);
+        siteNodeSPtr->routingTableUPtr_ = std::make_unique<RoutingTable>(siteNodeSPtr, FederationConfig::GetConfig().NeighborhoodSize);
+        siteNodeSPtr->voteManagerUPtr_ = std::make_unique<VoteManager>(*this);
+        siteNodeSPtr->joinManagerUPtr_ = std::make_unique<JoinManager>(*this);
+        siteNodeSPtr->joinLockManagerUPtr_ = std::make_unique<JoinLockManager>(*this);
 
-        siteNodeSPtr->pingManagerUPtr_ = make_unique<PingManager>(*this);
-        siteNodeSPtr->updateManagerUPtr_ = make_unique<UpdateManager>(*this);
-        siteNodeSPtr->broadcastManagerUPtr_ = unique_ptr<BroadcastManager>(new BroadcastManager(*this));
-        siteNodeSPtr->multicastManagerUPtr_ = unique_ptr<MulticastManager>(new MulticastManager(*this));
-        siteNodeSPtr->voterStoreUPtr_ = make_unique<VoterStore>(*this);
+        siteNodeSPtr->pingManagerUPtr_ = std::make_unique<PingManager>(*this);
+        siteNodeSPtr->updateManagerUPtr_ = std::make_unique<UpdateManager>(*this);
+        siteNodeSPtr->broadcastManagerUPtr_ = std::unique_ptr<BroadcastManager>(new BroadcastManager(*this));
+        siteNodeSPtr->multicastManagerUPtr_ = std::unique_ptr<MulticastManager>(new MulticastManager(*this));
+        siteNodeSPtr->voterStoreUPtr_ = std::make_unique<VoterStore>(*this);
     }
 
     return errorCode;
@@ -430,7 +429,7 @@ void SiteNode::Send(MessageUPtr && message, PartnerNodeSPtr const & to) const
     this->pointToPointManager_->PToPSend(std::move(message), to, true, PToPActor::Direct);
 }
 
-shared_ptr<AsyncOperation> SiteNode::BeginSendRequest(
+std::shared_ptr<AsyncOperation> SiteNode::BeginSendRequest(
     MessageUPtr && request,
     PartnerNodeSPtr const & to,
     TimeSpan timeout,
@@ -457,9 +456,9 @@ void SiteNode::Route(
     TimeSpan retryTimeout,
     TimeSpan timeout)
 {
-    wstring const & action = message->Action;
+    std::wstring const & action = message->Action;
     BeginRoute(
-        move(message), 
+        std::move(message),
         nodeId, 
         instance, 
         useExactRouting, 
@@ -469,7 +468,7 @@ void SiteNode::Route(
         this->CreateAsyncOperationRoot());
 }
 
-void SiteNode::RouteCallback(AsyncOperationSPtr const & operation, wstring const & action)
+void SiteNode::RouteCallback(AsyncOperationSPtr const & operation, std::wstring const & action)
 {
     ErrorCode error = EndRoute(operation);
     if (!error.IsSuccess())
@@ -484,7 +483,7 @@ AsyncOperationSPtr SiteNode::OnBeginRoute(
     MessageUPtr && message,
     NodeId nodeId,
     std::uint64_t instance,
-    wstring const & toRing,
+    std::wstring const & toRing,
     bool useExactRouting,
     TimeSpan retryTimeout,
     TimeSpan timeout,
@@ -503,7 +502,7 @@ AsyncOperationSPtr SiteNode::OnBeginRouteRequest(
     MessageUPtr && request,
     NodeId nodeId,
     std::uint64_t instance,
-    wstring const & toRing,
+    std::wstring const & toRing,
     bool useExactRouting,
     TimeSpan retryTimeout,
     TimeSpan timeout,
@@ -529,7 +528,7 @@ AsyncOperationSPtr SiteNode::BeginBroadcast(MessageUPtr && message, bool toAllRi
 {
     CODING_ERROR_ASSERT(message);
 
-    return this->broadcastManagerUPtr_->BeginBroadcast(move(message), toAllRings, callback, parent);
+    return this->broadcastManagerUPtr_->BeginBroadcast(std::move(message), toAllRings, callback, parent);
 }
 
 ErrorCode SiteNode::EndBroadcast(AsyncOperationSPtr const & operation)
@@ -547,18 +546,18 @@ IMultipleReplyContextSPtr SiteNode::BroadcastRequest(MessageUPtr && message, Tim
 
 AsyncOperationSPtr SiteNode::BeginMulticast(
     MessageUPtr && message,
-    vector<NodeInstance> const & targets,
+    std::vector<NodeInstance> const & targets,
     TimeSpan retryTimeout,
     TimeSpan timeout,
     AsyncCallback const & callback, 
     AsyncOperationSPtr const & parent)
 {
-    return this->multicastManagerUPtr_->BeginMulticast(move(message), targets, retryTimeout, timeout, callback, parent);
+    return this->multicastManagerUPtr_->BeginMulticast(std::move(message), targets, retryTimeout, timeout, callback, parent);
 }
 
 ErrorCode SiteNode::EndMulticast(
     AsyncOperationSPtr const & operation,
-    /* [out] */ vector<NodeInstance> & failedTargets,
+    /* [out] */ std::vector<NodeInstance> & failedTargets,
     /* [out] */ std::vector<NodeInstance> & pendingTargets)
 {
     return this->multicastManagerUPtr_->EndMulticast(operation, failedTargets, pendingTargets);
@@ -566,7 +565,7 @@ ErrorCode SiteNode::EndMulticast(
 
 IMultipleReplyContextSPtr SiteNode::MulticastRequest(Transport::MessageUPtr && message, std::vector<NodeInstance> && destinations)
 {
-    return MulticastReplyContext::CreateAndStart(move(message), move(destinations), *this);
+    return MulticastReplyContext::CreateAndStart(std::move(message), std::move(destinations), *this);
 }
 
 HHandler SiteNode::RegisterRoutingTokenChangedEvent(EventHandler handler)
@@ -623,7 +622,7 @@ bool SiteNode::CompleteOpen(ErrorCode error)
         AcquireExclusiveLock grab(statusLock_);
         if (openOperation_)
         {
-            shared_ptr<OpenSiteNodeAsyncOperation> operation = move(openOperation_);
+            std::shared_ptr<OpenSiteNodeAsyncOperation> operation = std::move(openOperation_);
             result = operation->TryStartComplete();
             if (result)
             {
@@ -695,7 +694,7 @@ void SiteNode::OnLeaseFailed()
 void SiteNode::AbortSiteNodeOnFailure(ErrorCodeValue::Enum errorCodeValue)
 {
     ASSERT_IF(State.Value == FabricComponentState::Created, "SiteNode cannot be in created state when {0}", errorCodeValue);
-    shared_ptr<OpenSiteNodeAsyncOperation> localOperation = openOperation_;
+    std::shared_ptr<OpenSiteNodeAsyncOperation> localOperation = openOperation_;
     if (localOperation)
     {
         localOperation->TryComplete(openOperation_, ErrorCode(errorCodeValue));
@@ -714,7 +713,7 @@ void SiteNode::OnRemoteLeasingApplicationFailed(std::wstring const & remoteId)
 
 void SiteNode::FederationOneWayMessageHandler(/* [in] */ Message & message, OneWayReceiverContext & oneWayReceiverContext)
 {
-    wstring const & action = message.Action;
+    std::wstring const & action = message.Action;
 
     if (action == FederationMessage::GetLockRequest().Action)
     {
@@ -949,17 +948,17 @@ void SiteNode::NeighborhoodQueryRequestHandler(/* [in] */ Message & message, Req
     if (message.GetBody<NeighborhoodQueryRequestBody>(body))
     {
         TimeSpan delta = Stopwatch::Now() - body.get_Time();
-        vector<VoteTicket> tickets;
+        std::vector<VoteTicket> tickets;
         voteManagerUPtr_->GenerateGlobalLease(tickets);
 
         Table.ProcessGlobalTimeExchangeHeader(message, requestReceiverContext.FromWithSameInstance);
 
-        MessageUPtr reply = FederationMessage::GetNeighborhoodQueryReply().CreateMessage(GlobalLease(move(tickets), delta));
+        MessageUPtr reply = FederationMessage::GetNeighborhoodQueryReply().CreateMessage(GlobalLease(std::move(tickets), delta));
         reply->Headers.Add(FabricCodeVersionHeader(CodeVersion));
         Table.AddGlobalTimeExchangeHeader(*reply, requestReceiverContext.From);
         joinLockManagerUPtr_->AddThrottleHeaderIfNeeded(*reply, requestReceiverContext.From->Id);
 
-        requestReceiverContext.Reply(move(reply));
+        requestReceiverContext.Reply(std::move(reply));
     }
     else
     {
@@ -1009,12 +1008,12 @@ ErrorCode SiteNode::OnEndOpen(AsyncOperationSPtr const & asyncOperation)
 
 void SiteNode::SendDepartMessages()
 {
-    vector<MessageUPtr> departMessages;
-    vector<PartnerNodeSPtr> neighbors;
+    std::vector<MessageUPtr> departMessages;
+    std::vector<PartnerNodeSPtr> neighbors;
 
     Table.CreateDepartMessages(departMessages, neighbors);
 
-    for (size_t i = 0; i < departMessages.size(); i++)
+    for (std::size_t i = 0; i < departMessages.size(); i++)
     {
         this->Send(std::move(departMessages[i]), neighbors[i]);
     }
@@ -1211,16 +1210,16 @@ bool SiteNode::IsLeaseExpired()
 
 int SiteNode::CountValidGlobalLeases() const
 {
-    vector<VoteTicket> tickets;
+    std::vector<VoteTicket> tickets;
     voteManagerUPtr_->GenerateGlobalLease(tickets);
 
     return static_cast<int>(tickets.size());
 }
 
-shared_ptr<const SiteNode> SiteNode::GetSiteNodeSPtr() const
+std::shared_ptr<const SiteNode> SiteNode::GetSiteNodeSPtr() const
 {
-    shared_ptr<const ComponentRoot> comm = shared_from_this();
-    return static_pointer_cast<const SiteNode>(comm);
+    std::shared_ptr<const ComponentRoot> comm = shared_from_this();
+    return std::static_pointer_cast<const SiteNode>(comm);
 }
 
 void SiteNode::Arbitrate(
@@ -1309,7 +1308,7 @@ bool SiteNode::LivenessQuery(FederationPartnerNodeHeader const & target)
             MessageUPtr message = FederationMessage::GetLivenessQueryRequest().CreateMessage(target);
             message->Idempotent = true;
 
-            BeginRouteRequest(move(message), id, 0, false, timeout, 
+            BeginRouteRequest(std::move(message), id, 0, false, timeout,
                 [this, targetInstance] (AsyncOperationSPtr const & operation) { this->ProcessLivenessQueryResponse(targetInstance, operation); },
                 CreateAsyncOperationRoot());
 
@@ -1405,8 +1404,8 @@ std::uint64_t SiteNode::RetrieveInstanceID(std::wstring const & dir, Federation:
 }
 
 ISendTarget::SPtr SiteNode::ResolveTarget(
-    wstring const & address,
-    wstring const & targetId,
+    std::wstring const & address,
+    std::wstring const & targetId,
     std::uint64_t instance)
 {
     return channelSPtr_->ResolveTarget(address, targetId, L"", instance);

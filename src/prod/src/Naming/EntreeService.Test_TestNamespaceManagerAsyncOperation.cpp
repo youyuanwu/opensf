@@ -16,8 +16,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
-
 using namespace Api;
 using namespace Client;
 using namespace ClientServerTransport;
@@ -38,7 +36,7 @@ EntreeService::Test_TestNamespaceManagerAsyncOperation::Test_TestNamespaceManage
     TimeSpan timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
-    : RequestAsyncOperationBase(properties, move(request), timeout, callback, parent)
+    : RequestAsyncOperationBase(properties, std::move(request), timeout, callback, parent)
 {
 }
 
@@ -131,7 +129,7 @@ void EntreeService::Test_TestNamespaceManagerAsyncOperation::SendRequest(
         ServiceDirectMessagingAgentMessage::WrapServiceRequest(*request, primaryLocation);
 
         auto operation = this->Properties.ReceivingChannel->Test_BeginRequestReply(
-            move(request),
+            std::move(request),
             primaryTarget,
             this->RemainingTime,
             [this](AsyncOperationSPtr const & operation) { this->OnRequestCompleted(operation, false); },
@@ -163,7 +161,7 @@ void EntreeService::Test_TestNamespaceManagerAsyncOperation::OnRequestCompleted(
 
         if (error.IsSuccess())
         {
-            this->SetReplyAndComplete(operation->Parent, move(reply), error);
+            this->SetReplyAndComplete(operation->Parent, std::move(reply), error);
         }
     }
 

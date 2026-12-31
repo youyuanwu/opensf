@@ -9,7 +9,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace ServiceModel;
 using namespace Management::RepairManager;
 
@@ -21,7 +20,7 @@ StringLiteral const TraceComponent("RepairTaskHealthCheckHelper");
 /// <summary>
 RepairTaskHealthCheckState::Enum RepairTaskHealthCheckHelper::ComputeHealthCheckState(
     /* [in] */ Store::ReplicaActivityId const & replicaActivityId,
-    /* [in] */ wstring const & taskId,
+    /* [in] */ std::wstring const & taskId,
     /* [in] */ DateTime const & lastErrorAt,
     /* [in] */ DateTime const & lastHealthyAt,
     /* [in] */ DateTime const & healthCheckStart,
@@ -42,7 +41,7 @@ RepairTaskHealthCheckState::Enum RepairTaskHealthCheckHelper::ComputeHealthCheck
         healthCheckState = RepairTaskHealthCheckState::Succeeded;
     }
 
-    wstring message = wformatString(
+    std::wstring message = wformatString(
         "now = {0}, lastErrorAt = {1}, lastHealthyAt = {2}, healthCheckStart = {3}, windowStart = {4}, expiry = {5}, stable = {6}, timeout = {7}",
         now, lastErrorAt, lastHealthyAt, healthCheckStart, windowStart, expiry, stable, timeout);
 

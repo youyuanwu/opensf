@@ -9,16 +9,15 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace ServiceModel;
 using namespace SystemServices;
 using namespace Management::UpgradeOrchestrationService;
 
-GlobalWString UpgradeOrchestrationServiceMessage::OperationSuccessAction = make_global<wstring>(L"OperationSuccessAction");
+GlobalWString UpgradeOrchestrationServiceMessage::OperationSuccessAction = make_global<std::wstring>(L"OperationSuccessAction");
 
-void UpgradeOrchestrationServiceMessage::SetHeaders(Message & message, wstring const & action)
+void UpgradeOrchestrationServiceMessage::SetHeaders(Message & message, std::wstring const & action)
 {
     message.Headers.Add(ActionHeader(action));
     message.Headers.Add(ActorHeader(Actor::UOS));

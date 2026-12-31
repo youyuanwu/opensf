@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <algorithm>
 #include "Common/FormatHandler.h"
 #include "Common/ScopedHeap.h"
 
@@ -15,7 +14,6 @@ import opensf.fabrictypes.internal;
 import opensf.servicemodel.upgrades;
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::ClusterManager;
 
@@ -28,15 +26,15 @@ InfrastructureTaskDescription::InfrastructureTaskDescription()
 }
 
 InfrastructureTaskDescription::InfrastructureTaskDescription(InfrastructureTaskDescription && other)
-    : srcPartitionId_(forward<Guid>(other.srcPartitionId_))
-    , taskInstance_(forward<TaskInstance>(other.taskInstance_))
-    , nodeTasks_(forward<vector<NodeTaskDescription>>(other.nodeTasks_))
-    , asyncAck_(forward<bool>(other.asyncAck_))
+    : srcPartitionId_(std::forward<Guid>(other.srcPartitionId_))
+    , taskInstance_(std::forward<TaskInstance>(other.taskInstance_))
+    , nodeTasks_(std::forward<std::vector<NodeTaskDescription>>(other.nodeTasks_))
+    , asyncAck_(std::forward<bool>(other.asyncAck_))
 {
 }
 
 InfrastructureTaskDescription::InfrastructureTaskDescription(
-    wstring const & taskId,
+    std::wstring const & taskId,
     std::uint64_t instanceId)
     : srcPartitionId_()
     , taskInstance_(taskId, instanceId)
@@ -46,12 +44,12 @@ InfrastructureTaskDescription::InfrastructureTaskDescription(
 }
 
 InfrastructureTaskDescription::InfrastructureTaskDescription(
-    wstring const & taskId,
+    std::wstring const & taskId,
     std::uint64_t instanceId,
-    vector<NodeTaskDescription> && nodeTasks)
+    std::vector<NodeTaskDescription> && nodeTasks)
     : srcPartitionId_()
     , taskInstance_(taskId, instanceId)
-    , nodeTasks_(move(nodeTasks))
+    , nodeTasks_(std::move(nodeTasks))
     , asyncAck_(false)
 {
 }
@@ -82,7 +80,7 @@ bool InfrastructureTaskDescription::AreNodeTasksEqual(InfrastructureTaskDescript
 
     if (matched)
     {
-        for (size_t ix = 0; ix < nodeTasks_.size(); ++ix)
+        for (std::size_t ix = 0; ix < nodeTasks_.size(); ++ix)
         {
             if (nodeTasks_[ix] != other.nodeTasks_[ix])
             {
@@ -99,7 +97,7 @@ ErrorCode InfrastructureTaskDescription::FromPublicApi(FABRIC_INFRASTRUCTURE_TAS
 {
     srcPartitionId_ = Guid(publicDescription.SourcePartitionId);
 
-    wstring id;
+    std::wstring id;
     auto hr = StringUtility::LpcwstrToWstring(publicDescription.TaskId, false, id);
     if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
@@ -107,7 +105,7 @@ ErrorCode InfrastructureTaskDescription::FromPublicApi(FABRIC_INFRASTRUCTURE_TAS
 
     taskInstance_ = TaskInstance(id, instance);
 
-    vector<NodeTaskDescription> nodeTasks;
+    std::vector<NodeTaskDescription> nodeTasks;
     FABRIC_NODE_TASK_DESCRIPTION_LIST * taskList = publicDescription.NodeTasks;
 
     if (taskList != nullptr)
@@ -117,23 +115,23 @@ ErrorCode InfrastructureTaskDescription::FromPublicApi(FABRIC_INFRASTRUCTURE_TAS
 
         for (auto ix=0; ix<taskCount; ++ix, ++taskDescription)
         {
-            wstring nodeName;
+            std::wstring nodeName;
             hr = StringUtility::LpcwstrToWstring(taskDescription->NodeName, false, nodeName);
             if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
-            nodeTasks.push_back(NodeTaskDescription(move(nodeName), NodeTask::FromPublicApi(taskDescription->TaskType)));
+            nodeTasks.push_back(NodeTaskDescription(std::move(nodeName), NodeTask::FromPublicApi(taskDescription->TaskType)));
         }
     }
 
     nodeTasks_.swap(nodeTasks);
 
     // Sort for efficient == implementation
-    sort(nodeTasks_.begin(), nodeTasks_.end(),
+    std::sort(nodeTasks_.begin(), nodeTasks_.end(),
         [] (NodeTaskDescription const & left, NodeTaskDescription const & right) { return (left < right); });
 
     // Trim duplicate tasks by NodeName
     nodeTasks_.erase(
-        unique(nodeTasks_.begin(), nodeTasks_.end(),
+        std::unique(nodeTasks_.begin(), nodeTasks_.end(),
             [] (NodeTaskDescription const & left, NodeTaskDescription const & right) { return (left.NodeName == right.NodeName); }),
         nodeTasks_.end());
 
@@ -165,13 +163,13 @@ void InfrastructureTaskDescription::WriteTo(Common::TextWriter& w, Common::Forma
     w.Write("Task[{0} {1} ack = {2} src = {3}]", taskInstance_, nodeTasks_, asyncAck_, srcPartitionId_);
 }
 
-string InfrastructureTaskDescription::AddField(Common::TraceEvent & traceEvent, string const & name)
+std::string InfrastructureTaskDescription::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    string format = "Task[{0} {1} ack = {2} src = {3}]";
-    size_t index = 0;
+    std::string format = "Task[{0} {1} ack = {2} src = {3}]";
+    std::size_t index = 0;
 
     traceEvent.AddEventField<TaskInstance>(format, name + ".taskInstance", index);
-    traceEvent.AddEventField<vector<NodeTaskDescription>>(format, name + ".tasks", index);
+    traceEvent.AddEventField<std::vector<NodeTaskDescription>>(format, name + ".tasks", index);
     traceEvent.AddEventField<bool>(format, name + ".ack", index);
     traceEvent.AddEventField<Guid>(format, name + ".src", index);
 
@@ -181,7 +179,7 @@ string InfrastructureTaskDescription::AddField(Common::TraceEvent & traceEvent, 
 void InfrastructureTaskDescription::FillEventData(Common::TraceEventContext & context) const
 {
     context.Write<TaskInstance>(taskInstance_);
-    context.Write<vector<NodeTaskDescription>>(nodeTasks_);
+    context.Write<std::vector<NodeTaskDescription>>(nodeTasks_);
     context.Write<bool>(asyncAck_);
     context.Write<Guid>(srcPartitionId_);
 }

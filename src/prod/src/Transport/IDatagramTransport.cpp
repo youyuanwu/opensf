@@ -13,7 +13,6 @@ import std;
 import opensf.common.strings;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Transport;
 using namespace Common;
 
@@ -25,23 +24,23 @@ namespace
     void InitializePerMessageTracing()
     {
         auto disableList = TransportConfig::GetConfig().PerMessageTraceDisableList;
-        vector<wstring> tokens;
-        StringUtility::Split<wstring>(disableList, tokens, L",");
+        std::vector<std::wstring> tokens;
+        StringUtility::Split<std::wstring>(disableList, tokens, L",");
         if (tokens.empty())
         {
             textTrace.WriteInfo(TraceType, "no actor is disabled");
             return;
         }
 
-        std::map<wstring, Actor::Enum, IsLessCaseInsensitiveComparer<wstring>> actorMap;
+        std::map<std::wstring, Actor::Enum, IsLessCaseInsensitiveComparer<std::wstring>> actorMap;
         for (int actor = Actor::Empty; actor < Actor::EndValidEnum; ++actor)
         {
             perMessageTraceDisabled[actor] = false;
 
-            wstring key;
+            std::wstring key;
             StringWriter sw(key);
             Actor::WriteToTextWriter(sw, (Actor::Enum)actor);
-            actorMap.emplace(move(key), (Actor::Enum)actor);
+            actorMap.emplace(std::move(key), (Actor::Enum)actor);
         }
 
         for (auto const & token : tokens)
@@ -142,10 +141,10 @@ void IDatagramTransport::SetHealthReportingCallback(HealthReportingCallback && c
         return;
     }
 
-    *healthCallback = move(callback);
+    *healthCallback = std::move(callback);
 }
 
-void IDatagramTransport::RerportHealth(SystemHealthReportCode::Enum reportCode, wstring const & dynamicProperty, wstring const & description, TimeSpan ttl)
+void IDatagramTransport::RerportHealth(SystemHealthReportCode::Enum reportCode, std::wstring const & dynamicProperty, std::wstring const & description, TimeSpan ttl)
 {
     HealthReportingCallback callback;
     {

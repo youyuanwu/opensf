@@ -3,10 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <iostream>
 #include "Common/ConfigEntry.h"
 #include "Common/Guid.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
@@ -21,7 +21,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 using namespace Diagnostics;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
@@ -54,13 +53,13 @@ protected:
     ExecuteEntityJobItemListPerformanceData entityExecutePerfData_;
     CommitEntityPerformanceData commitPerfData_;
     PerformanceCountersSPtr perfCounters_;
-    unique_ptr<PerformanceCounterHelper> perfCounterHelper_;
+    std::unique_ptr<PerformanceCounterHelper> perfCounterHelper_;
 };
 
 bool TestEntityExecutionPerformanceData::TestSetup()
 {
     perfCounters_ = RAPerformanceCounters::CreateInstance(Guid::NewGuid().ToString());
-    perfCounterHelper_ = make_unique<PerformanceCounterHelper>(perfCounters_);
+    perfCounterHelper_ = std::make_unique<PerformanceCounterHelper>(perfCounters_);
     clock_.SetManualMode();
     return true;
 }

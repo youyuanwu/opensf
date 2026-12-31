@@ -11,7 +11,6 @@ import opensf.common.tracing;
 
 using namespace Common;
 using namespace Federation;
-using namespace std;
 using namespace ServiceModel;
 using namespace Store;
 using namespace Management::HealthManager;
@@ -23,7 +22,7 @@ DeployedServicePackageEntity::DeployedServicePackageEntity(
     /* [in] */ HealthManagerReplica & healthManagerReplica,
     HealthEntityState::Enum entityState)
     : HealthEntity(
-        move(attributes),
+        std::move(attributes),
         healthManagerReplica, 
         false /*considerSystemErrorUnhealthy*/,
         true /*expectSystemReports*/, 
@@ -139,7 +138,7 @@ Common::ErrorCode DeployedServicePackageEntity::UpdateContextHealthPoliciesCalle
                 wformatString("{0} {1}", Resources::GetResources().ParentDeployedApplicationNotFound, this->EntityIdString));
         }
 
-        shared_ptr<ApplicationHealthPolicy> hierarchyAppHealthPolicy;
+        std::shared_ptr<ApplicationHealthPolicy> hierarchyAppHealthPolicy;
         auto error = DeployedApplicationsCache::GetCastedEntityPtr(deployedApplication)->GetCachedApplicationHealthPolicy(context.ActivityId, hierarchyAppHealthPolicy);
         if (!error.IsSuccess())
         {
@@ -148,7 +147,7 @@ Common::ErrorCode DeployedServicePackageEntity::UpdateContextHealthPoliciesCalle
 
         // Save the application health policy taken from application attributes into the context,
         // to be used for processing
-        context.ApplicationPolicy = move(hierarchyAppHealthPolicy);
+        context.ApplicationPolicy = std::move(hierarchyAppHealthPolicy);
     }
     
     return ErrorCode(ErrorCodeValue::Success);
@@ -161,14 +160,14 @@ Common::ErrorCode DeployedServicePackageEntity::SetDetailQueryResult(
     std::vector<ServiceModel::HealthEvaluation> && unhealthyEvaluations)
 {
     auto attributes = this->GetAttributesCopy();
-    auto health = make_unique<DeployedServicePackageHealth>(
+    auto health = std::make_unique<DeployedServicePackageHealth>(
         this->EntityId.ApplicationName,
         this->EntityId.ServiceManifestName,
         this->EntityId.ServicePackageActivationId,
         GetCastedAttributes(attributes).NodeName,
-        move(queryEvents),
+        std::move(queryEvents),
         entityEventsState,
-        move(unhealthyEvaluations));
+        std::move(unhealthyEvaluations));
 
     auto error = health->UpdateUnhealthyEvalautionsPerMaxAllowedSize(QueryRequestContext::GetMaxAllowedSize());
     if (!error.IsSuccess())

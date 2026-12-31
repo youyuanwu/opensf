@@ -15,7 +15,6 @@ import std;
 import opensf.common.formatting;
 import opensf.failover.ra.storage;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -35,7 +34,7 @@ ErrorCode KeyValueStoreFactory::TryCreate(
 
     if (parameters.IsFaultInjectionEnabled)
     {
-        kvs = make_shared<FaultInjectionAdapter>(inner);
+        kvs = std::make_shared<FaultInjectionAdapter>(inner);
     }
     else
     {
@@ -53,13 +52,13 @@ ErrorCode KeyValueStoreFactory::TryCreateInternal(
     if (parameters.IsInMemory)
     {
         ASSERT_IF(parameters.InMemoryKeyValueStoreState == nullptr, "in memory state cant be null");
-        kvs = make_shared<InMemoryKeyValueStore>(parameters.InMemoryKeyValueStoreState);
+        kvs = std::make_shared<InMemoryKeyValueStore>(parameters.InMemoryKeyValueStoreState);
         return ErrorCode::Success();
     }
 
     ASSERT_IF(ra == nullptr, "RA cannot be null for ese");
     ASSERT_IF(parameters.StoreFactory == nullptr, "StoreFactory cannot be null for ese");
-    auto inner = make_shared<LocalStoreAdapter>(
+    auto inner = std::make_shared<LocalStoreAdapter>(
         parameters.StoreFactory,
         *ra);
 

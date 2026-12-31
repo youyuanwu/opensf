@@ -16,6 +16,7 @@
 #include "KtlLogRecovery.h"
 #include <ktrace.h>
 
+import std;
 
 //*** AsyncOpenLogStreamContext
 class AsyncOpenLogStreamContextImp : public RvdLog::AsyncOpenLogStreamContext

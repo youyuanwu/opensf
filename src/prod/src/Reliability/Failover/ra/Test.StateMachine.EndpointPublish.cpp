@@ -3,13 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <iostream>
 #include "Common/Config.h"
 #include "Common/FormatHandler.h"
 #include "Common/ConfigEntry.h"
 #include "Common/EnumTrace.h"
 #include "FMMessageStage.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
@@ -19,32 +19,31 @@ extern template class boost::ut::reporter_junit<boost::ut::printer>;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
 
 namespace
 {
-    wstring const ShortName = L"SP1";
+    std::wstring const ShortName = L"SP1";
 
     namespace State
     {
-        wstring const Closed(L"C None 000/000/411 1:1 -");
-        wstring const OpeningPrimary(L"O None 411/000/422 1:1 MS [N/N/P IB U N F 1:1]");
-        wstring const Ready(L"O None 000/000/422 1:1 CM [N/N/P RD U N F 1:1] [N/N/S RD U N F 2:1]");
-        wstring const NormalReconfigPhase2Catchup(L"O Phase2_Catchup 411/000/412 1:1 CMN [P/N/P RD U N F 1:1] [I/N/S RD U N F 2:1]");
-        wstring const SwapReconfigPhase2Catchup(L"O Phase2_Catchup 411/000/422 1:1 CMN [P/N/S RD U N F 1:1] [S/N/P RD U N F 2:1]");
-        wstring const PromoteReconfigPhase2Catchup(L"O Phase2_Catchup 411/000/422 1:1 CMN [S/N/P RD U N F 1:1] [P/N/S RD U N F 2:1]");
-        wstring const PromoteReconfigPhase3Deactivate(L"O Phase3_Deactivate 411/422/422 1:1 CMN [S/P/P RD U N F 1:1] [P/S/S RD U N F 2:1]");
+        std::wstring const Closed(L"C None 000/000/411 1:1 -");
+        std::wstring const OpeningPrimary(L"O None 411/000/422 1:1 MS [N/N/P IB U N F 1:1]");
+        std::wstring const Ready(L"O None 000/000/422 1:1 CM [N/N/P RD U N F 1:1] [N/N/S RD U N F 2:1]");
+        std::wstring const NormalReconfigPhase2Catchup(L"O Phase2_Catchup 411/000/412 1:1 CMN [P/N/P RD U N F 1:1] [I/N/S RD U N F 2:1]");
+        std::wstring const SwapReconfigPhase2Catchup(L"O Phase2_Catchup 411/000/422 1:1 CMN [P/N/S RD U N F 1:1] [S/N/P RD U N F 2:1]");
+        std::wstring const PromoteReconfigPhase2Catchup(L"O Phase2_Catchup 411/000/422 1:1 CMN [S/N/P RD U N F 1:1] [P/N/S RD U N F 2:1]");
+        std::wstring const PromoteReconfigPhase3Deactivate(L"O Phase3_Deactivate 411/422/422 1:1 CMN [S/P/P RD U N F 1:1] [P/S/S RD U N F 2:1]");
     }
 
     namespace UCReply
     {
-        wstring const NormalReconfigPhase2 = L"411/412 [P/P RD U 1:1] [P/P RD U 1:1] [I/S RD U 2:1] Success C";
-        wstring const SwapReconfigPhase2 = L"411/422 [P/S RD U 1:1] [P/S RD U 1:1] [S/P RD U 2:1] Success C";
-        wstring const PromoteReconfigPhase2 = L"411/422 [S/P RD U 1:1] [S/P RD U 1:1] [P/S RD U 2:1] Success C";
-        wstring const PromoteReconfigPhase3 = L"411/422 [S/P RD U 1:1] [S/P RD U 1:1] [P/S RD U 2:1] Success -";
+        std::wstring const NormalReconfigPhase2 = L"411/412 [P/P RD U 1:1] [P/P RD U 1:1] [I/S RD U 2:1] Success C";
+        std::wstring const SwapReconfigPhase2 = L"411/422 [P/S RD U 1:1] [P/S RD U 1:1] [S/P RD U 2:1] Success C";
+        std::wstring const PromoteReconfigPhase2 = L"411/422 [S/P RD U 1:1] [S/P RD U 1:1] [P/S RD U 2:1] Success C";
+        std::wstring const PromoteReconfigPhase3 = L"411/422 [S/P RD U 1:1] [S/P RD U 1:1] [P/S RD U 2:1] Success -";
     }
 
     namespace StateExpectation
@@ -84,7 +83,7 @@ protected:
         Test.DrainJobQueues();
     }
 
-    void AddFT(wstring const & state)
+    void AddFT(std::wstring const & state)
     {
         Test.AddFT(ShortName, state);
 
@@ -127,7 +126,7 @@ protected:
         ProcessProxyEndpointUpdate(L"422");
     }
 
-    void ProcessProxyEndpointUpdate(wstring const & ccEpoch)
+    void ProcessProxyEndpointUpdate(std::wstring const & ccEpoch)
     {
         auto msg = wformatString("000/{0} [N/P RD U 1:1 zxc]", ccEpoch);
 
@@ -139,7 +138,7 @@ protected:
         ProcessReplicaEndpointUpdateReply(L"422", L"Success");
     }
 
-    void ProcessReplicaEndpointUpdateReply(wstring const & ccEpoch, wstring const & errorCode)
+    void ProcessReplicaEndpointUpdateReply(std::wstring const & ccEpoch, std::wstring const & errorCode)
     {
         auto msg = wformatString("000/{0} [N/P RD U 1:1] {1}", ccEpoch, errorCode);
 
@@ -180,7 +179,7 @@ protected:
         Test.ValidateFMMessage<MessageType::ReplicaEndpointUpdated>();
     }
 
-    void NoopTestHelper(wstring const & state, MessageType::Enum type)
+    void NoopTestHelper(std::wstring const & state, MessageType::Enum type)
     {
         AddFT(state);
 
@@ -200,7 +199,7 @@ protected:
         VerifyNoFMMessage();
     }
 
-    void FMReplyStaleTestHelper(wstring const & ccEpoch, wstring const & errorCode)
+    void FMReplyStaleTestHelper(std::wstring const & ccEpoch, std::wstring const & errorCode)
     {
         AddFT(State::PromoteReconfigPhase2Catchup);
 
@@ -234,7 +233,7 @@ protected:
         return Test.GetFT(ShortName);
     }
 
-    wstring ucReply_;
+    std::wstring ucReply_;
 };
 
 namespace StateMachine

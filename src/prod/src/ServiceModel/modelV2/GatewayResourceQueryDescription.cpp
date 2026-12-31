@@ -15,7 +15,6 @@ import opensf.servicemodel.modelv2;
 
 using namespace ServiceModel;
 using namespace ServiceModel::ModelV2;
-using namespace std;
 using namespace Common;
 using namespace Query;
 
@@ -47,7 +46,7 @@ Common::ErrorCode GatewayResourceQueryDescription::GetDescriptionFromQueryArgume
     auto error = pagingDescription.GetFromArgumentMap(queryArgs);
     if (error.IsSuccess())
     {
-        queryPagingDescriptionUPtr_ = make_unique<QueryPagingDescription>(move(pagingDescription));
+        queryPagingDescriptionUPtr_ = std::make_unique<QueryPagingDescription>(std::move(pagingDescription));
     }
 
     return error;

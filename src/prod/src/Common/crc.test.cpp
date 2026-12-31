@@ -7,13 +7,12 @@
 #include "Common/crc.h"
 #include "Common/StringLiteral.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
 using boost::ut::expect;
 using boost::ut::fatal;
-
-using namespace std;
 
 namespace Common
 {
@@ -26,7 +25,7 @@ namespace Common
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        string s1("this is a test string");
+        std::string s1("this is a test string");
         crc32 c1;
         c1.AddData(s1.c_str(), s1.length());
         Trace.WriteInfo(TraceType, "c1 = {0:x}", c1.Value());
@@ -36,13 +35,13 @@ namespace Common
         Trace.WriteInfo(TraceType, "c1_2 = {0:x}", c1_2.Value()); 
         expect(c1.Value() == c1_2.Value()) << fatal;
 
-        string s2("this is a test strinf"); // s1 and s2 differs by a single bit
+        std::string s2("this is a test strinf"); // s1 and s2 differs by a single bit
         crc32 c2(s2.c_str(), s2.length());
         Trace.WriteInfo(TraceType, "c2 = {0:x}", c2.Value()); 
         expect(c1.Value() != c2.Value()) << fatal;
         expect(c2.Value() == 0x8B81E623) << fatal;
 
-        string s3("Garbled data@34@!@%@#"); // s3 is very different from s1 and s2
+        std::string s3("Garbled data@34@!@%@#"); // s3 is very different from s1 and s2
         crc32 c3;
         c3.AddData(s3.c_str(), s3.length());
         Trace.WriteInfo(TraceType, "c3 = {0:x}", c3.Value()); 
@@ -50,7 +49,7 @@ namespace Common
         expect(c2.Value() != c3.Value()) << fatal;
         expect(c3.Value() == 0x582D102A) << fatal;
 
-        string s1_part2("this is a part 2 of s1");
+        std::string s1_part2("this is a part 2 of s1");
         c1.AddData(s1_part2.c_str(), s1_part2.length());
         Trace.WriteInfo(TraceType, "c1 = {0:x}", c1.Value()); 
         expect(c1.Value() != c1_2.Value()) << fatal;
@@ -60,13 +59,13 @@ namespace Common
         Trace.WriteInfo(TraceType, "c1_2 = {0:x}", c1_2.Value()); 
         expect(c1.Value() == c1_2.Value()) << fatal;
 
-        string s4 = s1 + s1_part2;
+        std::string s4 = s1 + s1_part2;
         crc32 c4;
         c4.AddData(s4.c_str(), s4.length());
         Trace.WriteInfo(TraceType, "c4 = {0:x}", c4.Value()); 
         expect(c1.Value() == c4.Value()) << fatal;
 
-        string s5 = s2 + s1_part2; // s5 and s4 differs by a single bit
+        std::string s5 = s2 + s1_part2; // s5 and s4 differs by a single bit
         crc32 c5;
         c5.AddData(s5.c_str(), s5.length());
         Trace.WriteInfo(TraceType, "c5 = {0:x}", c5.Value()); 
@@ -80,7 +79,7 @@ namespace Common
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        string s1("this is a test string");
+        std::string s1("this is a test string");
         crc8 c1;
         c1.AddData(s1.c_str(), s1.length());
         Trace.WriteInfo(TraceType, "c1 = {0:x}", c1.Value());
@@ -90,13 +89,13 @@ namespace Common
         Trace.WriteInfo(TraceType, "c1_2 = {0:x}", c1_2.Value());
         expect(c1.Value() == c1_2.Value()) << fatal;
 
-        string s2("this is a test strinf"); // s1 and s2 differs by a single bit
+        std::string s2("this is a test strinf"); // s1 and s2 differs by a single bit
         crc8 c2(s2.c_str(), s2.length());
         Trace.WriteInfo(TraceType, "c2 = {0:x}", c2.Value());
         expect(c1.Value() != c2.Value()) << fatal;
         expect(c2.Value() == 0x10) << fatal;
 
-        string s3("Garbled data@34@!@%@#"); // s3 is very different from s1 and s2
+        std::string s3("Garbled data@34@!@%@#"); // s3 is very different from s1 and s2
         crc8 c3;
         c3.AddData(s3.c_str(), s3.length());
         Trace.WriteInfo(TraceType, "c3 = {0:x}", c3.Value());
@@ -104,7 +103,7 @@ namespace Common
         expect(c2.Value() != c3.Value()) << fatal;
         expect(c3.Value() == 0x9f) << fatal;
 
-        string s1_part2("this is a part 2 of s1");
+        std::string s1_part2("this is a part 2 of s1");
         c1.AddData(s1_part2.c_str(), s1_part2.length());
         Trace.WriteInfo(TraceType, "c1 = {0:x}", c1.Value());
         expect(c1.Value() != c1_2.Value()) << fatal;
@@ -114,13 +113,13 @@ namespace Common
         Trace.WriteInfo(TraceType, "c1_2 = {0:x}", c1_2.Value());
         expect(c1.Value() == c1_2.Value()) << fatal;
 
-        string s4 = s1 + s1_part2;
+        std::string s4 = s1 + s1_part2;
         crc8 c4;
         c4.AddData(s4.c_str(), s4.length());
         Trace.WriteInfo(TraceType, "c4 = {0:x}", c4.Value());
         expect(c1.Value() == c4.Value()) << fatal;
 
-        string s5 = s2 + s1_part2; // s5 and s4 differs by a single bit
+        std::string s5 = s2 + s1_part2; // s5 and s4 differs by a single bit
         crc8 c5;
         c5.AddData(s5.c_str(), s5.length());
         Trace.WriteInfo(TraceType, "c5 = {0:x}", c5.Value());

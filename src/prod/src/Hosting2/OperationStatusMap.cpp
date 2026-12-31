@@ -13,7 +13,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -22,7 +21,7 @@ OperationStatusMap::OperationStatusMap()
 {
 }
 
-void OperationStatusMap::Initialize(wstring const & id)
+void OperationStatusMap::Initialize(std::wstring const & id)
 {
     {
         AcquireWriteLock lock(lock_);
@@ -32,7 +31,7 @@ void OperationStatusMap::Initialize(wstring const & id)
     }
 }
 
-bool OperationStatusMap::TryInitialize(wstring const & id, /* [out] */ OperationStatus & initializedStatus)
+bool OperationStatusMap::TryInitialize(std::wstring const & id, /* [out] */ OperationStatus & initializedStatus)
 {
     {
         AcquireWriteLock lock(lock_);
@@ -52,7 +51,7 @@ bool OperationStatusMap::TryInitialize(wstring const & id, /* [out] */ Operation
     }
 }
 
-OperationStatus OperationStatusMap::Get(wstring const & id) const
+OperationStatus OperationStatusMap::Get(std::wstring const & id) const
 {
     {
         AcquireReadLock lock(lock_);
@@ -68,7 +67,7 @@ OperationStatus OperationStatusMap::Get(wstring const & id) const
     }
 }
 
-bool OperationStatusMap::TryGet(wstring const & id, /* [out] */ OperationStatus & status) const
+bool OperationStatusMap::TryGet(std::wstring const & id, /* [out] */ OperationStatus & status) const
 {
     {
         AcquireReadLock lock(lock_);
@@ -85,7 +84,7 @@ bool OperationStatusMap::TryGet(wstring const & id, /* [out] */ OperationStatus 
     }
 }
 
-void OperationStatusMap::Set(wstring const & id, OperationStatus const status)
+void OperationStatusMap::Set(std::wstring const & id, OperationStatus const status)
 {
     {
         AcquireWriteLock lock(lock_);
@@ -97,7 +96,7 @@ void OperationStatusMap::Set(wstring const & id, OperationStatus const status)
     }
 }
 
-void OperationStatusMap::Set(wstring const & id, ErrorCode const & error, OperationState::Enum const & state, std::uint32_t failureCount, std::uint32_t internalFailureCount)
+void OperationStatusMap::Set(std::wstring const & id, ErrorCode const & error, OperationState::Enum const & state, std::uint32_t failureCount, std::uint32_t internalFailureCount)
 {
     {
         AcquireWriteLock lock(lock_);
@@ -112,7 +111,7 @@ void OperationStatusMap::Set(wstring const & id, ErrorCode const & error, Operat
     }
 }
 
-void OperationStatusMap::SetState(wstring const & id, OperationState::Enum const & state)
+void OperationStatusMap::SetState(std::wstring const & id, OperationState::Enum const & state)
 {
     {
         AcquireWriteLock lock(lock_);
@@ -124,7 +123,7 @@ void OperationStatusMap::SetState(wstring const & id, OperationState::Enum const
     }
 }
 
-void OperationStatusMap::SetFailureCount(wstring const & id, std::uint32_t failureCount)
+void OperationStatusMap::SetFailureCount(std::wstring const & id, std::uint32_t failureCount)
 {
     {
         AcquireWriteLock lock(lock_);
@@ -136,7 +135,7 @@ void OperationStatusMap::SetFailureCount(wstring const & id, std::uint32_t failu
     }
 }
 
-void OperationStatusMap::SetError(wstring const & id, ErrorCode const & error)
+void OperationStatusMap::SetError(std::wstring const & id, ErrorCode const & error)
 {
     {
         AcquireWriteLock lock(lock_);
@@ -167,17 +166,17 @@ bool OperationStatusMap::TryRemove(std::wstring const & id, /* [out] */ Operatio
     }
 }
 
-string OperationStatusMap::AddField(TraceEvent & traceEvent, string const & name)
+std::string OperationStatusMap::AddField(TraceEvent & traceEvent, std::string const & name)
 {
-    string format = "OperationStatusMap: {0}";
-    size_t index = 0;
-    traceEvent.AddEventField<wstring>(format, name + ".info1", index);
+    std::string format = "OperationStatusMap: {0}";
+    std::size_t index = 0;
+    traceEvent.AddEventField<std::wstring>(format, name + ".info1", index);
     return format;
 }
 
 void OperationStatusMap::FillEventData(TraceEventContext & context) const
 {
-    context.WriteCopy<wstring>(wformatString(*this));
+    context.WriteCopy<std::wstring>(wformatString(*this));
 }
 
 void OperationStatusMap::WriteTo(/* [in] */ TextWriter & w, FormatOptions const &) const

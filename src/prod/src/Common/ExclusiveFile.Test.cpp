@@ -14,8 +14,6 @@ import boost.ut;
 using boost::ut::expect;
 using boost::ut::fatal;
 
-using namespace std;
-
 namespace Common
 {
     class TestExclusiveFile
@@ -27,7 +25,7 @@ namespace Common
         std::atomic<int> counter{0};
         std::atomic<int> running{threadCount};
         AutoResetEvent completed;
-        vector<jthread> threads;
+        std::vector<std::jthread> threads;
         for (int i = 0; i < threadCount; ++i)
         {
             threads.emplace_back([&]

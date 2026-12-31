@@ -10,7 +10,6 @@ import opensf.failover.ra.proxy;
 
 #include "TestApi.RAP.h"
 
-using namespace std;
 using namespace Federation;
 using namespace Reliability;
 using namespace ReliabilityTestApi;
@@ -22,7 +21,7 @@ ReconfigurationAgentProxyTestHelper::ReconfigurationAgentProxyTestHelper(Reliabi
 {
 }
 
-vector<FailoverUnitId> ReconfigurationAgentProxyTestHelper::GetItemsInLFUPM()
+std::vector<FailoverUnitId> ReconfigurationAgentProxyTestHelper::GetItemsInLFUPM()
 {
     return rap_.LocalFailoverUnitProxyMapObj.GetAllIds();
 }

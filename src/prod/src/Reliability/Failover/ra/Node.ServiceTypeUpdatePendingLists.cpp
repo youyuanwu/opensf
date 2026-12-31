@@ -8,7 +8,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -122,13 +121,13 @@ bool ServiceTypeUpdatePendingLists::RemoveDisabledPartition(
 }
 
 template<typename T>
-bool ServiceTypeUpdatePendingLists::RemoveFromList(set<T> & list, T const& item)
+bool ServiceTypeUpdatePendingLists::RemoveFromList(std::set<T> & list, T const& item)
 {
     return list.erase(item) == 1;
 }
 
 template<typename T>
-bool ServiceTypeUpdatePendingLists::AddToListIfDoesNotExist(set<T> & list, T const& item)
+bool ServiceTypeUpdatePendingLists::AddToListIfDoesNotExist(std::set<T> & list, T const& item)
 {
     return list.insert(item).second;
 }
@@ -239,19 +238,19 @@ bool ServiceTypeUpdatePendingLists::TryGetMessage(/* [out] */ MessageDescription
 
 void ServiceTypeUpdatePendingLists::GetPendingServiceTypes(
     ServiceTypeUpdateKind::Enum updateEvent,
-    /* [out] */ vector<ServiceTypeIdentifier> & serviceTypes,
+    /* [out] */ std::vector<ServiceTypeIdentifier> & serviceTypes,
     /* [out] */ std::uint64_t & sequenceNumber)
 {
     auto & pendingUpdatesSet = updateEvent == ServiceTypeUpdateKind::Disabled ? pendingDisabledServices_ : pendingEnabledServices_;
-    serviceTypes = vector<ServiceTypeIdentifier>(pendingUpdatesSet.cbegin(), pendingUpdatesSet.cend());
+    serviceTypes = std::vector<ServiceTypeIdentifier>(pendingUpdatesSet.cbegin(), pendingUpdatesSet.cend());
     sequenceNumber = ++serviceTypeUpdateMsgSeqNum_;
 }
 
 void ServiceTypeUpdatePendingLists::GetPendingPartitions(
-    /* [out] */ vector<PartitionId> & partitions,
+    /* [out] */ std::vector<PartitionId> & partitions,
     /* [out] */ std::uint64_t & sequenceNumber)
 {
-    partitions = vector<PartitionId>(disabledPartitions_.cbegin(), disabledPartitions_.cend());
+    partitions = std::vector<PartitionId>(disabledPartitions_.cbegin(), disabledPartitions_.cend());
     sequenceNumber = ++serviceTypeUpdateMsgSeqNum_;
 }
 

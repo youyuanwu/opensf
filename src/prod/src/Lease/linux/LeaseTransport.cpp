@@ -25,7 +25,6 @@ import opensf.common.tracing;
 
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
 namespace
 {
@@ -54,7 +53,7 @@ NTSTATUS TransportCreate(
     transport->SetEventLoopPool(GetEventLoopPool());
     transport->SetEventLoopReadDispatch(false);
     transport->SetEventLoopWriteDispatch(false);
-    transport->SetBufferFactory(make_unique<LTBufferFactory>());
+    transport->SetBufferFactory(std::make_unique<LTBufferFactory>());
     transport->DisableListenInstanceMessage();
     transport->DisableThrottle();
     transport->SetConnectionOpenTimeout(Federation::FederationConfig::GetConfig().ConnectionOpenTimeout);
@@ -76,7 +75,7 @@ NTSTATUS TransportCreate(
 NTSTATUS TransportListen(PLEASE_TRANSPORT const & transport, /* [in] */ TRANSPORT_MESSAGE_RECEIVED_CALLBACK callback, /* [in] */ PVOID state)
 {
     transport->SetMessageHandler([callback, state] (MessageUPtr & message, ISendTarget::SPtr const & sender) {
-        vector<const_buffer> buffers;
+        std::vector<const_buffer> buffers;
         if (!message->GetBody(buffers))
         {
             LeaseTrace::WriteError(TraceType, "failed to get body buffers from incoming message");
@@ -226,13 +225,13 @@ NTSTATUS TransportSendBufferNotification(/* [in] */ PTRANSPORT_SENDTARGET const 
 
     //LINUXTODO, consider derive lease message type from IFabricSerializble,
     //instead of relying on SerializeLeaseMessage and DeserializeLeaseMessage
-    vector<const_buffer> bufferList(1, const_buffer(Buffer, Size));
-    auto msg = make_unique<Message>(
+    std::vector<const_buffer> bufferList(1, const_buffer(Buffer, Size));
+    auto msg = std::make_unique<Message>(
         bufferList,
         [] (std::vector<Common::const_buffer> const &, void * buffer) { ExFreePool(buffer); },
         Buffer);
 
-    auto error = Target->SendOneWay(move(msg), TimeSpan::MaxValue);
+    auto error = Target->SendOneWay(std::move(msg), TimeSpan::MaxValue);
     NTSTATUS status = error.ToHResult();
     if (ktl::status::succeeded(status))
     {

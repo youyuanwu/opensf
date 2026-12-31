@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/Global.h"
 #include "ServiceModel/Query/QueryNames.h"
 #include "ServiceModel/Query/QueryResourceProperties.h"
@@ -15,14 +14,13 @@ import opensf.query.specifications;
 
 #include "GetSystemServiceListQuerySpecification.h"
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace ServiceModel;
 using namespace Query;
 
 GetSystemServiceListQuerySpecification::GetSystemServiceListQuerySpecification()
-    : AggregateHealthParallelQuerySpecificationBase<ServiceQueryResult, wstring>(
+    : AggregateHealthParallelQuerySpecificationBase<ServiceQueryResult, std::wstring>(
         QueryNames::GetSystemServicesList,
         QueryAddresses::GetGateway(),
         QueryArgument(Query::QueryResourceProperties::Application::ApplicationName, false),
@@ -32,7 +30,7 @@ GetSystemServiceListQuerySpecification::GetSystemServiceListQuerySpecification()
         QueryArgument(Query::QueryResourceProperties::QueryMetadata::MaxResults, false))
 {
     ParallelQuerySpecifications.push_back(
-        make_shared<QuerySpecification>(
+        std::make_shared<QuerySpecification>(
             QueryNames::GetSystemServicesList,
             QueryAddresses::GetFM(),
             QueryArgument(Query::QueryResourceProperties::Service::ServiceName, false),
@@ -41,7 +39,7 @@ GetSystemServiceListQuerySpecification::GetSystemServiceListQuerySpecification()
             QueryArgument(Query::QueryResourceProperties::QueryMetadata::MaxResults, false)));
 
     ParallelQuerySpecifications.push_back(
-        make_shared<QuerySpecification>(
+        std::make_shared<QuerySpecification>(
             QueryNames::GetAggregatedServiceHealthList,
             QueryAddresses::GetHM(),
             QueryArgument(Query::QueryResourceProperties::Application::ApplicationName),
@@ -60,7 +58,7 @@ Common::ErrorCode GetSystemServiceListQuerySpecification::AddEntityKeyFromHealth
     /* [in] */ ServiceModel::QueryResult & queryResult,
     /* [in][out] */ std::map<std::wstring, FABRIC_HEALTH_STATE> & healthStateMap)
 {
-    vector<ServiceAggregatedHealthState> healthQueryResult;
+    std::vector<ServiceAggregatedHealthState> healthQueryResult;
     auto error = queryResult.MoveList(healthQueryResult);
     if (!error.IsSuccess())
     {
@@ -75,7 +73,7 @@ Common::ErrorCode GetSystemServiceListQuerySpecification::AddEntityKeyFromHealth
     return error;
 }
 
-wstring GetSystemServiceListQuerySpecification::GetEntityKeyFromEntityResult(ServiceModel::ServiceQueryResult const & entityInformation)
+std::wstring GetSystemServiceListQuerySpecification::GetEntityKeyFromEntityResult(ServiceModel::ServiceQueryResult const & entityInformation)
 {
     return entityInformation.ServiceName.ToString();
 }

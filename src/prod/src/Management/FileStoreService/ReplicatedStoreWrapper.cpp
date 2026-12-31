@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace ServiceModel;
@@ -41,7 +40,7 @@ ErrorCode ReplicatedStoreWrapper::CreateTransaction(ActivityId const & activityI
     else
     {
         StoreTransaction tempStoreTx = StoreTransaction::Create(owner_.ReplicaObj.ReplicatedStore, owner_.ReplicaObj.PartitionedReplicaId, activityId);
-        tx = make_unique<StoreTransaction>(move(tempStoreTx));
+        tx = std::make_unique<StoreTransaction>(std::move(tempStoreTx));
         return ErrorCodeValue::Success;
     }
 }
@@ -58,7 +57,7 @@ ErrorCode ReplicatedStoreWrapper::CreateSimpleTransaction(ActivityId const & act
     else
     {
         StoreTransaction tempStoreTx = StoreTransaction::CreateSimpleTransaction(owner_.ReplicaObj.ReplicatedStore, owner_.ReplicaObj.PartitionedReplicaId, activityId);
-        tx = make_unique<StoreTransaction>(move(tempStoreTx));
+        tx = std::make_unique<StoreTransaction>(std::move(tempStoreTx));
         return ErrorCodeValue::Success;
     }
 }

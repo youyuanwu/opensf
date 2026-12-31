@@ -13,7 +13,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Api;
-using namespace std;
 using namespace Common;
 using namespace Communication::TcpServiceCommunication;
 
@@ -45,7 +44,7 @@ ErrorCode ServiceCommunicationListenerFactory::CreateServiceCommunicationListene
         AcquireWriteLock writeLock(knownTransportsMapLock_);
         if (knownTransports_.count(address) == 0)
         {
-            error = CreateServiceCommunicationTransportCallerHoldsLock(move(settings), address, transportSPtr);
+            error = CreateServiceCommunicationTransportCallerHoldsLock(std::move(settings), address, transportSPtr);
             if (!error.IsSuccess())
             {
                 WriteWarning(
@@ -62,7 +61,7 @@ ErrorCode ServiceCommunicationListenerFactory::CreateServiceCommunicationListene
             transportSPtr = transportWPtr.lock();
             if (!transportSPtr || transportSPtr->IsClosed())
             {
-                error = CreateServiceCommunicationTransportCallerHoldsLock(move(settings), address, transportSPtr);
+                error = CreateServiceCommunicationTransportCallerHoldsLock(std::move(settings), address, transportSPtr);
 
                 if (!error.IsSuccess())
                 {
@@ -103,10 +102,10 @@ ErrorCode ServiceCommunicationListenerFactory::CreateServiceCommunicationListene
 
 ErrorCode ServiceCommunicationListenerFactory::CreateServiceCommunicationTransportCallerHoldsLock(
     ServiceCommunicationTransportSettingsUPtr && settings,
-    wstring const& address,
+    std::wstring const& address,
     /* [out] */ IServiceCommunicationTransportSPtr &transportSPtr)
 {
-    ErrorCode error = ServiceCommunicationTransport::Create(move(settings),
+    ErrorCode error = ServiceCommunicationTransport::Create(std::move(settings),
                                                             address,
                                                             transportSPtr);
     if (!error.IsSuccess())
@@ -124,13 +123,13 @@ ErrorCode ServiceCommunicationListenerFactory::CreateServiceCommunicationTranspo
 }
 
 ErrorCode ServiceCommunicationListenerFactory::CreateServiceCommunicationListenerInternal(
-    wstring const& path,
+    std::wstring const& path,
     IServiceCommunicationMessageHandlerPtr const& clientRequestHandler,
     IServiceConnectionHandlerPtr const& clientConnectionHandler,
     IServiceCommunicationTransportSPtr const& transport,
     /* [out] */ IServiceCommunicationListenerPtr & listener)
 {
-    ServiceCommunicationListenerSPtr listenerSPtr = make_shared<ServiceCommunicationListener>(transport);
+    ServiceCommunicationListenerSPtr listenerSPtr = std::make_shared<ServiceCommunicationListener>(transport);
                                                                                              
     listenerSPtr->CreateAndSetDispatcher(clientRequestHandler,
                                          clientConnectionHandler,

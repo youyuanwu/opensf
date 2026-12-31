@@ -11,7 +11,6 @@ import std;
 import opensf.common.tracing;
 import opensf.failover.config;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 using namespace PlacementAndLoadBalancingUnitTest;
@@ -23,7 +22,7 @@ TestFM::TestFM()
     numberOfUpdatesFromPLB_ = 0;
 }
 
-void TestFM::ProcessFailoverUnitMovements(map<Guid, FailoverUnitMovement> && moveActions, Reliability::LoadBalancingComponent::DecisionToken && dToken)
+void TestFM::ProcessFailoverUnitMovements(std::map<Guid, FailoverUnitMovement> && moveActions, Reliability::LoadBalancingComponent::DecisionToken && dToken)
 {
     (void)dToken;
 
@@ -42,7 +41,7 @@ void TestFM::ProcessFailoverUnitMovements(map<Guid, FailoverUnitMovement> && mov
             }
         }
 
-        moveActions_.insert(make_pair(it->first, move(it->second)));
+        moveActions_.insert(std::make_pair(it->first, std::move(it->second)));
     }
 
 }
@@ -82,19 +81,19 @@ void TestFM::Load(int initialPLBSeed)
         plbTestHelper_->Dispose();
     }
 
-    plb_ = make_unique<PlacementAndLoadBalancing>(
+    plb_ = std::make_unique<PlacementAndLoadBalancing>(
         *this, *this, false, true,
-        vector<NodeDescription>(),
-        vector<ApplicationDescription>(),
-        vector<ServiceTypeDescription>(),
-        vector<ServiceDescription>(),
-        vector<FailoverUnitDescription>(),
-        vector<LoadOrMoveCostDescription>(),
+        std::vector<NodeDescription>(),
+        std::vector<ApplicationDescription>(),
+        std::vector<ServiceTypeDescription>(),
+        std::vector<ServiceDescription>(),
+        std::vector<FailoverUnitDescription>(),
+        std::vector<LoadOrMoveCostDescription>(),
         CreateDummyHealthReportingComponentSPtr(),
         Api::IServiceManagementClientPtr(),
         Reliability::FailoverConfig::GetConfig().IsSingletonReplicaMoveAllowedDuringUpgradeEntry);
 
-    plbTestHelper_ = make_unique<PlacementAndLoadBalancingTestHelper>(*plb_);
+    plbTestHelper_ = std::make_unique<PlacementAndLoadBalancingTestHelper>(*plb_);
 
     moveActions_.clear();
     fuMap_.clear();
@@ -102,12 +101,12 @@ void TestFM::Load(int initialPLBSeed)
     if (PLBConfig::GetConfig().UseAppGroupsInBoost)
     {
         plbTestHelper_->UpdateApplication(ApplicationDescription(
-            wstring(L"fabric:/NastyApplication314"),
+            std::wstring(L"fabric:/NastyApplication314"),
             std::map<std::wstring, ApplicationCapacitiesDescription>(),
             1000));
 
         plbTestHelper_->UpdateApplication(ApplicationDescription(
-            wstring(L"DummyApp"),
+            std::wstring(L"DummyApp"),
             std::map<std::wstring, ApplicationCapacitiesDescription>(),
             0));
     }
@@ -159,7 +158,7 @@ void TestFM::ApplySwapAction(
     }
 
     FailoverUnitDescription const& fUnit = (*itFu).second;
-    vector<ReplicaDescription> replicas(fUnit.Replicas);
+    std::vector<ReplicaDescription> replicas(fUnit.Replicas);
     replicas.erase(GetReplicaIterator(replicas, sourceNode, ReplicaRole::Primary));
     replicas.erase(GetReplicaIterator(replicas, targetNode, ReplicaRole::Secondary));
 
@@ -177,11 +176,11 @@ void TestFM::ApplySwapAction(
 
     FailoverUnitDescription tempFu(fUnit);
     fuMap_.erase(tempFu.FUId);
-    fuMap_.insert(make_pair(tempFu.FUId, FailoverUnitDescription(
+    fuMap_.insert(std::make_pair(tempFu.FUId, FailoverUnitDescription(
         tempFu.FUId,
-        wstring(tempFu.ServiceName),
+        std::wstring(tempFu.ServiceName),
         tempFu.Version + 1,
-        move(replicas),
+        std::move(replicas),
         0,          // replicaDifference
         Reliability::FailoverUnitFlags::Flags::None,
         false,      // isReconfigurationInProgress
@@ -201,7 +200,7 @@ void TestFM::ApplyMoveAction(
     }
 
     FailoverUnitDescription const& fUnit = (*itFu).second;
-    vector<ReplicaDescription> replicas(fUnit.Replicas);
+    std::vector<ReplicaDescription> replicas(fUnit.Replicas);
     replicas.erase(GetReplicaIterator(replicas, sourceNode, role));
 
     replicas.push_back(ReplicaDescription(
@@ -212,11 +211,11 @@ void TestFM::ApplyMoveAction(
 
     FailoverUnitDescription tempFu(fUnit);
     fuMap_.erase(tempFu.FUId);
-    fuMap_.insert(make_pair(tempFu.FUId, FailoverUnitDescription(
+    fuMap_.insert(std::make_pair(tempFu.FUId, FailoverUnitDescription(
         tempFu.FUId,
-        wstring(tempFu.ServiceName),
+        std::wstring(tempFu.ServiceName),
         tempFu.Version + 1,
-        move(replicas),
+        std::move(replicas),
         0,          // replicaDifference
         Reliability::FailoverUnitFlags::Flags::None,
         false,      // isReconfigurationInProgress
@@ -235,7 +234,7 @@ void TestFM::ApplyAddAction(
     }
 
     FailoverUnitDescription const& fUnit = (*itFu).second;
-    vector<ReplicaDescription> replicas(fUnit.Replicas);
+    std::vector<ReplicaDescription> replicas(fUnit.Replicas);
     replicas.push_back(ReplicaDescription(
         CreateNodeInstance((int)targetNode.IdValue.Low, 0),
         role,
@@ -244,11 +243,11 @@ void TestFM::ApplyAddAction(
 
     FailoverUnitDescription tempFu(fUnit);
     fuMap_.erase(tempFu.FUId);
-    fuMap_.insert(make_pair(tempFu.FUId, FailoverUnitDescription(
+    fuMap_.insert(std::make_pair(tempFu.FUId, FailoverUnitDescription(
         tempFu.FUId,
-        wstring(tempFu.ServiceName),
+        std::wstring(tempFu.ServiceName),
         tempFu.Version + 1,
-        move(replicas),
+        std::move(replicas),
         ((tempFu.ReplicaDifference - 1) > 0) ? (tempFu.ReplicaDifference - 1) : 0,          // replicaDifference
         Reliability::FailoverUnitFlags::Flags::None,
         false,      // isReconfigurationInProgress
@@ -264,15 +263,15 @@ void TestFM::AddReplica(Common::Guid fuId, int count)
     }
 
     FailoverUnitDescription const& fUnit = (*itFu).second;
-    vector<ReplicaDescription> replicas(fUnit.Replicas);
+    std::vector<ReplicaDescription> replicas(fUnit.Replicas);
 
     FailoverUnitDescription tempFu(fUnit);
     fuMap_.erase(tempFu.FUId);
-    fuMap_.insert(make_pair(tempFu.FUId, FailoverUnitDescription(
+    fuMap_.insert(std::make_pair(tempFu.FUId, FailoverUnitDescription(
         tempFu.FUId,
-        wstring(tempFu.ServiceName),
+        std::wstring(tempFu.ServiceName),
         tempFu.Version + 1,
-        move(replicas),
+        std::move(replicas),
         (tempFu.ReplicaDifference + count),          // replicaDifference
         Reliability::FailoverUnitFlags::Flags::None,
         false,      // isReconfigurationInProgress
@@ -290,16 +289,16 @@ void TestFM::ApplyDropAction(
     }
 
     FailoverUnitDescription const& fUnit = (*itFu).second;
-    vector<ReplicaDescription> replicas(fUnit.Replicas);
+    std::vector<ReplicaDescription> replicas(fUnit.Replicas);
     replicas.erase(GetReplicaIterator(replicas, targetNode, ReplicaRole::Secondary));
 
     FailoverUnitDescription tempFu(fUnit);
     fuMap_.erase(tempFu.FUId);
-    fuMap_.insert(make_pair(tempFu.FUId, FailoverUnitDescription(
+    fuMap_.insert(std::make_pair(tempFu.FUId, FailoverUnitDescription(
         tempFu.FUId,
-        wstring(tempFu.ServiceName),
+        std::wstring(tempFu.ServiceName),
         tempFu.Version + 1,
-        move(replicas),
+        std::move(replicas),
         0,          // replicaDifference
         Reliability::FailoverUnitFlags::Flags::None,
         false,      // isReconfigurationInProgress
@@ -396,7 +395,7 @@ AsyncOperationSPtr TestFM::DummyHealthReportingTransport::BeginReport(
     (void)message;
     (void)timeout;
 
-    return make_shared<CompletedAsyncOperation>(ErrorCodeValue::OperationCanceled, callback, parent);
+    return std::make_shared<CompletedAsyncOperation>(ErrorCodeValue::OperationCanceled, callback, parent);
 }
 
 ErrorCode TestFM::DummyHealthReportingTransport::EndReport(
@@ -410,9 +409,9 @@ ErrorCode TestFM::DummyHealthReportingTransport::EndReport(
 
 Client::HealthReportingComponentSPtr TestFM::CreateDummyHealthReportingComponentSPtr()
 {
-    auto root = make_shared<ComponentRoot>();
-    auto healthTransport = make_unique<DummyHealthReportingTransport>(*root);
-    auto healthClient = make_shared<Client::HealthReportingComponent>(*healthTransport, L"Dummy", false);
+    auto root = std::make_shared<ComponentRoot>();
+    auto healthTransport = std::make_unique<DummyHealthReportingTransport>(*root);
+    auto healthClient = std::make_shared<Client::HealthReportingComponent>(*healthTransport, L"Dummy", false);
     return Client::HealthReportingComponentSPtr(healthClient);
 }
 

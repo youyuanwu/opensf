@@ -3,6 +3,8 @@
 #include <ranges>
 #include <ktl.h>
 
+import std;
+
 namespace
 {
     bool identifier(std::wstring_view name)

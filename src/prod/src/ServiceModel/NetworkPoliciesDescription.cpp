@@ -12,7 +12,6 @@ import opensf.common.json;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -27,7 +26,7 @@ NetworkPoliciesDescription::NetworkPoliciesDescription(NetworkPoliciesDescriptio
 }
 
 NetworkPoliciesDescription::NetworkPoliciesDescription(NetworkPoliciesDescription && other)
-    : ContainerNetworkPolicies(move(other.ContainerNetworkPolicies))
+    : ContainerNetworkPolicies(std::move(other.ContainerNetworkPolicies))
 {
 }
 
@@ -44,7 +43,7 @@ NetworkPoliciesDescription const & NetworkPoliciesDescription::operator = (Netwo
 {
     if (this != &other)
     {
-        this->ContainerNetworkPolicies = move(other.ContainerNetworkPolicies);
+        this->ContainerNetworkPolicies = std::move(other.ContainerNetworkPolicies);
     }
     return *this;
 }
@@ -83,7 +82,7 @@ void NetworkPoliciesDescription::WriteTo(TextWriter & w, FormatOptions const &) 
 
 }
 
-ErrorCode NetworkPoliciesDescription::FromString(wstring const & networkPoliciesDescriptionStr, /* [out] */ NetworkPoliciesDescription & networkPoliciesDescription)
+ErrorCode NetworkPoliciesDescription::FromString(std::wstring const & networkPoliciesDescriptionStr, /* [out] */ NetworkPoliciesDescription & networkPoliciesDescription)
 {
     return opensf::deserialize_json(networkPoliciesDescription, networkPoliciesDescriptionStr);
 }

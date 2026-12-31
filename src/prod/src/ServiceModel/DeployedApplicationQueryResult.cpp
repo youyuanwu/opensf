@@ -14,7 +14,6 @@ import opensf.common.strings;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.queryresults;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -35,9 +34,9 @@ DeployedApplicationQueryResult::DeployedApplicationQueryResult(
     std::wstring const & applicationName,
     std::wstring const & applicationTypeName,
     DeploymentStatus::Enum deployedApplicationStatus,
-    wstring const & workDirectory,
-    wstring const & logDirectory,
-    wstring const & tempDirectory,
+    std::wstring const & workDirectory,
+    std::wstring const & logDirectory,
+    std::wstring const & tempDirectory,
     FABRIC_HEALTH_STATE healthState)
     : applicationName_(applicationName)
     , applicationTypeName_(applicationTypeName)

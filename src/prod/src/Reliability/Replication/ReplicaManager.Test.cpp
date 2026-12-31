@@ -9,6 +9,7 @@
 #include "TransportTypes.h"
 #include "ComTestStateProvider.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -18,7 +19,6 @@ using boost::ut::fatal;
 namespace ReplicationUnitTest
 {
     using namespace Common;
-    using namespace std;
     using namespace Reliability::ReplicationComponent;
 
     static StringLiteral const TestReplicaManagerSource("ReplicaManagerSourceTest");
@@ -86,31 +86,31 @@ namespace ReplicationUnitTest
         }
 
         void UpdateConfiguration(
-            wstring const & previousReplicasDescription,
-            wstring const & currentReplicasDescription);
+            std::wstring const & previousReplicasDescription,
+            std::wstring const & currentReplicasDescription);
 
         void UpdateConfiguration(
-            wstring const & previousReplicasDescription,
+            std::wstring const & previousReplicasDescription,
             ULONG previousQuorum,
-            wstring const & currentReplicasDescription,
+            std::wstring const & currentReplicasDescription,
             ULONG currentQuorum);
 
         void UpdateConfiguration(
-            wstring const & replicasDescription,
+            std::wstring const & replicasDescription,
             ULONG quorum);
 
         void UpdateConfiguration(
-            wstring const & replicasDescription);
+            std::wstring const & replicasDescription);
 
         void CheckState(
-            wstring const & expectedActiveReplicas,
-            wstring const & expectedPreviousActiveReplicas,
-            wstring const & expectedIdleReplicas,
+            std::wstring const & expectedActiveReplicas,
+            std::wstring const & expectedPreviousActiveReplicas,
+            std::wstring const & expectedIdleReplicas,
             bool expectedQuorumAchieved,
             FABRIC_SEQUENCE_NUMBER expectedCommittedLSN,
             FABRIC_SEQUENCE_NUMBER expectedCompletedLSN);
 
-        void AddIdles(wstring const & idleReplica);
+        void AddIdles(std::wstring const & idleReplica);
 
     private:
         static REConfigSPtr CreateGenericConfig();
@@ -123,11 +123,11 @@ namespace ReplicationUnitTest
             ~DummyRoot() {}
         };
         static Common::ComponentRoot const & GetRoot();
-        static bool CompareStrings(wstring const & s1, wstring const & s2, bool doVerify);
+        static bool CompareStrings(std::wstring const & s1, std::wstring const & s2, bool doVerify);
 
         void GenerateActiveReplicas(
             std::wstring const & replicasDescription,
-            /* [out] */ size_t & replicaCount,
+            /* [out] */ std::size_t & replicaCount,
             /* [out] */ std::vector<ReplicaInformation> & replicas);
 
         void UpdateConfiguration(
@@ -136,7 +136,7 @@ namespace ReplicationUnitTest
             ReplicaInformationVector const & currentActiveReplicas,
             ULONG currentQuorum);
 
-        static wstring PartitionId;
+        static std::wstring PartitionId;
 
         Guid guid_;
         REConfigSPtr oldConfig_;
@@ -149,7 +149,7 @@ namespace ReplicationUnitTest
         ComProxyStatefulServicePartition partition_;
     };
 
-    wstring ReplicaManagerWrapper::PartitionId(Common::Guid::NewGuid().ToString());
+    std::wstring ReplicaManagerWrapper::PartitionId(Common::Guid::NewGuid().ToString());
 
     /***********************************
     * TestReplicaManager methods
@@ -179,10 +179,10 @@ namespace ReplicationUnitTest
         ReplicaManagerWrapper wrapper;
         wrapper.CreateAndOpenReplicaManager();
 
-        wstring cc = L"27f0e7b6-8caf-4f30-9f49-193fd31ee870-100:2";
+        std::wstring cc = L"27f0e7b6-8caf-4f30-9f49-193fd31ee870-100:2";
         std::this_thread::sleep_for(std::chrono::milliseconds(1222));
 
-        wstring ccState = L"100:2";
+        std::wstring ccState = L"100:2";
         wrapper.UpdateConfiguration(cc);
         wrapper.CheckState(ccState, L"", L"", true /*quorumAchieved*/, 2, 2);
 
@@ -221,8 +221,8 @@ namespace ReplicationUnitTest
         wrapper.CreateAndOpenReplicaManager();
         // Test quorum higher than expected per number of replicas
         // {1, 4, 7, 8, 9, 11};  expected Quorum = 7/2 + 1 = 4; forced quorum 5
-        wstring cc = L"27f0e7b6-8caf-4f30-9f49-193fd31ee870-100:1;27f0e7b6-8caf-4f30-9f49-193fd31ee870-101:4;27f0e7b6-8caf-4f30-9f49-193fd31ee870-102:7;27f0e7b6-8caf-4f30-9f49-193fd31ee870-103:8;27f0e7b6-8caf-4f30-9f49-193fd31ee870-104:9;27f0e7b6-8caf-4f30-9f49-193fd31ee870-105:11";
-        wstring ccState = L"100:1;101:4;102:7;103:8;104:9;105:11";
+        std::wstring cc = L"27f0e7b6-8caf-4f30-9f49-193fd31ee870-100:1;27f0e7b6-8caf-4f30-9f49-193fd31ee870-101:4;27f0e7b6-8caf-4f30-9f49-193fd31ee870-102:7;27f0e7b6-8caf-4f30-9f49-193fd31ee870-103:8;27f0e7b6-8caf-4f30-9f49-193fd31ee870-104:9;27f0e7b6-8caf-4f30-9f49-193fd31ee870-105:11";
+        std::wstring ccState = L"100:1;101:4;102:7;103:8;104:9;105:11";
         wrapper.UpdateConfiguration(cc, 5);
         wrapper.CheckState(ccState, L"", L"", true /*quorumAchieved*/, 7, 1);
 
@@ -247,10 +247,10 @@ namespace ReplicationUnitTest
 
         // PC: 100, 101, 200
         // CC: 200, 300, 400
-        wstring pc = L"27f0e7b6-8caf-4f30-9f49-193fd31ee870-100:3;27f0e7b6-8caf-4f30-9f49-193fd31ee870-101:1;27f0e7b6-8caf-4f30-9f49-193fd31ee870-200:4";
-        wstring pcState = L"100:3;101:1;200:4";
-        wstring cc = L"27f0e7b6-8caf-4f30-9f49-193fd31ee870-200:4;27f0e7b6-8caf-4f30-9f49-193fd31ee870-300:3;27f0e7b6-8caf-4f30-9f49-193fd31ee870-400:5";
-        wstring ccState = L"200:4;300:3;400:5";
+        std::wstring pc = L"27f0e7b6-8caf-4f30-9f49-193fd31ee870-100:3;27f0e7b6-8caf-4f30-9f49-193fd31ee870-101:1;27f0e7b6-8caf-4f30-9f49-193fd31ee870-200:4";
+        std::wstring pcState = L"100:3;101:1;200:4";
+        std::wstring cc = L"27f0e7b6-8caf-4f30-9f49-193fd31ee870-200:4;27f0e7b6-8caf-4f30-9f49-193fd31ee870-300:3;27f0e7b6-8caf-4f30-9f49-193fd31ee870-400:5";
+        std::wstring ccState = L"200:4;300:3;400:5";
 
         wrapper.UpdateConfiguration(pc, cc);
         wrapper.CheckState(ccState, pcState, L"", true /*quorumAchieved*/, 3, 1);
@@ -271,8 +271,8 @@ namespace ReplicationUnitTest
         wrapper.UpdateConfiguration(cc);
         wrapper.CheckState(ccState, L"", L"", true /*quorumAchieved*/, 5, 4);
 
-        wstring idles = L"27f0e7b6-8caf-4f30-9f49-193fd31ee870-555:4;27f0e7b6-8caf-4f30-9f49-193fd31ee870-666:3";
-        wstring idlesState = L"555:4;666:3";
+        std::wstring idles = L"27f0e7b6-8caf-4f30-9f49-193fd31ee870-555:4;27f0e7b6-8caf-4f30-9f49-193fd31ee870-666:3";
+        std::wstring idlesState = L"555:4;666:3";
         wrapper.AddIdles(idles);
         wrapper.CheckState(ccState, L"", idlesState, true /*quorumAchieved*/, 5, 3);
 
@@ -322,10 +322,10 @@ namespace ReplicationUnitTest
 
         // PC: 100, 200 (not enough replicas for quorum)
         // CC: 300, 400, 500 (enough replicas for quorum)
-        wstring pc = L"27f0e7b6-8caf-4f30-9f49-193fd31ee870-100:3;27f0e7b6-8caf-4f30-9f49-193fd31ee870-200:4";
-        wstring cc = L"27f0e7b6-8caf-4f30-9f49-193fd31ee870-300:3;27f0e7b6-8caf-4f30-9f49-193fd31ee870-400:5;27f0e7b6-8caf-4f30-9f49-193fd31ee870-500:4";
-        wstring pcState = L"100:3;200:4";
-        wstring ccState = L"300:3;400:5;500:4";
+        std::wstring pc = L"27f0e7b6-8caf-4f30-9f49-193fd31ee870-100:3;27f0e7b6-8caf-4f30-9f49-193fd31ee870-200:4";
+        std::wstring cc = L"27f0e7b6-8caf-4f30-9f49-193fd31ee870-300:3;27f0e7b6-8caf-4f30-9f49-193fd31ee870-400:5;27f0e7b6-8caf-4f30-9f49-193fd31ee870-500:4";
+        std::wstring pcState = L"100:3;200:4";
+        std::wstring ccState = L"300:3;400:5;500:4";
         wrapper.UpdateConfiguration(
             pc, 4,
             cc, 3);
@@ -355,16 +355,16 @@ namespace ReplicationUnitTest
 
         // PC : empty
         // CC : 999
-        wstring cc = L"27f0e7b6-8caf-4f30-9f49-193fd31ee870-999:0";
-        wstring ccState = L"999:0";
+        std::wstring cc = L"27f0e7b6-8caf-4f30-9f49-193fd31ee870-999:0";
+        std::wstring ccState = L"999:0";
 
         wrapper.UpdateConfiguration(cc);
         wrapper.CheckState(ccState,L"",L"",true,0,0);
         
         // PC : 999
         // CC : 999
-        wstring pc = L"27f0e7b6-8caf-4f30-9f49-193fd31ee870-999:0";
-        wstring pcState = L"999:0";
+        std::wstring pc = L"27f0e7b6-8caf-4f30-9f49-193fd31ee870-999:0";
+        std::wstring pcState = L"999:0";
         cc = L"27f0e7b6-8caf-4f30-9f49-193fd31ee870-999:0";
         ccState = L"999:0";
         
@@ -416,10 +416,10 @@ namespace ReplicationUnitTest
 
         // PC : NULL
         // CC : 111,222,444
-        wstring cc = L"27f0e7b6-8caf-4f30-9f49-193fd31ee870-111:0;27f0e7b6-8caf-4f30-9f49-193fd31ee870-222:0;27f0e7b6-8caf-4f30-9f49-193fd31ee870-444:0";
-        wstring ccState = L"111:0;222:0;444:0";
-        wstring pc = L"";
-        wstring pcState = L"";
+        std::wstring cc = L"27f0e7b6-8caf-4f30-9f49-193fd31ee870-111:0;27f0e7b6-8caf-4f30-9f49-193fd31ee870-222:0;27f0e7b6-8caf-4f30-9f49-193fd31ee870-444:0";
+        std::wstring ccState = L"111:0;222:0;444:0";
+        std::wstring pc = L"";
+        std::wstring pcState = L"";
 
         wrapper.UpdateConfiguration(cc);
         wrapper.CheckState(ccState,pcState,L"",true,0,0);
@@ -501,10 +501,10 @@ namespace ReplicationUnitTest
  
         // PC : 111:10, 222:8
         // CC : empty
-        wstring pc = L"27f0e7b6-8caf-4f30-9f49-193fd31ee870-111:10;27f0e7b6-8caf-4f30-9f49-193fd31ee870-222:8;";
-        wstring pcState = L"111:10;222:8";
-        wstring cc = L"";
-        wstring ccState = L"";
+        std::wstring pc = L"27f0e7b6-8caf-4f30-9f49-193fd31ee870-111:10;27f0e7b6-8caf-4f30-9f49-193fd31ee870-222:8;";
+        std::wstring pcState = L"111:10;222:8";
+        std::wstring cc = L"";
+        std::wstring ccState = L"";
 
         wrapper.UpdateConfiguration(pc, 2, cc, 1);
         // VERIFY completed LSN is 8
@@ -548,13 +548,13 @@ namespace ReplicationUnitTest
     * ReplicaManagerWrapper methods
     **********************************/
     void ReplicaManagerWrapper::UpdateConfiguration(
-        wstring const & currentReplicasDescription)
+        std::wstring const & currentReplicasDescription)
     {
         ReplicaInformationVector previousActiveReplicas;
         ULONG previousQuorum = 0;
 
         ReplicaInformationVector currentActiveReplicas;
-        size_t currentReplicaCount;
+        std::size_t currentReplicaCount;
         GenerateActiveReplicas(currentReplicasDescription, currentReplicaCount, currentActiveReplicas);
         
         ULONG currentQuorum = static_cast<ULONG>((currentReplicaCount + 1) / 2 + 1);
@@ -574,14 +574,14 @@ namespace ReplicationUnitTest
     }
 
     void ReplicaManagerWrapper::UpdateConfiguration(
-        wstring const & currentReplicasDescription,
+        std::wstring const & currentReplicasDescription,
         ULONG currentQuorum)
     {
         ReplicaInformationVector previousActiveReplicas;
         ULONG previousQuorum = 0;
 
         ReplicaInformationVector currentActiveReplicas;
-        size_t currentReplicaCount;
+        std::size_t currentReplicaCount;
         GenerateActiveReplicas(currentReplicasDescription, currentReplicaCount, currentActiveReplicas);
         
         Trace.WriteInfo(TestReplicaManagerSource,
@@ -600,16 +600,16 @@ namespace ReplicationUnitTest
     }
     
     void ReplicaManagerWrapper::UpdateConfiguration(
-        wstring const & previousReplicasDescription,
-        wstring const & currentReplicasDescription)
+        std::wstring const & previousReplicasDescription,
+        std::wstring const & currentReplicasDescription)
     {
         ReplicaInformationVector previousActiveReplicas;
-        size_t previousReplicaCount;
+        std::size_t previousReplicaCount;
         GenerateActiveReplicas(previousReplicasDescription, previousReplicaCount, previousActiveReplicas);
         ULONG previousQuorum = static_cast<ULONG>((previousReplicaCount + 1) / 2 + 1);
         
         ReplicaInformationVector currentActiveReplicas;
-        size_t currentReplicaCount;
+        std::size_t currentReplicaCount;
         GenerateActiveReplicas(currentReplicasDescription, currentReplicaCount, currentActiveReplicas);
         ULONG currentQuorum = static_cast<ULONG>((currentReplicaCount + 1) / 2 + 1);
         
@@ -631,17 +631,17 @@ namespace ReplicationUnitTest
     }
 
     void ReplicaManagerWrapper::UpdateConfiguration(
-        wstring const & previousReplicasDescription,
+        std::wstring const & previousReplicasDescription,
         ULONG previousQuorum,
-        wstring const & currentReplicasDescription,
+        std::wstring const & currentReplicasDescription,
         ULONG currentQuorum)
     {
         ReplicaInformationVector previousActiveReplicas;
-        size_t previousReplicaCount;
+        std::size_t previousReplicaCount;
         GenerateActiveReplicas(previousReplicasDescription, previousReplicaCount, previousActiveReplicas);
 
         ReplicaInformationVector currentActiveReplicas;
-        size_t currentReplicaCount;
+        std::size_t currentReplicaCount;
         GenerateActiveReplicas(currentReplicasDescription, currentReplicaCount, currentActiveReplicas);
         
         Trace.WriteInfo(TestReplicaManagerSource,
@@ -678,16 +678,16 @@ namespace ReplicationUnitTest
     }
 
     void ReplicaManagerWrapper::CheckState(
-        wstring const & expectedActiveReplicas,
-        wstring const & expectedPreviousActiveReplicas,
-        wstring const & expectedIdleReplicas,
+        std::wstring const & expectedActiveReplicas,
+        std::wstring const & expectedPreviousActiveReplicas,
+        std::wstring const & expectedIdleReplicas,
         bool expectedQuorumAchieved,
         FABRIC_SEQUENCE_NUMBER expectedCommittedLSN,
         FABRIC_SEQUENCE_NUMBER expectedCompletedLSN)
     {
-        wstring activeReplicas;
-        wstring previousActiveReplicas;
-        wstring idleReplicas;
+        std::wstring activeReplicas;
+        std::wstring previousActiveReplicas;
+        std::wstring idleReplicas;
         FABRIC_SEQUENCE_NUMBER committedLSN;
         FABRIC_SEQUENCE_NUMBER completedLSN;
         bool quorumAchieved;
@@ -738,29 +738,29 @@ namespace ReplicationUnitTest
     }
 
     bool ReplicaManagerWrapper::CompareStrings(
-        wstring const & s1, 
-        wstring const & s2,
+        std::wstring const & s1,
+        std::wstring const & s2,
         bool doVerify)
     {
-        vector<wstring> s1Tokens;
-        vector<wstring> s2Tokens;
+        std::vector<std::wstring> s1Tokens;
+        std::vector<std::wstring> s2Tokens;
         
         if (!s1.empty() && s1[s1.size() - 1] != L';')
         {
-            StringUtility::Split<wstring>(s1 + L";", s1Tokens, L";");
+            StringUtility::Split<std::wstring>(s1 + L";", s1Tokens, L";");
         }
         else
         {
-            StringUtility::Split<wstring>(s1, s1Tokens, L";");
+            StringUtility::Split<std::wstring>(s1, s1Tokens, L";");
         }
 
         if (!s2.empty() && s2[s2.size() - 2] != L';')
         {
-            StringUtility::Split<wstring>(s2 + L";", s2Tokens, L";");
+            StringUtility::Split<std::wstring>(s2 + L";", s2Tokens, L";");
         }
         else
         {
-            StringUtility::Split<wstring>(s2, s2Tokens, L";");
+            StringUtility::Split<std::wstring>(s2, s2Tokens, L";");
         }
 
         std::sort(s1Tokens.begin(), s1Tokens.end());
@@ -778,31 +778,31 @@ namespace ReplicationUnitTest
         if (replica.find(L'@') == std::wstring::npos)
         {
             auto dex = replica.find(L':');
-            wstring r;
+            std::wstring r;
             StringWriter w(r);
             w << replica.substr(0, dex) << Constants::ReplicaIncarnationDelimiter << Common::Guid::NewGuid().ToString() << ':' << replica.substr(dex+1);
             replica = r;
         }
     }
 
-    void ReplicaManagerWrapper::AddIdles(wstring const & idleReplicas)
+    void ReplicaManagerWrapper::AddIdles(std::wstring const & idleReplicas)
     {
         Trace.WriteInfo(TestReplicaManagerSource, "** AddIdles {0}", idleReplicas);
 
         ReplicaInformationVector idles;
-        vector<wstring> replicas;
-        StringUtility::Split<wstring>(idleReplicas, replicas, L";");
-        size_t replicaCount = replicas.size();
+        std::vector<std::wstring> replicas;
+        StringUtility::Split<std::wstring>(idleReplicas, replicas, L";");
+        std::size_t replicaCount = replicas.size();
         
         FABRIC_SEQUENCE_NUMBER replLSN;
-        for(size_t i = 0; i < replicaCount; ++i)
+        for(std::size_t i = 0; i < replicaCount; ++i)
         {
-            vector<wstring> replicaDetails;
+            std::vector<std::wstring> replicaDetails;
             AddIncarnationIdIfNecessary(replicas[i]);
-            StringUtility::Split<wstring>(replicas[i], replicaDetails, L":");
+            StringUtility::Split<std::wstring>(replicas[i], replicaDetails, L":");
 
             ReplicationEndpointId endpointUniqueId = ReplicationEndpointId::FromString(replicaDetails[0]);
-            wstring endpoint;
+            std::wstring endpoint;
 
             transport_->GeneratePublishEndpoint(endpointUniqueId, endpoint);
 
@@ -836,21 +836,21 @@ namespace ReplicationUnitTest
 
     void ReplicaManagerWrapper::GenerateActiveReplicas(
         std::wstring const & replicasDescription,
-        /* [out] */ size_t & replicaCount,
+        /* [out] */ std::size_t & replicaCount,
         /* [out] */ std::vector<ReplicaInformation> & replicaInfos)
     {
-        vector<wstring> replicas;
-        StringUtility::Split<wstring>(replicasDescription, replicas, L";");
+        std::vector<std::wstring> replicas;
+        StringUtility::Split<std::wstring>(replicasDescription, replicas, L";");
         replicaCount = replicas.size();
-        for(size_t i = 0; i < replicaCount; ++i)
+        for(std::size_t i = 0; i < replicaCount; ++i)
         {
-            vector<wstring> replicaDetails;
+            std::vector<std::wstring> replicaDetails;
             AddIncarnationIdIfNecessary(replicas[i]);
-            StringUtility::Split<wstring>(replicas[i], replicaDetails, L":");
+            StringUtility::Split<std::wstring>(replicas[i], replicaDetails, L":");
 
             ReplicationEndpointId endpointUniqueId = ReplicationEndpointId::FromString(replicaDetails[0]);
             std::int64_t lsn = Int64_Parse(replicaDetails[1]);
-            wstring endpoint;
+            std::wstring endpoint;
             transport_->GeneratePublishEndpoint(endpointUniqueId, endpoint);
             ReplicaInformation replica(
                 endpointUniqueId.ReplicaId,

@@ -12,16 +12,15 @@ import std;
 import opensf.common.formatting;
 import opensf.common.strings;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
-bool IPHelper::TryParse(const wstring &ipString, unsigned int &ip)
+bool IPHelper::TryParse(const std::wstring &ipString, unsigned int &ip)
 {
     unsigned int dig1, dig2, dig3, dig4;
 
-    vector<wstring> ipAddressParts;
-    StringUtility::Split<wstring>(ipString, ipAddressParts, L".");
+    std::vector<std::wstring> ipAddressParts;
+    StringUtility::Split<std::wstring>(ipString, ipAddressParts, L".");
     if (ipAddressParts.size() != 4)
     {
         return false;
@@ -47,7 +46,7 @@ bool IPHelper::TryParse(const wstring &ipString, unsigned int &ip)
     return true;
 }
 
-wstring IPHelper::Format(unsigned int ip)
+std::wstring IPHelper::Format(unsigned int ip)
 {
     return wformatString(L"{0}.{1}.{2}.{3}",
         (ip >> 24) & 0xFF,
@@ -56,13 +55,13 @@ wstring IPHelper::Format(unsigned int ip)
         ip & 0xFF);
 }
 
-bool IPHelper::TryParseCIDR(const wstring &cidr, unsigned int &baseIp, int &maskNum)
+bool IPHelper::TryParseCIDR(const std::wstring &cidr, unsigned int &baseIp, int &maskNum)
 {
     unsigned int dig1, dig2, dig3, dig4;
 
     // split cidr format string into base ip and mask
-    vector<wstring> segments;
-    StringUtility::Split<wstring>(cidr, segments, L"//");
+    std::vector<std::wstring> segments;
+    StringUtility::Split<std::wstring>(cidr, segments, L"//");
     if (segments.size() != 2)
     {
         return false;
@@ -73,8 +72,8 @@ bool IPHelper::TryParseCIDR(const wstring &cidr, unsigned int &baseIp, int &mask
         return false;
     }
 
-    vector<wstring> ipAddressParts;
-    StringUtility::Split<wstring>(segments[0], ipAddressParts, L".");
+    std::vector<std::wstring> ipAddressParts;
+    StringUtility::Split<std::wstring>(segments[0], ipAddressParts, L".");
     if (ipAddressParts.size() != 4)
     {
         return false;
@@ -100,7 +99,7 @@ bool IPHelper::TryParseCIDR(const wstring &cidr, unsigned int &baseIp, int &mask
     return true;
 }
 
-wstring IPHelper::FormatCIDR(unsigned int ip, int maskNum)
+std::wstring IPHelper::FormatCIDR(unsigned int ip, int maskNum)
 {
     return wformatString(L"{0} / {1}", Format(ip), maskNum);
 }

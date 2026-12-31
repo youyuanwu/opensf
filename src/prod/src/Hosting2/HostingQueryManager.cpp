@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <iterator>
 #include "Hosting2/NodeServiceTypes.h"
 #include "ServiceModel/ContainerInfoType.h"
 #include "Hosting2/ApplicationTypes.h"
@@ -22,7 +23,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Hosting2;
@@ -55,7 +55,7 @@ public:
         /* [out] */ Transport::MessageUPtr &reply)
     {
         auto casted = AsyncOperation::End<ProcessQueryAsyncOperation>(asyncOperation);
-        reply = move(casted->reply_);
+        reply = std::move(casted->reply_);
         return casted->Error;
     }
 
@@ -64,7 +64,7 @@ protected:
     {
         auto jobItem = QueryJobItem(
             [thisSPtr, this](HostingQueryManager &) { this->ProcessQuery(thisSPtr); });
-        bool success = owner_.queryJobQueue_->Enqueue(move(jobItem));
+        bool success = owner_.queryJobQueue_->Enqueue(std::move(jobItem));
         if (!success)
         {
             WriteWarning(
@@ -141,7 +141,7 @@ private:
 
         if (completeAsyncOperation)
         {
-            reply_ = make_unique<Message>(result);
+            reply_ = std::make_unique<Message>(result);
             TryComplete(thisSPtr, error);
         }
     }
@@ -172,23 +172,23 @@ private:
 
     ErrorCode ProcessDeployServicePackageAsync(AsyncOperationSPtr const & thisSPtr)
     {
-        wstring applicationTypeNameArgument;
+        std::wstring applicationTypeNameArgument;
         if (!queryArgs_.TryGetValue(QueryResourceProperties::ApplicationType::ApplicationTypeName, applicationTypeNameArgument))
         {
             return ErrorCodeValue::InvalidArgument;
         }
 
-        wstring applicationTypeVersionArgument;
+        std::wstring applicationTypeVersionArgument;
         if (!queryArgs_.TryGetValue(QueryResourceProperties::ApplicationType::ApplicationTypeVersion, applicationTypeVersionArgument))
         {
             return ErrorCodeValue::InvalidArgument;
         }
-        wstring serviceManifestNameArgument;
+        std::wstring serviceManifestNameArgument;
         if (!queryArgs_.TryGetValue(QueryResourceProperties::ServiceType::ServiceManifestName, serviceManifestNameArgument))
         {
             return ErrorCodeValue::InvalidArgument;
         }
-        wstring sharingPolicy;
+        std::wstring sharingPolicy;
         queryArgs_.TryGetValue(QueryResourceProperties::ServiceType::SharedPackages, sharingPolicy);
 
         PackageSharingPolicyList sharingPolicies;
@@ -225,7 +225,7 @@ private:
         }
         auto error = owner_.hosting_.DownloadManagerObj->EndDownloadServiceManifestPackages(operation);
         QueryResult result;
-        reply_ = make_unique<Message>(result);
+        reply_ = std::make_unique<Message>(result);
         TryComplete(operation->Parent, error);
     }
 
@@ -237,32 +237,32 @@ private:
             "{0}: GetContainerInfoAsync",
             activityId_);
 
-        wstring applicationNameArgument;
+        std::wstring applicationNameArgument;
         if (!queryArgs_.TryGetValue(QueryResourceProperties::Application::ApplicationName, applicationNameArgument))
         {
             return ErrorCodeValue::InvalidArgument;
         }
 
-        wstring serviceManifestNameArgument;
+        std::wstring serviceManifestNameArgument;
         if (!queryArgs_.TryGetValue(QueryResourceProperties::ServiceManifest::ServiceManifestName, serviceManifestNameArgument))
         {
             return ErrorCodeValue::InvalidArgument;
         }
 
-        wstring codePackageNameArgument;
+        std::wstring codePackageNameArgument;
         if (!queryArgs_.TryGetValue(QueryResourceProperties::CodePackage::CodePackageName, codePackageNameArgument) ||
             codePackageNameArgument.empty())
         {
             return ErrorCodeValue::InvalidArgument;
         }
 
-        wstring containerInfoTypeArgument;
+        std::wstring containerInfoTypeArgument;
         if (!queryArgs_.TryGetValue(QueryResourceProperties::ContainerInfo::InfoTypeFilter, containerInfoTypeArgument))
         {
             return ErrorCodeValue::InvalidArgument;
         }
 
-        wstring containerInfoArgsArgument;
+        std::wstring containerInfoArgsArgument;
         if (!queryArgs_.TryGetValue(QueryResourceProperties::ContainerInfo::InfoArgsFilter, containerInfoArgsArgument))
         {
             return ErrorCodeValue::InvalidArgument;
@@ -275,10 +275,10 @@ private:
             return error;
         }
 
-        vector<DeployedCodePackageQueryResult> resultList;
+        std::vector<DeployedCodePackageQueryResult> resultList;
         result.MoveList<DeployedCodePackageQueryResult>(resultList);
         std::int64_t codePackageInstanceId;
-        wstring servicePackageActivationIdArgument;
+        std::wstring servicePackageActivationIdArgument;
         if (!resultList.empty())
         {
             codePackageInstanceId = (*resultList.begin()).EntryPoint.InstanceId;
@@ -347,10 +347,10 @@ private:
             return;
         }
 
-        wstring containerInfo;
+        std::wstring containerInfo;
         auto error = matchingCodePackage->EndGetContainerInfo(operation, containerInfo);
-        QueryResult result(make_unique<wstring>(containerInfo));
-        reply_ = make_unique<Message>(result);
+        QueryResult result(std::make_unique<std::wstring>(containerInfo));
+        reply_ = std::make_unique<Message>(result);
         TryComplete(operation->Parent, error);
     }
 
@@ -362,26 +362,26 @@ private:
             "{0}: InvokeContainerApiAsync",
             activityId_);
 
-        wstring applicationNameArgument;
+        std::wstring applicationNameArgument;
         if (!queryArgs_.TryGetValue(QueryResourceProperties::Application::ApplicationName, applicationNameArgument))
         {
             return ErrorCodeValue::InvalidArgument;
         }
 
-        wstring serviceManifestNameArgument;
+        std::wstring serviceManifestNameArgument;
         if (!queryArgs_.TryGetValue(QueryResourceProperties::ServiceType::ServiceManifestName, serviceManifestNameArgument))
         {
             return ErrorCodeValue::InvalidArgument;
         }
 
-        wstring codePackageNameArgument;
+        std::wstring codePackageNameArgument;
         if (!queryArgs_.TryGetValue(QueryResourceProperties::CodePackage::CodePackageName, codePackageNameArgument) ||
             codePackageNameArgument.empty())
         {
             return ErrorCodeValue::InvalidArgument;
         }
 
-        wstring containerInfoArgsArgument;
+        std::wstring containerInfoArgsArgument;
         if (!queryArgs_.TryGetValue(QueryResourceProperties::ContainerInfo::InfoArgsFilter, containerInfoArgsArgument))
         {
             return ErrorCodeValue::InvalidArgument;
@@ -394,10 +394,10 @@ private:
             return error;
         }
 
-        vector<DeployedCodePackageQueryResult> resultList;
+        std::vector<DeployedCodePackageQueryResult> resultList;
         result.MoveList<DeployedCodePackageQueryResult>(resultList);
         std::int64_t codePackageInstanceId;
-        wstring servicePackageActivationIdArgument;
+        std::wstring servicePackageActivationIdArgument;
         if (!resultList.empty())
         {
             codePackageInstanceId = (*resultList.begin()).EntryPoint.InstanceId;
@@ -467,10 +467,10 @@ private:
             return;
         }
 
-        wstring apiResult;
+        std::wstring apiResult;
         auto error = matchingCodePackage->EndGetContainerInfo(operation, apiResult);
-        QueryResult result(make_unique<wstring>(apiResult));
-        reply_ = make_unique<Message>(result);
+        QueryResult result(std::make_unique<std::wstring>(apiResult));
+        reply_ = std::make_unique<Message>(result);
         TryComplete(operation->Parent, error);
     }
 
@@ -482,10 +482,10 @@ private:
             "{0}: GetDeployedNetworkCodePackageList",
             activityId_);
 
-        wstring applicationNameArgument;
+        std::wstring applicationNameArgument;
         queryArgs_.TryGetValue(QueryResourceProperties::Application::ApplicationName, applicationNameArgument);
         
-        wstring serviceManifestNameArgument;
+        std::wstring serviceManifestNameArgument;
         queryArgs_.TryGetValue(QueryResourceProperties::ServiceManifest::ServiceManifestName, serviceManifestNameArgument);
 
         Application2SPtr applicationEntry;
@@ -495,26 +495,26 @@ private:
             return error;
         }
 
-        vector<ServicePackage2SPtr> servicePackages;
+        std::vector<ServicePackage2SPtr> servicePackages;
         error = owner_.GetServicePackages(applicationEntry, serviceManifestNameArgument, activityId_, servicePackages);
         if (!error.IsSuccess())
         {
             return error;
         }
 
-        vector<wstring> servicePackageIds;
+        std::vector<std::wstring> servicePackageIds;
         for (auto const & servicePackage : servicePackages)
         {
             servicePackageIds.push_back(servicePackage->Id.ToString());
         }
 
-        wstring codePackageNameArgument;
+        std::wstring codePackageNameArgument;
         queryArgs_.TryGetValue(QueryResourceProperties::CodePackage::CodePackageName, codePackageNameArgument);
 
-        wstring networkNameArgument;
+        std::wstring networkNameArgument;
         queryArgs_.TryGetValue(QueryResourceProperties::Network::NetworkName, networkNameArgument);
 
-        vector<VersionedServicePackageSPtr> versionedServicePackages;
+        std::vector<VersionedServicePackageSPtr> versionedServicePackages;
         for (auto servicePackageIter = servicePackages.begin(); servicePackageIter != servicePackages.end(); ++servicePackageIter)
         {
             VersionedServicePackageSPtr versionedServicePackage = (*servicePackageIter)->GetVersionedServicePackage();
@@ -536,7 +536,7 @@ private:
         std::map<std::wstring, CodePackageSPtr> codePackageInstanceCodePackageMap;
         for (auto versionedServicePackageIter = versionedServicePackages.begin(); versionedServicePackageIter != versionedServicePackages.end(); ++versionedServicePackageIter)
         {
-            vector<CodePackageSPtr> codePackages = (*versionedServicePackageIter)->GetCodePackages(codePackageNameArgument);
+            std::vector<CodePackageSPtr> codePackages = (*versionedServicePackageIter)->GetCodePackages(codePackageNameArgument);
             for (auto const & codePackage : codePackages)
             {
                 auto codePackageInstanceId = codePackage->CodePackageInstanceId.ToString();
@@ -608,10 +608,10 @@ private:
                 for (auto const & cp : service.second)
                 {
                     CodePackageInstanceIdentifier codePackageInstanceIdentifier(servicePackageInstanceIdentifier, cp);
-                    wstring codePackageInstanceIdentifierStr = codePackageInstanceIdentifier.ToString();
+                    std::wstring codePackageInstanceIdentifierStr = codePackageInstanceIdentifier.ToString();
 
-                    wstring containerId = L"";
-                    wstring containerAddress = L"";
+                    std::wstring containerId = L"";
+                    std::wstring containerAddress = L"";
                     auto cpInstanceIter = codePackageInstanceIdentifierContainerInfoMap.find(codePackageInstanceIdentifierStr);
                     if (cpInstanceIter != codePackageInstanceIdentifierContainerInfoMap.end())
                     {
@@ -623,11 +623,11 @@ private:
                         }
                     }
 
-                    wstring applicationName = L"";
-                    wstring codePackageName = L"";
-                    wstring codePackageVersion = L"";
-                    wstring serviceManifestName = L"";
-                    wstring servicePackageActivationId = L"";
+                    std::wstring applicationName = L"";
+                    std::wstring codePackageName = L"";
+                    std::wstring codePackageVersion = L"";
+                    std::wstring serviceManifestName = L"";
+                    std::wstring servicePackageActivationId = L"";
                     auto cpIter = codePackageInstanceCodePackageMap.find(codePackageInstanceIdentifierStr);
                     if (cpIter != codePackageInstanceCodePackageMap.end())
                     {
@@ -648,12 +648,12 @@ private:
                         containerId,
                         containerAddress);
 
-                    deployedNetworkCodePackageQueryResultList.push_back(move(deployedNetworkCodePackageQueryResult));
+                    deployedNetworkCodePackageQueryResultList.push_back(std::move(deployedNetworkCodePackageQueryResult));
                 }
             }
         }
 
-        wstring resultTraceString;
+        std::wstring resultTraceString;
         for (auto iter = deployedNetworkCodePackageQueryResultList.begin(); iter != deployedNetworkCodePackageQueryResultList.end(); ++iter)
         {
             resultTraceString.append(wformatString("\r\n{0}", iter->ToString()));
@@ -666,14 +666,14 @@ private:
             activityId_,
             resultTraceString);
 
-        auto queryResult = QueryResult(move(deployedNetworkCodePackageQueryResultList));
-        reply_ = make_unique<Message>(queryResult);
+        auto queryResult = QueryResult(std::move(deployedNetworkCodePackageQueryResultList));
+        reply_ = std::make_unique<Message>(queryResult);
         TryComplete(operation->Parent, ErrorCode::Success());
     }
 
     ErrorCode ProcessGetDeployedNetworkListAsync(AsyncOperationSPtr const & thisSPtr)
     {
-        wstring networkTypeArgument;
+        std::wstring networkTypeArgument;
         queryArgs_.TryGetValue(QueryResourceProperties::Network::NetworkType, networkTypeArgument);
 
         NetworkType::Enum networkType;
@@ -720,10 +720,10 @@ private:
         for (auto const & networkName : networkNames)
         {
             DeployedNetworkQueryResult result(networkName);
-            deployedNetworkQueryResultList.push_back(move(result));
+            deployedNetworkQueryResultList.push_back(std::move(result));
         }
 
-        wstring resultTraceString;
+        std::wstring resultTraceString;
         for (auto iter = deployedNetworkQueryResultList.begin(); iter != deployedNetworkQueryResultList.end(); ++iter)
         {
             resultTraceString.append(wformatString("\r\n{0}", iter->ToString()));
@@ -736,8 +736,8 @@ private:
             activityId_,
             resultTraceString);
 
-        auto queryResult = QueryResult(move(deployedNetworkQueryResultList));
-        reply_ = make_unique<Message>(queryResult);
+        auto queryResult = QueryResult(std::move(deployedNetworkQueryResultList));
+        reply_ = std::make_unique<Message>(queryResult);
         TryComplete(operation->Parent, ErrorCode::Success());
     }
 
@@ -754,10 +754,10 @@ public:
     RestartDeployedCodePackageAsyncOperation(
         /* [in] */ HostingQueryManager &owner,
         std::int64_t codePackageInstanceId,
-        wstring const & applicationNameArgument,
-        wstring const & serviceManifestNameArgument,
-        wstring const & servicePackageActivationId,
-        wstring const & codePackageNameArgument,
+        std::wstring const & applicationNameArgument,
+        std::wstring const & serviceManifestNameArgument,
+        std::wstring const & servicePackageActivationId,
+        std::wstring const & codePackageNameArgument,
         ActivityId const activityId,
         TimeSpan timeout,
         AsyncCallback const & callback,
@@ -777,7 +777,7 @@ public:
     {
         auto casted = AsyncOperation::End<RestartDeployedCodePackageAsyncOperation>(asyncOperation);
         QueryResult result;
-        reply = make_unique<Message>(result);
+        reply = std::make_unique<Message>(result);
         return casted->Error;
     }
 
@@ -851,10 +851,10 @@ private:
 private:
     HostingQueryManager & owner_;
     std::int64_t codePackageInstanceId_;
-    wstring applicationNameArgument_;
-    wstring serviceManifestNameArgument_;
+    std::wstring applicationNameArgument_;
+    std::wstring serviceManifestNameArgument_;
     std::wstring servicePackageActivationId_;
-    wstring codePackageNameArgument_;
+    std::wstring codePackageNameArgument_;
     ActivityId const activityId_;
 };
 
@@ -863,7 +863,7 @@ HostingQueryManager::HostingQueryManager(
     /* [in] */ HostingSubsystem & hosting)
     : RootedObject(root)
     , hosting_(hosting)
-    , queryMessageHandler_(make_unique<QueryMessageHandler>(root, QueryAddresses::HostingAddressSegment))
+    , queryMessageHandler_(std::make_unique<QueryMessageHandler>(root, QueryAddresses::HostingAddressSegment))
 {
 }
 
@@ -873,7 +873,7 @@ HostingQueryManager::~HostingQueryManager()
 
 ErrorCode HostingQueryManager::OnOpen()
 {
-    queryJobQueue_ = make_unique<QueryJobQueue>(
+    queryJobQueue_ = std::make_unique<QueryJobQueue>(
         this->Root.TraceId,
         *this,
         false,
@@ -958,10 +958,10 @@ Common::AsyncOperationSPtr HostingQueryManager::BeginRestartDeployedPackage(
 
 AsyncOperationSPtr HostingQueryManager::BeginRestartDeployedPackage(
     std::int64_t codePackageInstanceId,
-    wstring const & applicationNameArgument,
-    wstring const & serviceManifestNameArgument,
-    wstring const & servicePackageActivationId,
-    wstring const & codePackageNameArgument,
+    std::wstring const & applicationNameArgument,
+    std::wstring const & serviceManifestNameArgument,
+    std::wstring const & servicePackageActivationId,
+    std::wstring const & codePackageNameArgument,
     ActivityId const activityId,
     TimeSpan timeout,
     AsyncCallback const & callback,
@@ -988,15 +988,15 @@ Common::ErrorCode HostingQueryManager::EndRestartDeployedPackage(
 }
 
 Common::ErrorCode HostingQueryManager::GetAggregatedApplicationsDeployedOnNode(
-    wstring const & applicationNameArgument,
+    std::wstring const & applicationNameArgument,
     ActivityId const & activityId,
-    wstring const & continuationToken,
-    /* [out] */ map<wstring, DeployedApplicationQueryResult> & deployedApplicationsMap)
+    std::wstring const & continuationToken,
+    /* [out] */ std::map<std::wstring, DeployedApplicationQueryResult> & deployedApplicationsMap)
 {
     QueryResult queryResult;
 
     // Get status of already active Applications
-    vector<Application2SPtr> applications;
+    std::vector<Application2SPtr> applications;
     auto error = hosting_.ApplicationManagerObj->GetApplications(applications, applicationNameArgument, continuationToken);
     if (!error.IsSuccess())
     {
@@ -1013,20 +1013,20 @@ Common::ErrorCode HostingQueryManager::GetAggregatedApplicationsDeployedOnNode(
 
         auto deployedApplicationQueryResult = (*itResult)->GetDeployedApplicationQueryResult();
         deployedApplicationsMap.insert(
-            make_pair(
+            std::make_pair(
                 deployedApplicationQueryResult.ApplicationName,
-                move(deployedApplicationQueryResult)));
+                std::move(deployedApplicationQueryResult)));
     }
 
     if (!applicationNameArgument.empty() && !deployedApplicationsMap.empty())
     {
         TraceDeployedApplicationQueryResult(activityId, applicationNameArgument, deployedApplicationsMap);
-        queryResult = QueryResult(move(GetValues(deployedApplicationsMap)));
+        queryResult = QueryResult(std::move(GetValues(deployedApplicationsMap)));
         return ErrorCodeValue::Success;
     }
 
     // Get status of Application being Activated
-    vector<DeployedApplicationQueryResult> applicationActivations;
+    std::vector<DeployedApplicationQueryResult> applicationActivations;
     error = hosting_.ApplicationManagerObj->ActivatorObj->GetApplicationsQueryResult(applicationNameArgument, applicationActivations, continuationToken);
     if (!error.IsSuccess())
     {
@@ -1043,19 +1043,19 @@ Common::ErrorCode HostingQueryManager::GetAggregatedApplicationsDeployedOnNode(
 
         if (deployedApplicationsMap.find(itResult->ApplicationName) == deployedApplicationsMap.end())
         {
-            deployedApplicationsMap.insert(make_pair(itResult->ApplicationName, *itResult));
+            deployedApplicationsMap.insert(std::make_pair(itResult->ApplicationName, *itResult));
         }
     }
 
     if (!applicationNameArgument.empty() && !deployedApplicationsMap.empty())
     {
         TraceDeployedApplicationQueryResult(activityId, applicationNameArgument, deployedApplicationsMap);
-        queryResult = QueryResult(move(GetValues(deployedApplicationsMap)));
+        queryResult = QueryResult(std::move(GetValues(deployedApplicationsMap)));
         return ErrorCodeValue::Success;
     }
 
     // Get status of Application being Downloaded
-    vector<DeployedApplicationQueryResult> applicationDownloads;
+    std::vector<DeployedApplicationQueryResult> applicationDownloads;
     error = hosting_.DownloadManagerObj->GetApplicationsQueryResult(applicationNameArgument, applicationDownloads, continuationToken);
     if (!error.IsSuccess())
     {
@@ -1072,7 +1072,7 @@ Common::ErrorCode HostingQueryManager::GetAggregatedApplicationsDeployedOnNode(
 
         if (deployedApplicationsMap.find(itResult->ApplicationName) == deployedApplicationsMap.end())
         {
-            deployedApplicationsMap.insert(make_pair(itResult->ApplicationName, *itResult));
+            deployedApplicationsMap.insert(std::make_pair(itResult->ApplicationName, *itResult));
         }
     }
 
@@ -1086,14 +1086,14 @@ ErrorCode HostingQueryManager::GetApplicationListDeployedOnNode(
     ActivityId const & activityId,
     /* [out] */ QueryResult & queryResult)
 {
-    wstring applicationNameArgument;
+    std::wstring applicationNameArgument;
     queryArgument.TryGetValue(QueryResourceProperties::Application::ApplicationName, applicationNameArgument);
 
-    map<wstring, DeployedApplicationQueryResult> deployedApplicationsMap;
+    std::map<std::wstring, DeployedApplicationQueryResult> deployedApplicationsMap;
 
-    auto error = GetAggregatedApplicationsDeployedOnNode(applicationNameArgument, activityId, wstring(), deployedApplicationsMap);
+    auto error = GetAggregatedApplicationsDeployedOnNode(applicationNameArgument, activityId, std::wstring(), deployedApplicationsMap);
 
-    queryResult = QueryResult(move(GetValues(deployedApplicationsMap)));
+    queryResult = QueryResult(std::move(GetValues(deployedApplicationsMap)));
 
     return error;
 }
@@ -1134,9 +1134,9 @@ ErrorCode HostingQueryManager::GetApplicationPagedListDeployedOnNode(
 
     // Get a list of all deployed applications in active, activating, and downloading states
     // We ignore those in deactivating states
-    map<wstring, DeployedApplicationQueryResult> deployedApplicationsMap;
+    std::map<std::wstring, DeployedApplicationQueryResult> deployedApplicationsMap;
 
-    wstring continuationToken;
+    std::wstring continuationToken;
     if (pagingDescription != nullptr)
     {
         continuationToken = pagingDescription->ContinuationToken;
@@ -1164,7 +1164,7 @@ ErrorCode HostingQueryManager::GetApplicationPagedListDeployedOnNode(
         // For the continuation token comparison that the method calls,
         // we use the > operator here, because that's what the map would be using, so we guarantee the ordering
         // Add only if ListPager determines there is enough room
-        error = deployadeApplicationResultList.TryAdd(move(app.second));
+        error = deployadeApplicationResultList.TryAdd(std::move(app.second));
 
         if (!error.IsSuccess()) // unexpected error
         {
@@ -1178,7 +1178,7 @@ ErrorCode HostingQueryManager::GetApplicationPagedListDeployedOnNode(
         }
     }
 
-    queryResult = move(QueryResult(move(deployadeApplicationResultList)));
+    queryResult = std::move(QueryResult(std::move(deployadeApplicationResultList)));
 
     return ErrorCodeValue::Success;
 }
@@ -1188,13 +1188,13 @@ ErrorCode HostingQueryManager::GetServiceManifestListDeployedOnNode(
     ActivityId const & activityId,
     /* [out] */ QueryResult & queryResult)
 {
-    wstring applicationNameArgument;
+    std::wstring applicationNameArgument;
     if (!queryArgument.TryGetValue(QueryResourceProperties::Application::ApplicationName, applicationNameArgument))
     {
         return ErrorCodeValue::InvalidArgument;
     }
 
-    wstring serviceManifestNameArgument;
+    std::wstring serviceManifestNameArgument;
     queryArgument.TryGetValue(QueryResourceProperties::ServiceType::ServiceManifestName, serviceManifestNameArgument);
 
     Application2SPtr applicationEntry;
@@ -1204,31 +1204,31 @@ ErrorCode HostingQueryManager::GetServiceManifestListDeployedOnNode(
         return error;
     }
 
-    vector<ServicePackage2SPtr> servicePackageInstances;
+    std::vector<ServicePackage2SPtr> servicePackageInstances;
     error = GetServicePackages(applicationEntry, serviceManifestNameArgument, activityId, servicePackageInstances);
     if (!error.IsSuccess())
     {
         return error;
     }
 
-    map<wstring, DeployedServiceManifestQueryResult> deployedServiceManifestsMap;
+    std::map<std::wstring, DeployedServiceManifestQueryResult> deployedServiceManifestsMap;
     for (auto const & svcPkgInstance : servicePackageInstances)
     {
         auto serviceManifestQueryResult = svcPkgInstance->GetDeployedServiceManifestQueryResult();
 
         auto key = wformatString("{0}_{1}", svcPkgInstance->ServicePackageName, svcPkgInstance->Id.PublicActivationId);
-        deployedServiceManifestsMap.insert(make_pair(key, move(serviceManifestQueryResult)));
+        deployedServiceManifestsMap.insert(std::make_pair(key, std::move(serviceManifestQueryResult)));
     }
 
     if (!serviceManifestNameArgument.empty() && !deployedServiceManifestsMap.empty())
     {
         TraceDeployedServiceManifestQueryResult(activityId, applicationNameArgument, serviceManifestNameArgument, deployedServiceManifestsMap);
-        queryResult = QueryResult(move(GetValues(deployedServiceManifestsMap)));
+        queryResult = QueryResult(std::move(GetValues(deployedServiceManifestsMap)));
         return ErrorCodeValue::Success;
     }
 
     // Get status of servicePackageInstances being Activated
-    vector<DeployedServiceManifestQueryResult> servicePackageActivations;
+    std::vector<DeployedServiceManifestQueryResult> servicePackageActivations;
     error = hosting_.ApplicationManagerObj->ActivatorObj->GetServiceManifestQueryResult(applicationNameArgument, serviceManifestNameArgument, servicePackageActivations);
     if (!error.IsSuccess())
     {
@@ -1241,19 +1241,19 @@ ErrorCode HostingQueryManager::GetServiceManifestListDeployedOnNode(
 
         if (deployedServiceManifestsMap.find(key) == deployedServiceManifestsMap.end())
         {
-            deployedServiceManifestsMap.insert(make_pair(key, *itResult));
+            deployedServiceManifestsMap.insert(std::make_pair(key, *itResult));
         }
     }
 
     if (!serviceManifestNameArgument.empty() && !deployedServiceManifestsMap.empty())
     {
         TraceDeployedServiceManifestQueryResult(activityId, applicationNameArgument, serviceManifestNameArgument, deployedServiceManifestsMap);
-        queryResult = QueryResult(move(GetValues(deployedServiceManifestsMap)));
+        queryResult = QueryResult(std::move(GetValues(deployedServiceManifestsMap)));
         return ErrorCodeValue::Success;
     }
 
     // Get status of ServicePackages being Downloaded
-    vector<DeployedServiceManifestQueryResult> servicePackageDownloads;
+    std::vector<DeployedServiceManifestQueryResult> servicePackageDownloads;
     error = hosting_.DownloadManagerObj->GetServiceManifestQueryResult(applicationNameArgument, serviceManifestNameArgument, servicePackageDownloads);
     if (!error.IsSuccess())
     {
@@ -1266,12 +1266,12 @@ ErrorCode HostingQueryManager::GetServiceManifestListDeployedOnNode(
 
         if (deployedServiceManifestsMap.find(key) == deployedServiceManifestsMap.end())
         {
-            deployedServiceManifestsMap.insert(make_pair(key, *itResult));
+            deployedServiceManifestsMap.insert(std::make_pair(key, *itResult));
         }
     }
 
     TraceDeployedServiceManifestQueryResult(activityId, applicationNameArgument, serviceManifestNameArgument, deployedServiceManifestsMap);
-    queryResult = QueryResult(move(GetValues(deployedServiceManifestsMap)));
+    queryResult = QueryResult(std::move(GetValues(deployedServiceManifestsMap)));
     return ErrorCodeValue::Success;
 }
 
@@ -1280,16 +1280,16 @@ ErrorCode HostingQueryManager::GetServiceTypeListDeployedOnNode(
     ActivityId const & activityId,
     /* [out] */ QueryResult & queryResult)
 {
-    wstring applicationNameArgument;
+    std::wstring applicationNameArgument;
     if (!queryArgument.TryGetValue(QueryResourceProperties::Application::ApplicationName, applicationNameArgument))
     {
         return ErrorCodeValue::InvalidArgument;
     }
 
-    wstring serviceManifestNameArgument;
+    std::wstring serviceManifestNameArgument;
     queryArgument.TryGetValue(QueryResourceProperties::ServiceType::ServiceManifestName, serviceManifestNameArgument);
 
-    wstring serviceTypeNameArgument;
+    std::wstring serviceTypeNameArgument;
     queryArgument.TryGetValue(QueryResourceProperties::ServiceType::ServiceTypeName, serviceTypeNameArgument);
 
     ApplicationIdentifier id;
@@ -1304,13 +1304,13 @@ ErrorCode HostingQueryManager::GetServiceTypeListDeployedOnNode(
         id = applicationEntry->Id;
     }
 
-    vector<DeployedServiceTypeQueryResult> serviceTypeQueryResult;
+    std::vector<DeployedServiceTypeQueryResult> serviceTypeQueryResult;
     serviceTypeQueryResult = hosting_.FabricRuntimeManagerObj->ServiceTypeStateManagerObj->GetDeployedServiceTypeQueryResult(
         id,
         serviceManifestNameArgument,
         serviceTypeNameArgument);
 
-    wstring resultTraceString;
+    std::wstring resultTraceString;
     for (auto iter = serviceTypeQueryResult.begin(); iter != serviceTypeQueryResult.end(); ++iter)
     {
         resultTraceString.append(wformatString("\r\n{0}", iter->ToString()));
@@ -1326,7 +1326,7 @@ ErrorCode HostingQueryManager::GetServiceTypeListDeployedOnNode(
         serviceTypeNameArgument,
         resultTraceString);
 
-    queryResult = QueryResult(move(serviceTypeQueryResult));
+    queryResult = QueryResult(std::move(serviceTypeQueryResult));
     return ErrorCode::Success();
 }
 
@@ -1336,13 +1336,13 @@ ErrorCode HostingQueryManager::GetCodePackageListDeployedOnNode(
     /* [out] */ QueryResult & queryResult)
 {
     std::vector<DeployedCodePackageQueryResult> codePackageQueryResult;
-    wstring applicationNameArgument;
+    std::wstring applicationNameArgument;
     if (!queryArgument.TryGetValue(QueryResourceProperties::Application::ApplicationName, applicationNameArgument))
     {
         return ErrorCodeValue::InvalidArgument;
     }
 
-    wstring serviceManifestNameArgument;
+    std::wstring serviceManifestNameArgument;
     queryArgument.TryGetValue(QueryResourceProperties::ServiceType::ServiceManifestName, serviceManifestNameArgument);
 
     Application2SPtr applicationEntry;
@@ -1352,14 +1352,14 @@ ErrorCode HostingQueryManager::GetCodePackageListDeployedOnNode(
         return error;
     }
 
-    vector<ServicePackage2SPtr> servicePackages;
+    std::vector<ServicePackage2SPtr> servicePackages;
     error = GetServicePackages(applicationEntry, serviceManifestNameArgument, activityId, servicePackages);
     if (!error.IsSuccess())
     {
         return error;
     }
 
-    vector<VersionedServicePackageSPtr> versionedServicePackages;
+    std::vector<VersionedServicePackageSPtr> versionedServicePackages;
     for (auto servicePackageIter = servicePackages.begin(); servicePackageIter != servicePackages.end(); ++servicePackageIter)
     {
         VersionedServicePackageSPtr versionedServicePackage = (*servicePackageIter)->GetVersionedServicePackage();
@@ -1377,7 +1377,7 @@ ErrorCode HostingQueryManager::GetCodePackageListDeployedOnNode(
         versionedServicePackages.push_back(versionedServicePackage);
     }
 
-    wstring codePackageInstanceArgument;
+    std::wstring codePackageInstanceArgument;
     FABRIC_INSTANCE_ID codePackageInstance{};
     bool codePackageInstanceSpecified = false;
     if (queryArgument.TryGetValue(QueryResourceProperties::CodePackage::InstanceId, codePackageInstanceArgument))
@@ -1385,11 +1385,11 @@ ErrorCode HostingQueryManager::GetCodePackageListDeployedOnNode(
         codePackageInstanceSpecified = StringUtility::TryFromWString(codePackageInstanceArgument, codePackageInstance);
     }
 
-    wstring codePackageNameArgument;
+    std::wstring codePackageNameArgument;
     queryArgument.TryGetValue(QueryResourceProperties::CodePackage::CodePackageName, codePackageNameArgument);
     for (auto versionedServicePackageIter = versionedServicePackages.begin(); versionedServicePackageIter != versionedServicePackages.end(); ++versionedServicePackageIter)
     {
-        vector<CodePackageSPtr> codePackages = (*versionedServicePackageIter)->GetCodePackages(codePackageNameArgument);
+        std::vector<CodePackageSPtr> codePackages = (*versionedServicePackageIter)->GetCodePackages(codePackageNameArgument);
         for (auto itCodePackage = codePackages.begin(); itCodePackage != codePackages.end(); ++itCodePackage)
         {
             auto deployedCodePackageQueryResult = (*itCodePackage)->GetDeployedCodePackageQueryResult();
@@ -1397,12 +1397,12 @@ ErrorCode HostingQueryManager::GetCodePackageListDeployedOnNode(
                 (deployedCodePackageQueryResult.EntryPoint.InstanceId == (std::uint64_t)codePackageInstance))
             {
                 deployedCodePackageQueryResult.NodeName = hosting_.NodeName;
-                codePackageQueryResult.push_back(move(deployedCodePackageQueryResult));
+                codePackageQueryResult.push_back(std::move(deployedCodePackageQueryResult));
             }
         }
     }
 
-    wstring resultTraceString;
+    std::wstring resultTraceString;
     for (auto iter = codePackageQueryResult.begin(); iter != codePackageQueryResult.end(); ++iter)
     {
         resultTraceString.append(wformatString("\r\n{0}", iter->ToString()));
@@ -1418,16 +1418,16 @@ ErrorCode HostingQueryManager::GetCodePackageListDeployedOnNode(
         codePackageNameArgument,
         resultTraceString);
 
-    queryResult = QueryResult(move(codePackageQueryResult));
+    queryResult = QueryResult(std::move(codePackageQueryResult));
     return ErrorCode::Success();
 }
 
 ErrorCode HostingQueryManager::GetApplicationEntry(
-    wstring const & filterApplicationName,
+    std::wstring const & filterApplicationName,
     ActivityId const & activityId,
     /* [out] */ Application2SPtr & applicationEntry)
 {
-    vector<Application2SPtr> applications;
+    std::vector<Application2SPtr> applications;
     auto error = hosting_.ApplicationManagerObj->GetApplications(applications, filterApplicationName);
     if (!error.IsSuccess())
     {
@@ -1451,9 +1451,9 @@ ErrorCode HostingQueryManager::GetApplicationEntry(
 
 ErrorCode HostingQueryManager::GetServicePackages(
     Application2SPtr const & applicationEntry,
-    wstring const & filterServiceManifestName,
+    std::wstring const & filterServiceManifestName,
     ActivityId const & activityId,
-    /* [out] */ vector<ServicePackage2SPtr> & servicePackages)
+    /* [out] */ std::vector<ServicePackage2SPtr> & servicePackages)
 {
     VersionedApplicationSPtr versionApplication = applicationEntry->GetVersionedApplication();
     if (!versionApplication)
@@ -1495,10 +1495,10 @@ ErrorCode HostingQueryManager::GetServicePackages(
 
 void HostingQueryManager::TraceDeployedApplicationQueryResult(
     ActivityId const & activityId,
-    wstring const & filterApplicationName,
-    map<wstring, ServiceModel::DeployedApplicationQueryResult> const & deployedApplicationQueryResult)
+    std::wstring const & filterApplicationName,
+    std::map<std::wstring, ServiceModel::DeployedApplicationQueryResult> const & deployedApplicationQueryResult)
 {
-    wstring resultTraceString;
+    std::wstring resultTraceString;
     for (auto iter = deployedApplicationQueryResult.begin(); iter != deployedApplicationQueryResult.end(); ++iter)
     {
         resultTraceString.append(wformatString("\r\n{0}", iter->second.ToString()));
@@ -1515,11 +1515,11 @@ void HostingQueryManager::TraceDeployedApplicationQueryResult(
 
 void HostingQueryManager::TraceDeployedServiceManifestQueryResult(
     ActivityId const & activityId,
-    wstring const & filterApplicationName,
-    wstring const & filterServiceManifestName,
-    map<wstring, ServiceModel::DeployedServiceManifestQueryResult> const & deployedServiceManifestQueryResult)
+    std::wstring const & filterApplicationName,
+    std::wstring const & filterServiceManifestName,
+    std::map<std::wstring, ServiceModel::DeployedServiceManifestQueryResult> const & deployedServiceManifestQueryResult)
 {
-    wstring resultTraceString;
+    std::wstring resultTraceString;
     for (auto iter = deployedServiceManifestQueryResult.begin(); iter != deployedServiceManifestQueryResult.end(); ++iter)
     {
         resultTraceString.append(wformatString("\r\n{0}", iter->second.ToString()));
@@ -1537,10 +1537,10 @@ void HostingQueryManager::TraceDeployedServiceManifestQueryResult(
 
 ErrorCode HostingQueryManager::GetCodePackage(
     std::int64_t codePackageInstanceId,
-    wstring const & applicationNameArgument,
-    wstring const & serviceManifestNameArgument,
-    wstring const & servicePackageActivationId,
-    wstring const & codePackageNameArgument,
+    std::wstring const & applicationNameArgument,
+    std::wstring const & serviceManifestNameArgument,
+    std::wstring const & servicePackageActivationId,
+    std::wstring const & codePackageNameArgument,
     ActivityId const activityId,
     /* [out] */ CodePackageSPtr & matchingCodePackage)
 {
@@ -1596,7 +1596,7 @@ ErrorCode HostingQueryManager::GetCodePackage(
         return ErrorCodeValue::ServiceManifestNotFound;
     }
 
-    vector<CodePackageSPtr> codePackages = versionedServicePackage->GetCodePackages(codePackageNameArgument);
+    std::vector<CodePackageSPtr> codePackages = versionedServicePackage->GetCodePackages(codePackageNameArgument);
     if (codePackages.size() != 1)
     {
         WriteInfo(

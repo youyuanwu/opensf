@@ -10,7 +10,6 @@ import opensf.common.error;
 import opensf.common.serialization;
 import opensf.servicemodel.naming;
 
-using namespace std;
 using namespace Common;
 using namespace Naming;
 

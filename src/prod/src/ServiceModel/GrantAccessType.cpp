@@ -10,7 +10,6 @@ import std;
 import opensf.common.strings;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -52,7 +51,7 @@ GrantAccessType::Enum GrantAccessType::GetGrantAccessType(std::wstring const & v
     }
 }
 
-wstring GrantAccessType::ToString(GrantAccessType::Enum val)
+std::wstring GrantAccessType::ToString(GrantAccessType::Enum val)
 {
 	switch (val)
 	{

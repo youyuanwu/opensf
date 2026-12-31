@@ -17,7 +17,6 @@ import opensf.failover.fm.operations;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
-using namespace std;
 
 DeleteServiceAction::DeleteServiceAction(ServiceInfoSPtr const& serviceInfo, FailoverUnitId const& failoverUnitId)
     : serviceInfo_(serviceInfo)
@@ -51,8 +50,8 @@ int DeleteServiceAction::OnPerformAction(FailoverManager & fm)
 
     if (shouldMarkServiceAsDeleted)
     {
-        MarkServiceAsDeletedCommitJobItemUPtr jobItem = make_unique<MarkServiceAsDeletedCommitJobItem>(serviceInfo_);
-        fm.CommitQueue.Enqueue(move(jobItem));
+        MarkServiceAsDeletedCommitJobItemUPtr jobItem = std::make_unique<MarkServiceAsDeletedCommitJobItem>(serviceInfo_);
+        fm.CommitQueue.Enqueue(std::move(jobItem));
     }
 
     return 0;

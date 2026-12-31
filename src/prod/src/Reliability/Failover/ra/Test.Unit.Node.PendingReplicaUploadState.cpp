@@ -10,6 +10,7 @@
 #include "Test.Infrastructure.TestEntity.h"
 #include "Test.Infrastructure.Utility.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -22,7 +23,6 @@ using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
 using namespace Node;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -96,8 +96,8 @@ protected:
         auto expected = GetList(count);
         auto actual = lastResult_.Entities;
         
-        sort(expected.begin(), expected.end());
-        sort(actual.begin(), actual.end());
+        std::sort(expected.begin(), expected.end());
+        std::sort(actual.begin(), actual.end());
 
         Verify::VectorStrict(expected, actual);
     }
@@ -155,7 +155,7 @@ protected:
     TestEntityEntrySPtr entity1_;
     TestEntityEntrySPtr entity2_;
     TimeSpanConfigEntry config_;
-    unique_ptr<PendingReplicaUploadState> state_;
+    std::unique_ptr<PendingReplicaUploadState> state_;
     EntitySetCollection setCollection_;
     PendingReplicaUploadState::Action lastResult_;
     Storage::Api::IKeyValueStoreSPtr store_;
@@ -165,10 +165,10 @@ bool TestUnitPendingReplicaUploadState::TestSetup()
 {
     ConfigurationManager().InitializeAssertConfig(true);
 
-    store_ = make_shared<Storage::InMemoryKeyValueStore>();
+    store_ = std::make_shared<Storage::InMemoryKeyValueStore>();
     config_.Test_SetValue(TimeSpan::FromSeconds(DefaultReopenSuccessWaitIntervalInSeconds));
     EntitySet::Parameters setParams(L"a", DefaultSetId, nullptr);
-    state_ = make_unique<PendingReplicaUploadState>(setParams, setCollection_, config_);
+    state_ = std::make_unique<PendingReplicaUploadState>(setParams, setCollection_, config_);
     entity1_ = CreateTestEntityEntry(L"a", store_);
     entity2_ = CreateTestEntityEntry(L"b", store_);
     return true;

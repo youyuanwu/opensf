@@ -10,7 +10,6 @@ import std;
 import opensf.common.strings;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -45,7 +44,7 @@ EndpointType::Enum EndpointType::GetEndpointType(std::wstring const & val)
     }
 }
 
-wstring EndpointType::EnumToString(EndpointType::Enum value)
+std::wstring EndpointType::EnumToString(EndpointType::Enum value)
 {
 	switch (value)
 	{

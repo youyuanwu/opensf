@@ -13,6 +13,7 @@ namespace ServiceModel
 }
 
 export module opensf.hosting.packages;
+import std;
 
 export using ::IFabricCodePackage;
 export using ::IFabricCodePackageChangeHandler;

@@ -9,7 +9,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Management::FileStoreService;
 
 StringLiteral const TraceComponent("UploadSessionMap");
@@ -50,7 +49,7 @@ ErrorCode UploadSessionMap::GetUploadSessionMapEntry(
 
 ErrorCode UploadSessionMap::GetUploadSessionMapEntry(
     std::wstring const & storeRelativePath,
-    vector<UploadSessionMetadataSPtr> & sessions)
+    std::vector<UploadSessionMetadataSPtr> & sessions)
 {
     Common::AcquireReadLock grab(this->lock_);
 
@@ -86,7 +85,7 @@ ErrorCode UploadSessionMap::CreateUploadSessionMapEntry(
     if (it == this->map_.end())
     {
         UploadSessionMetadata metadata(storeRelativePath, sessionId, fileSize);
-        this->map_.insert(make_pair(sessionId, make_shared<UploadSessionMetadata>(metadata)));
+        this->map_.insert(std::make_pair(sessionId, std::make_shared<UploadSessionMetadata>(metadata)));
     }
 
     return ErrorCodeValue::Success;
@@ -167,7 +166,7 @@ std::vector<std::wstring> && UploadSessionMap::ProcessCleanupPeriodicTask()
             toRemoveSessionIds.push_back(it->first);
             std::vector<std::wstring> stagingLocation;
             it->second->GetStagingLocation(stagingLocation);
-            std::move(stagingLocation.begin(), stagingLocation.end(), back_inserter(this->toDeleteChunks_));
+            std::move(stagingLocation.begin(), stagingLocation.end(), std::back_inserter(this->toDeleteChunks_));
         }
     }
 

@@ -15,7 +15,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -37,7 +36,7 @@ UDDeployedApplicationsHealthEvaluation::UDDeployedApplicationsHealthEvaluation(
     std::vector<HealthEvaluation> && unhealthyEvaluations,
     std::uint32_t totalCount,
     unsigned char maxPercentUnhealthyDeployedApplications)
-    : HealthEvaluationWithChildrenBase(FABRIC_HEALTH_EVALUATION_KIND_UPGRADE_DOMAIN_DEPLOYED_APPLICATIONS, aggregatedHealthState, move(unhealthyEvaluations))
+    : HealthEvaluationWithChildrenBase(FABRIC_HEALTH_EVALUATION_KIND_UPGRADE_DOMAIN_DEPLOYED_APPLICATIONS, aggregatedHealthState, std::move(unhealthyEvaluations))
     , upgradeDomainName_(upgradeDomainName)
     , maxPercentUnhealthyDeployedApplications_(maxPercentUnhealthyDeployedApplications)
     , totalCount_(totalCount)
@@ -112,7 +111,7 @@ Common::ErrorCode UDDeployedApplicationsHealthEvaluation::FromPublicApi(
 
 void UDDeployedApplicationsHealthEvaluation::SetDescription()
 {
-    size_t unhealthyCount = unhealthyEvaluations_.size();
+    std::size_t unhealthyCount = unhealthyEvaluations_.size();
     description_ = wformatString(
         HMResource::GetResources().HealthEvaluationUnhealthyDeployedApplicationsPerUDPolicy,
         GetUnhealthyPercent(unhealthyCount, totalCount_),

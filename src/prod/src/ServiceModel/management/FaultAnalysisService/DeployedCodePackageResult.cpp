@@ -14,7 +14,6 @@ import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::FaultAnalysisService;
 
@@ -31,12 +30,12 @@ DeployedCodePackageResult::DeployedCodePackageResult()
 }
 
 DeployedCodePackageResult::DeployedCodePackageResult(DeployedCodePackageResult && other)
-: nodeName_(move(other.nodeName_))
-, applicationName_(move(other.applicationName_))
-, serviceManifestName_(move(other.serviceManifestName_))
-, servicePackageActivationId_(move(other.servicePackageActivationId_))
-, codePackageName_(move(other.codePackageName_))
-, codePackageInstanceId_(move(other.codePackageInstanceId_))
+: nodeName_(std::move(other.nodeName_))
+, applicationName_(std::move(other.applicationName_))
+, serviceManifestName_(std::move(other.serviceManifestName_))
+, servicePackageActivationId_(std::move(other.servicePackageActivationId_))
+, codePackageName_(std::move(other.codePackageName_))
+, codePackageInstanceId_(std::move(other.codePackageInstanceId_))
 {
 }
 

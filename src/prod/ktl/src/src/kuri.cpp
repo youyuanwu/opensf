@@ -1,4 +1,3 @@
-
 /*++
 
     (c) 2012 by Microsoft Corp. All Rights Reserved.
@@ -28,6 +27,8 @@
 #include "KtlNumber.h"
 #include <ranges>
 #include <ktl.h>
+
+import std;
 
 namespace
 {

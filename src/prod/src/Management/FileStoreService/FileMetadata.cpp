@@ -9,7 +9,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Management::FileStoreService;
 
 FileMetadata::FileMetadata()
@@ -57,10 +56,10 @@ FileMetadata::~FileMetadata()
 {
 }
 
-wstring FileMetadata::ConstructKey() const
+std::wstring FileMetadata::ConstructKey() const
 {
 #if !defined(PLATFORM_UNIX)
-    wstring key = storeRelativeLocation_;
+    std::wstring key = storeRelativeLocation_;
     StringUtility::ToLower(key);
     return key;
 #else

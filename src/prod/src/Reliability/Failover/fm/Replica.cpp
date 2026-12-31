@@ -15,7 +15,6 @@ import opensf.common.tracing;
 import opensf.failover.fm.events;
 import opensf.failover.fm.operations;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
@@ -436,7 +435,7 @@ Replica & Replica::operator = (Replica && other)
     {
         failoverUnit_ = other.failoverUnit_;
         replicaDesc_ = other.replicaDesc_;
-        nodeInfo_ = move(other.nodeInfo_);
+        nodeInfo_ = std::move(other.nodeInfo_);
         serviceUpdateVersion_ = other.serviceUpdateVersion_;
         flags_ = other.flags_;
         persistenceState_ = other.persistenceState_;
@@ -451,7 +450,7 @@ Replica & Replica::operator = (Replica && other)
 
 Replica::Replica(Replica && other)
     : failoverUnit_(other.failoverUnit_),
-      nodeInfo_(move(other.nodeInfo_)),
+      nodeInfo_(std::move(other.nodeInfo_)),
       replicaDesc_(other.replicaDesc_),
       serviceUpdateVersion_(other.serviceUpdateVersion_),
       flags_(other.flags_),
@@ -475,7 +474,7 @@ Replica::Replica()
 
 Replica::Replica(FailoverUnit * failoverUnit, NodeInfoSPtr && nodeInfo)
     : failoverUnit_(failoverUnit),
-      nodeInfo_(move(nodeInfo)),
+      nodeInfo_(std::move(nodeInfo)),
       serviceUpdateVersion_(failoverUnit->ServiceInfoObj->ServiceDescription.UpdateVersion),
       flags_(ReplicaFlags::None),
       persistenceState_(PersistenceState::ToBeInserted),
@@ -512,7 +511,7 @@ Replica::Replica(FailoverUnit * failoverUnit,
                  PersistenceState::Enum persistenceState,
                  Common::DateTime lastUpdated)
     : failoverUnit_(failoverUnit), 
-      nodeInfo_(move(nodeInfo)),
+      nodeInfo_(std::move(nodeInfo)),
       replicaDesc_(nodeInfo_->NodeInstance, replicaId, instanceId, previousConfigurationRole, currentConfigurationRole, state, isUp),
       serviceUpdateVersion_(failoverUnit->ServiceInfoObj->ServiceDescription.UpdateVersion),
       flags_(flags),
@@ -564,7 +563,7 @@ Replica::~Replica()
 
 void Replica::Reuse(NodeInfoSPtr && node)
 {
-    std::int64_t instanceId = max(DateTime::Now().Ticks, InstanceId + 1);
+    std::int64_t instanceId = std::max(DateTime::Now().Ticks, InstanceId + 1);
     std::int64_t replicaId = instanceId;
 
     for (auto replica = failoverUnit_->BeginIterator; replica != failoverUnit_->EndIterator; ++replica)
@@ -580,14 +579,14 @@ void Replica::Reuse(NodeInfoSPtr && node)
     replicaDesc_.ReplicaId = replicaId;
     replicaDesc_.InstanceId = instanceId;
     replicaDesc_.State = ReplicaStates::InBuild;
-    nodeInfo_ = move(node);
+    nodeInfo_ = std::move(node);
     serviceUpdateVersion_ = failoverUnit_->ServiceInfoObj->ServiceDescription.UpdateVersion;
     replicaDesc_.PreviousConfigurationRole = ReplicaRole::None;
     replicaDesc_.CurrentConfigurationRole = ReplicaRole::None;
     replicaDesc_.IsUp = true;
     PersistenceState = PersistenceState::ToBeUpdated;
-    replicaDesc_.ServiceLocation = wstring();
-    replicaDesc_.ReplicationEndpoint = wstring();
+    replicaDesc_.ServiceLocation = std::wstring();
+    replicaDesc_.ReplicationEndpoint = std::wstring();
     replicaDesc_.PackageVersionInstance = ServicePackageVersionInstance::Invalid;
     lastActionTime_ = StopwatchTime::Zero;
     lastBuildTime_ = DateTime::Now().Ticks;
@@ -691,7 +690,7 @@ bool Reliability::FailoverManagerComponent::Replica::ShouldBePrinted() const
 
 std::wstring Replica::GetStateString() const
 {
-    wstring pendingCloseFlags;
+    std::wstring pendingCloseFlags;
 
     if (NodeInfoObj)
     {

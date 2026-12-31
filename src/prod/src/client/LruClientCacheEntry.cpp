@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Client;
 using namespace Common;
 using namespace ServiceModel;
@@ -23,7 +22,7 @@ LruClientCacheEntry::LruClientCacheEntry(
     NamingUri const & name, 
     PartitionedServiceDescriptor && psd)
     : LruCacheEntryBase(name)
-    , psd_(move(psd))
+    , psd_(std::move(psd))
     , rspEntries_()
     , rspEntriesLock_()
     , waitersList_()
@@ -51,7 +50,7 @@ void LruClientCacheEntry::Initialize()
     waitersList_.resize(psd_.Service.PartitionCount);
 }
 
-size_t LruClientCacheEntry::GetHash(NamingUri const & key) 
+std::size_t LruClientCacheEntry::GetHash(NamingUri const & key)
 { 
     return KeyHasher(key);
 }
@@ -122,7 +121,7 @@ ErrorCode LruClientCacheEntry::TryPutOrGetRsp(
 
         if (update)
         {
-            rspEntry = make_shared<ResolvedServicePartitionCacheEntry>(rsp);
+            rspEntry = std::make_shared<ResolvedServicePartitionCacheEntry>(rsp);
 
             // Replaces output parameter 'rsp' with member RSP for service groups
             //
@@ -193,7 +192,7 @@ ErrorCode LruClientCacheEntry::TryGetRsp(
 }
 
 void LruClientCacheEntry::GetAllRsps(
-    /* [out] */ vector<ResolvedServicePartitionSPtr> & result)
+    /* [out] */ std::vector<ResolvedServicePartitionSPtr> & result)
 {
     result.clear();
 
@@ -363,7 +362,7 @@ LruClientCacheEntry::WaiterAsyncOperationSPtr LruClientCacheEntry::AddWaiter(
 
         if (!list)
         {
-            list = make_shared<RspWaiterList>();
+            list = std::make_shared<RspWaiterList>();
 
             waitersList_[pIndex] = list;
         }
@@ -403,7 +402,7 @@ LruClientCacheEntry::RspWaiterListSPtr LruClientCacheEntry::TakeWaiters(int pInd
     {
         AcquireExclusiveLock lock(waitersListLock_);
 
-        list = move(waitersList_[pIndex]);
+        list = std::move(waitersList_[pIndex]);
     }
 
     return list;

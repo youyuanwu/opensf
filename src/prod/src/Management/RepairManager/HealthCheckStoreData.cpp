@@ -9,7 +9,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Management::RepairManager;
 
 StringLiteral const TraceComponent("HealthCheckStoreData");
@@ -22,7 +21,7 @@ HealthCheckStoreData::HealthCheckStoreData()
 }
 
 HealthCheckStoreData::HealthCheckStoreData(HealthCheckStoreData && other)
-    : StoreData(move(other))
+    : StoreData(std::move(other))
     , lastErrorAt_(other.lastErrorAt_)
     , lastHealthyAt_(other.lastHealthyAt_)
 {

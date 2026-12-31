@@ -5,10 +5,10 @@
 
 #include "Common/PerformanceCounterDefinition.h"
 
-#include <string>
-#include <utility>
 #include "Common/PerformanceCounter.h"
 #include "Common/PerformanceCounterType.h"
+
+import std;
 
 using namespace Common;
 

@@ -11,7 +11,6 @@ import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.os.system;
 
-using namespace std;
 using namespace Common;
 
 GlobalWString SecureString::TracePlaceholder = make_global<std::wstring>(L"<SecureString>");
@@ -21,13 +20,13 @@ SecureString::SecureString()
 {    
 }
 
-SecureString::SecureString(wstring const & secureValue)
+SecureString::SecureString(std::wstring const & secureValue)
     : value_(secureValue)
 {    
 }
 
-SecureString::SecureString(wstring && secureValue)
-    : value_(move(secureValue))
+SecureString::SecureString(std::wstring && secureValue)
+    : value_(std::move(secureValue))
 {    
 }
 
@@ -60,13 +59,13 @@ SecureString const & SecureString::operator = (SecureString && other)
 {
     if (this != & other)
     {
-        this->value_ = move(other.value_);
+        this->value_ = std::move(other.value_);
     }
 
     return *this;
 }
 
-wstring const & SecureString::GetPlaintext() const
+std::wstring const & SecureString::GetPlaintext() const
 {
     return value_;
 }
@@ -76,7 +75,7 @@ bool SecureString::IsEmpty() const
     return value_.empty();
 }
 
-void SecureString::Append(wstring const & value)
+void SecureString::Append(std::wstring const & value)
 {    
     value_.append(value);
 }
@@ -86,14 +85,14 @@ void SecureString::Append(SecureString const & value)
     value_.append(value.GetPlaintext());
 }
 
-void SecureString::TrimTrailing(wstring const & trimChars)
+void SecureString::TrimTrailing(std::wstring const & trimChars)
 {    
-    StringUtility::TrimTrailing<wstring>(value_, trimChars);
+    StringUtility::TrimTrailing<std::wstring>(value_, trimChars);
 }
 
 void SecureString::Replace(std::wstring const & stringToReplace, std::wstring const & stringToInsert)
 {    
-    StringUtility::Replace<wstring>(value_, stringToReplace, stringToInsert);
+    StringUtility::Replace<std::wstring>(value_, stringToReplace, stringToInsert);
 }
 
 void SecureString::WriteTo(TextWriter& w, FormatOptions const &) const

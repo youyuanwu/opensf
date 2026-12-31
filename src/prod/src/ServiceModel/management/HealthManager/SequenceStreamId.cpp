@@ -11,7 +11,6 @@ import opensf.fabrictypes;
 import opensf.servicemodel.events;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Management::HealthManager;
@@ -48,8 +47,8 @@ SequenceStreamId & SequenceStreamId::operator = (SequenceStreamId const & other)
 }
 
 SequenceStreamId::SequenceStreamId(SequenceStreamId && other)
-    : kind_(move(other.kind_))
-    , sourceId_(move(other.sourceId_))
+    : kind_(std::move(other.kind_))
+    , sourceId_(std::move(other.sourceId_))
 {
 }
 
@@ -57,8 +56,8 @@ SequenceStreamId & SequenceStreamId::operator = (SequenceStreamId && other)
 {
     if (this != &other)
     {
-        kind_ = move(other.kind_);
-        sourceId_ = move(other.sourceId_);
+        kind_ = std::move(other.kind_);
+        sourceId_ = std::move(other.sourceId_);
     }
 
     return *this;

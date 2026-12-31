@@ -11,7 +11,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -49,9 +48,9 @@ void HealthReportSendOptions::WriteTo(/* [in] */ TextWriter& writer, FormatOptio
     writer.Write("immediate={0}", immediate_);
 }
 
-wstring HealthReportSendOptions::ToString() const
+std::wstring HealthReportSendOptions::ToString() const
 {
-    wstring result;
+    std::wstring result;
     StringWriter(result).Write(*this);
     return result;
 }

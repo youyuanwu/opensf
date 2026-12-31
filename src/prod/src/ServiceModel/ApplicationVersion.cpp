@@ -10,7 +10,6 @@ import opensf.servicemodel.upgrades;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 const ApplicationVersion ApplicationVersion::Zero(RolloutVersion(0,0));
 
@@ -35,7 +34,7 @@ ApplicationVersion::ApplicationVersion(
 
 ApplicationVersion::ApplicationVersion(
     ApplicationVersion && other)
-    : value_(move(other.value_))
+    : value_(std::move(other.value_))
 {
 }
 
@@ -57,7 +56,7 @@ ApplicationVersion const & ApplicationVersion::operator = (ApplicationVersion &&
 {
     if (this != &other)
     {
-        this->value_ = move(other.value_);
+        this->value_ = std::move(other.value_);
     }
 
     return *this;
@@ -88,7 +87,7 @@ void ApplicationVersion::WriteTo(Common::TextWriter& w, Common::FormatOptions co
     w.Write(ToString());
 }
 
-wstring ApplicationVersion::ToString() const
+std::wstring ApplicationVersion::ToString() const
 {
     return value_.ToString();
 }
@@ -106,7 +105,7 @@ ErrorCode ApplicationVersion::FromString(std::wstring const & applicationVersion
 std::string ApplicationVersion::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
     std::string format = "{0}";
-    size_t index = 0;
+    std::size_t index = 0;
 
     traceEvent.AddEventField<ServiceModel::RolloutVersion>(format, name + ".rolloutVersion", index);
     return format;

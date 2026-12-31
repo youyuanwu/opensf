@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/AssertWF.h"
 #include "ServiceModel/federation/NodeId.h"
 #include "ServiceDomainLocalMetric.h"
@@ -11,7 +10,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -21,7 +19,7 @@ ServiceDomainLocalMetric::ServiceDomainLocalMetric()
 }
 
 ServiceDomainLocalMetric::ServiceDomainLocalMetric(ServiceDomainLocalMetric && other)
-    : nodeLoads_(move(other.nodeLoads_))
+    : nodeLoads_(std::move(other.nodeLoads_))
 {
 }
 
@@ -29,7 +27,7 @@ ServiceDomainLocalMetric & ServiceDomainLocalMetric::operator=(ServiceDomainLoca
 {
     if (this != &other)
     {
-        nodeLoads_ = move(other.nodeLoads_);
+        nodeLoads_ = std::move(other.nodeLoads_);
     }
 
     return *this;
@@ -40,7 +38,7 @@ void ServiceDomainLocalMetric::AddLoad(Federation::NodeId node, unsigned int loa
     auto itNode = nodeLoads_.find(node);
     if (itNode == nodeLoads_.end())
     {
-        itNode = nodeLoads_.insert(make_pair(node, 0u)).first;
+        itNode = nodeLoads_.insert(std::make_pair(node, 0u)).first;
     }
 
     itNode->second += load;

@@ -8,7 +8,6 @@
 import std;
 import opensf.loadbalancing.counters;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -79,5 +78,5 @@ double Accumulator::get_NormStdDev() const
     double value = (sum_ == 0.0 ? 0 : (count_ * squaredSum_) / (sum_ * sum_) - 1);
 
     // to deal with the case when it is negative with very small absolute value
-    return value < 0 ? 0 : sqrt(value);
+    return value < 0 ? 0 : std::sqrt(value);
 }

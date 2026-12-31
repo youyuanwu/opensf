@@ -15,16 +15,15 @@ import opensf.common.tracing;
 
 namespace Federation
 {
-    using namespace std;
     using namespace Common;
     using namespace Transport;
 
-    PartnerNodeSPtr const& NodeRingBase::GetNode(size_t position) const
+    PartnerNodeSPtr const& NodeRingBase::GetNode(std::size_t position) const
     {
         return ring_[position];
     }
 
-    size_t NodeRingBase::GetPred(size_t position) const
+    std::size_t NodeRingBase::GetPred(std::size_t position) const
     {
         ASSERT_IF(position >= Size, "Invalid position to get predecessor");
 
@@ -40,7 +39,7 @@ namespace Federation
         return position;
     }
 
-    size_t NodeRingBase::GetSucc(size_t position) const
+    std::size_t NodeRingBase::GetSucc(std::size_t position) const
     {
         ASSERT_IF(position >= Size, "Invalid position");
 
@@ -56,9 +55,9 @@ namespace Federation
         return position;
     }
 
-    size_t NodeRingBase::FindSuccOrSamePosition(NodeId const& value) const
+    std::size_t NodeRingBase::FindSuccOrSamePosition(NodeId const& value) const
     {
-        size_t position = LowerBound(value);
+        std::size_t position = LowerBound(value);
 
         if (position == Size)
         {
@@ -68,9 +67,9 @@ namespace Federation
         return position;
     }
 
-    size_t NodeRingBase::LowerBound(NodeId const& value) const
+    std::size_t NodeRingBase::LowerBound(NodeId const& value) const
     {
-        auto iter = lower_bound(ring_.begin(), ring_.end(), value, 
+        auto iter = std::lower_bound(ring_.begin(), ring_.end(), value,
             [](PartnerNodeSPtr const& nodePtr, NodeId const& node) -> bool
         {
             return (nodePtr->Instance.Id < node);
@@ -81,7 +80,7 @@ namespace Federation
 
     void NodeRingBase::GetNodesInRange(NodeIdRange const & range, std::vector<NodeInstance> & nodes) const
     {
-        size_t index = FindSuccOrSamePosition(range.Begin);
+        std::size_t index = FindSuccOrSamePosition(range.Begin);
         while (range.Contains(ring_[index]->Id) && nodes.size() <= ring_.size())
         {
             nodes.push_back(ring_[index]->Instance);
@@ -89,7 +88,7 @@ namespace Federation
         }
     }
 
-    size_t NodeRingBase::GetNodesInRange(NodeIdRange const & range, size_t & start, size_t & end) const
+    std::size_t NodeRingBase::GetNodesInRange(NodeIdRange const & range, std::size_t & start, std::size_t & end) const
     {
         start = FindSuccOrSamePosition(range.Begin);
         if (!range.Contains(ring_[start]->Id))
@@ -109,7 +108,7 @@ namespace Federation
     int NodeRingBase::GetRoutingNodeCount() const
     {
         int result = 0;
-        for (size_t i = 0; i < ring_.size(); i++)
+        for (std::size_t i = 0; i < ring_.size(); i++)
         {
             if (ring_[i]->IsRouting)
             {
@@ -121,13 +120,13 @@ namespace Federation
     }
 
 
-    size_t NodeRingBase::AddNode(PartnerNodeSPtr const& node)
+    std::size_t NodeRingBase::AddNode(PartnerNodeSPtr const& node)
     {
-        size_t pos = LowerBound(node->Instance.Id);
+        std::size_t pos = LowerBound(node->Instance.Id);
         return AddNode(node, pos);
     }
 
-    size_t NodeRingBase::AddNode(PartnerNodeSPtr const& node, size_t position)
+    std::size_t NodeRingBase::AddNode(PartnerNodeSPtr const& node, std::size_t position)
     {
         // Assume the node id to be inserted is not same to
         // any existing node id. And assume the position to insert 
@@ -147,7 +146,7 @@ namespace Federation
         return position;
     }
 
-    void NodeRingBase::RemoveNode(size_t position)
+    void NodeRingBase::RemoveNode(std::size_t position)
     {
         PartnerNodeSPtr node = ring_[position];
         ring_.erase(ring_.begin() + position);
@@ -155,7 +154,7 @@ namespace Federation
         OnNodeRemoved(node, position);
     }
 
-    void NodeRingBase::ReplaceNode(size_t position, PartnerNodeSPtr const& newNode)
+    void NodeRingBase::ReplaceNode(std::size_t position, PartnerNodeSPtr const& newNode)
     {
         PartnerNodeSPtr oldNode = ring_[position];
         ring_[position] = newNode;
@@ -178,7 +177,7 @@ namespace Federation
         ring_.push_back(node);
     }
 
-    void NodeRing::OnNodeAdded(PartnerNodeSPtr const&, size_t position)
+    void NodeRing::OnNodeAdded(PartnerNodeSPtr const&, std::size_t position)
     {
         if (position <= thisNode_)
         {
@@ -186,7 +185,7 @@ namespace Federation
         }
     }
 
-    void NodeRing::OnNodeRemoved(PartnerNodeSPtr const&, size_t position)
+    void NodeRing::OnNodeRemoved(PartnerNodeSPtr const&, std::size_t position)
     {
         ASSERT_IF(position == thisNode_, "Invalid position to remove");
         if (position < thisNode_)
@@ -213,9 +212,9 @@ namespace Federation
         }
         else
         {
-            size_t maxNodeToDumpEachSide = 6;
-            size_t count = maxNodeToDumpEachSide * 2 + 1;
-            size_t index = 0;
+            std::size_t maxNodeToDumpEachSide = 6;
+            std::size_t count = maxNodeToDumpEachSide * 2 + 1;
+            std::size_t index = 0;
 
             if (ring_.size() <= count)
             {
@@ -226,7 +225,7 @@ namespace Federation
                 index = (thisNode_ >= maxNodeToDumpEachSide ? thisNode_ - maxNodeToDumpEachSide : thisNode_ + ring_.size() - maxNodeToDumpEachSide);
             }
 
-            for (size_t i = 0; i < count - 1; i++, index = GetSucc(index))
+            for (std::size_t i = 0; i < count - 1; i++, index = GetSucc(index))
             {
                 w.Write(ring_[index]->Id);
                 w.Write(L",");
@@ -240,7 +239,7 @@ namespace Federation
     {
         BasicVerify(id);
 
-        for (size_t i = 0; i < ring_.size(); i++)
+        for (std::size_t i = 0; i < ring_.size(); i++)
         {
             ASSERT_IF(i != thisNode_ && !ring_[i]->IsAvailable,
                                 "not all nodes available in ring {0}", *this);
@@ -251,7 +250,7 @@ namespace Federation
     {
         ASSERT_IF(id != ring_[thisNode_]->Id, "thisNode index invalid");
 
-        for (size_t i = 0; i < ring_.size() - 1; i++)
+        for (std::size_t i = 0; i < ring_.size() - 1; i++)
         {
             ASSERT_IF(ring_[i]->Id >= ring_[i + 1]->Id, "ring not sorted {0}", *this);
         }
@@ -278,7 +277,7 @@ namespace Federation
         neighborhoodExchangeInterval_(FederationConfig::GetConfig().NeighborhoodExchangeTimeout)
     {
         ASSERT_IF(thisNode->IsUnknown, "This node should not be unknown");
-        addressToNodeMap_.insert(make_pair(thisNode->Address, thisNode.get()));
+        addressToNodeMap_.insert(std::make_pair(thisNode->Address, thisNode.get()));
     }
 
     void NodeRingWithHood::Clear()
@@ -293,14 +292,14 @@ namespace Federation
         completeHoodRange_ = false;
 
         addressToNodeMap_.clear();
-        addressToNodeMap_.insert(make_pair(ThisNodePtr->Address, ThisNodePtr.get()));
+        addressToNodeMap_.insert(std::make_pair(ThisNodePtr->Address, ThisNodePtr.get()));
     }
 
-    void NodeRingWithHood::OnNodeAdded(PartnerNodeSPtr const& node, size_t position)
+    void NodeRingWithHood::OnNodeAdded(PartnerNodeSPtr const& node, std::size_t position)
     {
         NodeRing::OnNodeAdded(node, position);
 
-        addressToNodeMap_.insert(make_pair(node->Address, node.get()));
+        addressToNodeMap_.insert(std::make_pair(node->Address, node.get()));
 
         ASSERT_IF(addressToNodeMap_.size() != ring_.size(), "Collections should be the same size");
 
@@ -347,7 +346,7 @@ namespace Federation
         }
     }
 
-    void NodeRingWithHood::OnNodeReplaced(PartnerNodeSPtr const& oldNode, PartnerNodeSPtr const& newNode, size_t position)
+    void NodeRingWithHood::OnNodeReplaced(PartnerNodeSPtr const& oldNode, PartnerNodeSPtr const& newNode, std::size_t position)
     {
         // don't adjust predecessor and succcessor hood edge when replacing a node
         // but only adjust the xxxxHoodCount
@@ -390,10 +389,10 @@ namespace Federation
             }
         }
 
-        addressToNodeMap_.insert(make_pair(newNode->Address, newNode.get()));
+        addressToNodeMap_.insert(std::make_pair(newNode->Address, newNode.get()));
     }
 
-    void NodeRingWithHood::OnNodeRemoved(PartnerNodeSPtr const& node, size_t position)
+    void NodeRingWithHood::OnNodeRemoved(PartnerNodeSPtr const& node, std::size_t position)
     {
         ASSERT_IF(position == predHoodEdge_ || position == succHoodEdge_,
             "{0} removing edge node {1}", ThisNodePtr->Id, node->Id);
@@ -479,7 +478,7 @@ namespace Federation
         }
     }
 
-    NodeIdRange NodeRingWithHood::GetHood(vector<PartnerNodeSPtr>& vecNode) const
+    NodeIdRange NodeRingWithHood::GetHood(std::vector<PartnerNodeSPtr>& vecNode) const
     {
         GetPredHood(vecNode);
         if (!completeHoodRange_)
@@ -490,9 +489,9 @@ namespace Federation
         return GetRange();
     }
 
-    void NodeRingWithHood::GetPingTargets(vector<PartnerNodeSPtr>& vecNode) const
+    void NodeRingWithHood::GetPingTargets(std::vector<PartnerNodeSPtr>& vecNode) const
     {
-        size_t edge, edgeHood, immediateHood;
+        std::size_t edge, edgeHood, immediateHood;
 
         edge = (completeHoodRange_ ? GetSucc(predHoodEdge_) : predHoodEdge_);
         edgeHood = thisNode_;
@@ -554,9 +553,9 @@ namespace Federation
         }
     }
 
-    void NodeRingWithHood::GetPredHood(vector<PartnerNodeSPtr>& vecNode) const
+    void NodeRingWithHood::GetPredHood(std::vector<PartnerNodeSPtr>& vecNode) const
     {
-        size_t edge = (completeHoodRange_ ? GetSucc(predHoodEdge_) : predHoodEdge_);
+        std::size_t edge = (completeHoodRange_ ? GetSucc(predHoodEdge_) : predHoodEdge_);
         while (edge != thisNode_)
         {
             vecNode.push_back(GetNode(edge));
@@ -564,9 +563,9 @@ namespace Federation
         }
     }
 
-    void NodeRingWithHood::GetSuccHood(vector<PartnerNodeSPtr>& vecNode) const
+    void NodeRingWithHood::GetSuccHood(std::vector<PartnerNodeSPtr>& vecNode) const
     {
-        size_t edge = (completeHoodRange_ ? GetPred(succHoodEdge_) : succHoodEdge_);
+        std::size_t edge = (completeHoodRange_ ? GetPred(succHoodEdge_) : succHoodEdge_);
         while (edge != thisNode_)
         {
             vecNode.push_back(GetNode(edge));
@@ -582,14 +581,14 @@ namespace Federation
         int maxQuota = config.MaxNeighborhoodHeaders;
         int directQuota = (maxQuota >> 1);
         int addedCount = 0;
-        vector<PartnerNode const *> extraHeaders;
+        std::vector<PartnerNode const *> extraHeaders;
         bool useExtraHeaders = (lastNeighborHoodHeaderCount_ > directQuota);
         if (useExtraHeaders)
         {
             extraHeaders.reserve(lastNeighborHoodHeaderCount_ + directQuota);
         }
 
-        size_t predEnd, succEnd;
+        std::size_t predEnd, succEnd;
         if (addFullNeighborhood)
         {
             predEnd = GetSucc(thisNode_);
@@ -606,7 +605,7 @@ namespace Federation
         }
 
         int availableCount = 0;
-        size_t edge = thisNode_;
+        std::size_t edge = thisNode_;
         do
         {
             edge = GetPred(edge);
@@ -684,7 +683,7 @@ namespace Federation
             int addCount = maxQuota - addedCount;
             if (extraCount > addCount)
             {
-                sort(extraHeaders.begin(), extraHeaders.end(),
+                std::sort(extraHeaders.begin(), extraHeaders.end(),
                     [](PartnerNode const * left, PartnerNode const * right) { return left->LastAccessed > right->LastAccessed; });
             }
             else
@@ -784,7 +783,7 @@ namespace Federation
         succHoodEdge_ = GetPred(succHoodEdge_);
     }
 
-    bool NodeRingWithHood::WithinPredHoodRange(size_t position) const
+    bool NodeRingWithHood::WithinPredHoodRange(std::size_t position) const
     {
         if (position == thisNode_)
         {
@@ -807,7 +806,7 @@ namespace Federation
         }
     }
 
-    bool NodeRingWithHood::WithinSuccHoodRange(size_t position) const
+    bool NodeRingWithHood::WithinSuccHoodRange(std::size_t position) const
     {
         if (position == thisNode_)
         {
@@ -864,7 +863,7 @@ namespace Federation
         {
             w.Write(ring_[predHoodEdge_]->Id);
 
-            for (size_t i = GetSucc(predHoodEdge_); i != succHoodEdge_; i = GetSucc(i))
+            for (std::size_t i = GetSucc(predHoodEdge_); i != succHoodEdge_; i = GetSucc(i))
             {
                 if (ring_[i]->IsAvailable)
                 {
@@ -893,8 +892,8 @@ namespace Federation
     {
         BasicVerify(id);
 
-        size_t availableCount = count_if(ring_.begin(), ring_.end(), [id](PartnerNodeSPtr const & x){ return x->IsAvailable && x->Id != id; });
-        ASSERT_IF(availableCount != static_cast<size_t>(availableNodeCount_),
+        std::size_t availableCount = std::count_if(ring_.begin(), ring_.end(), [id](PartnerNodeSPtr const & x){ return x->IsAvailable && x->Id != id; });
+        ASSERT_IF(availableCount != static_cast<std::size_t>(availableNodeCount_),
             "Invalid available count: {0}/{1}, ring: {2}",
             availableNodeCount_, availableCount, *this);
 
@@ -913,7 +912,7 @@ namespace Federation
         else
         {
             int predCount = 0;
-            for (size_t i = predHoodEdge_; i != thisNode_; i = GetSucc(i))
+            for (std::size_t i = predHoodEdge_; i != thisNode_; i = GetSucc(i))
             {
                 if (ring_[i]->IsAvailable)
                 {
@@ -922,7 +921,7 @@ namespace Federation
             }
 
             int succCount = 0;
-            for (size_t i = succHoodEdge_; i != thisNode_; i = GetPred(i))
+            for (std::size_t i = succHoodEdge_; i != thisNode_; i = GetPred(i))
             {
                 if (ring_[i]->IsAvailable)
                 {
@@ -940,13 +939,13 @@ namespace Federation
         }
     }
 
-    ExternalRing::ExternalRing(SiteNode & site, wstring const & ringName)
+    ExternalRing::ExternalRing(SiteNode & site, std::wstring const & ringName)
         : site_(site), ringName_(ringName), nextPingIndex_(0), lastCheckTime_(DateTime::Zero), lastCompactTime_(DateTime::Zero)
     {
     }
 
     ExternalRing::ExternalRing(ExternalRing && other)
-        : site_(other.site_), ringName_(move(other.ringName_)), votes_(move(other.votes_)), nextPingIndex_(other.nextPingIndex_), lastCheckTime_(other.lastCheckTime_), lastCompactTime_(other.lastCompactTime_)
+        : site_(other.site_), ringName_(std::move(other.ringName_)), votes_(std::move(other.votes_)), nextPingIndex_(other.nextPingIndex_), lastCheckTime_(other.lastCheckTime_), lastCompactTime_(other.lastCompactTime_)
     {
     }
 
@@ -965,7 +964,7 @@ namespace Federation
             }
         }
 
-        sort(votes_.begin(), votes_.end(), 
+        std::sort(votes_.begin(), votes_.end(),
             [this] (VoteEntryConfig const & vote1, VoteEntryConfig const & vote2) -> bool
             {
                 return this->site_.Id.MinDist(vote1.Id) < this->site_.Id.MinDist(vote2.Id);
@@ -1003,7 +1002,7 @@ namespace Federation
         {
             for (auto it = votes_.begin(); it != votes_.end(); ++it)
             {
-                size_t position = FindSuccOrSamePosition(it->Id);
+                std::size_t position = FindSuccOrSamePosition(it->Id);
                 PartnerNodeSPtr const & node = GetNode(position);
                 if (node->IsRouting && !node->IsUnknown)
                 {
@@ -1018,7 +1017,7 @@ namespace Federation
     void ExternalRing::CheckHealth(StateMachineActionCollection & actions)
     {
         FederationConfig & config = FederationConfig::GetConfig();
-        if (Size > static_cast<size_t>(config.RoutingTableCapacity) && DateTime::Now() > lastCompactTime_ + config.RoutingTableCompactInterval)
+        if (Size > static_cast<std::size_t>(config.RoutingTableCapacity) && DateTime::Now() > lastCompactTime_ + config.RoutingTableCompactInterval)
         {
             nth_element(ring_.begin(), ring_.begin() + config.RoutingTableCapacity, ring_.end(), ComparePartnerNode);
             ring_.erase(ring_.begin() + config.RoutingTableCapacity, ring_.end());
@@ -1048,11 +1047,11 @@ namespace Federation
         PartnerNodeSPtr node;
         if (it->Type == Constants::SeedNodeVoteType)
         {
-            node = make_shared<PartnerNode>(NodeConfig(it->Id, it->ConnectionString, L"", L"", ringName_), site_);
+            node = std::make_shared<PartnerNode>(NodeConfig(it->Id, it->ConnectionString, L"", L"", ringName_), site_);
         }
         else if (it->Type == Constants::WindowsAzureVoteType)
         {
-            node = make_shared<PartnerNode>(WindowsAzureProxy::ResolveAzureEndPoint(it->Id, it->ConnectionString, it->RingName, site_.Id), site_);
+            node = std::make_shared<PartnerNode>(WindowsAzureProxy::ResolveAzureEndPoint(it->Id, it->ConnectionString, it->RingName, site_.Id), site_);
         }
         else
         {
@@ -1061,6 +1060,6 @@ namespace Federation
 
         MessageUPtr request = FederationMessage::GetExternalRingPing().CreateMessage();
         request->Idempotent = true;
-        actions.Add(make_unique<SendMessageAction>(move(request), node));
+        actions.Add(std::make_unique<SendMessageAction>(std::move(request), node));
     }
 }

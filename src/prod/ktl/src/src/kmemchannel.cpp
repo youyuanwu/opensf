@@ -3,8 +3,9 @@
 
 #include <cstdint>
 #include <ktl.h>
-#include <algorithm>
 #include <cstring>
+
+import std;
 
 void KMemChannel::Reset()
 {

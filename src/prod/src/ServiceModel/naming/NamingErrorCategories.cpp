@@ -10,7 +10,6 @@ import opensf.servicemodel.naming;
 namespace Naming
 {
     using namespace Common;
-    using namespace std;
 
     //
     // ErrorCodes listed in IsRetryableAtGateway() and ToClientError() should not overlap
@@ -79,7 +78,7 @@ namespace Naming
             return ErrorCode(ErrorCodeValue::OperationCanceled, error.TakeMessage());
 
         default:
-            return move(error);
+            return std::move(error);
         }
     }
 

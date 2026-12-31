@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Store;
@@ -31,8 +30,8 @@ ClientRequestAsyncOperation::ClientRequestAsyncOperation(
         FabricActivityHeader::FromMessage(*requestMsg).ActivityId)
     , secretManager_(secretManager)
     , resourceManager_(resourceManager)
-    , requestMsgUPtr_(move(requestMsg))
-    , receiverContextUPtr_(move(receiverContext))
+    , requestMsgUPtr_(std::move(requestMsg))
+    , receiverContextUPtr_(std::move(receiverContext))
     , replyMsgUPtr_(nullptr)
 {
 }
@@ -44,8 +43,8 @@ ErrorCode ClientRequestAsyncOperation::End(
 {
     auto clientRequestOperationSPtr = AsyncOperation::End<ClientRequestAsyncOperation>(asyncOperation);
 
-    replyMsgUPtr = move(clientRequestOperationSPtr->replyMsgUPtr_);
-    receiverContextUPtr = move(clientRequestOperationSPtr->receiverContextUPtr_);
+    replyMsgUPtr = std::move(clientRequestOperationSPtr->replyMsgUPtr_);
+    receiverContextUPtr = std::move(clientRequestOperationSPtr->receiverContextUPtr_);
 
     return clientRequestOperationSPtr->Error;
 }
@@ -117,18 +116,18 @@ void ClientRequestAsyncOperation::Complete(
     }
 }
 
-void ClientRequestAsyncOperation::SetReply(unique_ptr<ClientServerMessageBody> body)
+void ClientRequestAsyncOperation::SetReply(std::unique_ptr<ClientServerMessageBody> body)
 {
-    MessageUPtr msgUPtr = body ? make_unique<Message>(body->GetTcpMessageBody()) : make_unique<Message>();
+    MessageUPtr msgUPtr = body ? std::make_unique<Message>(body->GetTcpMessageBody()) : std::make_unique<Message>();
 
     msgUPtr->Headers.Add(Transport::ActionHeader(this->RequestMsg.Action));
     msgUPtr->Headers.Add(Transport::ActorHeader(this->RequestMsg.Actor));
     msgUPtr->Headers.Add(Transport::FabricActivityHeader(this->ActivityId));
 
-    this->replyMsgUPtr_ = move(msgUPtr);
+    this->replyMsgUPtr_ = std::move(msgUPtr);
 }
 
 void ClientRequestAsyncOperation::SetReply(MessageUPtr && replyMsg)
 {
-    this->replyMsgUPtr_ = move(replyMsg);
+    this->replyMsgUPtr_ = std::move(replyMsg);
 }

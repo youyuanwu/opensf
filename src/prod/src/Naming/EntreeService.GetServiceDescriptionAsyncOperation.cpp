@@ -14,7 +14,6 @@ import opensf.common.tracing;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace ServiceModel;
     using namespace Transport;
@@ -80,7 +79,7 @@ namespace Naming
 
         if (casted->Error.IsSuccess())
         {
-            psd = move(casted->psd_);
+            psd = std::move(casted->psd_);
         }
 
         return casted->Error;
@@ -95,10 +94,10 @@ namespace Naming
 
         if (casted->Error.IsSuccess())
         {
-            psd = move(casted->psd_);
+            psd = std::move(casted->psd_);
         }
 
-        storeVersion = move(casted->storeVersion_);
+        storeVersion = std::move(casted->storeVersion_);
 
         return casted->Error;
     }
@@ -117,7 +116,7 @@ namespace Naming
         // the service description object and we dont need to create a transport message that contains the service description.
         //
 
-        auto operation = shared_ptr<AsyncOperation>(new GetServiceDescriptionAsyncOperation(
+        auto operation = std::shared_ptr<AsyncOperation>(new GetServiceDescriptionAsyncOperation(
             properties,
             name,
             activityHeader,
@@ -367,8 +366,8 @@ namespace Naming
             {
                 error = PartitionedServiceDescriptor::Create(
                     svcDescription, 
-                    numeric_limits<std::int64_t>::min(), // low range
-                    numeric_limits<std::int64_t>::max(), // high range
+                    std::numeric_limits<std::int64_t>::min(), // low range
+                    std::numeric_limits<std::int64_t>::max(), // high range
                     psd);
             }
             else
@@ -381,23 +380,23 @@ namespace Naming
         
         if (error.IsSuccess())
         {
-            wstring applicationName = *SystemServiceApplicationNameHelper::SystemServiceApplicationName;
-            psd.MutableService.ApplicationName = move(applicationName);
+            std::wstring applicationName = *SystemServiceApplicationNameHelper::SystemServiceApplicationName;
+            psd.MutableService.ApplicationName = std::move(applicationName);
 
-            wstring serviceName = SystemServiceApplicationNameHelper::GetPublicServiceName(psd.Service.Name);
-            psd.MutableService.Name = move(serviceName);
+            std::wstring serviceName = SystemServiceApplicationNameHelper::GetPublicServiceName(psd.Service.Name);
+            psd.MutableService.Name = std::move(serviceName);
 
             std::vector<Reliability::ServiceCorrelationDescription> correlations;
             for(auto iter = psd.Service.Correlations.begin(); iter != psd.Service.Correlations.end(); ++iter)
             {                
                 auto publicServiceName = SystemServiceApplicationNameHelper::GetPublicServiceName(iter->ServiceName);
                 Reliability::ServiceCorrelationDescription desc(publicServiceName, iter->Scheme);
-                correlations.push_back(move(desc));                
+                correlations.push_back(std::move(desc));
             }
 
-            psd.MutableService.Correlations = move(correlations);
+            psd.MutableService.Correlations = std::move(correlations);
 
-            psd_ = make_shared<PartitionedServiceDescriptor>(move(psd));
+            psd_ = std::make_shared<PartitionedServiceDescriptor>(std::move(psd));
 
             this->SetReplyAndCompleteWithCurrentPsd(thisSPtr);
         }
@@ -440,7 +439,7 @@ namespace Naming
         {
             if (body.DoesExist)
             {
-                auto psdCacheEntry = make_shared<GatewayPsdCacheEntry>(move(body.TakePsd()));
+                auto psdCacheEntry = std::make_shared<GatewayPsdCacheEntry>(std::move(body.TakePsd()));
 
                 if (this->Properties.PsdCache.TryPutOrGet(psdCacheEntry))
                 {
@@ -557,13 +556,13 @@ namespace Naming
             replyMessage = NamingMessage::GetServiceDescriptionReply(*psd_);
         }
 
-        this->SetReplyAndComplete(thisSPtr, move(replyMessage), ErrorCodeValue::Success);
+        this->SetReplyAndComplete(thisSPtr, std::move(replyMessage), ErrorCodeValue::Success);
     }
 
     void EntreeService::GetServiceDescriptionAsyncOperation::TryCompleteOnUserServiceNotFound(
         AsyncOperationSPtr const & thisSPtr)
     {
-        auto notFoundEntry = make_shared<GatewayPsdCacheEntry>(cachedName_, storeVersion_);
+        auto notFoundEntry = std::make_shared<GatewayPsdCacheEntry>(cachedName_, storeVersion_);
 
         if (refreshCache_)
         {

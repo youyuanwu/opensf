@@ -14,33 +14,32 @@ import std;
 import opensf.fabrictypes;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
 FailoverUnitMovement::FailoverUnitMovement(
     Guid failoverUnitId,
-    wstring && serviceName,
+    std::wstring && serviceName,
     bool isStateful,
     std::int64_t version,
     bool isFuInTransition,
-    vector<PLBAction> && actions)
+    std::vector<PLBAction> && actions)
     : failoverUnitId_(failoverUnitId),
-    serviceName_(move(serviceName)),
+    serviceName_(std::move(serviceName)),
     isStateful_(isStateful),
     version_(version),
     isFuInTransition_(isFuInTransition),
-    actions_(move(actions))
+    actions_(std::move(actions))
 {
 }
 
 FailoverUnitMovement::FailoverUnitMovement(FailoverUnitMovement && other)
-    : failoverUnitId_(move(other.failoverUnitId_)),
-    serviceName_(move(other.serviceName_)),
+    : failoverUnitId_(std::move(other.failoverUnitId_)),
+    serviceName_(std::move(other.serviceName_)),
     isStateful_(other.isStateful_),
     version_(other.version_),
     isFuInTransition_(other.isFuInTransition_),
-    actions_(move(other.actions_))
+    actions_(std::move(other.actions_))
 {
 }
 
@@ -58,12 +57,12 @@ FailoverUnitMovement & FailoverUnitMovement::operator = (FailoverUnitMovement &&
 {
     if (this != &other)
     {
-        failoverUnitId_ = move(other.failoverUnitId_);
-        serviceName_ = move(other.serviceName_);
+        failoverUnitId_ = std::move(other.failoverUnitId_);
+        serviceName_ = std::move(other.serviceName_);
         isStateful_ = other.isStateful_;
         version_ = other.version_;
         isFuInTransition_ = other.isFuInTransition_;
-        actions_ = move(other.actions_);
+        actions_ = std::move(other.actions_);
     }
 
     return *this;
@@ -81,7 +80,7 @@ bool FailoverUnitMovement::operator == (FailoverUnitMovement const& other) const
         return false;
     }
 
-    for (size_t i = 0; i < actions_.size(); ++i)
+    for (std::size_t i = 0; i < actions_.size(); ++i)
     {
         // order sensitive for now
         if (actions_[i] != other.actions_[i])
@@ -98,15 +97,15 @@ bool FailoverUnitMovement::operator != (FailoverUnitMovement const& other) const
     return !(*this == other);
 }
 
-void FailoverUnitMovement::UpdateActions(vector<PLBAction> && actions)
+void FailoverUnitMovement::UpdateActions(std::vector<PLBAction> && actions)
 {
-    actions_ = move(actions);
+    actions_ = std::move(actions);
 }
 
 bool FailoverUnitMovement::ContainCreation()
 {
     bool ret = false;
-    for (size_t i = 0; i < actions_.size(); ++i)
+    for (std::size_t i = 0; i < actions_.size(); ++i)
     {
         if (actions_[i].IsAdd)
         {

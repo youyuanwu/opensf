@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Store;
 using namespace Management::CentralSecretService;
@@ -17,7 +16,7 @@ SecretManager::SetSecretsAsyncOperation::SetSecretsAsyncOperation(
     Crypto const & crypto,
     IReplicatedStore * replicatedStore,
     Store::PartitionedReplicaId const & partitionedReplicaId,
-    vector<Secret> const & secrets,
+    std::vector<Secret> const & secrets,
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent,
@@ -127,7 +126,7 @@ void SecretManager::SetSecretsAsyncOperation::OnStart(AsyncOperationSPtr const &
     }
 
     auto storeOperationSPtr = StoreTransaction::BeginCommit(
-        move(storeTx),
+        std::move(storeTx),
         this->RemainingTime,
         [this](AsyncOperationSPtr const & operationSPtr)
         {
@@ -151,7 +150,7 @@ void SecretManager::SetSecretsAsyncOperation::CompleteStoreOperation(
 
 ErrorCode SecretManager::SetSecretsAsyncOperation::End(
     AsyncOperationSPtr const & operationSPtr,
-    /* [out] */ vector<Secret> & secrets)
+    /* [out] */ std::vector<Secret> & secrets)
 {
     auto setOperation = AsyncOperation::End<SecretManager::SetSecretsAsyncOperation>(operationSPtr);
 
@@ -226,7 +225,7 @@ bool SecretManager::SetSecretsAsyncOperation::TryAddOrUpdateSecretValueToStoreTr
     }
 
     // this is a new version; proceed with encrypting its plaintext value
-    wstring encryptedValue;
+    std::wstring encryptedValue;
     error = this->crypto_.Encrypt(secret.Value, encryptedValue);
     if (!error.IsSuccess())
     {

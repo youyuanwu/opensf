@@ -7,7 +7,6 @@ import std;
 import opensf.common.formatting;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -32,8 +31,8 @@ VersionedServicePackageIdentifier::VersionedServicePackageIdentifier(VersionedSe
 }
 
 VersionedServicePackageIdentifier::VersionedServicePackageIdentifier(VersionedServicePackageIdentifier && other)
-    : id_(move(other.id_)),
-    version_(move(other.version_))
+    : id_(std::move(other.id_)),
+    version_(std::move(other.version_))
 {
 }
 
@@ -52,8 +51,8 @@ VersionedServicePackageIdentifier const & VersionedServicePackageIdentifier::ope
 {
     if (this != &other)
     {
-        this->id_ = move(other.id_);
-        this->version_ = move(other.version_);
+        this->id_ = std::move(other.id_);
+        this->version_ = std::move(other.version_);
     }
 
     return *this;
@@ -100,7 +99,7 @@ void VersionedServicePackageIdentifier::WriteTo(TextWriter & w, FormatOptions co
     w.Write(ToString());
 }
 
-wstring VersionedServicePackageIdentifier::ToString() const 
+std::wstring VersionedServicePackageIdentifier::ToString() const
 {
     std::wstring str;
     Common::StringWriter writer(str);

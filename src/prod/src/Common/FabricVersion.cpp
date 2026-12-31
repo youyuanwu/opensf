@@ -13,10 +13,9 @@ import std;
 import opensf.common.strings;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 
-GlobalWString FabricVersion::Delimiter = make_global<wstring>(L":");
+GlobalWString FabricVersion::Delimiter = make_global<std::wstring>(L":");
 
 FabricVersion::FabricVersion()
     : codeVersion_(),
@@ -41,8 +40,8 @@ FabricVersion::FabricVersion(
 
 FabricVersion::FabricVersion(
     FabricVersion && other)
-    : codeVersion_(move(other.codeVersion_)),
-    configVersion_(move(other.configVersion_))
+    : codeVersion_(std::move(other.codeVersion_)),
+    configVersion_(std::move(other.configVersion_))
 {
 }
 
@@ -65,8 +64,8 @@ FabricVersion const & FabricVersion::operator = (FabricVersion && other)
 {
     if (this != &other)
     {
-        this->codeVersion_ = move(other.codeVersion_);
-        this->configVersion_ = move(other.configVersion_);
+        this->codeVersion_ = std::move(other.codeVersion_);
+        this->configVersion_ = std::move(other.configVersion_);
     }
 
     return *this;
@@ -105,19 +104,19 @@ void FabricVersion::WriteTo(Common::TextWriter& w, Common::FormatOptions const &
     w.Write(ToString());
 }
 
-wstring FabricVersion::ToString() const
+std::wstring FabricVersion::ToString() const
 {
-    wstring result(codeVersion_.ToString());
+    std::wstring result(codeVersion_.ToString());
     result.append(Delimiter);
     result.append(configVersion_.ToString());
 
     return result;
 }
 
-ErrorCode FabricVersion::FromString(wstring const & fabricVersionString, /* [out] */ FabricVersion & fabricVersion)
+ErrorCode FabricVersion::FromString(std::wstring const & fabricVersionString, /* [out] */ FabricVersion & fabricVersion)
 {
-    vector<wstring> tokens;  
-    StringUtility::Split<wstring>(fabricVersionString, tokens, Delimiter);
+    std::vector<std::wstring> tokens;
+    StringUtility::Split<std::wstring>(fabricVersionString, tokens, Delimiter);
 
     if(tokens.size() != 2)
     {
@@ -148,10 +147,10 @@ bool FabricVersion::TryParse(std::wstring const & input, /* [out] */ FabricVersi
     return error.IsSuccess();
 }
 
-string FabricVersion::AddField(Common::TraceEvent & traceEvent, string const & name)
+std::string FabricVersion::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {   
-    string format = "{0}:{1}";
-    size_t index = 0;
+    std::string format = "{0}:{1}";
+    std::size_t index = 0;
 
     traceEvent.AddEventField<FabricCodeVersion>(format, name + ".code", index);
     traceEvent.AddEventField<FabricConfigVersion>(format, name + ".config", index);

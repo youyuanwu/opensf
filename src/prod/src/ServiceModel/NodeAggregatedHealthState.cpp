@@ -15,7 +15,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -31,7 +30,7 @@ NodeAggregatedHealthState::NodeAggregatedHealthState()
 }
 
 NodeAggregatedHealthState::NodeAggregatedHealthState(
-    wstring const & nodeName,
+    std::wstring const & nodeName,
     Federation::NodeId const & nodeId,
     FABRIC_HEALTH_STATE aggregatedHealthState)
     : nodeName_(nodeName)

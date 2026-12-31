@@ -3,10 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <iostream>
 #include "Common/ConfigEntry.h"
 #include "Common/EnumTrace.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
@@ -18,7 +18,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -26,16 +25,16 @@ using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest:
 
 namespace
 {
-    wstring const Persisted = L"SP1";
-    wstring const Volatile = L"SV1";
-    wstring const Stateless = L"SL1";
-    wstring const FM = L"FM";
+    std::wstring const Persisted = L"SP1";
+    std::wstring const Volatile = L"SV1";
+    std::wstring const Stateless = L"SL1";
+    std::wstring const FM = L"FM";
 }
 
 class TestStateMachine_FailoverUnitInitialization : public StateMachineTestBase
 {
 protected:
-    FailoverUnit & Run(wstring const & shortName, wstring const & initial)
+    FailoverUnit & Run(std::wstring const & shortName, std::wstring const & initial)
     {
         Test.AddFT(shortName, initial);
 
@@ -44,7 +43,7 @@ protected:
         return Test.GetFT(shortName);
     }
 
-    void RunAndVerify(wstring const & shortName, wstring const & initial, wstring const & expected)
+    void RunAndVerify(std::wstring const & shortName, std::wstring const & initial, std::wstring const & expected)
     {
         Run(shortName, initial);
 
@@ -52,10 +51,10 @@ protected:
     }
 
     void ServiceDescriptionIsFixedForBackwardCompatibilityTest(
-        function<void(FailoverUnit&)> modifier)
+        std::function<void(FailoverUnit&)> modifier)
     {
-        wstring const shortName = L"SP1";
-        wstring const initial = L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]";
+        std::wstring const shortName = L"SP1";
+        std::wstring const initial = L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]";
 
         auto & test = Test;
 
@@ -81,21 +80,21 @@ protected:
         return ServiceModel::ServicePackageVersionInstance(input.Version, input.InstanceId + 1);
     }
 
-    void VerifyFMMessageRetrySet(wstring const& shortName, FailoverManagerId const& expectedFMId)
+    void VerifyFMMessageRetrySet(std::wstring const& shortName, FailoverManagerId const& expectedFMId)
     {        
         auto actual = Test.GetFT(shortName).FMMessageStateObj.FMMessageRetryPending.Id;
         auto expected = EntitySetIdentifier(EntitySetName::FailoverManagerMessageRetry, expectedFMId);
         Verify::AreEqual(expected, actual, wformatString("FM Set id for {0}. {1}. {2}", shortName, expected, actual));
     }
 
-    void VerifyReplicaUploadPendingSet(wstring const& shortName, FailoverManagerId const& expectedFMId)
+    void VerifyReplicaUploadPendingSet(std::wstring const& shortName, FailoverManagerId const& expectedFMId)
     {
         auto actual = Test.GetFT(shortName).ReplicaUploadStateObj.ReplicaUploadPending.Id;
         auto expected = EntitySetIdentifier(EntitySetName::ReplicaUploadPending, expectedFMId);
         Verify::AreEqual(expected, actual, wformatString("FM Set id for {0}. {1}. {2}", shortName, expected, actual));
     }
 
-    void RunAndVerifySet(wstring const & shortName, FailoverManagerId const & expectedFMId)
+    void RunAndVerifySet(std::wstring const & shortName, FailoverManagerId const & expectedFMId)
     {
         Recreate();
 
@@ -105,7 +104,7 @@ protected:
         VerifyReplicaUploadPendingSet(shortName, expectedFMId);
     }
 
-    void RunInsertNewFTAndVerifySet(wstring const & shortName, FailoverManagerId const & expectedFMId)
+    void RunInsertNewFTAndVerifySet(std::wstring const & shortName, FailoverManagerId const & expectedFMId)
     {
         Recreate();
 

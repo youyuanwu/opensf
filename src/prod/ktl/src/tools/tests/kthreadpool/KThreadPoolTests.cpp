@@ -17,11 +17,7 @@ Abstract:
     this file or any other file.
 
 --*/
-#include <atomic>
-#include <chrono>
 #include <cinttypes>
-#include <semaphore>
-#include <thread>
 #include <unistd.h>
 #include <string.h>
 #include <stdio.h>
@@ -30,6 +26,7 @@ Abstract:
 #include <ktrace.h>
 #include "KThreadPoolTests.h"
 
+import std;
 
 class TestWorkItem : public KThreadPool::WorkItem {
 

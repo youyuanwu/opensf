@@ -9,6 +9,7 @@
 #include "TestHeaders.h"
 #include "Common/Config.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -25,7 +26,6 @@ extern void TR_Test_InitializeKtlConfig(
 
 namespace TransactionalReplicatorTests
 {
-    using namespace std;
     using namespace Common;
     using namespace ktl;
     using namespace Data;
@@ -73,13 +73,13 @@ namespace TransactionalReplicatorTests
                 CODING_ERROR_ASSERT(e.IsSuccess());
             }
 
-            txReplicatorConfig = TRInternalSettings::Create(move(tmp), make_shared<TransactionalReplicatorConfig>());
+            txReplicatorConfig = TRInternalSettings::Create(std::move(tmp), std::make_shared<TransactionalReplicatorConfig>());
 
             KTLLOGGER_SHARED_LOG_SETTINGS slPublicSettings = { L"", L"", 0, 0, 0 };
             KtlLoggerSharedLogSettingsUPtr sltmp;
             KtlLoggerSharedLogSettings::FromPublicApi(slPublicSettings, sltmp);
 
-            TxnReplicator::SLInternalSettingsSPtr ktlLoggerSharedLogConfig = SLInternalSettings::Create(move(sltmp));
+            TxnReplicator::SLInternalSettingsSPtr ktlLoggerSharedLogConfig = SLInternalSettings::Create(std::move(sltmp));
             TxnReplicator::TestCommon::TestDataLossHandler::SPtr dataLossHandler = TxnReplicator::TestCommon::TestDataLossHandler::Create(allocator);
             TestHealthClientSPtr healthClient = TestHealthClient::Create(true);
             
@@ -89,11 +89,11 @@ namespace TransactionalReplicatorTests
                 *partitionSPtr,
                 *comProxyReplicator,
                 static_cast<StateManager::IStateProvider2Factory &>(*factory),
-                move(txReplicatorConfig),
-                move(ktlLoggerSharedLogConfig),
+                std::move(txReplicatorConfig),
+                std::move(ktlLoggerSharedLogConfig),
                 *logManager,
                 *dataLossHandler,
-                move(healthClient),
+                std::move(healthClient),
                 true,
                 allocator);
 
@@ -241,7 +241,7 @@ namespace TransactionalReplicatorTests
         {
             *output = { 0 };
 
-            std::shared_ptr<TransactionalReplicatorConfig> defaultConfig = make_shared<TransactionalReplicatorConfig>();
+            std::shared_ptr<TransactionalReplicatorConfig> defaultConfig = std::make_shared<TransactionalReplicatorConfig>();
             TransactionalReplicatorSettingsUPtr obj;
             ErrorCode er = TransactionalReplicatorSettings::FromConfig(*defaultConfig.get(), obj);
 
@@ -340,7 +340,7 @@ namespace TransactionalReplicatorTests
             }
         };
 
-        void UpdateConfig(wstring name, wstring newvalue, ConfigSettings & settings, shared_ptr<ConfigSettingsConfigStore> & store)
+        void UpdateConfig(std::wstring name, std::wstring newvalue, ConfigSettings & settings, std::shared_ptr<ConfigSettingsConfigStore> & store)
         {
             ConfigSection section;
             section.Name = L"TransactionalReplicator2";
@@ -470,7 +470,7 @@ namespace TransactionalReplicatorTests
             KTLLOGGER_SHARED_LOG_SETTINGS emptyLog = {};
             KtlLoggerSharedLogSettingsUPtr settings;
             expect(KtlLoggerSharedLogSettings::FromPublicApi(emptyLog, settings).IsSuccess()) << fatal;
-            auto explicitDefaults = SLInternalSettings::Create(move(settings));
+            auto explicitDefaults = SLInternalSettings::Create(std::move(settings));
             auto implicitDefaults = SLInternalSettings::Create(nullptr);
             expect(implicitDefaults->ToString() == explicitDefaults->ToString()) << fatal;
 
@@ -614,7 +614,7 @@ namespace TransactionalReplicatorTests
             CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             ConfigSettings settings;
-            std::shared_ptr<ConfigSettingsConfigStore> configStore = make_shared<ConfigSettingsConfigStore>(settings);
+            std::shared_ptr<ConfigSettingsConfigStore> configStore = std::make_shared<ConfigSettingsConfigStore>(settings);
             Config::SetConfigStore(configStore);
 
             // Create and open TransactionalReplicator with null TRANSACTIONAL_REPLICATOR_SETTINGS
@@ -753,7 +753,7 @@ namespace TransactionalReplicatorTests
                 initialMaxAccumulatedBackupLogSizeInMb);
 
             ConfigSettings settings;
-            auto configStore = make_shared<ConfigSettingsConfigStore>(settings);
+            auto configStore = std::make_shared<ConfigSettingsConfigStore>(settings);
             Config::SetConfigStore(configStore);
 
             // Create and open TransactionalReplicator

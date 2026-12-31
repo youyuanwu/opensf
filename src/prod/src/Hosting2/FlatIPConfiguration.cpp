@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <functional>
-#include <list>
 #include "Common/FormatHandler.h"
 #include "Common/StringUtility.h"
 
@@ -15,13 +13,12 @@ import opensf.hosting.addresses;
 import opensf.hosting.network;
 import opensf.win32types;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
 StringLiteral const FlatIPConfigurationProvider("FlatIPConfiguration");
 
-FlatIPConfiguration::Subnet::Subnet(wstring subnetCIDR, unsigned int gateway, unsigned int mask) :
+FlatIPConfiguration::Subnet::Subnet(std::wstring subnetCIDR, unsigned int gateway, unsigned int mask) :
     subnetCIDR_(subnetCIDR),
     gatewayAddress_(gateway),
     addressMask_(mask),
@@ -39,7 +36,7 @@ bool FlatIPConfiguration::Subnet::AddAddress(unsigned int address, bool primary)
 {
     // Need to check for duplicate first.
     //
-    if ((find(this->secondaryAddresses_.begin(), this->secondaryAddresses_.end(), address) != this->secondaryAddresses_.end()) ||
+    if ((std::find(this->secondaryAddresses_.begin(), this->secondaryAddresses_.end(), address) != this->secondaryAddresses_.end()) ||
         (address == this->primaryAddress_))
     {
         return false;
@@ -97,7 +94,7 @@ bool FlatIPConfiguration::IPConfigInterface::AddSubnet(Subnet *newSubnet)
     return true;
 }
 
-FlatIPConfiguration::FlatIPConfiguration(wstring const & contents) :
+FlatIPConfiguration::FlatIPConfiguration(std::wstring const & contents) :
     interfaces_()
 {
     ComProxyXmlLiteReaderUPtr proxy;
@@ -118,7 +115,7 @@ FlatIPConfiguration::FlatIPConfiguration(wstring const & contents) :
 
     ProcessElements(
         proxy,
-        [&](ComProxyXmlLiteReaderUPtr &proxy, const wstring &localName)
+        [&](ComProxyXmlLiteReaderUPtr &proxy, const std::wstring &localName)
         {
             if (localName == L"Interfaces")
             {
@@ -143,7 +140,7 @@ void FlatIPConfiguration::ProcessInterfacesElement(Common::ComProxyXmlLiteReader
 {
     ProcessElements(
         proxy,
-        [&](ComProxyXmlLiteReaderUPtr &proxy, const wstring &localName)
+        [&](ComProxyXmlLiteReaderUPtr &proxy, const std::wstring &localName)
         {
             if (localName == L"Interface")
             {
@@ -164,7 +161,7 @@ FlatIPConfiguration::IPConfigInterface *FlatIPConfiguration::ProcessInterfaceEle
     //
     ProcessAttributes(
         proxy,
-        [&](const wstring &attrName, const wstring &attrValue)
+        [&](const std::wstring &attrName, const std::wstring &attrValue)
         {
             if (attrName == L"IsPrimary")
             {
@@ -183,7 +180,7 @@ FlatIPConfiguration::IPConfigInterface *FlatIPConfiguration::ProcessInterfaceEle
 
     ProcessElements(
         proxy,
-        [&](ComProxyXmlLiteReaderUPtr &proxy, const wstring &localName)
+        [&](ComProxyXmlLiteReaderUPtr &proxy, const std::wstring &localName)
         {
             if (localName == L"IPSubnet")
             {
@@ -200,13 +197,13 @@ void FlatIPConfiguration::ProcessIPSubnetElement(Common::ComProxyXmlLiteReaderUP
 {
     unsigned int gatewayIP = INVALID_IP;
     unsigned int mask = 0;
-    wstring subnetCIDR = L"";
+    std::wstring subnetCIDR = L"";
 
     // First, get the attributes associated with the Interface element
     //
     ProcessAttributes(
         proxy,
-        [&](const wstring &attrName, const wstring &attrValue)
+        [&](const std::wstring &attrName, const std::wstring &attrValue)
         {
             if (attrName == L"Prefix")
             {
@@ -245,7 +242,7 @@ void FlatIPConfiguration::ProcessIPSubnetElement(Common::ComProxyXmlLiteReaderUP
 
     ProcessElements(
         proxy,
-        [&](ComProxyXmlLiteReaderUPtr &proxy, const wstring &localName)
+        [&](ComProxyXmlLiteReaderUPtr &proxy, const std::wstring &localName)
         {
             if (localName == L"IPAddress")
             {
@@ -265,7 +262,7 @@ void FlatIPConfiguration::ProcessIPAddressElement(Common::ComProxyXmlLiteReaderU
     //
     ProcessAttributes(
         proxy,
-        [&](const wstring &attrName, const wstring &attrValue)
+        [&](const std::wstring &attrName, const std::wstring &attrValue)
         {
             if (attrName == L"IsPrimary")
             {
@@ -296,7 +293,7 @@ void FlatIPConfiguration::ProcessIPAddressElement(Common::ComProxyXmlLiteReaderU
 
     ProcessElements(
         proxy,
-        [](ComProxyXmlLiteReaderUPtr &, const wstring &)
+        [](ComProxyXmlLiteReaderUPtr &, const std::wstring &)
         {
             return true;
         });
@@ -304,7 +301,7 @@ void FlatIPConfiguration::ProcessIPAddressElement(Common::ComProxyXmlLiteReaderU
 
 void FlatIPConfiguration::ProcessAttributes(
     ComProxyXmlLiteReaderUPtr &proxy, 
-    function<bool(const wstring &, const wstring &)> OnAttr)
+    std::function<bool(const std::wstring &, const std::wstring &)> OnAttr)
 {
     bool success;
 
@@ -314,8 +311,8 @@ void FlatIPConfiguration::ProcessAttributes(
          success;
          ThrowIf(proxy->MoveToNextAttribute(success)))
     {
-        wstring attrName;
-        wstring attrValue;
+        std::wstring attrName;
+        std::wstring attrValue;
 
         ThrowIf(proxy->GetLocalName(attrName));
         ThrowIf(proxy->GetValue(attrValue));
@@ -337,7 +334,7 @@ void FlatIPConfiguration::ProcessAttributes(
 
 void FlatIPConfiguration::ProcessElements(
     ComProxyXmlLiteReaderUPtr &proxy,
-    function<bool(ComProxyXmlLiteReaderUPtr &, const wstring &)> OnElement)
+    std::function<bool(ComProxyXmlLiteReaderUPtr &, const std::wstring &)> OnElement)
 {
     bool isEof;
     XmlNodeType nodeType;
@@ -362,7 +359,7 @@ void FlatIPConfiguration::ProcessElements(
         !isEof;
         ThrowIf(proxy->Read(nodeType, isEof)))
     {
-        wstring localName;
+        std::wstring localName;
 
         switch (nodeType)
         {
@@ -398,7 +395,7 @@ void FlatIPConfiguration::ThrowIf(ErrorCode const & error)
 
 void FlatIPConfiguration::ThrowInvalidContent(
     ComProxyXmlLiteReaderUPtr &proxy, 
-    wstring const &message)
+    std::wstring const &message)
 {
         WriteError(
             FlatIPConfigurationProvider,

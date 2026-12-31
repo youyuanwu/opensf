@@ -5,6 +5,7 @@
 
 #include "Test.Utility.ScenarioTypes.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -16,7 +17,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -30,21 +30,21 @@ protected:
     ~TestStateMachine_ServiceTypeNotification() { expect(TestCleanup()) << fatal; }
     bool TestCleanup(); ;
 
-    void SetFSRSuccess(wstring const & shortName);
-    void SetFSRRetryable(wstring const & shortName);
+    void SetFSRSuccess(std::wstring const & shortName);
+    void SetFSRRetryable(std::wstring const & shortName);
     
-    void PerformAddPrimary(wstring const & shortName);
+    void PerformAddPrimary(std::wstring const & shortName);
     
-    void PerformAddPrimaryWithFSRSuccess(wstring const & shortName);
-    void PerformAddPrimaryWithFSRRetryable(wstring const & shortName);
+    void PerformAddPrimaryWithFSRSuccess(std::wstring const & shortName);
+    void PerformAddPrimaryWithFSRRetryable(std::wstring const & shortName);
 
-    void PerformRemove(wstring const & shortName);
+    void PerformRemove(std::wstring const & shortName);
 
-    void ValidateMessage(wstring const & shortName1);
-    void ValidateMessage(wstring const & shortName1, wstring const & shortName2);
+    void ValidateMessage(std::wstring const & shortName1);
+    void ValidateMessage(std::wstring const & shortName1, std::wstring const & shortName2);
     void ValidateNoMessage();
 
-    void ProcessReply(wstring const & shortName);
+    void ProcessReply(std::wstring const & shortName);
 
     void RequestRetry();
 
@@ -85,19 +85,19 @@ bool TestStateMachine_ServiceTypeNotification::TestCleanup()
     return true;
 }
 
-void TestStateMachine_ServiceTypeNotification::PerformAddPrimaryWithFSRSuccess(wstring const & shortName)
+void TestStateMachine_ServiceTypeNotification::PerformAddPrimaryWithFSRSuccess(std::wstring const & shortName)
 {
     SetFSRSuccess(shortName);
     PerformAddPrimary(shortName);
 }
 
-void TestStateMachine_ServiceTypeNotification::PerformAddPrimaryWithFSRRetryable(wstring const & shortName)
+void TestStateMachine_ServiceTypeNotification::PerformAddPrimaryWithFSRRetryable(std::wstring const & shortName)
 {
     SetFSRRetryable(shortName);
     PerformAddPrimary(shortName);
 }
 
-void TestStateMachine_ServiceTypeNotification::PerformAddPrimary(wstring const & shortName)
+void TestStateMachine_ServiceTypeNotification::PerformAddPrimary(std::wstring const & shortName)
 {
     auto & test = holder_->ScenarioTestObj;
     test.ProcessFMMessageAndDrain<MessageType::AddPrimary>(shortName, L"311/422 [P/P IB U 1:1]");
@@ -110,18 +110,18 @@ void TestStateMachine_ServiceTypeNotification::RequestRetry()
     test.DrainJobQueues();
 }
 
-void TestStateMachine_ServiceTypeNotification::PerformRemove(wstring const & shortName)
+void TestStateMachine_ServiceTypeNotification::PerformRemove(std::wstring const & shortName)
 {
     GetScenarioTest().ProcessFMMessageAndDrain<MessageType::DeleteReplica>(shortName, L"000/422 [N/P RD U 1:1]");
     GetScenarioTest().ProcessRAPMessageAndDrain<MessageType::ReplicaCloseReply>(shortName, L"000/422 [N/N RD U 1:1] Success D");
 }
 
-void TestStateMachine_ServiceTypeNotification::SetFSRSuccess(wstring const & shortName)
+void TestStateMachine_ServiceTypeNotification::SetFSRSuccess(std::wstring const & shortName)
 {
     GetScenarioTest().SetFindServiceTypeRegistrationSuccess(shortName);
 }
 
-void TestStateMachine_ServiceTypeNotification::SetFSRRetryable(wstring const & shortName)
+void TestStateMachine_ServiceTypeNotification::SetFSRRetryable(std::wstring const & shortName)
 {
     GetScenarioTest().SetFindServiceTypeRegistrationState(shortName, FindServiceTypeRegistrationError::CategoryName::RetryableErrorForOpenAndReopenAndDrop);
 }
@@ -131,19 +131,19 @@ void TestStateMachine_ServiceTypeNotification::ValidateNoMessage()
     GetScenarioTest().ValidateNoFMMessagesOfType<MessageType::ServiceTypeNotification>();
 }
 
-void TestStateMachine_ServiceTypeNotification::ValidateMessage(wstring const & shortName1)
+void TestStateMachine_ServiceTypeNotification::ValidateMessage(std::wstring const & shortName1)
 {
     ValidateMessage(shortName1, L"");
 }
 
-void TestStateMachine_ServiceTypeNotification::ProcessReply(wstring const & shortName)
+void TestStateMachine_ServiceTypeNotification::ProcessReply(std::wstring const & shortName)
 {
     GetScenarioTest().ProcessFMMessageAndDrain<MessageType::ServiceTypeNotificationReply>(wformatString("[{0}]", shortName));
 }
 
-void TestStateMachine_ServiceTypeNotification::ValidateMessage(wstring const & shortName1, wstring const & shortName2)
+void TestStateMachine_ServiceTypeNotification::ValidateMessage(std::wstring const & shortName1, std::wstring const & shortName2)
 {
-    wstring body;
+    std::wstring body;
     if (shortName2.empty())
     {
         body = wformatString("[{0}]", shortName1);

@@ -10,7 +10,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Client;
@@ -21,11 +20,11 @@ StringLiteral const TraceComponent("Client.CreateContainerApplication");
 
 FabricClientImpl::CreateContainerAppAsyncOperation::CreateContainerAppAsyncOperation(
     FabricClientImpl &client,
-    wstring const &deploymentName,
-    wstring const &composeFilePath,
-    wstring const &overridesFilepath,
-    wstring const &repositoryUserName,
-    wstring const &repositoryPassword,
+    std::wstring const &deploymentName,
+    std::wstring const &composeFilePath,
+    std::wstring const &overridesFilepath,
+    std::wstring const &repositoryUserName,
+    std::wstring const &repositoryPassword,
     bool isPasswordEncrypted,
     Common::ActivityId const& activityId,
     TimeSpan const timeout,
@@ -105,8 +104,8 @@ void FabricClientImpl::CreateContainerAppAsyncOperation::OnStartOperation(AsyncO
 
     auto asyncOperation = Client.BeginInnerCreateComposeDeployment(
         deploymentName_,
-        move(this->composeFileContents_),
-        move(this->overridesFileContents_),
+        std::move(this->composeFileContents_),
+        std::move(this->overridesFileContents_),
         this->repositoryUserName_,
         this->repositoryPassword_,
         this->isPasswordEncrypted_,
@@ -134,14 +133,14 @@ void FabricClientImpl::CreateContainerAppAsyncOperation::OnCreateContainerAppCom
 
 ErrorCode FabricClientImpl::CreateContainerAppAsyncOperation::ReadFileContents(File &composeFile, File &overridesFile)
 {
-    size_t composeFileSize = composeFile.size();
-    size_t overridesFileSize = 0;
+    std::size_t composeFileSize = composeFile.size();
+    std::size_t overridesFileSize = 0;
     if (overridesFile.IsValid())
     {
         overridesFileSize = overridesFile.size();
     }
 
-    size_t totalSize = 0;
+    std::size_t totalSize = 0;
     if (__builtin_add_overflow(composeFileSize, overridesFileSize, &totalSize) ||
         (totalSize > INT_MAX) ||
         (totalSize > Utility::GetMessageContentThreshold()))

@@ -13,7 +13,6 @@ import opensf.common.tracing;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace Transport;
     using namespace Federation;
@@ -56,7 +55,7 @@ namespace Naming
 
             replySizeThreshold_ = NamingUtility::GetMessageContentThreshold();
 
-            size_t maxReplySizeEstimate = EnumeratePropertiesResult::EstimateSerializedSize(
+            std::size_t maxReplySizeEstimate = EnumeratePropertiesResult::EstimateSerializedSize(
                 this->NameString.size(),
                 ServiceModelConfig::GetConfig().MaxPropertyNameLength,
                 (body_.IncludeValues ? ServiceModel::Constants::NamedPropertyMaxValueSize : 0));
@@ -112,13 +111,13 @@ namespace Naming
         }
 
         enumSPtr.reset();
-        NamingStore::CommitReadOnly(move(txSPtr));
+        NamingStore::CommitReadOnly(std::move(txSPtr));
 
         if (error.IsSuccess())
         {
             auto replyBody = EnumeratePropertiesResult(
                 enumerationStatus_,
-                move(propertyResults_),
+                std::move(propertyResults_),
                 EnumeratePropertiesToken(
                     lastEnumeratedPropertyName_,
                     propertiesVersion_));
@@ -146,7 +145,7 @@ namespace Naming
 
         ErrorCode error = Store.CreateEnumeration(txSPtr, Constants::NonHierarchyNameEntryType, this->Name.Name, nameEnumSPtr);
 
-        wstring nameOwnerName;
+        std::wstring nameOwnerName;
 
         if (error.IsSuccess())
         {
@@ -208,7 +207,7 @@ namespace Naming
                 enumerationStatus_ = FABRIC_ENUMERATION_BEST_EFFORT_MASK;
             }
             
-            wstring previousKey = NamePropertyKey::CreateKey(this->Name, body_.ContinuationToken.LastEnumeratedPropertyName);
+            std::wstring previousKey = NamePropertyKey::CreateKey(this->Name, body_.ContinuationToken.LastEnumeratedPropertyName);
 
             // Start from the last property we returned in previous enumeration request
             //
@@ -245,7 +244,7 @@ namespace Naming
         //
         while ((error = enumSPtr->MoveNext()).IsSuccess())
         {
-            wstring storeKey;
+            std::wstring storeKey;
             error = enumSPtr->CurrentKey(storeKey);
 
             // Check for end of contiguous property entries
@@ -328,11 +327,11 @@ namespace Naming
     bool StoreService::ProcessEnumeratePropertiesRequestAsyncOperation::FitsInReplyMessage(NamePropertyResult const & property)
     {
         // Estimate size with continuation token
-        size_t estimate = EnumeratePropertiesResult::EstimateSerializedSize(property);
+        std::size_t estimate = EnumeratePropertiesResult::EstimateSerializedSize(property);
 
         // Account for EnumeratePropertiesResult overhead in final estimate
         //
-        size_t finalEstimate = replyItemsSizeEstimate_ + estimate;
+        std::size_t finalEstimate = replyItemsSizeEstimate_ + estimate;
 
         if (finalEstimate <= replySizeThreshold_)
         {

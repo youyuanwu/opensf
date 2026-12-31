@@ -7,20 +7,19 @@ import std;
 import opensf.servicemodel.naming;
  
 using namespace Naming;
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ServiceModel;
 
 ResolvedServicePartitionWrapper::ResolvedServicePartitionWrapper(
-    wstring &&serviceName,
+    std::wstring &&serviceName,
     ServicePartitionInformation &&partitionInfo,
-    vector<ServiceEndpointInformationWrapper> &&endpoints,
-    wstring &&version)
-    : serviceName_(move(serviceName))
-    , partitionInfo_(move(partitionInfo))
-    , endpoints_(move(endpoints))
-    , version_(move(version))
+    std::vector<ServiceEndpointInformationWrapper> &&endpoints,
+    std::wstring &&version)
+    : serviceName_(std::move(serviceName))
+    , partitionInfo_(std::move(partitionInfo))
+    , endpoints_(std::move(endpoints))
+    , version_(std::move(version))
 {
 }
 
@@ -28,10 +27,10 @@ ResolvedServicePartitionWrapper const& ResolvedServicePartitionWrapper::operator
 {
     if (this != &other)
     {
-        serviceName_ = move(other.serviceName_);
-        partitionInfo_ = move(other.partitionInfo_);
-        version_ = move(other.version_);
-        endpoints_ = move(other.endpoints_);
+        serviceName_ = std::move(other.serviceName_);
+        partitionInfo_ = std::move(other.partitionInfo_);
+        version_ = std::move(other.version_);
+        endpoints_ = std::move(other.endpoints_);
     }
 
     return *this;

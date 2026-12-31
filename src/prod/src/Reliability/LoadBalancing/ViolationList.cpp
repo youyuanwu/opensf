@@ -10,7 +10,6 @@ import std;
 import opensf.common.formatting;
 import opensf.loadbalancing.descriptions;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -21,8 +20,8 @@ ViolationList::ViolationList()
 }
 
 ViolationList::ViolationList(ViolationList && other)
-    : violations_(move(other.violations_)),
-    violationPriorityList_(move(other.violationPriorityList_))
+    : violations_(std::move(other.violations_)),
+    violationPriorityList_(std::move(other.violationPriorityList_))
 {
 }
 
@@ -30,8 +29,8 @@ ViolationList & ViolationList::operator = (ViolationList && other)
 {
     if (this != &other)
     {
-        violations_ = move(other.violations_);
-        violationPriorityList_ = move(other.violationPriorityList_);
+        violations_ = std::move(other.violations_);
+        violationPriorityList_ = std::move(other.violationPriorityList_);
     }
 
     return *this;
@@ -40,10 +39,10 @@ ViolationList & ViolationList::operator = (ViolationList && other)
 void ViolationList::AddViolations(int priority, IConstraint::Enum type, IViolationUPtr && violations)
 {
     ASSERT_IF(violations_.find(type) != violations_.end(), "Violation already exist");
-    violations_.insert(make_pair(type, move(violations)));
+    violations_.insert(std::make_pair(type, std::move(violations)));
     if (violationPriorityList_.find(priority) == violationPriorityList_.end())
     {
-        violationPriorityList_.insert(make_pair(priority, move(std::vector<IConstraint::Enum>())));
+        violationPriorityList_.insert(std::make_pair(priority, std::move(std::vector<IConstraint::Enum>())));
     }
     violationPriorityList_[priority].push_back(type);
 }
@@ -125,8 +124,8 @@ int ViolationList::CompareViolation(ViolationList& other)
         // compare the individual violations
         else
         {
-            size_t violationListSize1 = violationPriorityList_[itPriority1->first].size();
-            size_t violationListSize2 = other.violationPriorityList_[itPriority2->first].size();
+            std::size_t violationListSize1 = violationPriorityList_[itPriority1->first].size();
+            std::size_t violationListSize2 = other.violationPriorityList_[itPriority2->first].size();
 
             // If current list has more violations for the same priority,
             // then the state is worse

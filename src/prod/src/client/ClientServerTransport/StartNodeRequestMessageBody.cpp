@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Naming;
 using namespace ServiceModel;
@@ -24,21 +23,21 @@ namespace Naming
     }
 
     StartNodeRequestMessageBody::StartNodeRequestMessageBody(
-        wstring && nodeName,
+        std::wstring && nodeName,
         std::uint64_t instanceId,
-        wstring && ipAddressOrFQDN,
+        std::wstring && ipAddressOrFQDN,
         std::uint32_t clusterConnectionPort)
-    : nodeName_(move(nodeName)),
+    : nodeName_(std::move(nodeName)),
       instanceId_(instanceId),
-      ipAddressOrFQDN_(move(ipAddressOrFQDN)),
+      ipAddressOrFQDN_(std::move(ipAddressOrFQDN)),
       clusterConnectionPort_(clusterConnectionPort)
     {
     }
 
     StartNodeRequestMessageBody::StartNodeRequestMessageBody(
-        wstring const & nodeName,
+        std::wstring const & nodeName,
         std::uint64_t instanceId,
-        wstring const & ipAddressOrFQDN,
+        std::wstring const & ipAddressOrFQDN,
         std::uint32_t clusterConnectionPort)
     : nodeName_(nodeName),
       instanceId_(instanceId),
@@ -48,9 +47,9 @@ namespace Naming
     }
 
     StartNodeRequestMessageBody::StartNodeRequestMessageBody(StartNodeRequestMessageBody && other)
-    : nodeName_(move(other.nodeName_)),
+    : nodeName_(std::move(other.nodeName_)),
       instanceId_(instanceId_),
-      ipAddressOrFQDN_(move(other.ipAddressOrFQDN_)),
+      ipAddressOrFQDN_(std::move(other.ipAddressOrFQDN_)),
       clusterConnectionPort_(other.clusterConnectionPort_)
     {
     }
@@ -59,10 +58,10 @@ namespace Naming
     {
         if (this != &other)
         {
-            nodeName_ = move(other.nodeName_);
+            nodeName_ = std::move(other.nodeName_);
             instanceId_ = other.instanceId_;
-            ipAddressOrFQDN_ = move(other.ipAddressOrFQDN_);
-            clusterConnectionPort_ = move(other.clusterConnectionPort_);
+            ipAddressOrFQDN_ = std::move(other.ipAddressOrFQDN_);
+            clusterConnectionPort_ = std::move(other.clusterConnectionPort_);
         }
 
         return *this;

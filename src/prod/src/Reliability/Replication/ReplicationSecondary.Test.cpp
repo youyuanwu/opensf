@@ -14,6 +14,7 @@
 #include "ComTestOperation.h"
 #include "ComTestStateProvider.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -23,7 +24,6 @@ using boost::ut::fatal;
 namespace ReplicationUnitTest
 {
     using namespace Common;
-    using namespace std;
     using namespace Reliability::ReplicationComponent;
 
 
@@ -53,7 +53,7 @@ namespace ReplicationUnitTest
         };
         static Common::ComponentRoot const & GetRoot();
 
-        shared_ptr<ReplicatorWrapper> CreateAndOpenWrapper(
+        std::shared_ptr<ReplicatorWrapper> CreateAndOpenWrapper(
             int option,
             bool supportsParallelStreams = false,
             bool getBatchOperation = false);
@@ -876,43 +876,43 @@ namespace ReplicationUnitTest
         __declspec (property(get=get_RequireServiceAck)) bool RequireServiceAck;
         bool get_RequireServiceAck() const { return requireServiceAck_; }
 
-        static wstring PartitionId;
+        static std::wstring PartitionId;
         static FABRIC_REPLICA_ID ReplicaId;
 
         void ProcessSecondaryOperations(
-            wstring const & testName, 
-            wstring const & operations, 
-            wstring const & expectedReply, 
-            wstring const & expectedQueue,
-            wstring const & expectedFinalState,
-            wstring const & expectedProgressVector,
-            wstring const & waitStatesForAckOutofOrder = L"",
-            wstring const & waitStatesAfterClose = L"");
+            std::wstring const & testName,
+            std::wstring const & operations,
+            std::wstring const & expectedReply,
+            std::wstring const & expectedQueue,
+            std::wstring const & expectedFinalState,
+            std::wstring const & expectedProgressVector,
+            std::wstring const & waitStatesForAckOutofOrder = L"",
+            std::wstring const & waitStatesAfterClose = L"");
 
         void ProcessSecondaryOperationsForClose(
-            wstring const & testName, 
-            wstring const & operations, 
-            wstring const & expectedReply, 
-            wstring const & expectedQueue,
-            wstring const & expectedFinalState,
-            wstring const & expectedProgressVector);
+            std::wstring const & testName,
+            std::wstring const & operations,
+            std::wstring const & expectedReply,
+            std::wstring const & expectedQueue,
+            std::wstring const & expectedFinalState,
+            std::wstring const & expectedProgressVector);
 
         void ProcessSecondaryOperationsForChangeRole(
-            wstring const & testName, 
-            wstring const & operations, 
-            wstring const & expectedReply, 
-            wstring const & expectedQueue,
-            wstring const & expectedFinalState,
-            wstring const & expectedProgressVector,
+            std::wstring const & testName,
+            std::wstring const & operations,
+            std::wstring const & expectedReply,
+            std::wstring const & expectedQueue,
+            std::wstring const & expectedFinalState,
+            std::wstring const & expectedProgressVector,
             bool completeCopyBeforeClose);
 
         void ProcessSecondaryOperationsWithInvalidChangeRole(
-            wstring const & testName, 
-            wstring const & operations);
+            std::wstring const & testName,
+            std::wstring const & operations);
         
     private:
         static void CreateOp(
-            wstring const & description,
+            std::wstring const & description,
             bool isCopy,
             FABRIC_SEQUENCE_NUMBER sequenceNumber,
             OperationAckCallback ackCallback,
@@ -922,14 +922,14 @@ namespace ReplicationUnitTest
             FABRIC_EPOCH const & opEpoch = Constants::InvalidEpoch);
         
         void GetFinalState(
-            /* [out] */ wstring & state);
+            /* [out] */ std::wstring & state);
         void Close(bool waitForOperationsToDrain, bool closeEventsBeforeClose = false);
         void Close(ErrorCodeValue::Enum expectedErrorCodeValue, bool waitForOperationsToDrain, bool closeEventsBeforeClose = false);
         void StartClose(ErrorCodeValue::Enum expectedErrorCodeValue, bool waitForOperationsToDrain, bool closeEventsBeforeClose = false);
         void VerifyCloseCompleted();
-        void ProcessOperation(wstring const & data);
-        void ProcessWaitForState(wstring const & data);
-        void WaitForSequenceNumberReceived(wstring const & data);
+        void ProcessOperation(std::wstring const & data);
+        void ProcessWaitForState(std::wstring const & data);
+        void WaitForSequenceNumberReceived(std::wstring const & data);
         void GetAckString();
         void StartCopyOperationPump();
         void StartReplicationOperationPump();
@@ -941,12 +941,12 @@ namespace ReplicationUnitTest
         void AckOperations(bool stopOnFirstReplOperation);
         void AckOperationsCallerHoldsLock(bool stopOnFirstReplOperation);
         void CheckOutput(
-            wstring const & expectedReply, 
-            wstring const & expectedQueue,
-            wstring const & expectedFinalState,
-            wstring const & expectedProgressVector);
-        void StartTest(wstring const & testName);
-        void EndTest(wstring const & testName);
+            std::wstring const & expectedReply,
+            std::wstring const & expectedQueue,
+            std::wstring const & expectedFinalState,
+            std::wstring const & expectedProgressVector);
+        void StartTest(std::wstring const & testName);
+        void EndTest(std::wstring const & testName);
         void StartReplicatorUpdateEpoch(FABRIC_EPOCH const & newEpoch);
         void VerifyReplicatorUpdateEpochCompleted();
 
@@ -956,12 +956,12 @@ namespace ReplicationUnitTest
         bool hasPersistedState_;
         bool requireServiceAck_;
         bool supportsParallelStreams_;
-        wstring operationList_;
-        wstring ackList_;
+        std::wstring operationList_;
+        std::wstring ackList_;
         ManualResetEvent event_;
         ComPointer<ComTestStateProvider> testStateProvider_;        
-        vector<IFabricOperation*> ops_;  
-        vector<FABRIC_SEQUENCE_NUMBER> opsReceived_;
+        std::vector<IFabricOperation*> ops_;
+        std::vector<FABRIC_SEQUENCE_NUMBER> opsReceived_;
         mutable Common::ExclusiveLock opsLock_;
         ManualResetEvent closeCompleteEvent_;
         ManualResetEvent updateEpochCompleteEvent_;
@@ -969,19 +969,19 @@ namespace ReplicationUnitTest
         bool getBatchOperation_;
     };
 
-    wstring ReplicatorWrapper::PartitionId(Common::Guid::NewGuid().ToString());
+    std::wstring ReplicatorWrapper::PartitionId(Common::Guid::NewGuid().ToString());
     FABRIC_REPLICA_ID ReplicatorWrapper::ReplicaId = 1;
     ReplicationFromHeader ReplicatorWrapper::PrimaryHeader(L"127.0.0.1:11111", ReplicationEndpointId(Guid::NewGuid(), 1));
     
     void ReplicatorWrapper::ProcessSecondaryOperations(
-        wstring const & testName, 
-        wstring const & operations, 
-        wstring const & expectedReply, 
-        wstring const & expectedQueue,
-        wstring const & expectedFinalState,
-        wstring const & expectedProgressVector,
-        wstring const & waitStatesForAckOutofOrder,
-        wstring const & waitStatesAfterClose)
+        std::wstring const & testName,
+        std::wstring const & operations,
+        std::wstring const & expectedReply,
+        std::wstring const & expectedQueue,
+        std::wstring const & expectedFinalState,
+        std::wstring const & expectedProgressVector,
+        std::wstring const & waitStatesForAckOutofOrder,
+        std::wstring const & waitStatesAfterClose)
     {
         StartTest(testName);
         
@@ -992,7 +992,7 @@ namespace ReplicationUnitTest
         }
             
         StringCollection tokens;
-        StringUtility::Split<wstring>(operations, tokens, L";");
+        StringUtility::Split<std::wstring>(operations, tokens, L";");
         for (auto operation : tokens)
         { 
             ProcessOperation(operation);
@@ -1001,9 +1001,9 @@ namespace ReplicationUnitTest
         if (!ackInOrder_)
         {
             AckOutOfOrderOperations();
-            vector<wstring> items;
-            StringUtility::Split<wstring>(waitStatesForAckOutofOrder, items, L";");
-            for (vector<wstring>::iterator it = items.begin(); it != items.end(); it++)
+            std::vector<std::wstring> items;
+            StringUtility::Split<std::wstring>(waitStatesForAckOutofOrder, items, L";");
+            for (std::vector<std::wstring>::iterator it = items.begin(); it != items.end(); it++)
             {
                 ProcessWaitForState(*it);
                 AckOutOfOrderOperations();
@@ -1022,12 +1022,12 @@ namespace ReplicationUnitTest
     }
 
     void ReplicatorWrapper::ProcessSecondaryOperationsForClose(
-        wstring const & testName, 
-        wstring const & operations, 
-        wstring const & expectedReply, 
-        wstring const & expectedQueue,
-        wstring const & expectedFinalState,
-        wstring const & expectedProgressVector)
+        std::wstring const & testName,
+        std::wstring const & operations,
+        std::wstring const & expectedReply,
+        std::wstring const & expectedQueue,
+        std::wstring const & expectedFinalState,
+        std::wstring const & expectedProgressVector)
     {
         StartTest(testName);
 
@@ -1041,7 +1041,7 @@ namespace ReplicationUnitTest
         }
 
         StringCollection tokens;
-        StringUtility::Split<wstring>(operations, tokens, L";");
+        StringUtility::Split<std::wstring>(operations, tokens, L";");
         for (auto operation : tokens)
         { 
             ProcessOperation(operation);
@@ -1062,7 +1062,7 @@ namespace ReplicationUnitTest
             StartGetOperation(replicationStream);
         }
 
-        size_t desiredOpsSize = supportsParallelStreams_ ? 2 : 1;
+        std::size_t desiredOpsSize = supportsParallelStreams_ ? 2 : 1;
 
         {
             AcquireExclusiveLock lock(opsLock_);
@@ -1085,14 +1085,14 @@ namespace ReplicationUnitTest
     }
 
     void ReplicatorWrapper::ProcessSecondaryOperationsWithInvalidChangeRole(
-        wstring const & testName, 
-        wstring const & operations)
+        std::wstring const & testName,
+        std::wstring const & operations)
     {
         StartTest(testName);
 
         // Do not start the operation pumps
         StringCollection tokens;
-        StringUtility::Split<wstring>(operations, tokens, L";");
+        StringUtility::Split<std::wstring>(operations, tokens, L";");
         for (auto operation : tokens)
         { 
             ProcessOperation(operation);
@@ -1103,12 +1103,12 @@ namespace ReplicationUnitTest
     }
 
     void ReplicatorWrapper::ProcessSecondaryOperationsForChangeRole(
-        wstring const & testName, 
-        wstring const & operations,
-        wstring const & expectedReply, 
-        wstring const & expectedQueue,
-        wstring const & expectedFinalState,
-        wstring const & expectedProgressVector,
+        std::wstring const & testName,
+        std::wstring const & operations,
+        std::wstring const & expectedReply,
+        std::wstring const & expectedQueue,
+        std::wstring const & expectedFinalState,
+        std::wstring const & expectedProgressVector,
         bool completeCopyBeforeClose)
     {
         StartTest(testName);
@@ -1123,7 +1123,7 @@ namespace ReplicationUnitTest
         }
 
         StringCollection tokens;
-        StringUtility::Split<wstring>(operations, tokens, L";");
+        StringUtility::Split<std::wstring>(operations, tokens, L";");
         for (auto operation : tokens)
         { 
             ProcessOperation(operation);
@@ -1151,15 +1151,15 @@ namespace ReplicationUnitTest
     }
 
     void ReplicatorWrapper::CheckOutput(
-        wstring const & expectedReply, 
-        wstring const & expectedQueue,
-        wstring const & expectedFinalState,
-        wstring const & expectedProgressVector)
+        std::wstring const & expectedReply,
+        std::wstring const & expectedQueue,
+        std::wstring const & expectedFinalState,
+        std::wstring const & expectedProgressVector)
     {
         Trace.WriteInfo(SecondaryTestSource, "Expected queue: \"{0}\", received: \"{1}\"", expectedQueue, operationList_);
         expect(expectedQueue == operationList_) << fatal;
 
-        wstring expectedAcks;
+        std::wstring expectedAcks;
         auto it = expectedReply.begin();
         while (it != expectedReply.end())
         {
@@ -1185,17 +1185,17 @@ namespace ReplicationUnitTest
         Trace.WriteInfo(SecondaryTestSource, "Expected acks: \"{0}\", received: \"{1}\"", expectedAcks, ackList_);
         expect(expectedAcks == ackList_) << fatal;
 
-        wstring finalState;
+        std::wstring finalState;
         GetFinalState(finalState);
         Trace.WriteInfo(SecondaryTestSource, "Expected final state: \"{0}\", actual: \"{1}\"", expectedFinalState, finalState);
         expect(expectedFinalState == finalState) << fatal;
 
-        wstring progressVector = testStateProvider_->GetProgressVectorString();
+        std::wstring progressVector = testStateProvider_->GetProgressVectorString();
         Trace.WriteInfo(SecondaryTestSource, "Expected progress vector: \"{0}\", received: \"{1}\"", expectedProgressVector, progressVector);
         expect(expectedProgressVector == progressVector) << fatal;
     }
 
-    void ReplicatorWrapper::StartTest(wstring const & testName)
+    void ReplicatorWrapper::StartTest(std::wstring const & testName)
     {
         ComTestOperation::WriteInfo(
             SecondaryTestSource,
@@ -1210,7 +1210,7 @@ namespace ReplicationUnitTest
         Trace.WriteInfo(SecondaryTestSource, "**************************************************************");
     }
 
-    void ReplicatorWrapper::EndTest(wstring const & testName)
+    void ReplicatorWrapper::EndTest(std::wstring const & testName)
     {
         ComTestOperation::WriteInfo(
             SecondaryTestSource,
@@ -1262,7 +1262,7 @@ namespace ReplicationUnitTest
         expect(closeCompleteEvent_.WaitOne(10000)) << "Close should succeed" << fatal;
     }
     
-    void ReplicatorWrapper::WaitForSequenceNumberReceived(wstring const & data)
+    void ReplicatorWrapper::WaitForSequenceNumberReceived(std::wstring const & data)
     {
         bool found = false;
         FABRIC_SEQUENCE_NUMBER lsn = (FABRIC_SEQUENCE_NUMBER)Int64_Parse(data);
@@ -1283,7 +1283,7 @@ namespace ReplicationUnitTest
         }
     }
 
-    void ReplicatorWrapper::ProcessWaitForState(wstring const & data)
+    void ReplicatorWrapper::ProcessWaitForState(std::wstring const & data)
     {
         if (data.empty())
         {
@@ -1291,7 +1291,7 @@ namespace ReplicationUnitTest
         }
 
         StringCollection tokens;
-        StringUtility::Split<wstring>(data, tokens, L":");
+        StringUtility::Split<std::wstring>(data, tokens, L":");
         if (tokens[0] == L"U")
         {
             testStateProvider_->WaitForConfigurationNumber(Int64_Parse(tokens[1]));
@@ -1302,10 +1302,10 @@ namespace ReplicationUnitTest
         }
     }
 
-    void ReplicatorWrapper::ProcessOperation(wstring const & data)
+    void ReplicatorWrapper::ProcessOperation(std::wstring const & data)
     {
         StringCollection tokens;
-        StringUtility::Split<wstring>(data, tokens, L":");
+        StringUtility::Split<std::wstring>(data, tokens, L":");
         if (tokens[0] == L"R")
         {
             // Replication operation
@@ -1317,7 +1317,7 @@ namespace ReplicationUnitTest
             primaryEpoch.Reserved = NULL;
 
             StringCollection batchSequence;
-            StringUtility::Split<wstring>(tokens[2], batchSequence, L"-");
+            StringUtility::Split<std::wstring>(tokens[2], batchSequence, L"-");
             FABRIC_SEQUENCE_NUMBER firstSequenceNumber = Int64_Parse(batchSequence[0]);
             FABRIC_SEQUENCE_NUMBER lastSequenceNumber = firstSequenceNumber;
             if (batchSequence.size() == 2)
@@ -1332,7 +1332,7 @@ namespace ReplicationUnitTest
             std::vector<ComOperationCPtr> batchOperation;
             for (FABRIC_SEQUENCE_NUMBER lsn = firstSequenceNumber; lsn <= lastSequenceNumber; lsn++)
             {
-                wstring description;
+                std::wstring description;
                 StringWriter(description).Write("R:{0}", lsn);
                 ComOperationCPtr operation;
                 CreateOp(description, false /*isCopy*/, lsn, ReplicationAckCallback, operation, lastSequenceNumber, false /* isLast */, operationEpoch);
@@ -1340,7 +1340,7 @@ namespace ReplicationUnitTest
             }
             if (ProcessReplicationOperation(
                 PrimaryHeader,
-                move(batchOperation), 
+                std::move(batchOperation),
                 primaryEpoch, 
                 Constants::InvalidLSN))
             {
@@ -1369,7 +1369,7 @@ namespace ReplicationUnitTest
             FABRIC_REPLICA_ID replicaId = Int64_Parse(tokens[2]);
             FABRIC_SEQUENCE_NUMBER replicationStartSeq = Int64_Parse(tokens[3]);
             
-            wstring description;
+            std::wstring description;
             StringWriter(description).Write("SC:{0}:{1}:{2}",primaryEpoch.ConfigurationNumber, replicaId, replicationStartSeq);
             
             bool progressDone;
@@ -1408,7 +1408,7 @@ namespace ReplicationUnitTest
             int isLastInt = (tokens.size() > 4) ? Int32_Parse(tokens[4]) : 0;
             bool isLast = isLastInt > 0;
 
-            wstring description;
+            std::wstring description;
             StringWriter(description).Write("C:{0}:{1}", replicaId, sequenceNumber);
             
             ComOperationCPtr operation;
@@ -1416,7 +1416,7 @@ namespace ReplicationUnitTest
 
             bool progressDone;
             if (ProcessCopyOperation(
-                move(operation), 
+                std::move(operation),
                 replicaId, 
                 primaryEpoch,
                 isLast, 
@@ -1498,7 +1498,7 @@ namespace ReplicationUnitTest
     }
 
     void ReplicatorWrapper::CreateOp(
-        wstring const & description,
+        std::wstring const & description,
         bool isCopy,
         FABRIC_SEQUENCE_NUMBER sequenceNumber,
         OperationAckCallback ackCallback,
@@ -1514,8 +1514,8 @@ namespace ReplicationUnitTest
         auto op = make_com<ComTestOperation, IFabricOperationData>(description);
         op->GetData(&bufferCount, &replicaBuffers);
 
-        vector<Common::const_buffer> buffers;
-        vector<std::uint32_t> sizes;
+        std::vector<Common::const_buffer> buffers;
+        std::vector<std::uint32_t> sizes;
 
         for (ULONG i = 0; i < bufferCount; ++i)
         {
@@ -1554,11 +1554,11 @@ namespace ReplicationUnitTest
         FABRIC_SEQUENCE_NUMBER replQLSN;
         FABRIC_SEQUENCE_NUMBER copyRLSN;
         FABRIC_SEQUENCE_NUMBER copyQLSN;
-        wstring primary;
+        std::wstring primary;
 
         KBuffer::SPtr headersStream;
         Transport::ISendTarget::SPtr target;
-        wstring receivedAckSummaryMsg;
+        std::wstring receivedAckSummaryMsg;
         int errorCodeValue;
         std::vector<SecondaryReplicatorTraceInfo> pendingReplTraces;
         std::vector<SecondaryReplicatorTraceInfo> pendingCopyTraces;
@@ -1587,17 +1587,17 @@ namespace ReplicationUnitTest
     }
 
     void ReplicatorWrapper::GetFinalState(
-        /* [out] */ wstring & state)
+        /* [out] */ std::wstring & state)
     {
         FABRIC_SEQUENCE_NUMBER replRLSN;
         FABRIC_SEQUENCE_NUMBER replQLSN;
         FABRIC_SEQUENCE_NUMBER copyRLSN;
         FABRIC_SEQUENCE_NUMBER copyQLSN;
-        wstring primary;
+        std::wstring primary;
 
         KBuffer::SPtr headersStream;
         Transport::ISendTarget::SPtr target;
-        wstring receivedAckSummaryMsg;
+        std::wstring receivedAckSummaryMsg;
         int errorCodeValue;
         std::vector<SecondaryReplicatorTraceInfo> pendingReplTraces;
         std::vector<SecondaryReplicatorTraceInfo> pendingCopyTraces;
@@ -1672,7 +1672,7 @@ namespace ReplicationUnitTest
                 expect(false) << "EndGetOperation returned non-null op with invalid lsn" << fatal;
             }
         
-            wstring data(reinterpret_cast<wchar_t *>(const_cast<BYTE*>(value)), replicaBuffers[0].BufferSize/sizeof(wchar_t));
+            std::wstring data(reinterpret_cast<wchar_t *>(const_cast<BYTE*>(value)), replicaBuffers[0].BufferSize/sizeof(wchar_t));
 
             if (ackInOrder_)
             {
@@ -1709,7 +1709,7 @@ namespace ReplicationUnitTest
                 if (replicaBuffers != nullptr)
                 {
                     BYTE const * value = (bufferCount > 0 ? replicaBuffers[0].Buffer : nullptr);
-                    wstring data(reinterpret_cast<wchar_t *>(const_cast<BYTE*>(value)), replicaBuffers[0].BufferSize/sizeof(wchar_t));
+                    std::wstring data(reinterpret_cast<wchar_t *>(const_cast<BYTE*>(value)), replicaBuffers[0].BufferSize/sizeof(wchar_t));
                     FABRIC_SEQUENCE_NUMBER lsn = operation->get_Metadata()->SequenceNumber;
 
                     if (ackInOrder_)
@@ -1794,7 +1794,7 @@ namespace ReplicationUnitTest
             {
                 BYTE const * value = (bufferCount > 0 ? replicaBuffers[0].Buffer : nullptr);
 
-                wstring data(reinterpret_cast<wchar_t *>(const_cast<BYTE*>(value)), replicaBuffers[0].BufferSize / sizeof(wchar_t));
+                std::wstring data(reinterpret_cast<wchar_t *>(const_cast<BYTE*>(value)), replicaBuffers[0].BufferSize / sizeof(wchar_t));
                 StringWriter writer(operationList_);
                 writer.Write("{0};", data);
                 opsReceived_.push_back(lsn);
@@ -1833,14 +1833,14 @@ namespace ReplicationUnitTest
 
     void ReplicatorWrapper::AckOperationsCallerHoldsLock(bool stopOnFirstReplOperation)
     {
-        list<std::pair<IFabricOperation*, FABRIC_SEQUENCE_NUMBER>> opsToAck;
+        std::list<std::pair<IFabricOperation*, FABRIC_SEQUENCE_NUMBER>> opsToAck;
         {
             AcquireExclusiveLock lock(opsLock_);
             auto it = ops_.begin();
             for (; it != ops_.end(); ++it)
             {
                 FABRIC_OPERATION_METADATA const *opMetadata = (*it)->get_Metadata();
-                opsToAck.push_back(pair<IFabricOperation*, FABRIC_SEQUENCE_NUMBER>(*it, opMetadata->SequenceNumber));
+                opsToAck.push_back(std::pair<IFabricOperation*, FABRIC_SEQUENCE_NUMBER>(*it, opMetadata->SequenceNumber));
 
                 // The test generates copy operations with LSN < 10 and replication ops with LSN > 10
                 if (stopOnFirstReplOperation && opMetadata->SequenceNumber >= 10)
@@ -1870,7 +1870,7 @@ namespace ReplicationUnitTest
                 if (ops_.size() == 2)
                 {
                     // Exchange the operations
-                    swap(ops_[0], ops_[1]);
+                    std::swap(ops_[0], ops_[1]);
                 }
                 else
                 {
@@ -1904,13 +1904,13 @@ namespace ReplicationUnitTest
     void Cases::InvalidChangeRoleIdleDueToPendingCopy()
     {
         // Non persisted service: not all copy operations received
-        shared_ptr<ReplicatorWrapper> npWrapper = CreateAndOpenWrapper(0, false);
+        std::shared_ptr<ReplicatorWrapper> npWrapper = CreateAndOpenWrapper(0, false);
         npWrapper->ProcessSecondaryOperationsWithInvalidChangeRole(
             L"Invalid change role with not all copy received",
             L"SC:100:1:10;C:1:100:1;R:100:10:100");
 
         // Persisted services: all copy operations must have been received and ACKed
-        shared_ptr<ReplicatorWrapper> pWrapper = CreateAndOpenWrapper(1, false);
+        std::shared_ptr<ReplicatorWrapper> pWrapper = CreateAndOpenWrapper(1, false);
         pWrapper->ProcessSecondaryOperationsWithInvalidChangeRole(
             L"Invalid change role with pending copy ACKs",
             L"SC:100:1:10;C:1:100:1:1;R:100:10:100");
@@ -1923,7 +1923,7 @@ namespace ReplicationUnitTest
     {
         // Only relevant for has persisted state 1, in order ACKs 0, supports parallel streams 0, requireServiceAck 0
         int acks = 2;
-        shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks);
+        std::shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks);
      
         wrapper->ProcessSecondaryOperations(
                 L"UpdateEpoch when COPY operations have a gap",
@@ -1937,7 +1937,7 @@ namespace ReplicationUnitTest
     void Cases::UpdateEpochAcksPending()
     {
         int acks = 2;
-        shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks);
+        std::shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks);
         
         // Send repl 10, 11 and 13
         // then call UpdateEpoch - 13 should be discarded.
@@ -1978,7 +1978,7 @@ namespace ReplicationUnitTest
 
     void TestSecondary::DuplicateInOrderCopy(int acks)
     {
-        shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks);
+        std::shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks);
         
         // Use the following formats:
         // Copy operation:
@@ -2005,7 +2005,7 @@ namespace ReplicationUnitTest
 
     void TestSecondary::FirstCopy(int acks)
     {
-        shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks);
+        std::shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks);
         
         wrapper->ProcessSecondaryOperations(
             L"First copy operation", 
@@ -2018,7 +2018,7 @@ namespace ReplicationUnitTest
 
     void TestSecondary::OutOfOrderCopy(int acks)
     {
-        shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks);
+        std::shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks);
             
         wrapper->ProcessSecondaryOperations(
             L"Out-of-order copy", 
@@ -2032,7 +2032,7 @@ namespace ReplicationUnitTest
     void TestSecondary::CloseIdlePendingOps(int acks, bool supportsParallelStreams)
     {
          
-        shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks, supportsParallelStreams);
+        std::shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks, supportsParallelStreams);
         
         // Service takes only one operation (in each stream if parallel streams are supported)
         // and doesn't Ack it before close is called.
@@ -2049,13 +2049,13 @@ namespace ReplicationUnitTest
         // The operations that are taken are ACKed after close,
         // and no callback is executed.        
             
-        wstring expectedAcks = wrapper->RequireServiceAck ?
+        std::wstring expectedAcks = wrapper->RequireServiceAck ?
             L"9:0;10.9:0;;;10.9:2.0;11.9:2.0;11.9:2.0;" :
             L"9:0;10:0;;;10:2;11:2;;";
             
-        wstring expectedQueue = supportsParallelStreams ? L"R:10;C:1:1;" : L"C:1:1;";
-        wstring expectedFinalState = wrapper->RequireServiceAck ? L"9,9:0,0" : L"11,11:2,2"; /*TODO - 935703 Change it back to 9,9:2,2*/
-        wstring expectedProgressVector = supportsParallelStreams ? L"0.0:-1;" : L"0.0:-1;";
+        std::wstring expectedQueue = supportsParallelStreams ? L"R:10;C:1:1;" : L"C:1:1;";
+        std::wstring expectedFinalState = wrapper->RequireServiceAck ? L"9,9:0,0" : L"11,11:2,2"; /*TODO - 935703 Change it back to 9,9:2,2*/
+        std::wstring expectedProgressVector = supportsParallelStreams ? L"0.0:-1;" : L"0.0:-1;";
         
         wrapper->ProcessSecondaryOperationsForClose(
             L"Close idle with pending copy and replication", 
@@ -2072,8 +2072,8 @@ namespace ReplicationUnitTest
     {
         // Take all copy operations and process them;
         // but delay start the replication pump
-        shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks, true /*supportsParallelStreams*/);
-        wstring expectedAcks = wrapper->RequireServiceAck ? 
+        std::shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks, true /*supportsParallelStreams*/);
+        std::wstring expectedAcks = wrapper->RequireServiceAck ?
             L"9:0;9;10.9;;11.9;13.9;" :
             L"9:0;9;10;;11;13;";
         wrapper->ProcessSecondaryOperationsForChangeRole(
@@ -2092,7 +2092,7 @@ namespace ReplicationUnitTest
         // Non-persisted: 
         // - Close should wait for all copy and replication to be taken
         
-        shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(0 /*non-persisted*/, supportsParallelStreams);
+        std::shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(0 /*non-persisted*/, supportsParallelStreams);
         
         wrapper->ProcessSecondaryOperationsForChangeRole(
             L"Change idle role when all copy received but not taken by the service",
@@ -2106,7 +2106,7 @@ namespace ReplicationUnitTest
 
     void TestSecondary::DuplicateOutOfOrderCopy(int acks)
     {
-        shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks);
+        std::shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks);
         
         wrapper->ProcessSecondaryOperations(
             L"Duplicate out-of-order copy operations", 
@@ -2119,7 +2119,7 @@ namespace ReplicationUnitTest
 
     void TestSecondary::CopyCompleted(int acks)
     {
-        shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks);
+        std::shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks);
         
         wrapper->ProcessSecondaryOperations(
             L"Copy completed", 
@@ -2132,7 +2132,7 @@ namespace ReplicationUnitTest
 
     void TestSecondary::CopyCompletedWithOutOfOrderReplication(int acks)
     {
-        shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks);
+        std::shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks);
         
         wrapper->ProcessSecondaryOperations(
             L"Copy completed with out-of-order replication", 
@@ -2145,7 +2145,7 @@ namespace ReplicationUnitTest
 
     void TestSecondary::OutOfOrderCopyExceedingQueueCapacity(int acks)
     {
-        shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks);
+        std::shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks);
         
         wrapper->ProcessSecondaryOperations(
             L"Out-of-order Copy exceeding queue capacity",
@@ -2158,9 +2158,9 @@ namespace ReplicationUnitTest
 
     void TestSecondary::CopyCompletedAndInOrderReplication(int acks)
     {
-        shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks);
+        std::shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks);
         
-        wstring expectedAcks = wrapper->RequireServiceAck ? L"9:0;;10.9:0;10.9:0;10(.9:-1.0);" : L"9:0;;10:0;10:0;10;";
+        std::wstring expectedAcks = wrapper->RequireServiceAck ? L"9:0;;10.9:0;10.9:0;10(.9:-1.0);" : L"9:0;;10:0;10:0;10;";
         wrapper->ProcessSecondaryOperations(
             L"Copy completed followed by in-order replication",
             L"SC:100:1:10;C:1:100:2:1;R:100:10:100;C:1:100:2:1;C:1:100:1:0:10",
@@ -2174,9 +2174,9 @@ namespace ReplicationUnitTest
 
     void TestSecondary::ParallelCopyAndReplication(int acks)
     {
-        shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks, true /*supportsParallelStreams*/);
+        std::shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks, true /*supportsParallelStreams*/);
         
-        wstring expectedAcks = wrapper->HasPersistedState ? 
+        std::wstring expectedAcks = wrapper->HasPersistedState ?
             L"9:0;9:1;10:1;;;10:3;12:3;12;13;" : 
             L"9:0;9:1;10:1;;;10:3;12:3;12;13;";
         wrapper->ProcessSecondaryOperations(
@@ -2190,7 +2190,7 @@ namespace ReplicationUnitTest
 
     void TestSecondary::StaleReplication(int acks)
     {
-        shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks);
+        std::shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks);
         
         wrapper->ProcessSecondaryOperations(
             L"Stale replication", 
@@ -2204,7 +2204,7 @@ namespace ReplicationUnitTest
     void TestSecondary::OutOfOrderReplication(int acks,    bool supportsParallelStreams)
     {
         
-        shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks, supportsParallelStreams);
+        std::shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks, supportsParallelStreams);
         
         wrapper->ProcessSecondaryOperations(
             L"Out-of-order replication",
@@ -2218,7 +2218,7 @@ namespace ReplicationUnitTest
 
     void TestSecondary::OutOfOrderReplicationNoReply(int acks)
     {
-        shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks);
+        std::shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks);
             
         wrapper->ProcessSecondaryOperations(
             L"Out-of-order replication with no reply",
@@ -2233,7 +2233,7 @@ namespace ReplicationUnitTest
     void TestSecondary::OutOfOrderReplicationExceedingQueueCapacity(int acks, bool supportsParallelStreams)
     {
         
-        shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks, supportsParallelStreams);
+        std::shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks, supportsParallelStreams);
                 
         wrapper->ProcessSecondaryOperations(
             L"Out-of-order replication exceeding queue capacity",
@@ -2247,7 +2247,7 @@ namespace ReplicationUnitTest
 
     void TestSecondary::DuplicateReplication(int acks)
     {
-        shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks);
+        std::shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks);
         
         wrapper->ProcessSecondaryOperations(
             L"Duplicate replication",
@@ -2262,7 +2262,7 @@ namespace ReplicationUnitTest
     void TestSecondary::NewConfiguration(int acks, bool supportsParallelStreams)
     {
         
-        shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks, supportsParallelStreams);
+        std::shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks, supportsParallelStreams);
                 
         wrapper->ProcessSecondaryOperations(
             L"New configuration version",
@@ -2276,7 +2276,7 @@ namespace ReplicationUnitTest
 
     void TestSecondary::GetProgress(int acks)
     {
-        shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks);
+        std::shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks);
         
         wrapper->ProcessSecondaryOperations(
             L"Get Progress status",
@@ -2290,7 +2290,7 @@ namespace ReplicationUnitTest
 
     void TestSecondary::GetProgressWithMultipleConfigurationChanges(int acks)
     {
-         shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks);
+         std::shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks);
         
         wrapper->ProcessSecondaryOperations(
             L"Get Progress status with multiple configuration changes",
@@ -2312,7 +2312,7 @@ namespace ReplicationUnitTest
         config_->MaxSecondaryReplicationQueueSize = 8;
         config_->SecondaryClearAcknowledgedOperations = false;
 
-        shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks);
+        std::shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(acks);
         if (acks != 2 && acks != 4)
         {
             wrapper->ProcessSecondaryOperations(
@@ -2344,7 +2344,7 @@ namespace ReplicationUnitTest
 
     void TestSecondary::VerifyStateProviderEstablishedEpochTest()
     {
-        shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(0, 0);
+        std::shared_ptr<ReplicatorWrapper> wrapper = CreateAndOpenWrapper(0, 0);
         
         wrapper->ProcessSecondaryOperations(
             L"VerifyStateProviderEstablishedEpoch during out of order replication",
@@ -2389,7 +2389,7 @@ namespace ReplicationUnitTest
         return transport;
     }
 
-    shared_ptr<ReplicatorWrapper> TestSecondary::CreateAndOpenWrapper(
+    std::shared_ptr<ReplicatorWrapper> TestSecondary::CreateAndOpenWrapper(
         int option,
         bool supportsParallelStreams,
         bool getBatchOperation)
@@ -2434,7 +2434,7 @@ namespace ReplicationUnitTest
             ackInOrder,
             supportsParallelStreams,
             requireServiceAck);
-        shared_ptr<ReplicatorWrapper> wrapper;
+        std::shared_ptr<ReplicatorWrapper> wrapper;
         config_->RequireServiceAck = requireServiceAck;
         IReplicatorHealthClientSPtr temp;
         ApiMonitoringWrapperSPtr temp2 = ApiMonitoringWrapper::Create(temp, REInternalSettings::Create(nullptr,config_), ReplicatorWrapper::PartitionId, ReplicationEndpointId(Guid::NewGuid(), 1));

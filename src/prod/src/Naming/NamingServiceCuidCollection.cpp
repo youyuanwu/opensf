@@ -14,11 +14,10 @@ import opensf.naming.config;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace Reliability;
 
-    NamingServiceCuidCollection::NamingServiceCuidCollection(size_t partitionCount)
+    NamingServiceCuidCollection::NamingServiceCuidCollection(std::size_t partitionCount)
     {     
         auto const & namingIdRange = *ConsistencyUnitId::NamingIdRange;
         auto const reservedCount = namingIdRange.Count;
@@ -40,13 +39,13 @@ namespace Naming
 
     ConsistencyUnitId NamingServiceCuidCollection::HashToNameOwner(NamingUri const & namingUri) const
     {
-        size_t cuidsCount = namingServiceCuids_.size();
+        std::size_t cuidsCount = namingServiceCuids_.size();
         if (cuidsCount <= 0)
         {
             Assert::CodingError("NamingService CUIDs have not been set.");
         }
 
-        size_t key = namingUri.GetTrimQueryAndFragmentHash();
+        std::size_t key = namingUri.GetTrimQueryAndFragmentHash();
 
         ConsistencyUnitId owningPartition = namingServiceCuids_[key % cuidsCount];
 

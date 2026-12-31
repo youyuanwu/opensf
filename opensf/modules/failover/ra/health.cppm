@@ -3,6 +3,7 @@ module;
 #include "Reliability/Failover/ra/Health.ReportTypes.h"
 
 export module opensf.failover.ra.health;
+import std;
 
 // Health actions retain the concrete report through the shared descriptor base.
 template std::shared_ptr<Reliability::ReconfigurationAgentComponent::Health::HealthReportDescriptorBase>::shared_ptr(

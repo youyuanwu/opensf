@@ -23,7 +23,6 @@ using boost::ut::fatal;
 namespace Naming
 {
     using ::byte;
-    using namespace std;
     using namespace Common;
     using namespace Client;
     using namespace Transport;
@@ -42,7 +41,7 @@ namespace Naming
         }
 
         AsyncOperationSPtr BeginActivateGateway(
-            wstring const&,
+            std::wstring const&,
             TimeSpan const&,
             AsyncCallback const &callback,
             AsyncOperationSPtr const &parent)
@@ -82,16 +81,16 @@ namespace Naming
     };
 
     struct GatewayRoot;
-    typedef shared_ptr<GatewayRoot> RootSPtr;
+    typedef std::shared_ptr<GatewayRoot> RootSPtr;
     struct GatewayRoot : public ComponentRoot
     {
         static RootSPtr Create(
             NodeConfig const & nodeConfig,
-            wstring const & entreeServiceAddress,
-            wstring const & ipcServerAddress,
+            std::wstring const & entreeServiceAddress,
+            std::wstring const & ipcServerAddress,
             NodeConfig const & fmNodeConfig)
         {
-            RootSPtr result = make_shared<GatewayRoot>();
+            RootSPtr result = std::make_shared<GatewayRoot>();
             result->namingServiceDescription_ = ServiceDescription(
                 ServiceModel::SystemServiceApplicationNameHelper::InternalNamingServiceName,
                 0,
@@ -105,26 +104,26 @@ namespace Naming
                 TimeSpan::MaxValue,
                 NamingConfig::GetConfig().StandByReplicaKeepDuration,
                 *ServiceModel::ServiceTypeIdentifier::NamingStoreServiceTypeId,
-                vector<Reliability::ServiceCorrelationDescription>(),
+                std::vector<Reliability::ServiceCorrelationDescription>(),
                 L"",
                 0,
-                vector<Reliability::ServiceLoadMetricDescription>(),
+                std::vector<Reliability::ServiceLoadMetricDescription>(),
                 0,
-                vector<byte>());
+                std::vector<byte>());
 
             Transport::SecuritySettings defaultSettings;
-            result->fs_ = make_shared<FederationSubsystem>(nodeConfig, FabricCodeVersion(), nullptr, Common::Uri(), defaultSettings, *result);
-            result->fsForFm_ = make_shared<FederationSubsystem>(fmNodeConfig, FabricCodeVersion(), nullptr, Common::Uri(), defaultSettings, *result);
-            result->testNode_ = make_unique<TestHelper::TestNodeWrapper>(*(result->fs_), result->router_);
-            result->adminClient_ = make_unique<ServiceAdminClient>(*(result->testNode_));
-            result->resolver_ = make_unique<ServiceResolver>(*(result->testNode_), *result);
+            result->fs_ = std::make_shared<FederationSubsystem>(nodeConfig, FabricCodeVersion(), nullptr, Common::Uri(), defaultSettings, *result);
+            result->fsForFm_ = std::make_shared<FederationSubsystem>(fmNodeConfig, FabricCodeVersion(), nullptr, Common::Uri(), defaultSettings, *result);
+            result->testNode_ = std::make_unique<TestHelper::TestNodeWrapper>(*(result->fs_), result->router_);
+            result->adminClient_ = std::make_unique<ServiceAdminClient>(*(result->testNode_));
+            result->resolver_ = std::make_unique<ServiceResolver>(*(result->testNode_), *result);
 
             NodeInstance nodeInstance(nodeConfig.Id, SequenceNumber::GetNext());
 
-            result->nodeConfig_ = make_shared<FabricNodeConfig>();
+            result->nodeConfig_ = std::make_shared<FabricNodeConfig>();
             result->nodeConfig_->InstanceName = wformatString("{0}",  nodeInstance);
 
-            result->entreeService_ = make_unique<EntreeServiceWrapper>(
+            result->entreeService_ = std::make_unique<EntreeServiceWrapper>(
                 result->router_,
                 *(result->resolver_),
                 *(result->adminClient_),
@@ -141,43 +140,43 @@ namespace Naming
 
         AsyncOperationSPtr CreateMultiRoot(FabricClientImpl & client)
         {
-            vector<ComponentRootSPtr> roots;
+            std::vector<ComponentRootSPtr> roots;
             roots.push_back(client.CreateComponentRoot());
             roots.push_back(this->CreateComponentRoot());
 
-            return this->CreateAsyncOperationMultiRoot(move(roots));
+            return this->CreateAsyncOperationMultiRoot(std::move(roots));
         }
 
         void ServiceResolverProcessWouldBeBroadcastMessage(
             ConsistencyUnitId id, 
-            wstring const & serviceName,
+            std::wstring const & serviceName,
             FauxFM & fm)
         {
             std::int64_t oldVersion = 1;
             std::int64_t newVersion = fm.GetFMVersion();
-            vector<ConsistencyUnitId> ids;
+            std::vector<ConsistencyUnitId> ids;
             ids.push_back(id);
             ServiceResolverProcessWouldBeBroadcastMessage(ids, serviceName, fm, oldVersion, newVersion);
         }
 
          void ServiceResolverProcessWouldBeBroadcastMessage(
             ConsistencyUnitId id, 
-            wstring const & serviceName,
+            std::wstring const & serviceName,
             FauxFM & fm,
             std::int64_t oldVersion,
             std::int64_t newVersion)
         {
-            vector<ConsistencyUnitId> ids;
+            std::vector<ConsistencyUnitId> ids;
             ids.push_back(id);
             ServiceResolverProcessWouldBeBroadcastMessage(ids, serviceName, fm, oldVersion, newVersion);
         }
                 
          void ServiceResolverProcessWouldBeBroadcastMessage(
-            vector<ConsistencyUnitId> ids,
-            wstring const & serviceName, 
+            std::vector<ConsistencyUnitId> ids,
+            std::wstring const & serviceName,
             FauxFM & fm,
-            wstring const & primary = L"Location",
-            vector<wstring> const & locations = vector<wstring>())
+            std::wstring const & primary = L"Location",
+            std::vector<std::wstring> const & locations = std::vector<std::wstring>())
         {
             std::int64_t oldVersion = 1;
             std::int64_t newVersion = fm.GetFMVersion();
@@ -185,20 +184,20 @@ namespace Naming
         }
 
         void ServiceResolverProcessWouldBeBroadcastMessage(
-            vector<ConsistencyUnitId> ids,
-            wstring const & serviceName, 
+            std::vector<ConsistencyUnitId> ids,
+            std::wstring const & serviceName,
             FauxFM & fm,
             std::int64_t oldVersion,
             std::int64_t newVersion,
-            wstring const & primary = L"Location",
-            vector<wstring> const & locations = vector<wstring>())
+            std::wstring const & primary = L"Location",
+            std::vector<std::wstring> const & locations = std::vector<std::wstring>())
         {
-            vector<ServiceTableEntry> entries;
+            std::vector<ServiceTableEntry> entries;
             
-            for (size_t i = 0; i < ids.size(); ++i)
+            for (std::size_t i = 0; i < ids.size(); ++i)
             {
-                wstring primaryLocation = primary;
-                vector<wstring> replicaLocations = locations;
+                std::wstring primaryLocation = primary;
+                std::vector<std::wstring> replicaLocations = locations;
 
                 ServiceTableEntry newOne(
                     ids[i],
@@ -206,13 +205,13 @@ namespace Naming
                     ServiceReplicaSet(
                         true,
                         primary != L"",
-                        move(primaryLocation),
-                        move(replicaLocations),
+                        std::move(primaryLocation),
+                        std::move(replicaLocations),
                         fm.GetCuidFMVersion(ids[i])));
                 entries.push_back(newOne);
             }
 
-            ServiceTableUpdateMessageBody body(move(entries), GenerationNumber(), VersionRangeCollection(oldVersion, newVersion), newVersion, false);
+            ServiceTableUpdateMessageBody body(std::move(entries), GenerationNumber(), VersionRangeCollection(oldVersion, newVersion), newVersion, false);
             MessageUPtr message = RSMessage::GetServiceTableUpdate().CreateMessage<ServiceTableUpdateMessageBody>(body);
             resolver_->ProcessServiceTableUpdateBroadcast(*message, CreateComponentRoot());
         }
@@ -252,25 +251,25 @@ namespace Naming
                 /* [in] */ Reliability::ServiceAdminClient & adminClient,
                 Federation::NodeInstance const & instance,
                 FabricNodeConfigSPtr const & nodeConfig,
-                wstring const & listenAddress,
-                wstring const & ipcServerAddress,
+                std::wstring const & listenAddress,
+                std::wstring const & ipcServerAddress,
                 Transport::SecuritySettings const& securitySettings,
                 Common::ComponentRoot const & root)
                 : RootedObject(root)
             {
-                proxyIpcClient_ = make_unique<ProxyToEntreeServiceIpcChannel>(root, instance.ToString(), ipcServerAddress);
+                proxyIpcClient_ = std::make_unique<ProxyToEntreeServiceIpcChannel>(root, instance.ToString(), ipcServerAddress);
 
-                entreeServiceProxy_ = make_unique<EntreeServiceProxy>(
+                entreeServiceProxy_ = std::make_unique<EntreeServiceProxy>(
                     root,
                     listenAddress,
                     *proxyIpcClient_,
                     securitySettings);
 
-                entreeService_ = make_unique<EntreeService>(
+                entreeService_ = std::make_unique<EntreeService>(
                     innerRingCommunication,
                     fmClient,
                     adminClient,
-                    make_shared<DummyGatewayManager>(),
+                    std::make_shared<DummyGatewayManager>(),
                     instance,
                     ipcServerAddress,
                     nodeConfig,
@@ -281,7 +280,7 @@ namespace Naming
             ErrorCode OnOpen()
             {
                 // ipcClient and EntreeService should be open before the EntreeServiceProxy is opened.
-                auto manualResetEvent = make_shared<ManualResetEvent>();
+                auto manualResetEvent = std::make_shared<ManualResetEvent>();
                 manualResetEvent->Reset();
                 auto operation = entreeService_->BeginOpen(
                     TimeSpan::FromSeconds(30),
@@ -316,7 +315,7 @@ namespace Naming
                 auto error = entreeServiceProxy_->Close();
                 expect(error.IsSuccess()) << fatal;
 
-                auto manualResetEvent = make_shared<ManualResetEvent>();
+                auto manualResetEvent = std::make_shared<ManualResetEvent>();
                 manualResetEvent->Reset();
                 auto operation = proxyIpcClient_->BeginClose(
                     TimeSpan::FromSeconds(30), 
@@ -353,19 +352,19 @@ namespace Naming
             Naming::BroadcastEventManager & get_BroadcastEventManager() { return entreeService_->Properties.BroadcastEventManager; }
 
         private:
-            unique_ptr<EntreeService> entreeService_;
-            unique_ptr<EntreeServiceProxy> entreeServiceProxy_;
-            unique_ptr<ProxyToEntreeServiceIpcChannel> proxyIpcClient_;
+            std::unique_ptr<EntreeService> entreeService_;
+            std::unique_ptr<EntreeServiceProxy> entreeServiceProxy_;
+            std::unique_ptr<ProxyToEntreeServiceIpcChannel> proxyIpcClient_;
         };
 
         FabricNodeConfigSPtr nodeConfig_;
         TestHelper::RouterTestHelper router_;
         FederationSubsystemSPtr fs_;
         FederationSubsystemSPtr fsForFm_;
-        unique_ptr<TestHelper::TestNodeWrapper> testNode_;
-        unique_ptr<ServiceAdminClient> adminClient_;
-        unique_ptr<ServiceResolver> resolver_;
-        unique_ptr<EntreeServiceWrapper> entreeService_;
+        std::unique_ptr<TestHelper::TestNodeWrapper> testNode_;
+        std::unique_ptr<ServiceAdminClient> adminClient_;
+        std::unique_ptr<ServiceResolver> resolver_;
+        std::unique_ptr<EntreeServiceWrapper> entreeService_;
         ServiceDescription namingServiceDescription_;
 };
 
@@ -385,7 +384,7 @@ namespace Naming
 
            
 
-        RootSPtr CreateRoot(wstring & gatewayAddress);
+        RootSPtr CreateRoot(std::wstring & gatewayAddress);
 
         ServiceDescription CreateServiceDescription(NamingUri const &, int partitionCount, int replicaCount, int minWrite, bool isStateful = true);
 
@@ -397,19 +396,19 @@ namespace Naming
 
         void GetNotificationsInBatches(
             /* [in] */ FabricClientImpl & client,
-            vector<ServiceLocationNotificationRequestData> const & requests,
+            std::vector<ServiceLocationNotificationRequestData> const & requests,
             ErrorCodeValue::Enum const expectedError,
             int minExpectedMessageCount,
-            /* [out] */ vector<ResolvedServicePartitionSPtr> & results,
-            /* [out] */ vector<AddressDetectionFailureSPtr> & failures);
+            /* [out] */ std::vector<ResolvedServicePartitionSPtr> & results,
+            /* [out] */ std::vector<AddressDetectionFailureSPtr> & failures);
 
         void StartGetNotifications(
             /* [in] */ FabricClientImpl & client,
             /* [in] */ AutoResetEvent & wait,
-            vector<ServiceLocationNotificationRequestData> const & requests,
+            std::vector<ServiceLocationNotificationRequestData> const & requests,
             ErrorCodeValue::Enum const expectedError,
-            /* [out] */ vector<ResolvedServicePartitionSPtr> & results,
-            /* [out] */ vector<AddressDetectionFailureSPtr> & failures);
+            /* [out] */ std::vector<ResolvedServicePartitionSPtr> & results,
+            /* [out] */ std::vector<AddressDetectionFailureSPtr> & failures);
 
         void FinishWait(/* [in] */ AutoResetEvent & wait, TimeSpan const timeout, bool success = true);
 
@@ -448,12 +447,12 @@ namespace Naming
             ConsistencyUnitId const & cuid);
 
         void CheckResolvedServicePartition(
-            vector<ResolvedServicePartitionSPtr> const & partitions,
-            size_t expectedCount,
+            std::vector<ResolvedServicePartitionSPtr> const & partitions,
+            std::size_t expectedCount,
             /* [in] */ FauxFM & fm,
             /* [in] */ FauxStore & store,
-            /* [out] */ vector<NamingUri> & serviceName,
-            /* [out] */ map<ConsistencyUnitId, ServiceLocationVersion> & serviceLocations);
+            /* [out] */ std::vector<NamingUri> & serviceName,
+            /* [out] */ std::map<ConsistencyUnitId, ServiceLocationVersion> & serviceLocations);
 
         void CompareResolvedServicePartitions(
             ResolvedServicePartitionSPtr const & left,
@@ -522,8 +521,8 @@ namespace Naming
             PartitionKey const & pk = PartitionKey::Test_GetWholeServicePartitionKey());
 
         RootSPtr root_;
-        shared_ptr<FabricClientImpl> clientSPtr_;
-        shared_ptr<FabricClientImpl> clientSPtr2_;
+        std::shared_ptr<FabricClientImpl> clientSPtr_;
+        std::shared_ptr<FabricClientImpl> clientSPtr2_;
     };
 
 
@@ -616,7 +615,7 @@ namespace Naming
     void Cases::Notification_Basic_NamedKey()
     {
         NamingUri name(L"Notification_Basic_NamedKey_1");        
-        vector<wstring> partitionNames;
+        std::vector<std::wstring> partitionNames;
         partitionNames.push_back(L"A");
         partitionNames.push_back(L"B");
         partitionNames.push_back(L"C");
@@ -683,7 +682,7 @@ namespace Naming
         ClientConfig::GetConfig().ServiceChangePollInterval = TimeSpan::FromSeconds(5);
 
         // setup gateway
-        wstring gatewayAddress;
+        std::wstring gatewayAddress;
         root_ = CreateRoot(gatewayAddress);          
         FauxStore store(NodeId(LargeInteger(0,1)));
         FauxFM fm(root_->fsForFm_);
@@ -692,16 +691,16 @@ namespace Naming
         root_->router_.Initialize(fm, store.Id, store.Id);   
 
         // setup client
-        vector<wstring> listenAddresses;
+        std::vector<std::wstring> listenAddresses;
         listenAddresses.push_back(gatewayAddress);
-        clientSPtr_ = make_shared<FabricClientImpl>(move(listenAddresses));
+        clientSPtr_ = std::make_shared<FabricClientImpl>(std::move(listenAddresses));
         FabricClientImpl & client = *clientSPtr_;
 
         // Register for notifications for a name that doesn't exist
         // Failure will be raised first, then no more notifications will fire
-        vector<ResolvedServicePartitionSPtr> results;
-        vector<AddressDetectionFailureSPtr> failures;
-        vector<ServiceLocationNotificationRequestData> requests;
+        std::vector<ResolvedServicePartitionSPtr> results;
+        std::vector<AddressDetectionFailureSPtr> failures;
+        std::vector<ServiceLocationNotificationRequestData> requests;
         NamingUri name(L"Notification_NoUpdates");
         requests.push_back(CreateRequestData(name));
         
@@ -715,7 +714,7 @@ namespace Naming
 		expect(failures[0]->Error == ErrorCodeValue::UserServiceNotFound) << Common::formatString("Failure received {0}, expected {1}", failures[0]->Error, ErrorCodeValue::UserServiceNotFound) << fatal;
 
         // New request with previous included will not return any data
-        vector<ServiceLocationNotificationRequestData> requests1;
+        std::vector<ServiceLocationNotificationRequestData> requests1;
         requests1.push_back(CreateRequestData(name, failures[0]));
         StartGetNotifications(client, wait, requests1, ErrorCodeValue::Success, results, failures);
         FinishWait(wait, TimeSpan::FromSeconds(10));
@@ -730,7 +729,7 @@ namespace Naming
     void Cases::Notification_CreateDeleteService()
     {
         // setup gateway
-        wstring gatewayAddress;
+        std::wstring gatewayAddress;
         root_ = CreateRoot(gatewayAddress);          
         FauxStore store(NodeId(LargeInteger(0,1)));
         FauxFM fm(root_->fsForFm_);
@@ -740,14 +739,14 @@ namespace Naming
         AutoResetEvent wait;
 
         // setup client
-        vector<wstring> listenAddresses;
+        std::vector<std::wstring> listenAddresses;
         listenAddresses.push_back(gatewayAddress);
-        clientSPtr_ = make_shared<FabricClientImpl>(move(listenAddresses));
+        clientSPtr_ = std::make_shared<FabricClientImpl>(std::move(listenAddresses));
         FabricClientImpl & client = *clientSPtr_;
 
-        vector<ResolvedServicePartitionSPtr> results;
-        vector<AddressDetectionFailureSPtr> failures;
-        vector<ServiceLocationNotificationRequestData> requests;
+        std::vector<ResolvedServicePartitionSPtr> results;
+        std::vector<AddressDetectionFailureSPtr> failures;
+        std::vector<ServiceLocationNotificationRequestData> requests;
         NamingUri name(L"Notification_CreateDeleteService");
         SynchronousCreateName(client, name);
                 
@@ -775,7 +774,7 @@ namespace Naming
         // for the request with the previous error included.
         // First poll will hit UserServiceNotFound; since the error is not newer than previous one,
         // wait for a broadcast and return the addresses after service is created.
-        vector<ServiceLocationNotificationRequestData> requests1;
+        std::vector<ServiceLocationNotificationRequestData> requests1;
         requests1.push_back(CreateRequestData(name, failures[0], pk));
         StartGetNotifications(client, wait, requests1, ErrorCodeValue::Success, results, failures);
 
@@ -792,9 +791,9 @@ namespace Naming
                 
         // Wait again for notification;
         // Change will be received after fm broadcast increase is received
-        map<ConsistencyUnitId, ServiceLocationVersion> previous;
+        std::map<ConsistencyUnitId, ServiceLocationVersion> previous;
         previous[cuid] = ServiceLocationVersion(results[0]->FMVersion, results[0]->Generation, results[0]->StoreVersion);
-        vector<ServiceLocationNotificationRequestData> requests2;
+        std::vector<ServiceLocationNotificationRequestData> requests2;
         requests2.push_back(CreateRequestData(name, previous, pk));
         StartGetNotifications(client, wait, requests2, ErrorCodeValue::Success, results, failures);
         // increment fm version and broadcast change    
@@ -808,11 +807,11 @@ namespace Naming
         
         // setup another client to do the delete
         listenAddresses.push_back(gatewayAddress);
-        clientSPtr2_ = make_shared<FabricClientImpl>(move(listenAddresses));
+        clientSPtr2_ = std::make_shared<FabricClientImpl>(std::move(listenAddresses));
         FabricClientImpl & client2 = *clientSPtr2_;
         SynchronousDeleteService(client2, name, fm);        
 
-        vector<ServiceLocationNotificationRequestData> requests3;
+        std::vector<ServiceLocationNotificationRequestData> requests3;
         previous[cuid] = ServiceLocationVersion(results[0]->FMVersion, results[0]->Generation, results[0]->StoreVersion);
         requests3.push_back(CreateRequestData(name, previous, pk));
         StartGetNotifications(client, wait, requests3, ErrorCodeValue::Success, results, failures);
@@ -829,7 +828,7 @@ namespace Naming
     void Cases::Notification_AdvDeleteService()
     {
         // setup gateway
-        wstring gatewayAddress;
+        std::wstring gatewayAddress;
         root_ = CreateRoot(gatewayAddress);    
         FauxStore store(NodeId(LargeInteger(0,1)));
         FauxFM fm(root_->fsForFm_);
@@ -839,14 +838,14 @@ namespace Naming
         AutoResetEvent wait;
 
         // setup client
-        vector<wstring> listenAddresses;
+        std::vector<std::wstring> listenAddresses;
         listenAddresses.push_back(gatewayAddress);
-        clientSPtr_ = make_shared<FabricClientImpl>(move(listenAddresses));
+        clientSPtr_ = std::make_shared<FabricClientImpl>(std::move(listenAddresses));
         FabricClientImpl & client = *clientSPtr_;
 
-        vector<ResolvedServicePartitionSPtr> results;
-        vector<AddressDetectionFailureSPtr> failures;
-        vector<ServiceLocationNotificationRequestData> requests;
+        std::vector<ResolvedServicePartitionSPtr> results;
+        std::vector<AddressDetectionFailureSPtr> failures;
+        std::vector<ServiceLocationNotificationRequestData> requests;
         NamingUri name(L"Notification_AdvDeleteService");
         SynchronousCreateName(client, name);
         PartitionedServiceDescriptor psd;
@@ -870,8 +869,8 @@ namespace Naming
         CheckResolvedServicePartition(results[0], fm, store, cuid);
                 
         // get notifications - should see empty caches on gateway and get an empty result
-        vector<ServiceLocationNotificationRequestData> requests2;
-        map<ConsistencyUnitId, ServiceLocationVersion> previous;
+        std::vector<ServiceLocationNotificationRequestData> requests2;
+        std::map<ConsistencyUnitId, ServiceLocationVersion> previous;
         previous[cuid] = ServiceLocationVersion(results[0]->FMVersion, results[0]->Generation, results[0]->StoreVersion);
         requests2.push_back(CreateRequestData(name, previous));
         
@@ -880,7 +879,7 @@ namespace Naming
         
         // setup another client to do the delete
         listenAddresses.push_back(gatewayAddress);
-        clientSPtr2_ = make_shared<FabricClientImpl>(move(listenAddresses));
+        clientSPtr2_ = std::make_shared<FabricClientImpl>(std::move(listenAddresses));
         FabricClientImpl & client2 = *clientSPtr2_;
         SynchronousDeleteService(client2, name, fm);        
 
@@ -902,7 +901,7 @@ namespace Naming
     void Cases::Notification_MultiService()
     {
         // setup gateway
-        wstring gatewayAddress;
+        std::wstring gatewayAddress;
         root_ = CreateRoot(gatewayAddress);      
         FauxStore store(NodeId(LargeInteger(0,1)));
         FauxFM fm(root_->fsForFm_);
@@ -912,9 +911,9 @@ namespace Naming
         AutoResetEvent wait;
 
         // setup client
-        vector<wstring> listenAddresses;
+        std::vector<std::wstring> listenAddresses;
         listenAddresses.push_back(gatewayAddress);
-        clientSPtr_ = make_shared<FabricClientImpl>(move(listenAddresses));
+        clientSPtr_ = std::make_shared<FabricClientImpl>(std::move(listenAddresses));
         FabricClientImpl & client = *clientSPtr_;
 
         // create first service
@@ -928,12 +927,12 @@ namespace Naming
             psd1).IsSuccess()) << fatal;
         SynchronousCreateService(client, psd1, fm);        
 
-        vector<ServiceLocationNotificationRequestData> requests;
+        std::vector<ServiceLocationNotificationRequestData> requests;
         requests.push_back(CreateRequestData(name1));
 
         // get notifications - should use cached version
-        vector<ResolvedServicePartitionSPtr> results;
-        vector<AddressDetectionFailureSPtr> failures;
+        std::vector<ResolvedServicePartitionSPtr> results;
+        std::vector<AddressDetectionFailureSPtr> failures;
         StartGetNotifications(client, wait, requests, ErrorCodeValue::Success, results, failures);
         
         // broadcast created service
@@ -943,8 +942,8 @@ namespace Naming
 
         FinishWait(wait, TimeSpan::FromSeconds(30));
         
-        map<ConsistencyUnitId, ServiceLocationVersion> service1Previous;
-        vector<NamingUri> serviceNames;
+        std::map<ConsistencyUnitId, ServiceLocationVersion> service1Previous;
+        std::vector<NamingUri> serviceNames;
         CheckResolvedServicePartition(results, 3U, fm, store, serviceNames, service1Previous);
 
         for (auto name : serviceNames)
@@ -976,8 +975,8 @@ namespace Naming
         FinishWait(wait, TimeSpan::FromSeconds(30));
         
         // results should have only the second service
-        map<ConsistencyUnitId, ServiceLocationVersion> service2Previous;
-        vector<NamingUri> serviceNames2;
+        std::map<ConsistencyUnitId, ServiceLocationVersion> service2Previous;
+        std::vector<NamingUri> serviceNames2;
         CheckResolvedServicePartition(results, 3U, fm, store, serviceNames2, service2Previous);
 
         for (auto name : serviceNames2)
@@ -1019,8 +1018,8 @@ namespace Naming
         FinishWait(wait, TimeSpan::FromSeconds(30));
 
         // results should have the first and third service
-        map<ConsistencyUnitId, ServiceLocationVersion> service3Previous;
-        vector<NamingUri> serviceNames3;
+        std::map<ConsistencyUnitId, ServiceLocationVersion> service3Previous;
+        std::vector<NamingUri> serviceNames3;
         CheckResolvedServicePartition(results, 6U, fm, store, serviceNames3, service3Previous);
 
         for (auto name : serviceNames3)
@@ -1038,7 +1037,7 @@ namespace Naming
     void Cases::Notification_Wrong_PartitionKey()
     {
          // setup gateway
-        wstring gatewayAddress;
+        std::wstring gatewayAddress;
         root_ = CreateRoot(gatewayAddress);        
         FauxStore store(NodeId(LargeInteger(0,1)));
         FauxFM fm(root_->fsForFm_);
@@ -1051,9 +1050,9 @@ namespace Naming
         ClientConfig::GetConfig().ServiceChangePollInterval = TimeSpan::FromSeconds(5);
 
         // setup client
-        vector<wstring> listenAddresses;
+        std::vector<std::wstring> listenAddresses;
         listenAddresses.push_back(gatewayAddress);
-        clientSPtr_ = make_shared<FabricClientImpl>(move(listenAddresses));
+        clientSPtr_ = std::make_shared<FabricClientImpl>(std::move(listenAddresses));
         FabricClientImpl & client = *clientSPtr_;
 
         // create service with Int64 partition key
@@ -1071,9 +1070,9 @@ namespace Naming
         // Resolve service to bring the int64 partition key in the entree service cache
         auto location = SyncResolveService(client, name, pk, nullptr);
 
-        vector<ResolvedServicePartitionSPtr> results;
-        vector<AddressDetectionFailureSPtr> failures;
-        vector<ServiceLocationNotificationRequestData> requests;
+        std::vector<ResolvedServicePartitionSPtr> results;
+        std::vector<AddressDetectionFailureSPtr> failures;
+        std::vector<ServiceLocationNotificationRequestData> requests;
         requests.push_back(CreateRequestData(name, PartitionKey(L"WrongPartitionKey")));
 
         StartGetNotifications(client, wait, requests, ErrorCodeValue::Success, results, failures);
@@ -1093,7 +1092,7 @@ namespace Naming
         ClientConfig::GetConfig().ServiceChangePollInterval = TimeSpan::FromSeconds(7);
 
         // setup gateway
-        wstring gatewayAddress;
+        std::wstring gatewayAddress;
         root_ = CreateRoot(gatewayAddress);  
         FauxStore store(NodeId(LargeInteger(0,1)));
         FauxFM fm(root_->fsForFm_);
@@ -1103,9 +1102,9 @@ namespace Naming
         AutoResetEvent wait;
 
         // setup client
-        vector<wstring> listenAddresses;
+        std::vector<std::wstring> listenAddresses;
         listenAddresses.push_back(gatewayAddress);
-        clientSPtr_ = make_shared<FabricClientImpl>(move(listenAddresses));
+        clientSPtr_ = std::make_shared<FabricClientImpl>(std::move(listenAddresses));
         FabricClientImpl & client = *clientSPtr_;
 
         // create service
@@ -1120,9 +1119,9 @@ namespace Naming
         SynchronousCreateService(client, psd, fm, false);
         PartitionKey partitionKey(0);
 
-        vector<ResolvedServicePartitionSPtr> results;
-        vector<AddressDetectionFailureSPtr> failures;
-        vector<ServiceLocationNotificationRequestData> requests;
+        std::vector<ResolvedServicePartitionSPtr> results;
+        std::vector<AddressDetectionFailureSPtr> failures;
+        std::vector<ServiceLocationNotificationRequestData> requests;
         requests.push_back(CreateRequestData(name, partitionKey));
 
         StartGetNotifications(client, wait, requests, ErrorCodeValue::Success, results, failures);
@@ -1170,7 +1169,7 @@ namespace Naming
     {
         NamingUri name(L"GetCached_NamedKey");        
         
-        vector<wstring> partitionNames;
+        std::vector<std::wstring> partitionNames;
         partitionNames.push_back(L"A");
         partitionNames.push_back(L"B");
         partitionNames.push_back(L"C");
@@ -1213,7 +1212,7 @@ namespace Naming
     {
         NamingUri name(L"Refresh_PartitionVersion_NamedKey");        
         
-        vector<wstring> partitionNames;
+        std::vector<std::wstring> partitionNames;
         partitionNames.push_back(L"A");
         partitionNames.push_back(L"B");
         partitionNames.push_back(L"C");
@@ -1231,7 +1230,7 @@ namespace Naming
     void Cases::Refresh_StoreVersion()
     {
         // setup gateway
-        wstring gatewayAddress;
+        std::wstring gatewayAddress;
         root_ = CreateRoot(gatewayAddress);  
         FauxStore store(NodeId(LargeInteger(0,1)));
         FauxFM fm(root_->fsForFm_);
@@ -1240,9 +1239,9 @@ namespace Naming
         root_->router_.Initialize(fm, store.Id, store.Id);   
 
         // setup client
-        vector<wstring> listenAddresses;
+        std::vector<std::wstring> listenAddresses;
         listenAddresses.push_back(gatewayAddress);
-        clientSPtr_ = make_shared<FabricClientImpl>(move(listenAddresses));
+        clientSPtr_ = std::make_shared<FabricClientImpl>(std::move(listenAddresses));
         FabricClientImpl & client = *clientSPtr_;
 
         // create service
@@ -1284,7 +1283,7 @@ namespace Naming
         store.IncrementStoreVersion();
 
         listenAddresses.push_back(gatewayAddress);
-        clientSPtr2_ = make_shared<FabricClientImpl>(move(listenAddresses));
+        clientSPtr2_ = std::make_shared<FabricClientImpl>(std::move(listenAddresses));
         FabricClientImpl & client2 = *clientSPtr2_;
 
         // get FM version
@@ -1313,7 +1312,7 @@ namespace Naming
     void Cases::Refresh_UnplacedService()
     {
         // setup gateway
-        wstring gatewayAddress;
+        std::wstring gatewayAddress;
         root_ = CreateRoot(gatewayAddress);  
         FauxStore store(NodeId(LargeInteger(0,1)));
         FauxFM fm(root_->fsForFm_);
@@ -1322,9 +1321,9 @@ namespace Naming
         root_->router_.Initialize(fm, store.Id, store.Id);   
 
         // setup client
-        vector<wstring> listenAddresses;
+        std::vector<std::wstring> listenAddresses;
         listenAddresses.push_back(gatewayAddress);
-        clientSPtr_ = make_shared<FabricClientImpl>(move(listenAddresses));
+        clientSPtr_ = std::make_shared<FabricClientImpl>(std::move(listenAddresses));
         FabricClientImpl & client = *clientSPtr_;
 
         // create service
@@ -1389,7 +1388,7 @@ namespace Naming
     void Cases::DeleteServiceClearing_NamedKey()
     {
         NamingUri name(L"DeleteServiceClearing_NamedKey");        
-        vector<wstring> partitionNames;
+        std::vector<std::wstring> partitionNames;
         partitionNames.push_back(L"A");
         partitionNames.push_back(L"B");
         partitionNames.push_back(L"C");
@@ -1413,7 +1412,7 @@ namespace Naming
     void Cases::BypassStoreRequest()
     {
         // setup gateway
-        wstring gatewayAddress;
+        std::wstring gatewayAddress;
         root_ = CreateRoot(gatewayAddress);  
         FauxStore store(NodeId(LargeInteger(0,1)));
         FauxFM fm(root_->fsForFm_);
@@ -1422,9 +1421,9 @@ namespace Naming
         root_->router_.Initialize(fm, store.Id, store.Id);   
 
         // setup client
-        vector<wstring> listenAddresses;
+        std::vector<std::wstring> listenAddresses;
         listenAddresses.push_back(gatewayAddress);
-        clientSPtr_ = make_shared<FabricClientImpl>(move(listenAddresses));
+        clientSPtr_ = std::make_shared<FabricClientImpl>(std::move(listenAddresses));
         FabricClientImpl & client = *clientSPtr_;
 
         // create service
@@ -1493,7 +1492,7 @@ namespace Naming
     {
         NamingUri name(L"ReplacingEmptySTEs_NamedKey");        
 
-        vector<wstring> partitionNames;
+        std::vector<std::wstring> partitionNames;
         partitionNames.push_back(L"A");
         partitionNames.push_back(L"B");
         partitionNames.push_back(L"C");
@@ -1516,7 +1515,7 @@ namespace Naming
         ClientConfig::GetConfig().PartitionLocationCacheLimit = cacheLimit;
 
         // setup gateway
-        wstring gatewayAddress;
+        std::wstring gatewayAddress;
         root_ = CreateRoot(gatewayAddress);  
         FauxStore store(NodeId(LargeInteger(0,1)));
         FauxFM fm(root_->fsForFm_);
@@ -1525,13 +1524,13 @@ namespace Naming
         root_->router_.Initialize(fm, store.Id, store.Id);   
 
         // setup client
-        vector<wstring> listenAddresses;
+        std::vector<std::wstring> listenAddresses;
         listenAddresses.push_back(gatewayAddress);
-        clientSPtr_ = make_shared<FabricClientImpl>(move(listenAddresses));
+        clientSPtr_ = std::make_shared<FabricClientImpl>(std::move(listenAddresses));
         FabricClientImpl & client = *clientSPtr_;
 
         // create services
-        vector<NamingUri> names;
+        std::vector<NamingUri> names;
         for (auto ix=0; ix<serviceCount; ++ix)
         {
             NamingUri name(wformatString("SizeLimit_{0}", ix));
@@ -1552,7 +1551,7 @@ namespace Naming
 
         // resolve a partition location
         ResolvedServicePartitionSPtr location = SyncResolveService(client, names.front(), PartitionKey(0), nullptr);
-        vector<ConsistencyUnitId> cuids;
+        std::vector<ConsistencyUnitId> cuids;
         ConsistencyUnitId partitionCuid = location->Locations.ConsistencyUnitId;
         cuids.push_back(partitionCuid);
 
@@ -1587,7 +1586,7 @@ namespace Naming
     void Cases::ClientCacheUpdate()
     {
         // setup gateway
-        wstring gatewayAddress;
+        std::wstring gatewayAddress;
         root_ = CreateRoot(gatewayAddress);  
         FauxStore store(NodeId(LargeInteger(0,1)));
         FauxFM fm(root_->fsForFm_);
@@ -1596,9 +1595,9 @@ namespace Naming
         root_->router_.Initialize(fm, store.Id, store.Id);   
 
         // setup client
-        vector<wstring> listenAddresses;
+        std::vector<std::wstring> listenAddresses;
         listenAddresses.push_back(gatewayAddress);
-        clientSPtr_ = make_shared<FabricClientImpl>(move(listenAddresses));
+        clientSPtr_ = std::make_shared<FabricClientImpl>(std::move(listenAddresses));
         FabricClientImpl & client = *clientSPtr_;
 
         // create service
@@ -1675,7 +1674,7 @@ namespace Naming
     {
         NamingUri name(L"ServiceOffline_NamedKey");        
         
-        vector<wstring> partitionNames;
+        std::vector<std::wstring> partitionNames;
         partitionNames.push_back(L"A");
         partitionNames.push_back(L"B");
         partitionNames.push_back(L"C");
@@ -1718,7 +1717,7 @@ namespace Naming
     void Cases::ResolveAllStateful_NamedKey()
     {
         NamingUri name(L"ResolveAllStateful_NamedKey");        
-        vector<wstring> partitionNames;
+        std::vector<std::wstring> partitionNames;
         partitionNames.push_back(L"A");
         PartitionedServiceDescriptor psd;
         expect(PartitionedServiceDescriptor::Create(
@@ -1757,7 +1756,7 @@ namespace Naming
     void Cases::ResolveAllStateless_NamedKey()
     {
         NamingUri name(L"ResolveAllStateless_NamedKey");        
-        vector<wstring> partitionNames;
+        std::vector<std::wstring> partitionNames;
         partitionNames.push_back(L"A");
         PartitionedServiceDescriptor psd;
         expect(PartitionedServiceDescriptor::Create(
@@ -1774,7 +1773,7 @@ namespace Naming
     {
         Trace.WriteInfo(Constants::TestSource, "Start ParallelResolveWithDifferentPrevious");
         // setup gateway
-        wstring gatewayAddress;
+        std::wstring gatewayAddress;
         root_ = CreateRoot(gatewayAddress);  
         FauxStore store(NodeId(LargeInteger(0,1)));
         FauxFM fm(root_->fsForFm_);
@@ -1783,9 +1782,9 @@ namespace Naming
         root_->router_.Initialize(fm, store.Id, store.Id);   
 
         // setup client
-        vector<wstring> listenAddresses;
+        std::vector<std::wstring> listenAddresses;
         listenAddresses.push_back(gatewayAddress);
-        clientSPtr_ = make_shared<FabricClientImpl>(move(listenAddresses));
+        clientSPtr_ = std::make_shared<FabricClientImpl>(std::move(listenAddresses));
         FabricClientImpl & client = *clientSPtr_;
 
         NamingUri name(L"ParallelResolveWithDifferentPrevious");
@@ -1814,10 +1813,10 @@ namespace Naming
         // Create another client that has 2 gateways: one is invalid, the other is valid
         // The client will first try the first gateway, timeout and move to the second, succeeding the operation.
         // This is done to delay the processing of the first naming operations.
-        vector<wstring> listenAddresses2;
+        std::vector<std::wstring> listenAddresses2;
         listenAddresses2.push_back(L"127.0.0.1:2333");
         listenAddresses2.push_back(gatewayAddress);
-        clientSPtr2_ = make_shared<FabricClientImpl>(move(listenAddresses2));
+        clientSPtr2_ = std::make_shared<FabricClientImpl>(std::move(listenAddresses2));
         FabricClientImpl & client2 = *clientSPtr2_;
 
         // Start multiple resolves in parallel, for different keys (of the same partition) and different previous
@@ -1836,12 +1835,12 @@ namespace Naming
         // due to PING timeout timing relative to starting the operations,
         // in which case all operations should complete with the newer result).
         // Then the others will complete with the updated result. 
-        vector<pair<PartitionKey, ResolvedServicePartitionSPtr>> requests;
-        requests.push_back(pair<PartitionKey, ResolvedServicePartitionSPtr>(pk, nullptr));
-        requests.push_back(pair<PartitionKey, ResolvedServicePartitionSPtr>(pk, location));
-        requests.push_back(pair<PartitionKey, ResolvedServicePartitionSPtr>(pk2, location));
-        requests.push_back(pair<PartitionKey, ResolvedServicePartitionSPtr>(pk3, nullptr));
-        requests.push_back(pair<PartitionKey, ResolvedServicePartitionSPtr>(pk3, location));
+        std::vector<std::pair<PartitionKey, ResolvedServicePartitionSPtr>> requests;
+        requests.push_back(std::pair<PartitionKey, ResolvedServicePartitionSPtr>(pk, nullptr));
+        requests.push_back(std::pair<PartitionKey, ResolvedServicePartitionSPtr>(pk, location));
+        requests.push_back(std::pair<PartitionKey, ResolvedServicePartitionSPtr>(pk2, location));
+        requests.push_back(std::pair<PartitionKey, ResolvedServicePartitionSPtr>(pk3, nullptr));
+        requests.push_back(std::pair<PartitionKey, ResolvedServicePartitionSPtr>(pk3, location));
 
         atomic_uint64 ops(static_cast<std::uint64_t>(requests.size()));
         ManualResetEvent waitAll;
@@ -1880,7 +1879,7 @@ namespace Naming
                     }
                 },
                 AsyncOperationSPtr(),
-                move(previous));
+                std::move(previous));
 
             first = false;
             if (!previous)
@@ -1900,7 +1899,7 @@ namespace Naming
     void Cases::ResolvePartition()
     {
         // setup gateway
-        wstring gatewayAddress;
+        std::wstring gatewayAddress;
         root_ = CreateRoot(gatewayAddress);  
         FauxStore store(NodeId(LargeInteger(0,1)));
         FauxFM fm(root_->fsForFm_);
@@ -1909,9 +1908,9 @@ namespace Naming
         root_->router_.Initialize(fm, store.Id, store.Id);   
 
         // setup client
-        vector<wstring> listenAddresses;
+        std::vector<std::wstring> listenAddresses;
         listenAddresses.push_back(gatewayAddress);
-        clientSPtr_ = make_shared<FabricClientImpl>(move(listenAddresses));
+        clientSPtr_ = std::make_shared<FabricClientImpl>(std::move(listenAddresses));
         FabricClientImpl & client = *clientSPtr_;
 
         // create service
@@ -2018,7 +2017,7 @@ namespace Naming
 		PartitionedServiceDescriptor const & psd)
 	{
 			// setup gateway
-			wstring gatewayAddress;
+			std::wstring gatewayAddress;
 			root_ = CreateRoot(gatewayAddress);
 			FauxStore store(NodeId(LargeInteger(0, 1)));
 			FauxFM fm(root_->fsForFm_);
@@ -2027,9 +2026,9 @@ namespace Naming
 			root_->router_.Initialize(fm, store.Id, store.Id);
 
 			// setup client
-			vector<wstring> listenAddresses;
+			std::vector<std::wstring> listenAddresses;
 			listenAddresses.push_back(gatewayAddress);
-			clientSPtr_ = make_shared<FabricClientImpl>(move(listenAddresses));
+			clientSPtr_ = std::make_shared<FabricClientImpl>(std::move(listenAddresses));
 			FabricClientImpl & client = *clientSPtr_;
 
 			// create service
@@ -2073,7 +2072,7 @@ namespace Naming
 		PartitionedServiceDescriptor const & psd)
 	{
 		// setup gateway
-		wstring gatewayAddress;
+		std::wstring gatewayAddress;
 		root_ = CreateRoot(gatewayAddress);
 		FauxStore store(NodeId(LargeInteger(0, 1)));
 		FauxFM fm(root_->fsForFm_);
@@ -2082,9 +2081,9 @@ namespace Naming
 		root_->router_.Initialize(fm, store.Id, store.Id);
 
 		// setup client
-		vector<wstring> listenAddresses;
+		std::vector<std::wstring> listenAddresses;
 		listenAddresses.push_back(gatewayAddress);
-		clientSPtr_ = make_shared<FabricClientImpl>(move(listenAddresses));
+		clientSPtr_ = std::make_shared<FabricClientImpl>(std::move(listenAddresses));
 		FabricClientImpl & client = *clientSPtr_;
 
 		// create service
@@ -2148,7 +2147,7 @@ namespace Naming
 		PartitionedServiceDescriptor const & psd2)
 	{
 		// setup gateway
-		wstring gatewayAddress;
+		std::wstring gatewayAddress;
 		root_ = CreateRoot(gatewayAddress);
 		FauxStore store(NodeId(LargeInteger(0, 1)));
 		FauxFM fm(root_->fsForFm_);
@@ -2157,9 +2156,9 @@ namespace Naming
 		root_->router_.Initialize(fm, store.Id, store.Id);
 
 		// setup client
-		vector<wstring> listenAddresses;
+		std::vector<std::wstring> listenAddresses;
 		listenAddresses.push_back(gatewayAddress);
-		clientSPtr_ = make_shared<FabricClientImpl>(move(listenAddresses));
+		clientSPtr_ = std::make_shared<FabricClientImpl>(std::move(listenAddresses));
 		FabricClientImpl & client = *clientSPtr_;
 
 		// create service
@@ -2209,7 +2208,7 @@ namespace Naming
 		PartitionedServiceDescriptor const & psd)
 	{
 			// setup gateway
-			wstring gatewayAddress;
+			std::wstring gatewayAddress;
 			root_ = CreateRoot(gatewayAddress);
 			FauxStore store(NodeId(LargeInteger(0, 1)));
 			FauxFM fm(root_->fsForFm_);
@@ -2218,9 +2217,9 @@ namespace Naming
 			root_->router_.Initialize(fm, store.Id, store.Id);
 
 			// setup client
-			vector<wstring> listenAddresses;
+			std::vector<std::wstring> listenAddresses;
 			listenAddresses.push_back(gatewayAddress);
-			clientSPtr_ = make_shared<FabricClientImpl>(move(listenAddresses));
+			clientSPtr_ = std::make_shared<FabricClientImpl>(std::move(listenAddresses));
 			FabricClientImpl & client = *clientSPtr_;
 
 			// create service without adding it to the FM
@@ -2251,7 +2250,7 @@ namespace Naming
 		bool isStateful)
 	{
 		// setup gateway
-		wstring gatewayAddress;
+		std::wstring gatewayAddress;
 		root_ = CreateRoot(gatewayAddress);
 		FauxStore store(NodeId(LargeInteger(0, 1)));
 		FauxFM fm(root_->fsForFm_);
@@ -2260,9 +2259,9 @@ namespace Naming
 		root_->router_.Initialize(fm, store.Id, store.Id);
 
 		// setup client
-		vector<wstring> listenAddresses;
+		std::vector<std::wstring> listenAddresses;
 		listenAddresses.push_back(gatewayAddress);
-		clientSPtr_ = make_shared<FabricClientImpl>(move(listenAddresses));
+		clientSPtr_ = std::make_shared<FabricClientImpl>(std::move(listenAddresses));
 		FabricClientImpl & client = *clientSPtr_;
 
 		// create service
@@ -2282,7 +2281,7 @@ namespace Naming
 
 		// setup another client
 		listenAddresses.push_back(gatewayAddress);
-		clientSPtr2_ = make_shared<FabricClientImpl>(move(listenAddresses));
+		clientSPtr2_ = std::make_shared<FabricClientImpl>(std::move(listenAddresses));
 		FabricClientImpl & client2 = *clientSPtr2_;
 
 		location = SyncResolveService(client2, name, partitionKey, location);
@@ -2302,7 +2301,7 @@ namespace Naming
 		PartitionedServiceDescriptor const & psd2)
 	{
 			// setup gateway
-			wstring gatewayAddress;
+			std::wstring gatewayAddress;
 			root_ = CreateRoot(gatewayAddress);
 			FauxStore store(NodeId(LargeInteger(0, 1)));
 			FauxFM fm(root_->fsForFm_);
@@ -2311,9 +2310,9 @@ namespace Naming
 			root_->router_.Initialize(fm, store.Id, store.Id);
 
 			// setup client
-			vector<wstring> listenAddresses;
+			std::vector<std::wstring> listenAddresses;
 			listenAddresses.push_back(gatewayAddress);
-			clientSPtr_ = make_shared<FabricClientImpl>(move(listenAddresses));
+			clientSPtr_ = std::make_shared<FabricClientImpl>(std::move(listenAddresses));
 			FabricClientImpl & client = *clientSPtr_;
 
 			// create services
@@ -2323,9 +2322,9 @@ namespace Naming
 			SynchronousCreateName(client, name2);
 			SynchronousCreateService(client, psd2, fm);
 
-			vector<ResolvedServicePartitionSPtr> results;
-			vector<ServiceLocationNotificationRequestData> requests;
-			vector<AddressDetectionFailureSPtr> failures;
+			std::vector<ResolvedServicePartitionSPtr> results;
+			std::vector<ServiceLocationNotificationRequestData> requests;
+			std::vector<AddressDetectionFailureSPtr> failures;
 			requests.push_back(CreateRequestData(name));
 			requests.push_back(CreateRequestData(name2, partitionKey2));
 
@@ -2350,16 +2349,16 @@ namespace Naming
 
 			// Receive notifications for *all* partitions of the first service
 			// and only the requested partition of the second
-			map<ConsistencyUnitId, ServiceLocationVersion> previousResults;
-			vector<NamingUri> serviceNames;
-			size_t servicePartitionCount = psd.Cuids.size();
-			size_t partitionCount = servicePartitionCount + 1;
+			std::map<ConsistencyUnitId, ServiceLocationVersion> previousResults;
+			std::vector<NamingUri> serviceNames;
+			std::size_t servicePartitionCount = psd.Cuids.size();
+			std::size_t partitionCount = servicePartitionCount + 1;
 
 			Trace.WriteInfo(Constants::TestSource, "Check 1: rsps={0}", results);
 			CheckResolvedServicePartition(results, partitionCount, fm, store, serviceNames, previousResults);
 
-			size_t notifNameCount = 0;
-			size_t notifName2Count = 0;
+			std::size_t notifNameCount = 0;
+			std::size_t notifName2Count = 0;
 			for (auto const & s : serviceNames)
 			{
 				if (s == name)
@@ -2382,11 +2381,11 @@ namespace Naming
 			// Start next poll, passing previous results
 			auto it = previousResults.find(cuid);
 			expect(it != previousResults.end()) << "cuid found in previous results" << fatal;
-			map<ConsistencyUnitId, ServiceLocationVersion> previousResults2;
+			std::map<ConsistencyUnitId, ServiceLocationVersion> previousResults2;
 			previousResults2[cuid] = it->second;
 			previousResults.erase(it);
 
-			vector<ServiceLocationNotificationRequestData> requests2;
+			std::vector<ServiceLocationNotificationRequestData> requests2;
 			requests2.push_back(CreateRequestData(name, previousResults));
 			requests2.push_back(CreateRequestData(name2, previousResults2, partitionKey2));
 
@@ -2416,9 +2415,9 @@ namespace Naming
 			expect(entryExists) << "GetCachedServiceResolution" << fatal;
 			CompareResolvedServicePartitions(results[0], location2, -1);
 
-			map<ConsistencyUnitId, ServiceLocationVersion> previous;
+			std::map<ConsistencyUnitId, ServiceLocationVersion> previous;
 			previous[cuid] = ServiceLocationVersion(results[0]->FMVersion, results[0]->Generation, results[0]->StoreVersion);
-			vector<ServiceLocationNotificationRequestData> requests3;
+			std::vector<ServiceLocationNotificationRequestData> requests3;
 			requests3.push_back(CreateRequestData(name2, previous, partitionKey2));
 
 			// Notification should return the new result, cached on the client
@@ -2437,7 +2436,7 @@ namespace Naming
 			PartitionedServiceDescriptor const & psd)
 		{
 			// setup gateway1
-			wstring gatewayAddress;
+			std::wstring gatewayAddress;
 			root_ = CreateRoot(gatewayAddress);
 			FauxStore store(NodeId(LargeInteger(0, 1)));
 			FauxFM fm(root_->fsForFm_);
@@ -2446,21 +2445,21 @@ namespace Naming
 			root_->router_.Initialize(fm, store.Id, store.Id);
 
 			// setup client1
-			vector<wstring> listenAddresses;
+			std::vector<std::wstring> listenAddresses;
 			listenAddresses.push_back(gatewayAddress);
-			shared_ptr<FabricClientImpl> clientSPtr = make_shared<FabricClientImpl>(move(listenAddresses));
+			std::shared_ptr<FabricClientImpl> clientSPtr = std::make_shared<FabricClientImpl>(std::move(listenAddresses));
 			FabricClientImpl & client = *clientSPtr;
 
 			// setup gateway2
-			wstring gatewayAddress2(L"127.0.0.1:12351");
+			std::wstring gatewayAddress2(L"127.0.0.1:12351");
 			RootSPtr root2 = CreateRoot(gatewayAddress2);
 			root2->router_.Initialize(store, fm.Id, fm.Id);
 			root2->router_.Initialize(fm, store.Id, store.Id);
 
 			// setup client2
-			vector<wstring> listenAddresses2;
+			std::vector<std::wstring> listenAddresses2;
 			listenAddresses2.push_back(gatewayAddress2);
-			shared_ptr<FabricClientImpl> clientSPtr2 = make_shared<FabricClientImpl>(move(listenAddresses2));
+			std::shared_ptr<FabricClientImpl> clientSPtr2 = std::make_shared<FabricClientImpl>(std::move(listenAddresses2));
 			FabricClientImpl & client2 = *clientSPtr2;
 
 			// create service with client1
@@ -2509,8 +2508,8 @@ namespace Naming
 			}
 
 
-			root_->ServiceResolverProcessWouldBeBroadcastMessage(psd.Cuids, name.ToString(), fm, L"", vector<wstring>());
-			root2->ServiceResolverProcessWouldBeBroadcastMessage(psd.Cuids, name.ToString(), fm, L"", vector<wstring>());
+			root_->ServiceResolverProcessWouldBeBroadcastMessage(psd.Cuids, name.ToString(), fm, L"", std::vector<std::wstring>());
+			root2->ServiceResolverProcessWouldBeBroadcastMessage(psd.Cuids, name.ToString(), fm, L"", std::vector<std::wstring>());
 
 			Trace.WriteInfo(Constants::TestSource, "Resolving after broadcasted delete");
 
@@ -2568,14 +2567,14 @@ namespace Naming
         return true;
     }
 
-    RootSPtr CachingTest::CreateRoot(wstring & gatewayAddress)
+    RootSPtr CachingTest::CreateRoot(std::wstring & gatewayAddress)
     {
         USHORT basePort = 0;
         TestPortHelper::GetPorts(5, basePort);
-        wstring addr1 = wformatString("127.0.0.1:{0}", basePort++);
-        wstring addr2 = wformatString("127.0.0.1:{0}", basePort++);
-        wstring addr3 = wformatString("127.0.0.1:{0}", basePort++);
-        wstring addr4 = wformatString("127.0.0.1:{0}", basePort++);
+        std::wstring addr1 = wformatString("127.0.0.1:{0}", basePort++);
+        std::wstring addr2 = wformatString("127.0.0.1:{0}", basePort++);
+        std::wstring addr3 = wformatString("127.0.0.1:{0}", basePort++);
+        std::wstring addr4 = wformatString("127.0.0.1:{0}", basePort++);
         gatewayAddress = addr3;
         NodeId entreeId(LargeInteger(0,1));
         NodeConfig nodeConfig(entreeId, addr1, addr2, L"");
@@ -2604,12 +2603,12 @@ namespace Naming
             TimeSpan::Zero,
             TimeSpan::Zero,
             ServiceModel::ServiceTypeIdentifier(ServiceModel::ServicePackageIdentifier(), L"TestType"), 
-            vector<Reliability::ServiceCorrelationDescription>(),
+            std::vector<Reliability::ServiceCorrelationDescription>(),
             L"",    // placement constraints
             0, 
-            vector<Reliability::ServiceLoadMetricDescription>(),
+            std::vector<Reliability::ServiceLoadMetricDescription>(),
             0,
-            vector<byte>());
+            std::vector<byte>());
     }
 
     void CachingTest::SynchronousCreateName(/* [in] */ FabricClientImpl & client, NamingUri const & nameToTest)
@@ -2676,16 +2675,16 @@ namespace Naming
 
     void CachingTest::GetNotificationsInBatches(
         /* [in] */ FabricClientImpl & client,
-        vector<ServiceLocationNotificationRequestData> const & requests,
+        std::vector<ServiceLocationNotificationRequestData> const & requests,
         ErrorCodeValue::Enum const expectedError,
         int minExpectedMessageCount,
-        /* [out] */ vector<ResolvedServicePartitionSPtr> & results,
-        /* [out] */ vector<AddressDetectionFailureSPtr> & failures)
+        /* [out] */ std::vector<ResolvedServicePartitionSPtr> & results,
+        /* [out] */ std::vector<AddressDetectionFailureSPtr> & failures)
     {
         Trace.WriteInfo("CachingTestSource", "Register for notifications for {0} requests", requests.size());
 
         // Maintain a copy of the requests to compute future requests based on it
-        vector<ServiceLocationNotificationRequestData> sentRequests(requests);
+        std::vector<ServiceLocationNotificationRequestData> sentRequests(requests);
         results.clear();
         failures.clear();
         std::unique_ptr<NameRangeTuple> firstNonProcessedRequest = nullptr;
@@ -2698,10 +2697,10 @@ namespace Naming
             Trace.WriteInfo("CachingTestSource", "Start message {0}", opIndex);
             wait.Reset();
             
-            vector<ResolvedServicePartitionSPtr> partialResults;
-            vector<AddressDetectionFailureSPtr> partialFailures;
+            std::vector<ResolvedServicePartitionSPtr> partialResults;
+            std::vector<AddressDetectionFailureSPtr> partialFailures;
             bool updateFirstNonProcessedRequest;
-            vector<ServiceLocationNotificationRequestData> copy(sentRequests);
+            std::vector<ServiceLocationNotificationRequestData> copy(sentRequests);
             auto operation = client.BeginInternalLocationChangeNotificationRequest(
                 std::move(copy), 
                 std::move(FabricActivityHeader()), 
@@ -2720,12 +2719,12 @@ namespace Naming
 
             for (auto it = partialResults.begin(); it != partialResults.end(); ++it)
             {
-                results.push_back(move(*it));
+                results.push_back(std::move(*it));
             }
 
             for (auto it = partialFailures.begin(); it != partialFailures.end(); ++it)
             {
-                failures.push_back(move(*it));
+                failures.push_back(std::move(*it));
             }
 
             if (firstNonProcessedRequest)
@@ -2734,7 +2733,7 @@ namespace Naming
                 Trace.WriteInfo(Constants::TestSource, "Search requests for firstNonProcessed={0}", *firstNonProcessedRequest);
                 expect(updateFirstNonProcessedRequest) << "UpdateFirstNonProcessedRequest should be true" << fatal;
                 bool found = false;
-                size_t i = 0;
+                std::size_t i = 0;
                 while(i < requests.size() && (!found))
                 {
                     if (requests[i].Name == firstNonProcessedRequest->Name && 
@@ -2754,8 +2753,8 @@ namespace Naming
                 // Then from the beginning to this point (using previous returned results, to ask for newer results)
                 Trace.WriteInfo("CachingTestSource", "Build request: count={0}, firstNonProcessed at index {1}", requests.size(), i);
 
-                vector<ServiceLocationNotificationRequestData> newRequests;
-                size_t j = i;
+                std::vector<ServiceLocationNotificationRequestData> newRequests;
+                std::size_t j = i;
                 
                 do
                 {
@@ -2767,7 +2766,7 @@ namespace Naming
                 
                     // Get the previous result, if any
                     auto const & initialRequest = sentRequests[j];
-                    auto itResults = find_if(results.begin(), results.end(), 
+                    auto itResults = std::find_if(results.begin(), results.end(),
                         [&initialRequest](ResolvedServicePartitionSPtr const & rsp) -> bool
                         { 
                             NamingUri name;
@@ -2779,13 +2778,13 @@ namespace Naming
                     {
                         Trace.WriteInfo(Constants::TestSource, "{0}: Add {1} - previous RSP", j, initialRequest);
                         auto rsp = *itResults;
-                        map<ConsistencyUnitId, ServiceLocationVersion> previousResults;
+                        std::map<ConsistencyUnitId, ServiceLocationVersion> previousResults;
                         previousResults[rsp->Locations.ConsistencyUnitId] = ServiceLocationVersion(rsp->FMVersion, rsp->Generation, rsp->StoreVersion);
                         newRequests.push_back(CreateRequestData(initialRequest.Name, previousResults, initialRequest.Partition));                            
                     }
                     else
                     {
-                        auto itFailures = find_if(failures.begin(), failures.end(), 
+                        auto itFailures = std::find_if(failures.begin(), failures.end(),
                             [&initialRequest](AddressDetectionFailureSPtr const & failure) 
                             { 
                                 return (failure->PartitionData == initialRequest.Partition) && (failure->Name == initialRequest.Name);
@@ -2807,7 +2806,7 @@ namespace Naming
                 }
                 while (j != i);
 
-                swap(sentRequests, newRequests);
+                std::swap(sentRequests, newRequests);
                 if (sentRequests.size() != requests.size())
                 {
                     expect(false) << Common::formatString("Not all requests sent {0} != {1}", sentRequests.size(), requests.size()) << fatal;
@@ -2828,12 +2827,12 @@ namespace Naming
     void CachingTest::StartGetNotifications(
         /* [in] */ FabricClientImpl & client,
         /* [in] */ AutoResetEvent & wait,
-        vector<ServiceLocationNotificationRequestData> const & requests,
+        std::vector<ServiceLocationNotificationRequestData> const & requests,
         ErrorCodeValue::Enum const expectedError,
-        /* [out] */ vector<ResolvedServicePartitionSPtr> & results,
-        /* [out] */ vector<AddressDetectionFailureSPtr> & failures)
+        /* [out] */ std::vector<ResolvedServicePartitionSPtr> & results,
+        /* [out] */ std::vector<AddressDetectionFailureSPtr> & failures)
     {
-        vector<ServiceLocationNotificationRequestData> copy(requests);
+        std::vector<ServiceLocationNotificationRequestData> copy(requests);
         results.clear();
         failures.clear();
         auto operation = client.BeginInternalLocationChangeNotificationRequest(
@@ -2875,7 +2874,7 @@ namespace Naming
         ResolvedServicePartitionSPtr copy = previous;
 
         ResolvedServicePartitionResultSPtr previousSPtr = 
-            make_shared<ResolvedServicePartitionResult>(copy);
+            std::make_shared<ResolvedServicePartitionResult>(copy);
         Api::IResolvedServicePartitionResultPtr previousPtr = RootedObjectPointer<Api::IResolvedServicePartitionResult>(
             previousSPtr.get(),
             previousSPtr->CreateComponentRoot());
@@ -2936,12 +2935,12 @@ namespace Naming
     }
 
     void CachingTest::CheckResolvedServicePartition(
-        vector<ResolvedServicePartitionSPtr> const & partitions,
-        size_t expectedCount,
+        std::vector<ResolvedServicePartitionSPtr> const & partitions,
+        std::size_t expectedCount,
         /* [in] */ FauxFM & fm,
         /* [in] */ FauxStore & store,
-        /* [out] */ vector<NamingUri> & serviceNames,
-        /* [out] */ map<ConsistencyUnitId, ServiceLocationVersion> & serviceLocations)
+        /* [out] */ std::vector<NamingUri> & serviceNames,
+        /* [out] */ std::map<ConsistencyUnitId, ServiceLocationVersion> & serviceLocations)
     {
         expect(partitions.size() == expectedCount) << fatal;
         for (ResolvedServicePartitionSPtr const & result : partitions)
@@ -2950,7 +2949,7 @@ namespace Naming
             CheckResolvedServicePartition(result, fm, store, cuid);
             NamingUri serviceName;
             expect(result->TryGetName(serviceName)) << fatal;
-            serviceNames.push_back(move(serviceName));
+            serviceNames.push_back(std::move(serviceName));
             serviceLocations[cuid] = ServiceLocationVersion(result->FMVersion, result->Generation, result->StoreVersion);
         }
     }
@@ -3006,7 +3005,7 @@ namespace Naming
         NamingUri const & name,
         PartitionKey const & pk)
     {
-        return CreateRequestData(name, map<ConsistencyUnitId, ServiceLocationVersion>(), pk);
+        return CreateRequestData(name, std::map<ConsistencyUnitId, ServiceLocationVersion>(), pk);
     }
 
     ServiceLocationNotificationRequestData CachingTest::CreateRequestData(
@@ -3028,7 +3027,7 @@ namespace Naming
     {
         return ServiceLocationNotificationRequestData(
             name, 
-            map<ConsistencyUnitId, ServiceLocationVersion>(),
+            std::map<ConsistencyUnitId, ServiceLocationVersion>(),
             failure,
             pk);
     }
@@ -3052,7 +3051,7 @@ namespace Naming
 			maxNotificationReplyEntryCount);
 
 		// setup gateway
-		wstring gatewayAddress;
+		std::wstring gatewayAddress;
 		root_ = CreateRoot(gatewayAddress);
 		FauxStore store(NodeId(LargeInteger(0, 1)));
 		FauxFM fm(root_->fsForFm_);
@@ -3061,19 +3060,19 @@ namespace Naming
 		root_->router_.Initialize(fm, store.Id, store.Id);
 
 		// setup client
-		vector<wstring> listenAddresses;
+		std::vector<std::wstring> listenAddresses;
 		listenAddresses.push_back(gatewayAddress);
-		clientSPtr_ = make_shared<FabricClientImpl>(move(listenAddresses));
+		clientSPtr_ = std::make_shared<FabricClientImpl>(std::move(listenAddresses));
 		FabricClientImpl & client = *clientSPtr_;
 
 		// create replica names of the desired length, randomly generated using numbers
-		wstring primary;
-		vector<wstring> secondaries;
+		std::wstring primary;
+		std::vector<std::wstring> secondaries;
 		Random rand;
 		bool first = true;
 		for (int replIndex = 0; replIndex < replicaCount; ++replIndex)
 		{
-			wstring replicaName;
+			std::wstring replicaName;
 			StringWriter writer(replicaName);
 			for (int i = 0; i < replicaNameSize; ++i)
 			{
@@ -3082,24 +3081,24 @@ namespace Naming
 
 			if (first)
 			{
-				primary = move(replicaName);
+				primary = std::move(replicaName);
 				first = false;
 			}
 			else
 			{
-				secondaries.push_back(move(replicaName));
+				secondaries.push_back(std::move(replicaName));
 			}
 		}
 
 		// create services
-		wstring nameUriBase(L"InnerNotificationMultipleParams");
-		vector<ServiceLocationNotificationRequestData> requests;
+		std::wstring nameUriBase(L"InnerNotificationMultipleParams");
+		std::vector<ServiceLocationNotificationRequestData> requests;
 		int requestSize = 0;
 		for (int i = 0; i < serviceCount; ++i)
 		{
-			wstring uri;
+			std::wstring uri;
 			StringWriter(uri).Write("{0}-{1}", nameUriBase, i);
-			NamingUri name(move(uri));
+			NamingUri name(std::move(uri));
 
 			int partitionSize = keyRequestsPerPartition + 100;
 			std::uint64_t maxPartition = partitionCount * partitionSize;
@@ -3132,9 +3131,9 @@ namespace Naming
 
 				for (int k = 0; k < keyRequestsPerPartition; ++k)
 				{
-					auto request = move(CreateRequestData(name, PartitionKey(partitionStartKey + k)));
+					auto request = std::move(CreateRequestData(name, PartitionKey(partitionStartKey + k)));
 					requestSize += static_cast<int>(request.EstimateSize());
-					requests.push_back(move(request));
+					requests.push_back(std::move(request));
 				}
 
 				ConsistencyUnitId cuid;
@@ -3148,15 +3147,15 @@ namespace Naming
 
 				fm.IncrementCuidFMVersion(cuid);
 
-				vector<ConsistencyUnitId> cuids;
+				std::vector<ConsistencyUnitId> cuids;
 				cuids.push_back(cuid);
 				root_->ServiceResolverProcessWouldBeBroadcastMessage(cuids, name.ToString(), fm, 1, fm.GetCuidFMVersion(cuid), primary, secondaries);
 			}
 		}
 
 		// Register for notifications for each service for the requested numbers of keys per partition       
-		vector<ResolvedServicePartitionSPtr> results;
-		vector<AddressDetectionFailureSPtr> failures;
+		std::vector<ResolvedServicePartitionSPtr> results;
+		std::vector<AddressDetectionFailureSPtr> failures;
 
 		// Estimate the size of the requests and set message size to a higher value
 		Trace.WriteInfo("CachingTestSource", "Estimated requests size = {0}", requestSize);
@@ -3183,18 +3182,18 @@ namespace Naming
 		GetNotificationsInBatches(client, requests, ErrorCodeValue::Success, minExpectedMessageCount, results, failures);
 
 		// Since each service has 1 partition, the result should contain one entry per service
-		size_t expectedResultCount = static_cast<size_t>(serviceCount * partitionCount);
+		std::size_t expectedResultCount = static_cast<std::size_t>(serviceCount * partitionCount);
 		expect(expectedResultCount == results.size()) << Common::formatString("result count: expected = {0}, actual = {1}", expectedResultCount, results.size()) << fatal;
 
 		expect(failures.empty()) << Common::formatString("failure count: expected = 0, actual = {0}", failures.size()) << fatal;
 
-		size_t estimateSize = 0;
+		std::size_t estimateSize = 0;
 
 		// check the results:
 		//    - have correct name, correct number of partitions per name, correct number of replicas per rsp
 		//    - and print the approximate message size
-		map<NamingUri, size_t> rspPerName;
-		for (size_t i = 0; i < results.size(); ++i)
+		std::map<NamingUri, std::size_t> rspPerName;
+		for (std::size_t i = 0; i < results.size(); ++i)
 		{
 			estimateSize += results[i]->EstimateSize();
 			NamingUri serviceName;
@@ -3203,7 +3202,7 @@ namespace Naming
 				expect(false) << "ServiceName doesn't exist" << fatal;
 			}
 
-			if (!StringUtility::Contains<wstring>(serviceName.ToString(), nameUriBase))
+			if (!StringUtility::Contains<std::wstring>(serviceName.ToString(), nameUriBase))
 			{
 				expect(false) << Common::formatString("ServiceName {0} doesn't look right", serviceName.Name.c_str()) << fatal;
 			}
@@ -3218,7 +3217,7 @@ namespace Naming
 				rspPerName[serviceName] += 1u;
 			}
 
-			size_t secondariesCount = results[i]->Locations.ServiceReplicaSet.SecondaryLocations.size();
+			std::size_t secondariesCount = results[i]->Locations.ServiceReplicaSet.SecondaryLocations.size();
 			if (secondaries.size() != secondariesCount ||
 				primary != results[i]->Locations.ServiceReplicaSet.PrimaryLocation)
 			{
@@ -3228,10 +3227,10 @@ namespace Naming
 
 		Trace.WriteInfo("CachingTestSource", "PRSCount: {0}, total size: {1}. Max message size {2}", results.size(), estimateSize, ServiceModelConfig().GetConfig().MaxMessageSize);
 
-		expect(static_cast<size_t>(serviceCount) == rspPerName.size()) << Common::formatString("Services notif: expected = {0}, actual = {1}", serviceCount, rspPerName.size()) << fatal;
+		expect(static_cast<std::size_t>(serviceCount) == rspPerName.size()) << Common::formatString("Services notif: expected = {0}, actual = {1}", serviceCount, rspPerName.size()) << fatal;
 		for (auto it = rspPerName.begin(); it != rspPerName.end(); ++it)
 		{
-			if (static_cast<size_t>(partitionCount) != it->second)
+			if (static_cast<std::size_t>(partitionCount) != it->second)
 			{
 				expect(false) << Common::formatString("Expected partitions received: expected = {0}, actual = {1}", partitionCount, it->second) << fatal;
 			}

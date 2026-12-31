@@ -14,7 +14,6 @@ import opensf.servicemodel.failover;
 
 using namespace Common;
 using namespace Reliability;
-using namespace std;
 
 UpgradeSafetyCheckWrapper::UpgradeSafetyCheckWrapper()
     : safetyCheck_()
@@ -23,7 +22,7 @@ UpgradeSafetyCheckWrapper::UpgradeSafetyCheckWrapper()
 
 UpgradeSafetyCheckWrapper::UpgradeSafetyCheckWrapper(
     UpgradeSafetyCheckSPtr && safetyCheck)
-    : safetyCheck_(move(safetyCheck))
+    : safetyCheck_(std::move(safetyCheck))
 {
 }
 
@@ -34,7 +33,7 @@ UpgradeSafetyCheckWrapper::UpgradeSafetyCheckWrapper(
 }
 
 UpgradeSafetyCheckWrapper::UpgradeSafetyCheckWrapper(UpgradeSafetyCheckWrapper && other)
-    : safetyCheck_(move(other.safetyCheck_))
+    : safetyCheck_(std::move(other.safetyCheck_))
 {
 }
 
@@ -42,7 +41,7 @@ UpgradeSafetyCheckWrapper & UpgradeSafetyCheckWrapper::operator=(UpgradeSafetyCh
 {
     if (this != &other)
     {
-        safetyCheck_ = move(other.safetyCheck_);
+        safetyCheck_ = std::move(other.safetyCheck_);
     }
 
     return *this;
@@ -106,7 +105,7 @@ ErrorCode UpgradeSafetyCheckWrapper::FromPublicApi(
     {
     case FABRIC_UPGRADE_SEED_NODE_SAFETY_CHECK_KIND_ENSURE_QUORUM:
     {
-        safetyCheck_ = make_shared<SeedNodeUpgradeSafetyCheck>();
+        safetyCheck_ = std::make_shared<SeedNodeUpgradeSafetyCheck>();
         return safetyCheck_->FromPublicApi(safetyCheck);
     }
 
@@ -118,7 +117,7 @@ ErrorCode UpgradeSafetyCheckWrapper::FromPublicApi(
     case FABRIC_UPGRADE_PARTITION_SAFETY_CHECK_KIND_ENSURE_AVAILABILITY:
     case FABRIC_UPGRADE_PARTITION_SAFETY_CHECK_KIND_WAIT_FOR_RESOURCE_AVAILABILITY:
     {
-        safetyCheck_ = make_shared<PartitionUpgradeSafetyCheck>();
+        safetyCheck_ = std::make_shared<PartitionUpgradeSafetyCheck>();
         return safetyCheck_->FromPublicApi(safetyCheck);
     }
 
@@ -202,7 +201,7 @@ UpgradeSafetyCheckSPtr UpgradeSafetyCheck::CreateSPtr(UpgradeSafetyCheckKind::En
     switch (kind)
     {
     case Reliability::UpgradeSafetyCheckKind::EnsureSeedNodeQuorum:
-        return make_shared<SeedNodeUpgradeSafetyCheck>();
+        return std::make_shared<SeedNodeUpgradeSafetyCheck>();
     case Reliability::UpgradeSafetyCheckKind::EnsurePartitionQuorum:
     case Reliability::UpgradeSafetyCheckKind::WaitForPrimaryPlacement:
     case Reliability::UpgradeSafetyCheckKind::WaitForPrimarySwap:
@@ -210,9 +209,9 @@ UpgradeSafetyCheckSPtr UpgradeSafetyCheck::CreateSPtr(UpgradeSafetyCheckKind::En
     case Reliability::UpgradeSafetyCheckKind::WaitForInBuildReplica:
     case Reliability::UpgradeSafetyCheckKind::EnsureAvailability:
     case Reliability::UpgradeSafetyCheckKind::WaitForResourceAvailability:
-        return make_shared<PartitionUpgradeSafetyCheck>();
+        return std::make_shared<PartitionUpgradeSafetyCheck>();
     default:
-        return make_shared<UpgradeSafetyCheck>();
+        return std::make_shared<UpgradeSafetyCheck>();
     }
 }
 

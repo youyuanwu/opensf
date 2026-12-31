@@ -12,8 +12,6 @@ import std;
 import opensf.fabrictypes;
 import opensf.common.tracing;
 
-using namespace std;
-
 namespace Store
 {
     namespace StoreBackupOption

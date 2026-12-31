@@ -22,13 +22,13 @@ IpcReceiverContextUPtr IpcDemuxer::CreateReceiverContext(Message & message, ISen
     if (!replyTargetSPtr->IsAnonymous())
     {
         // remote side is IpcServer, no IpcHeader on the message
-        return make_unique<IpcReceiverContext>(IpcHeader(), message.MessageId, replyTargetSPtr, datagramTransport_);
+        return std::make_unique<IpcReceiverContext>(IpcHeader(), message.MessageId, replyTargetSPtr, datagramTransport_);
     }
 
     IpcHeader ipcHeader;
     if (message.Headers.TryReadFirst(ipcHeader))
     {
-        return make_unique<IpcReceiverContext>(std::move(ipcHeader), message.MessageId, replyTargetSPtr, datagramTransport_);
+        return std::make_unique<IpcReceiverContext>(std::move(ipcHeader), message.MessageId, replyTargetSPtr, datagramTransport_);
     }
 
     IpcClient::WriteWarning(Constants::DemuxerTrace, "dropping message {0}: failed to read IpcHeader, Actor = {1}, Action = '{2}'", message.MessageId, message.Actor, message.Action);

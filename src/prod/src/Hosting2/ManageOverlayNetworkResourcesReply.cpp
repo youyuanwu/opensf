@@ -14,7 +14,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -28,7 +27,7 @@ ManageOverlayNetworkResourcesReply::ManageOverlayNetworkResourcesReply() :
 ManageOverlayNetworkResourcesReply::ManageOverlayNetworkResourcesReply(
     ManageOverlayNetworkAction::Enum action,
     Common::ErrorCode const & error,
-    std::map<wstring, std::map<std::wstring, std::wstring>> const & assignedNetworkResources)
+    std::map<std::wstring, std::map<std::wstring, std::wstring>> const & assignedNetworkResources)
     : action_(action),
     error_(error),
     assignedNetworkResources_()
@@ -38,7 +37,7 @@ ManageOverlayNetworkResourcesReply::ManageOverlayNetworkResourcesReply(
         for (auto const & nwk : cp.second)
         {
             auto cpNetwork = wformatString("{0},{1}", cp.first, nwk.first);
-            assignedNetworkResources_.insert(make_pair(cpNetwork, nwk.second));
+            assignedNetworkResources_.insert(std::make_pair(cpNetwork, nwk.second));
         }
     }
 }
@@ -56,8 +55,8 @@ void ManageOverlayNetworkResourcesReply::WriteTo(TextWriter & w, FormatOptions c
         w.Write("AssignedOverlayNetworkResources { ");
         for (auto iter = assignedNetworkResources_.begin(); iter != assignedNetworkResources_.end(); ++iter)
         {
-            wstring codePackageName;
-            wstring networkName;
+            std::wstring codePackageName;
+            std::wstring networkName;
             StringUtility::SplitOnce(iter->first, codePackageName, networkName, L",");
             w.Write("CodePackage = {0} ", codePackageName);
             w.Write("NetworkName = {0} ", networkName);
@@ -73,8 +72,8 @@ void ManageOverlayNetworkResourcesReply::WriteTo(TextWriter & w, FormatOptions c
         w.Write("UnassignOverlayNetworkResources { ");
         for (auto iter = assignedNetworkResources_.begin(); iter != assignedNetworkResources_.end(); ++iter)
         {
-            wstring codePackageName;
-            wstring networkName;
+            std::wstring codePackageName;
+            std::wstring networkName;
             StringUtility::SplitOnce(iter->first, codePackageName, networkName, L",");
             w.Write("CodePackage = {0} ", codePackageName);
             w.Write("NetworkName = {0} ", networkName);

@@ -2,6 +2,7 @@
 #include "Federation/FederationConfig.h"
 #include "Federation/SiteNodeHelper.h"
 
+import std;
 import boost.ut;
 
 namespace FederationUnitTests

@@ -17,7 +17,6 @@ import opensf.common.serialization;
 import opensf.servicemodel.naming;
 
 using namespace Common;
-using namespace std;
 
 namespace Naming
 {

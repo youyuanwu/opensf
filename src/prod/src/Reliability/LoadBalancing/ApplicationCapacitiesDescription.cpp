@@ -9,7 +9,6 @@ import std;
 import opensf.common.formatting;
 import opensf.loadbalancing.descriptions;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -18,7 +17,7 @@ ApplicationCapacitiesDescription::ApplicationCapacitiesDescription(
     int totalCapacity,
     int maxInstanceCapacity,
     int reservationCapacity)
-    : metricName_(move(metricName)),
+    : metricName_(std::move(metricName)),
     totalCapacity_(totalCapacity),
     maxInstanceCapacity_(maxInstanceCapacity),
     reservationCapacity_(reservationCapacity)
@@ -34,7 +33,7 @@ reservationCapacity_(other.reservationCapacity_)
 }
 
 ApplicationCapacitiesDescription::ApplicationCapacitiesDescription(ApplicationCapacitiesDescription && other)
-: metricName_(move(other.metricName_)),
+: metricName_(std::move(other.metricName_)),
 totalCapacity_(other.totalCapacity_),
 maxInstanceCapacity_(other.maxInstanceCapacity_),
 reservationCapacity_(other.reservationCapacity_)
@@ -45,7 +44,7 @@ ApplicationCapacitiesDescription & ApplicationCapacitiesDescription::operator = 
 {
     if (this != &other)
     {
-        metricName_ = move(other.metricName_);
+        metricName_ = std::move(other.metricName_);
         totalCapacity_ = other.totalCapacity_;
         maxInstanceCapacity_ = other.maxInstanceCapacity_;
         reservationCapacity_ = other.reservationCapacity_;

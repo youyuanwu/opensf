@@ -14,6 +14,7 @@
 
 #include "InternalKtlLogger.h"
 
+import std;
 
 //** Delete Implementation
 ktl::StatusCode

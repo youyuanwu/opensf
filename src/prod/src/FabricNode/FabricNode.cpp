@@ -54,7 +54,6 @@ using namespace Fabric;
 using namespace Federation;
 using namespace Naming;
 using namespace Reliability;
-using namespace std;
 using namespace Transport;
 using namespace Management;
 using namespace ImageModel;
@@ -505,7 +504,7 @@ private:
     
     ErrorCode DeleteTargetInformationFile()
     {
-        wstring fabricDataRoot;
+        std::wstring fabricDataRoot;
         auto error = FabricEnvironment::GetFabricDataRoot(fabricDataRoot);
         if (!error.IsSuccess())
         {
@@ -519,9 +518,9 @@ private:
         }
 
         FabricDeploymentSpecification fabricDeploymentSpec(fabricDataRoot, L"");
-        wstring targetInformationFilePath = fabricDeploymentSpec.GetTargetInformationFile();
+        std::wstring targetInformationFilePath = fabricDeploymentSpec.GetTargetInformationFile();
         // For scalemin deployments, there will be more than one nodes trying to delete the same file. hence serializing access through a lock file
-        wstring lockFilePath = Path::Combine(Path::GetDirectoryName(targetInformationFilePath), L"targetinformationfileaccess.lock");
+        std::wstring lockFilePath = Path::Combine(Path::GetDirectoryName(targetInformationFilePath), L"targetinformationfileaccess.lock");
         {
             ExclusiveFile lockFile(lockFilePath);
             if (!lockFile.Acquire(timeoutHelper_.GetRemainingTime()).IsSuccess())
@@ -565,7 +564,7 @@ private:
 #if !defined(PLATFORM_UNIX)
             auto currentVersion = Environment::GetCurrentModuleFileVersion();
 #else
-            wstring currentVersion = L""; 
+            std::wstring currentVersion = L"";
             error = FabricEnvironment::GetFabricVersion(currentVersion);
             if (!error.IsSuccess())
             {
@@ -1011,7 +1010,7 @@ class FabricNode::InitializeSystemServiceAsyncOperationBase : public AsyncOperat
 public:
     InitializeSystemServiceAsyncOperationBase(
         FabricNode & owner,
-        wstring const & serviceName,
+        std::wstring const & serviceName,
         ConsistencyUnitId const & firstCuid,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
@@ -1090,7 +1089,7 @@ protected:
 
         AsyncOperationSPtr const & thisSPtr = operation->Parent;
 
-        vector<ServiceTableEntry> systemServiceLocations;
+        std::vector<ServiceTableEntry> systemServiceLocations;
         GenerationNumber unused;
         ErrorCode error = this->Owner.reliability_->Resolver.EndResolveServicePartition(operation, systemServiceLocations, unused);
 
@@ -1170,7 +1169,7 @@ protected:
 
 private:
     FabricNode & owner_;
-    wstring serviceName_;
+    std::wstring serviceName_;
     ConsistencyUnitId firstCuid_;
     TimerSPtr retryTimerSPtr_;
     ExclusiveLock timerLock_;
@@ -1507,7 +1506,7 @@ Common::ErrorCode FabricNode::Test_Create(
     fabricNodeSPtr = FabricNodeSPtr(new FabricNode(config, hostingSubsystemFactory, processTerminationServiceFactory));
 
     ComponentRootWPtr thisWPtr = fabricNodeSPtr;
-    std::function<void(int, wstring const &, wstring const &)> callback = [thisWPtr](int reportCode, wstring const & dynamicProperty, wstring const & extraDescription)
+    std::function<void(int, std::wstring const &, std::wstring const &)> callback = [thisWPtr](int reportCode, std::wstring const & dynamicProperty, std::wstring const & extraDescription)
     {
         if (auto thisSPtr = thisWPtr.lock())
         {
@@ -1526,7 +1525,7 @@ FabricNode::FabricNode(
     : ComponentRoot(CommonConfig::GetConfig().EnableReferenceTracking)
     , config_(config)
 {
-    NodeInstance temp(NodeId::MaxNodeId, numeric_limits<std::uint64_t>::max());
+    NodeInstance temp(NodeId::MaxNodeId, std::numeric_limits<std::uint64_t>::max());
 
     // Reserve enough capacity to avoid memory allocation when updating the traceId with the instance
     this->SetTraceId(config_->NodeId, sizeof(temp.ToString()) * 2);
@@ -1606,8 +1605,8 @@ FabricNode::FabricNode(
         }
         else
         {
-            federation_ = move(federation);            
-            auto healthClient = make_shared<HealthReportingComponent>(*zombieModeEntreeService_, TraceId, false);
+            federation_ = std::move(federation);
+            auto healthClient = std::make_shared<HealthReportingComponent>(*zombieModeEntreeService_, TraceId, false);
             healthClient_ = healthClient;
         }
 
@@ -1627,7 +1626,7 @@ FabricNode::FabricNode(
     auto runtimeServiceAddressTls = containerAppsEnabled ? 
         TcpTransportUtility::ConstructAddressString(config_->IPAddressOrFQDN, 0) : L"";
 
-    auto ipcServer = make_unique<IpcServer>(
+    auto ipcServer = std::make_unique<IpcServer>(
         *this,
         config_->RuntimeServiceAddress,
         runtimeServiceAddressTls,
@@ -1684,7 +1683,7 @@ FabricNode::FabricNode(
         }
     }
 
-    wstring fabricDataRoot;
+    std::wstring fabricDataRoot;
     auto error = FabricEnvironment::GetFabricDataRoot(fabricDataRoot);
     if (!error.IsSuccess())
     {
@@ -1697,7 +1696,7 @@ FabricNode::FabricNode(
         return;
     }
     
-    KtlLogger::KtlLoggerNodeSPtr ktlLogger = make_shared<KtlLogger::KtlLoggerNode>(*this, fabricDataRoot, config);
+    KtlLogger::KtlLoggerNodeSPtr ktlLogger = std::make_shared<KtlLogger::KtlLoggerNode>(*this, fabricDataRoot, config);
 
     HostingSubsystemConstructorParameters hostingParameters = { 0 };
     hostingParameters.Federation = federation;
@@ -1739,7 +1738,7 @@ FabricNode::FabricNode(
     reliabilityConstructorParameters.HostingSubsystem = hosting.get();
     reliabilityConstructorParameters.RuntimeSharingHelper = runtimeSharingHelper.get();
     reliabilityConstructorParameters.NodeConfig = config;
-    reliabilityConstructorParameters.NodeCapacityMap = map<wstring, unsigned int>();
+    reliabilityConstructorParameters.NodeCapacityMap = std::map<std::wstring, unsigned int>();
     reliabilityConstructorParameters.SecuritySettings = &clusterSecuritySettings;
     reliabilityConstructorParameters.WorkingDir = workingDir_;
     reliabilityConstructorParameters.Root = this;
@@ -1768,7 +1767,7 @@ FabricNode::FabricNode(
     
     // TODO: Since fabricclient constructed here no goes via tcp transport, this should be changed to use
     //       fabricclient's IHealthClient interface.
-    auto healthClient = make_shared<HealthReportingComponent>(
+    auto healthClient = std::make_shared<HealthReportingComponent>(
         dynamic_cast<HealthReportingTransport&>(*namingMessageProcessorSPtr), TraceId, false);
 
     reliability->InitializeHealthReportingComponent(healthClient);
@@ -1793,7 +1792,7 @@ FabricNode::FabricNode(
 
     auto settings = settingsPtr->GetSettings(); 
     settings.SetClientFriendlyName(wformatString("FabricNode-{0}", federation->Instance));
-    constructError_ = settingsPtr->SetSettings(move(settings));
+    constructError_ = settingsPtr->SetSettings(std::move(settings));
     if (!constructError_.IsSuccess()) 
     { 
         WriteError(TraceLifeCycle, TraceId, "Failed to update settings on local client: error={0}", constructError_);
@@ -1825,7 +1824,7 @@ FabricNode::FabricNode(
         reliability->AdminClient,
         reliability->Resolver,
         config_->ClientConnectionAddress,
-        move(clientFactoryPtr),
+        std::move(clientFactoryPtr),
         config_->ClusterManagerReplicatorAddress,
         workingDir_,
         config_->InstanceName,
@@ -1855,10 +1854,10 @@ FabricNode::FabricNode(
 
     federation_ = std::move(federation);
     ktlLogger_ = std::move(ktlLogger);
-    ipcServer_ = move(ipcServer);
+    ipcServer_ = std::move(ipcServer);
     hosting_ = hosting;
-    networkInventoryAgent_ = move(networkInventoryAgent);
-    runtimeSharingHelper_ = move(runtimeSharingHelper);
+    networkInventoryAgent_ = std::move(networkInventoryAgent);
+    runtimeSharingHelper_ = std::move(runtimeSharingHelper);
     reliability_ = std::move(reliability);
     communication_ = std::move(communication);
     management_ = std::move(management);
@@ -1927,10 +1926,10 @@ void FabricNode::InitializeZombieMode(FederationSubsystem & federation, Security
         TraceId,
         "Enter InitializeZombieMode");
 
-    unique_ptr<DummyIRouter> dummyIRouter = std::make_unique<DummyIRouter>();
-    unique_ptr<FederationWrapper> federationWrapper =  std::make_unique<FederationWrapper>(federation);
-    unique_ptr<ServiceResolver> serviceResolver = std::make_unique<ServiceResolver>(*federationWrapper, *this);
-    unique_ptr<ServiceAdminClient> serviceAdminClient = std::make_unique<ServiceAdminClient>(*federationWrapper);
+    std::unique_ptr<DummyIRouter> dummyIRouter = std::make_unique<DummyIRouter>();
+    std::unique_ptr<FederationWrapper> federationWrapper =  std::make_unique<FederationWrapper>(federation);
+    std::unique_ptr<ServiceResolver> serviceResolver = std::make_unique<ServiceResolver>(*federationWrapper, *this);
+    std::unique_ptr<ServiceAdminClient> serviceAdminClient = std::make_unique<ServiceAdminClient>(*federationWrapper);
 
     WriteInfo(
         TraceLifeCycle, 
@@ -1949,7 +1948,7 @@ void FabricNode::InitializeZombieMode(FederationSubsystem & federation, Security
         *this,
         true);
 
-    zombieModeEntreeService_ = move(entreeService);  
+    zombieModeEntreeService_ = std::move(entreeService);
     
     WriteInfo(
         TraceLifeCycle, 
@@ -1963,7 +1962,7 @@ void FabricNode::EnableCrlHealthReportIfNeeded()
 
     ComponentRootWPtr thisWPtr = shared_from_this();
     CrlOfflineErrCache::GetDefault().SetHealthReportCallback(
-        [thisWPtr] (size_t errCount, wstring const & report)
+        [thisWPtr] (std::size_t errCount, std::wstring const & report)
         {
             if (auto thisSPtr = thisWPtr.lock())
             {
@@ -1972,7 +1971,7 @@ void FabricNode::EnableCrlHealthReportIfNeeded()
         });
 }
 
-void FabricNode::ReportCrlHealth(size_t errCount, std::wstring const & report)
+void FabricNode::ReportCrlHealth(std::size_t errCount, std::wstring const & report)
 {
     auto nodeInfo = ServiceModel::EntityHealthInformation::CreateNodeEntityHealthInformation(
         federation_->Instance.Id.IdValue,
@@ -1982,7 +1981,7 @@ void FabricNode::ReportCrlHealth(size_t errCount, std::wstring const & report)
     ServiceModel::AttributeList attributes;
     attributes.AddAttribute(*ServiceModel::HealthAttributeNames::NodeName, config_->InstanceName);
 
-    const wstring dynamicProperty(L"FabricNode");
+    const std::wstring dynamicProperty(L"FabricNode");
     WriteInfo(TraceHealth, TraceId, "ReportCrlHealth: errCount = {0}, '{1}'", errCount, report);
 
     ErrorCode error;
@@ -1994,11 +1993,11 @@ void FabricNode::ReportCrlHealth(size_t errCount, std::wstring const & report)
         error = healthClient_->AddHealthReport(
             ServiceModel::HealthReport::CreateSystemHealthReport(
                 reportCode,
-                move(nodeInfo),
+                std::move(nodeInfo),
                 dynamicProperty,
                 report,
                 SecurityConfig::GetConfig().CrlOfflineHealthReportTtl,
-                move(attributes)));
+                std::move(attributes)));
     }
     else
     {
@@ -2006,7 +2005,7 @@ void FabricNode::ReportCrlHealth(size_t errCount, std::wstring const & report)
         error = healthClient_->AddHealthReport(
             ServiceModel::HealthReport::CreateSystemRemoveHealthReport(
                 reportCode,
-                move(nodeInfo),
+                std::move(nodeInfo),
                 dynamicProperty));
     }
 
@@ -2018,8 +2017,8 @@ void FabricNode::ReportCrlHealth(size_t errCount, std::wstring const & report)
 
 void FabricNode::EnableTransportHealthReporting()
 {
-    weak_ptr<ComponentRoot> rootWPtr = shared_from_this();
-    IDatagramTransport::SetHealthReportingCallback([rootWPtr](SystemHealthReportCode::Enum reportCode, wstring const & dynamicProperty, wstring const & description, TimeSpan ttl)
+    std::weak_ptr<ComponentRoot> rootWPtr = shared_from_this();
+    IDatagramTransport::SetHealthReportingCallback([rootWPtr](SystemHealthReportCode::Enum reportCode, std::wstring const & dynamicProperty, std::wstring const & description, TimeSpan ttl)
     {
         if (auto thisSPtr = rootWPtr.lock())
         {
@@ -2031,12 +2030,12 @@ void FabricNode::EnableTransportHealthReporting()
 DateTime FabricNode::DetermineStoppedNodeDuration()
 {
     // access the file
-    wstring pathToFile = zombieModeEntreeService_->Properties.AbsolutePathToStartStopFile;
-    wstring lockFile = wformatString("{0}.lock", pathToFile);
-    vector<wstring> tokens;
+    std::wstring pathToFile = zombieModeEntreeService_->Properties.AbsolutePathToStartStopFile;
+    std::wstring lockFile = wformatString("{0}.lock", pathToFile);
+    std::vector<std::wstring> tokens;
 
-    size_t size = 0;
-    string text;
+    std::size_t size = 0;
+    std::string text;
     {
         ExclusiveFile fileLock(lockFile);
         auto err = fileLock.Acquire(TimeSpan::FromSeconds(10));
@@ -2064,7 +2063,7 @@ DateTime FabricNode::DetermineStoppedNodeDuration()
         }
 
         std::int64_t fileSize = fileReader.size();
-        size = static_cast<size_t>(fileSize);
+        size = static_cast<std::size_t>(fileSize);
        
         text.resize(size);
         fileReader.Read(&text[0], static_cast<int>(size));
@@ -2072,7 +2071,7 @@ DateTime FabricNode::DetermineStoppedNodeDuration()
     }
     
     // Convert to wstring
-    wstring convertedFileContents;
+    std::wstring convertedFileContents;
     StringWriter(convertedFileContents).Write(text);
  
     // debug
@@ -2082,7 +2081,7 @@ DateTime FabricNode::DetermineStoppedNodeDuration()
             TraceId,
             convertedFileContents);
     
-    StringUtility::Split<wstring>(convertedFileContents, tokens, L" ");
+    StringUtility::Split<std::wstring>(convertedFileContents, tokens, L" ");
     size = tokens.size();
 
     WriteInfo(
@@ -2109,8 +2108,8 @@ DateTime FabricNode::DetermineStoppedNodeDuration()
     // Parse the duration
     // The format is [instance id] [expiration date] [expiration time within date]
     std::int64_t instanceIdFromFile = 0;
-    wstring expiredDate = tokens[1];
-    wstring expiredTime = tokens[2];
+    std::wstring expiredDate = tokens[1];
+    std::wstring expiredTime = tokens[2];
 
     if (!TryParseInt64(tokens[0], instanceIdFromFile))
     {
@@ -2122,7 +2121,7 @@ DateTime FabricNode::DetermineStoppedNodeDuration()
         Common::Assert::CodingError("Could not parse instance id from string='{0}'", tokens[0]);
     }
 
-    wstring tempDateTime = expiredDate + L" " + expiredTime;
+    std::wstring tempDateTime = expiredDate + L" " + expiredTime;
         
     WriteInfo(
         TraceLifeCycle,
@@ -2154,7 +2153,7 @@ DateTime FabricNode::DetermineStoppedNodeDuration()
     return targetDate;
 }
 
-void FabricNode::ReportTransportHealth(SystemHealthReportCode::Enum reportCode, wstring const & dynamicProperty, wstring const & description, TimeSpan ttl)
+void FabricNode::ReportTransportHealth(SystemHealthReportCode::Enum reportCode, std::wstring const & dynamicProperty, std::wstring const & description, TimeSpan ttl)
 {
     WriteInfo(
         TraceHealth, TraceId,
@@ -2172,14 +2171,14 @@ void FabricNode::ReportTransportHealth(SystemHealthReportCode::Enum reportCode, 
     healthClient_->AddHealthReport(
         ServiceModel::HealthReport::CreateSystemHealthReport(
             reportCode,
-            move(nodeInfo),
+            std::move(nodeInfo),
             dynamicProperty,
             description,
             ttl,
-            move(attributes)));
+            std::move(attributes)));
 }
 
-void FabricNode::ReportLeaseHealth(int reportCode, wstring const & dynamicProperty, wstring const & extraDescription)
+void FabricNode::ReportLeaseHealth(int reportCode, std::wstring const & dynamicProperty, std::wstring const & extraDescription)
 {
     auto logLevel = LogLevel::Warning;
     auto safetyMargin = SecurityConfig::GetConfig().CertificateExpirySafetyMargin;
@@ -2203,11 +2202,11 @@ void FabricNode::ReportLeaseHealth(int reportCode, wstring const & dynamicProper
     healthClient_->AddHealthReport(
         ServiceModel::HealthReport::CreateSystemHealthReport(
             (Common::SystemHealthReportCode::Enum) reportCode,
-            move(nodeInfo),
+            std::move(nodeInfo),
             dynamicProperty,
             extraDescription,
             ttl,
-            move(attributes)));
+            std::move(attributes)));
 }
 
 ErrorCode FabricNode::SetClusterSpnIfNeeded()
@@ -2281,7 +2280,7 @@ ErrorCode FabricNode::SetClusterSpnIfNeeded()
 void FabricNode::RegisterForConfigUpdate()
 {
     WriteInfo(TraceLifeCycle, TraceId, "Register for configuration updates");
-    weak_ptr<ComponentRoot> rootWPtr = this->shared_from_this();
+    std::weak_ptr<ComponentRoot> rootWPtr = this->shared_from_this();
 
     SecurityConfig & securityConfig = SecurityConfig::GetConfig();
 
@@ -2314,7 +2313,7 @@ void FabricNode::RegisterForConfigUpdate()
         });
 }
 
-void FabricNode::ClusterSecuritySettingUpdateHandler(weak_ptr<ComponentRoot> const & rootWPtr)
+void FabricNode::ClusterSecuritySettingUpdateHandler(std::weak_ptr<ComponentRoot> const & rootWPtr)
 {
     auto rootSPtr = rootWPtr.lock();
     if (rootSPtr)
@@ -2417,7 +2416,7 @@ ErrorCode FabricNode::SetClusterSecurity(SecuritySettings const & securitySettin
 void FabricNode::CacheStaticTraceStates()
 {
     faultDomainString_ = L"";
-    for (size_t i = 0; i < config_->NodeFaultDomainIds.size(); ++i)
+    for (std::size_t i = 0; i < config_->NodeFaultDomainIds.size(); ++i)
     {
         if (i > 0)
         {
@@ -2426,10 +2425,10 @@ void FabricNode::CacheStaticTraceStates()
         faultDomainString_ = faultDomainString_ + config_->NodeFaultDomainIds[i].ToString();
     }
 
-    vector<Endpoint> addresses;
+    std::vector<Endpoint> addresses;
     ErrorCode error = TcpTransportUtility::GetLocalAddresses(addresses);
     addressString_ = L"";
-    for (size_t i = 0; i < addresses.size(); ++i)
+    for (std::size_t i = 0; i < addresses.size(); ++i)
     {
         if (i > 0)
         {
@@ -2508,8 +2507,8 @@ void FabricNode::InitializeStopExpirationTimer()
 
 void FabricNode::ExitZombieMode()
 {    
-    wstring pathToFile = zombieModeEntreeService_->Properties.AbsolutePathToStartStopFile;
-    wstring lockFile = wformatString("{0}.lock", pathToFile);
+    std::wstring pathToFile = zombieModeEntreeService_->Properties.AbsolutePathToStartStopFile;
+    std::wstring lockFile = wformatString("{0}.lock", pathToFile);
 
     WriteInfo(
         TraceLifeCycle,
@@ -2546,11 +2545,11 @@ void FabricNode::ExitZombieMode()
 
 void FabricNode::CancelTimers()
 {
-    vector<AsyncOperationSPtr> toCancel;
+    std::vector<AsyncOperationSPtr> toCancel;
     {
         AcquireExclusiveLock lock(timerLock_);
 
-        toCancel = move(activeSystemServiceOperations_);
+        toCancel = std::move(activeSystemServiceOperations_);
 
         activeSystemServiceOperations_.clear();
 
@@ -2572,7 +2571,7 @@ AsyncOperationSPtr FabricNode::BeginCreateAndOpen(
     Common::EventHandler const & nodeFailEventHandler,
     Common::EventHandler const & fmReadyEventHandler)
 {
-    FabricNodeConfigSPtr config = make_shared<FabricNodeConfig>();
+    FabricNodeConfigSPtr config = std::make_shared<FabricNodeConfig>();
     return BeginCreateAndOpen(
         config,
         FabricNodeGlobalConfig::GetConfig().OpenTimeout,
@@ -2894,7 +2893,7 @@ void FabricNode::TryStartInitializeSystemService(AsyncOperationSPtr const & oper
 
     if (shouldStart)
     {
-        dynamic_pointer_cast<InitializeSystemServiceAsyncOperationBase>(operation)->StartOutsideLock(operation);
+        std::dynamic_pointer_cast<InitializeSystemServiceAsyncOperationBase>(operation)->StartOutsideLock(operation);
     }
     else
     {
@@ -3049,8 +3048,8 @@ void FabricNode::StartInitializeEventStoreService()
 }
 
 void FabricNode::CreateDataDirectoryIfNeeded(
-    wstring const & directory,
-    wstring const & description)
+    std::wstring const & directory,
+    std::wstring const & description)
 {
     if (directory.size() > 0 && !Directory::Exists(directory))
     {
@@ -3076,8 +3075,8 @@ void FabricNode::CreateDataDirectoryIfNeeded(
 }
 
 ErrorCode FabricNode::RemoveDataDirectory(
-    wstring const & directory,
-    wstring const & description)
+    std::wstring const & directory,
+    std::wstring const & description)
 {
     ErrorCode error(ErrorCodeValue::Success);
 
@@ -3124,9 +3123,9 @@ ErrorCode FabricNode::RemoveDataDirectories()
 
 bool FabricNode::IsZombieModeFilePresent()
 {
-    wstring workingDir = config_->WorkingDir;
-    wstring startStopFileName = config_->StartStopFileName;
-    wstring absolutePathToStartStopFile = Path::Combine(workingDir, startStopFileName);
+    std::wstring workingDir = config_->WorkingDir;
+    std::wstring startStopFileName = config_->StartStopFileName;
+    std::wstring absolutePathToStartStopFile = Path::Combine(workingDir, startStopFileName);
       
     bool fileExists = File::Exists(absolutePathToStartStopFile);
     bool zombieMode = false;

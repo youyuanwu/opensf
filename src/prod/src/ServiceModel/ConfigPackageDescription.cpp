@@ -13,7 +13,6 @@ import opensf.common.xml;
 import opensf.fabrictypes;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -30,8 +29,8 @@ ConfigPackageDescription::ConfigPackageDescription(ConfigPackageDescription cons
 }
 
 ConfigPackageDescription::ConfigPackageDescription(ConfigPackageDescription && other) :
-    Name(move(other.Name)),
-    Version(move(other.Version))
+    Name(std::move(other.Name)),
+    Version(std::move(other.Version))
 {
 }
 
@@ -50,8 +49,8 @@ ConfigPackageDescription const & ConfigPackageDescription::operator = (ConfigPac
 {
     if (this != & other)
     {
-        this->Name = move(other.Name);
-        this->Version = move(other.Version);
+        this->Name = std::move(other.Name);
+        this->Version = std::move(other.Version);
     }
 
     return *this;
@@ -127,7 +126,7 @@ ErrorCode ConfigPackageDescription::FromPublicApi(FABRIC_CONFIGURATION_PACKAGE_D
 void ConfigPackageDescription::ToPublicApi(
     /* [in] */ ScopedHeap & heap,
     /* [in] */ std::wstring const& serviceManifestName,
-    /* [in] */ wstring const& serviceManifestVersion,
+    /* [in] */ std::wstring const& serviceManifestVersion,
     /* [out] */ FABRIC_CONFIGURATION_PACKAGE_DESCRIPTION & publicDescription) const
 {
     publicDescription.Name = heap.AddString(this->Name);

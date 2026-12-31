@@ -3,7 +3,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;
@@ -39,12 +38,12 @@ public:
     }
 
     PublishNetworkMappingJobItem(PublishNetworkMappingJobItem && other)
-        : AsyncWorkJobItem(move(other))
-        , owner_(move(other.owner_))
-        , nodeInstance_(move(other.nodeInstance_))
-        , publishRequest_(move(other.publishRequest_))
-        , error_(move(other.error_))
-        , operation_(move(other.operation_))
+        : AsyncWorkJobItem(std::move(other))
+        , owner_(std::move(other.owner_))
+        , nodeInstance_(std::move(other.nodeInstance_))
+        , publishRequest_(std::move(other.publishRequest_))
+        , error_(std::move(other.error_))
+        , operation_(std::move(other.operation_))
     {
     }
 
@@ -52,15 +51,15 @@ public:
     {
         if (this != &other)
         {
-            owner_ = move(other.owner_);
+            owner_ = std::move(other.owner_);
             nodeInstance_ = other.nodeInstance_;
-            publishRequest_ = move(other.publishRequest_);
+            publishRequest_ = std::move(other.publishRequest_);
             error_.ReadValue();
-            error_ = move(other.error_);
-            operation_ = move(other.operation_);
+            error_ = std::move(other.error_);
+            operation_ = std::move(other.operation_);
         }
 
-        __super::operator=(move(other));
+        __super::operator=(std::move(other));
         return *this;
     }
 
@@ -153,7 +152,7 @@ public:
         /* [out] */ std::shared_ptr<TReply> & reply)
     {
         auto thisPtr = AsyncOperation::End<InvokeActionAsyncOperation>(operation);
-        reply = move(thisPtr->reply_);
+        reply = std::move(thisPtr->reply_);
         reply->ErrorCode = thisPtr->Error;
         return thisPtr->Error;
     }
@@ -167,7 +166,7 @@ protected:
     void OnStart(AsyncOperationSPtr const & thisSPtr)
     {
         WriteNoise(NIMAllocationManagerProvider, "InvokeActionAsyncOperation: starting.");
-        this->reply_ = make_shared<TReply>();
+        this->reply_ = std::make_shared<TReply>();
 
         auto error = this->invokeMethod_(request_, thisSPtr);
 
@@ -241,8 +240,8 @@ protected:
                 auto nm = netIter->second;
 
                 std::vector<NIMNetworkNodeAllocationStoreDataSPtr> nodeEntries;
-                auto networkMgrCache = make_shared<FailoverManagerComponent::CacheEntry<NetworkManager>>(move(nm));
-                auto lockedNetworkMgr = make_shared<LockedNetworkManager>();
+                auto networkMgrCache = std::make_shared<FailoverManagerComponent::CacheEntry<NetworkManager>>(std::move(nm));
+                auto lockedNetworkMgr = std::make_shared<LockedNetworkManager>();
 
                 error = networkMgrCache->Lock(networkMgrCache, *lockedNetworkMgr);
                 if (error.IsSuccess())
@@ -295,13 +294,13 @@ ErrorCode NetworkInventoryAllocationManager::Initialize(MACAllocationPoolSPtr ma
 {
     ErrorCode error(ErrorCodeValue::Success);
 
-    wstring uniqueId = wformatString("NIMServiceQueue");
+    std::wstring uniqueId = wformatString("NIMServiceQueue");
 
-    publishNetworkMappingJobQueue_ = make_shared<PublishNetworkMappingAsyncJobQueue>(
+    publishNetworkMappingJobQueue_ = std::make_shared<PublishNetworkMappingAsyncJobQueue>(
         L"Publish Network Mapping queue",
         uniqueId,
         this->service_.FM.CreateComponentRoot(),
-        make_unique<NIMPublishMappingJobQueueConfigSettingsHolder>());
+        std::make_unique<NIMPublishMappingJobQueueConfigSettingsHolder>());
 
     //--------
     // Rehydrate the state from the persistent store.
@@ -347,7 +346,7 @@ ErrorCode NetworkInventoryAllocationManager::LoadFromStore(MACAllocationPoolSPtr
             {
                 WriteInfo(NIMAllocationManagerProvider, "LoadFromStore: bootstrapping global MAC address pool");
 
-                this->macPool_ = make_shared<NIMNetworkMACAddressPoolStoreData>(macPool, vsidPool, L"MAC", L"global");
+                this->macPool_ = std::make_shared<NIMNetworkMACAddressPoolStoreData>(macPool, vsidPool, L"MAC", L"global");
                 this->macPool_->PersistenceState = PersistenceState::ToBeInserted;
 
                 macAddressPools.emplace_back(this->macPool_);
@@ -382,7 +381,7 @@ ErrorCode NetworkInventoryAllocationManager::LoadFromStore(MACAllocationPoolSPtr
             {
                 NetworkManagerSPtr networkMgr;
 
-                networkMgr = make_shared<NetworkManager>(service_);
+                networkMgr = std::make_shared<NetworkManager>(service_);
                 networkMgr->Initialize(item, macPool_, true);
                 if (!error.IsSuccess())
                 {
@@ -443,8 +442,8 @@ ErrorCode NetworkInventoryAllocationManager::CleanUpNetworks()
 
         int index = 0;
         {
-            auto networkMgrCache = make_shared<FailoverManagerComponent::CacheEntry<NetworkManager>>(move(networkMgr));
-            auto lockedNetworkMgr = make_shared<LockedNetworkManager>();
+            auto networkMgrCache = std::make_shared<FailoverManagerComponent::CacheEntry<NetworkManager>>(std::move(networkMgr));
+            auto lockedNetworkMgr = std::make_shared<LockedNetworkManager>();
 
             error = networkMgrCache->Lock(networkMgrCache, *lockedNetworkMgr);
             if (error.IsSuccess())
@@ -553,10 +552,10 @@ ErrorCode NetworkInventoryAllocationManager::NetworkCreateAsync(
         WriteInfo(NIMAllocationManagerProvider, "NetworkCreateAsync: going to create isolated network: [{0}], subnet: [{1}], vsid: [{2}]",
             request.NetworkName, network->Subnet, network->OverlayId);
 
-        auto networkDefinitionStoreData = make_shared<NIMNetworkDefinitionStoreData>(network);
+        auto networkDefinitionStoreData = std::make_shared<NIMNetworkDefinitionStoreData>(network);
         networkDefinitionStoreData->PersistenceState = PersistenceState::ToBeInserted;
 
-        networkMgr = make_shared<NetworkManager>(service_);
+        networkMgr = std::make_shared<NetworkManager>(service_);
         error = networkMgr->Initialize(networkDefinitionStoreData, macPool_);
         if (!error.IsSuccess())
         {
@@ -612,8 +611,8 @@ ErrorCode NetworkInventoryAllocationManager::NetworkRemoveAsync(
         }
 
         networkMgr = netIter->second;
-        auto networkMgrCache = make_shared<FailoverManagerComponent::CacheEntry<NetworkManager>>(move(networkMgr));
-        auto lockedNetworkMgr = make_shared<LockedNetworkManager>();
+        auto networkMgrCache = std::make_shared<FailoverManagerComponent::CacheEntry<NetworkManager>>(std::move(networkMgr));
+        auto lockedNetworkMgr = std::make_shared<LockedNetworkManager>();
 
         error = networkMgrCache->Lock(networkMgrCache, *lockedNetworkMgr);
         if (error.IsSuccess())
@@ -668,8 +667,8 @@ ErrorCode NetworkInventoryAllocationManager::NetworkNodeRemoveAsync(
         }
 
         networkMgr = netIter->second;
-        auto networkMgrCache = make_shared<FailoverManagerComponent::CacheEntry<NetworkManager>>(move(networkMgr));
-        auto lockedNetworkMgr = make_shared<LockedNetworkManager>();
+        auto networkMgrCache = std::make_shared<FailoverManagerComponent::CacheEntry<NetworkManager>>(std::move(networkMgr));
+        auto lockedNetworkMgr = std::make_shared<LockedNetworkManager>();
 
         error = networkMgrCache->Lock(networkMgrCache, *lockedNetworkMgr);
         if (error.IsSuccess())
@@ -717,12 +716,12 @@ std::vector<ModelV2::NetworkResourceDescriptionQueryResult> NetworkInventoryAllo
 
             if (filter(netInfo))
             {
-                networkList.push_back(move(netInfo));
+                networkList.push_back(std::move(netInfo));
             }
         }
     }
 
-    return move(networkList);
+    return std::move(networkList);
 }
 
 
@@ -744,12 +743,12 @@ std::vector<ServiceModel::NetworkApplicationQueryResult> NetworkInventoryAllocat
             for (const auto & applicationName : networkMgr->GetAssociatedApplications())
             {
                 ServiceModel::NetworkApplicationQueryResult networkApplicationQR(applicationName);
-                applicationList.push_back(move(networkApplicationQR));
+                applicationList.push_back(std::move(networkApplicationQR));
             }
         }
     }
 
-    return move(applicationList);
+    return std::move(applicationList);
 }
 
 std::vector<ServiceModel::ApplicationNetworkQueryResult> NetworkInventoryAllocationManager::GetApplicationNetworkList(
@@ -761,14 +760,14 @@ std::vector<ServiceModel::ApplicationNetworkQueryResult> NetworkInventoryAllocat
     for ( auto netIter = this->networkMgrMap_.begin(); netIter != this->networkMgrMap_.end(); netIter++ )
     {
         auto applications = netIter->second->GetAssociatedApplications();
-        if (find(applications.begin(), applications.end(), applicationName) != applications.end())
+        if (std::find(applications.begin(), applications.end(), applicationName) != applications.end())
         {
             ServiceModel::ApplicationNetworkQueryResult applicationNetworkQR(netIter->first);
-            networkList.push_back(move(applicationNetworkQR));
+            networkList.push_back(std::move(applicationNetworkQR));
         }
     }
 
-    return move(networkList);
+    return std::move(networkList);
 }
 
 std::vector<ServiceModel::NetworkNodeQueryResult> NetworkInventoryAllocationManager::GetNetworkNodeList(
@@ -788,19 +787,19 @@ std::vector<ServiceModel::NetworkNodeQueryResult> NetworkInventoryAllocationMana
             for (const auto & nodeName : networkMgr->GetAssociatedNodes())
             {
                 ServiceModel::NetworkNodeQueryResult nodeQR(nodeName);
-                nodeList.push_back(move(nodeQR));
+                nodeList.push_back(std::move(nodeQR));
             }
         }
     }
 
-    return move(nodeList);
+    return std::move(nodeList);
 }
 
 std::vector<ServiceModel::DeployedNetworkQueryResult> NetworkInventoryAllocationManager::GetDeployedNetworkList()
 {
     std::vector<ServiceModel::DeployedNetworkQueryResult> deployedNetworkList;
 
-    return move(deployedNetworkList);
+    return std::move(deployedNetworkList);
 }
 
 
@@ -841,7 +840,7 @@ ErrorCode NetworkInventoryAllocationManager::NetworkEnumerateAsync(
             networkList.push_back(net);
         }
 
-        auto reply = make_shared<NetworkEnumerateResponseMessage>();
+        auto reply = std::make_shared<NetworkEnumerateResponseMessage>();
         reply->NetworkDefinitionList = networkList;
 
         auto p = (InvokeActionAsyncOperation<NetworkEnumerateRequestMessage, NetworkEnumerateResponseMessage>*)(operation.get());
@@ -879,8 +878,8 @@ ErrorCode NetworkInventoryAllocationManager::AcquireEntryBlockAsync(
             return ErrorCode(ErrorCodeValue::NetworkNotFound);
         }
 
-        auto networkMgrCache = make_shared<FailoverManagerComponent::CacheEntry<NetworkManager>>(move(networkMgr));
-        auto lockedNetworkMgr = make_shared<LockedNetworkManager>();
+        auto networkMgrCache = std::make_shared<FailoverManagerComponent::CacheEntry<NetworkManager>>(std::move(networkMgr));
+        auto lockedNetworkMgr = std::make_shared<LockedNetworkManager>();
 
         error = networkMgrCache->Lock(networkMgrCache, *lockedNetworkMgr);
         if (error.IsSuccess())
@@ -936,8 +935,8 @@ Common::ErrorCode NetworkInventoryAllocationManager::EnqueuePublishNetworkMappin
         }
 
         networkMgr = netIter->second;
-        auto networkMgrCache = make_shared<FailoverManagerComponent::CacheEntry<NetworkManager>>(move(networkMgr));
-        auto lockedNetworkMgr = make_shared<LockedNetworkManager>();
+        auto networkMgrCache = std::make_shared<FailoverManagerComponent::CacheEntry<NetworkManager>>(std::move(networkMgr));
+        auto lockedNetworkMgr = std::make_shared<LockedNetworkManager>();
         error = networkMgrCache->Lock(networkMgrCache, *lockedNetworkMgr);
 
         if (error.IsSuccess())
@@ -985,7 +984,7 @@ void NetworkInventoryAllocationManager::EnqueuePublishNetworkMappings(
                 publishRequest,
                 timeout);
 
-            publishNetworkMappingJobQueue_->Enqueue(move(jobItem));
+            publishNetworkMappingJobQueue_->Enqueue(std::move(jobItem));
         }
     }
 }

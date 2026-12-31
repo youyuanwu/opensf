@@ -13,7 +13,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace ServiceModel;
 using namespace Common;
 using namespace Transport;
@@ -136,7 +135,7 @@ void FabricActivatorService::OnOpenComplete(AsyncOperationSPtr operation)
 
 void FabricActivatorService::CreateAndOpen(AutoResetEvent & openEvent)
 {
-    activationManager_ = make_shared<FabricActivationManager>(activateHidden_, skipFabricSetup_);
+    activationManager_ = std::make_shared<FabricActivationManager>(activateHidden_, skipFabricSetup_);
     activationManager_->BeginOpen(Hosting2::FabricHostConfig::GetConfig().StartTimeout,
         [&openEvent, this] (AsyncOperationSPtr const& operation) 
     {

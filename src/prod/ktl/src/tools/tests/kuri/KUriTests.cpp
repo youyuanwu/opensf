@@ -23,11 +23,12 @@ Abstract:
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <vector>
 #include <ktl.h>
 #include <ktrace.h>
 #include "KUriTests.h"
 #include <CommandLineParser.h>
+
+import std;
 
 KAllocator* g_Allocator = nullptr;
 

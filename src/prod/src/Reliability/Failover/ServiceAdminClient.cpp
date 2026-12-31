@@ -62,7 +62,6 @@ using namespace Common;
 using namespace Transport;
 using namespace Query;
 using namespace Reliability;
-using namespace std;
 using namespace ServiceModel;
 using namespace Management::NetworkInventoryManager;
 
@@ -139,7 +138,7 @@ protected:
 
     void InitializeRequest(MessageUPtr && request)
     {
-        request_ = move(request);
+        request_ = std::move(request);
         RSMessage::AddActivityHeader(*request_, activityHeader_);
     }
 
@@ -230,7 +229,7 @@ private:
             {
                 AcquireReadLock lock(lock_);
 
-                error = move(error_);
+                error = std::move(error_);
             }
 
             this->TryComplete(thisSPtr, error);
@@ -257,8 +256,8 @@ public:
 
     DeactivateNodesAsyncOperation(
         /* [in] */ ServiceAdminClient & serviceAdminClient,
-        map<Federation::NodeId, NodeDeactivationIntent::Enum> && deactivations,
-        wstring const & batchId,
+        std::map<Federation::NodeId, NodeDeactivationIntent::Enum> && deactivations,
+        std::wstring const & batchId,
         FabricActivityHeader const& activityHeader,
         TimeSpan const timeout,
         AsyncCallback const& callback,
@@ -272,11 +271,11 @@ public:
     {
         auto request = RSMessage::GetDeactivateNodesRequest().CreateMessage(
             DeactivateNodesRequestMessageBody(
-                move(deactivations),
+                std::move(deactivations),
                 batchId,
                 DateTime::Now().Ticks));
 
-        this->InitializeRequest(move(request));
+        this->InitializeRequest(std::move(request));
     }
 };
 
@@ -290,7 +289,7 @@ public:
 
     RemoveNodeDeactivationsAsyncOperation(
         /* [in] */ ServiceAdminClient & serviceAdminClient,
-        wstring const & batchId,
+        std::wstring const & batchId,
         FabricActivityHeader const& activityHeader,
         TimeSpan const timeout,
         AsyncCallback const& callback,
@@ -307,7 +306,7 @@ public:
                 batchId,
                 DateTime::Now().Ticks));
 
-        this->InitializeRequest(move(request));
+        this->InitializeRequest(std::move(request));
     }
 };
 
@@ -321,7 +320,7 @@ public:
 
     GetNodeDeactivationStatusAsyncOperation(
         /* [in] */ ServiceAdminClient & serviceAdminClient,
-        wstring const & batchId,
+        std::wstring const & batchId,
         FabricActivityHeader const& activityHeader,
         TimeSpan const timeout,
         AsyncCallback const& callback,
@@ -339,13 +338,13 @@ public:
             NodeDeactivationStatusRequestMessageBody(
                 batchId));
 
-        this->InitializeRequest(move(request));
+        this->InitializeRequest(std::move(request));
     }
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation,
         /* [out] */ NodeDeactivationStatus::Enum & status,
-        /* [out] */ vector<NodeProgress> & progressDetails)
+        /* [out] */ std::vector<NodeProgress> & progressDetails)
     {
         auto casted = AsyncOperation::End<GetNodeDeactivationStatusAsyncOperation>(operation);
 
@@ -437,7 +436,7 @@ AsyncOperationSPtr ServiceAdminClient::BeginCreateService(
 
     AsyncOperationSPtr operation = transport_.BeginRequestToFM(std::move(createMessage), FailoverConfig::GetConfig().RoutingRetryTimeout, timeout, callback, parent);
 
-    operation->PushOperationContext(make_unique<OperationContext<ActivityId>>(move(activityId)));
+    operation->PushOperationContext(std::make_unique<OperationContext<ActivityId>>(std::move(activityId)));
 
     return operation;
 }
@@ -460,7 +459,7 @@ ErrorCode ServiceAdminClient::EndCreateService(AsyncOperationSPtr const & operat
 }
 
 AsyncOperationSPtr ServiceAdminClient::BeginUpdateService(
-    wstring const& serviceName,
+    std::wstring const& serviceName,
     Naming::ServiceUpdateDescription const& serviceUpdateDescription,
     FabricActivityHeader const& activityHeader,
     TimeSpan timeout,
@@ -487,16 +486,16 @@ AsyncOperationSPtr ServiceAdminClient::BeginUpdateService(
         transport_.BeginRequestToFMM(std::move(request), FailoverConfig::GetConfig().RoutingRetryTimeout, timeout, callback, parent) :
         transport_.BeginRequestToFM(std::move(request), FailoverConfig::GetConfig().RoutingRetryTimeout, timeout, callback, parent);
 
-    operation->PushOperationContext(make_unique<OperationContext<ActivityId>>(move(activityId)));
-    operation->PushOperationContext(make_unique<OperationContext<bool>>(move(isTargetFMM)));
+    operation->PushOperationContext(std::make_unique<OperationContext<ActivityId>>(std::move(activityId)));
+    operation->PushOperationContext(std::make_unique<OperationContext<bool>>(std::move(isTargetFMM)));
 
     return operation;
 }
 
 AsyncOperationSPtr ServiceAdminClient::BeginUpdateService(
     ServiceDescription const& serviceDescription,
-    vector<ConsistencyUnitDescription> && addedCuids,
-    vector<ConsistencyUnitDescription> && removedCuids,
+    std::vector<ConsistencyUnitDescription> && addedCuids,
+    std::vector<ConsistencyUnitDescription> && removedCuids,
     FabricActivityHeader const& activityHeader,
     Common::TimeSpan timeout,
     AsyncCallback const & callback,
@@ -508,7 +507,7 @@ AsyncOperationSPtr ServiceAdminClient::BeginUpdateService(
         activityId,
         serviceDescription);
 
-    UpdateServiceMessageBody body(serviceDescription, move(addedCuids), move(removedCuids));
+    UpdateServiceMessageBody body(serviceDescription, std::move(addedCuids), std::move(removedCuids));
 
     MessageUPtr request = RSMessage::GetUpdateService().CreateMessage<UpdateServiceMessageBody>(body);
 
@@ -517,8 +516,8 @@ AsyncOperationSPtr ServiceAdminClient::BeginUpdateService(
 
     AsyncOperationSPtr operation = transport_.BeginRequestToFM(std::move(request), FailoverConfig::GetConfig().RoutingRetryTimeout, timeout, callback, parent);
 
-    operation->PushOperationContext(make_unique<OperationContext<ActivityId>>(move(activityId)));
-    operation->PushOperationContext(make_unique<OperationContext<bool>>(move(false)));
+    operation->PushOperationContext(std::make_unique<OperationContext<ActivityId>>(std::move(activityId)));
+    operation->PushOperationContext(std::make_unique<OperationContext<bool>>(std::move(false)));
 
     return operation;
 }
@@ -586,7 +585,7 @@ AsyncOperationSPtr ServiceAdminClient::BeginDeleteService(
 
     AsyncOperationSPtr operation = transport_.BeginRequestToFM(std::move(deleteMessage), FailoverConfig::GetConfig().RoutingRetryTimeout, timeout, callback, parent);
 
-    operation->PushOperationContext(make_unique<OperationContext<ActivityId>>(move(activityId)));
+    operation->PushOperationContext(std::make_unique<OperationContext<ActivityId>>(std::move(activityId)));
 
     return operation;
 }
@@ -643,8 +642,8 @@ AsyncOperationSPtr ServiceAdminClient::BeginQuery(
             transport_.BeginRequestToFMM(std::move(QueryMessage), FailoverConfig::GetConfig().RoutingRetryTimeout, timeout, callback, parent):
             transport_.BeginRequestToFM(std::move(QueryMessage), FailoverConfig::GetConfig().RoutingRetryTimeout, timeout, callback, parent);
 
-    asyncOperationSPtr->PushOperationContext(make_unique<OperationContext<ActivityId>>(move(activityId)));
-    asyncOperationSPtr->PushOperationContext(make_unique<OperationContext<bool>>(move(isTargetFMM)));
+    asyncOperationSPtr->PushOperationContext(std::make_unique<OperationContext<ActivityId>>(std::move(activityId)));
+    asyncOperationSPtr->PushOperationContext(std::make_unique<OperationContext<bool>>(std::move(isTargetFMM)));
 
     return asyncOperationSPtr;
 }
@@ -674,8 +673,8 @@ ErrorCode ServiceAdminClient::EndQuery(AsyncOperationSPtr const & operation, Mes
 }
 
 AsyncOperationSPtr ServiceAdminClient::BeginDeactivateNodes(
-    map<Federation::NodeId, NodeDeactivationIntent::Enum> && deactivations,
-    wstring const & batchId,
+    std::map<Federation::NodeId, NodeDeactivationIntent::Enum> && deactivations,
+    std::wstring const & batchId,
     FabricActivityHeader const & activityHeader,
     TimeSpan timeout,
     AsyncCallback const & callback,
@@ -688,7 +687,7 @@ AsyncOperationSPtr ServiceAdminClient::BeginDeactivateNodes(
 
     return AsyncOperation::CreateAndStart<DeactivateNodesAsyncOperation>(
         *this,
-        move(deactivations),
+        std::move(deactivations),
         batchId,
         activityHeader,
         timeout,
@@ -710,7 +709,7 @@ ErrorCode ServiceAdminClient::EndDeactivateNodes(AsyncOperationSPtr const & oper
 }
 
 AsyncOperationSPtr ServiceAdminClient::BeginRemoveNodeDeactivations(
-    wstring const & batchId,
+    std::wstring const & batchId,
     FabricActivityHeader const & activityHeader,
     TimeSpan timeout,
     AsyncCallback const & callback,
@@ -743,7 +742,7 @@ ErrorCode ServiceAdminClient::EndRemoveNodeDeactivations(AsyncOperationSPtr cons
 }
 
 AsyncOperationSPtr ServiceAdminClient::BeginGetNodeDeactivationStatus(
-    wstring const & batchId,
+    std::wstring const & batchId,
     FabricActivityHeader const & activityHeader,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -765,7 +764,7 @@ AsyncOperationSPtr ServiceAdminClient::BeginGetNodeDeactivationStatus(
 ErrorCode ServiceAdminClient::EndGetNodeDeactivationsStatus(
     AsyncOperationSPtr const & operation,
     /* [out] */ NodeDeactivationStatus::Enum & status,
-    /* [out] */ vector<NodeProgress> & progressDetails)
+    /* [out] */ std::vector<NodeProgress> & progressDetails)
 {
     ErrorCode error = GetNodeDeactivationStatusAsyncOperation::End(operation, status, progressDetails);
 
@@ -793,7 +792,7 @@ AsyncOperationSPtr ServiceAdminClient::BeginNodeStateRemoved(
 
     AsyncOperationSPtr operation = AsyncOperation::CreateAndStart<NodeStateRemovedAsycOperation>(*this, nodeId, activityHeader, timeout, callback, parent);
 
-    operation->PushOperationContext(make_unique<OperationContext<ActivityId>>(move(activityId)));
+    operation->PushOperationContext(std::make_unique<OperationContext<ActivityId>>(std::move(activityId)));
 
     return operation;
 }
@@ -824,7 +823,7 @@ AsyncOperationSPtr ServiceAdminClient::BeginRecoverPartitions(
 
     AsyncOperationSPtr operation = AsyncOperation::CreateAndStart<RecoverAllPartitionsAsyncOperation>(*this, activityHeader, timeout, callback, parent);
 
-    operation->PushOperationContext(make_unique<OperationContext<ActivityId>>(move(activityId)));
+    operation->PushOperationContext(std::make_unique<OperationContext<ActivityId>>(std::move(activityId)));
 
     return operation;
 }
@@ -866,8 +865,8 @@ AsyncOperationSPtr ServiceAdminClient::BeginRecoverPartition(
         transport_.BeginRequestToFMM(std::move(request), FailoverConfig::GetConfig().RoutingRetryTimeout, timeout, callback, parent) :
         transport_.BeginRequestToFM(std::move(request), FailoverConfig::GetConfig().RoutingRetryTimeout, timeout, callback, parent);
 
-    operation->PushOperationContext(make_unique<OperationContext<ActivityId>>(move(activityId)));
-    operation->PushOperationContext(make_unique<OperationContext<bool>>(move(isTargetFMM)));
+    operation->PushOperationContext(std::make_unique<OperationContext<ActivityId>>(std::move(activityId)));
+    operation->PushOperationContext(std::make_unique<OperationContext<bool>>(std::move(isTargetFMM)));
 
     return operation;
 }
@@ -900,7 +899,7 @@ Common::ErrorCode ServiceAdminClient::EndRecoverPartition(AsyncOperationSPtr con
 }
 
 AsyncOperationSPtr ServiceAdminClient::BeginRecoverServicePartitions(
-    wstring const& serviceName,
+    std::wstring const& serviceName,
     FabricActivityHeader const & activityHeader,
     TimeSpan timeout,
     AsyncCallback const & callback,
@@ -923,8 +922,8 @@ AsyncOperationSPtr ServiceAdminClient::BeginRecoverServicePartitions(
         transport_.BeginRequestToFMM(std::move(request), FailoverConfig::GetConfig().RoutingRetryTimeout, timeout, callback, parent) :
         transport_.BeginRequestToFM(std::move(request), FailoverConfig::GetConfig().RoutingRetryTimeout, timeout, callback, parent);
 
-    operation->PushOperationContext(make_unique<OperationContext<ActivityId>>(move(activityId)));
-    operation->PushOperationContext(make_unique<OperationContext<bool>>(move(isTargetFMM)));
+    operation->PushOperationContext(std::make_unique<OperationContext<ActivityId>>(std::move(activityId)));
+    operation->PushOperationContext(std::make_unique<OperationContext<bool>>(std::move(isTargetFMM)));
 
     return operation;
 }
@@ -969,7 +968,7 @@ AsyncOperationSPtr ServiceAdminClient::BeginRecoverSystemPartitions(
 
     AsyncOperationSPtr operation = AsyncOperation::CreateAndStart<RecoverSystemPartitionsAsyncOperation>(*this, activityHeader, timeout, callback, parent);
 
-    operation->PushOperationContext(make_unique<OperationContext<ActivityId>>(move(activityId)));
+    operation->PushOperationContext(std::make_unique<OperationContext<ActivityId>>(std::move(activityId)));
 
     return operation;
 }
@@ -988,7 +987,7 @@ Common::ErrorCode ServiceAdminClient::EndRecoverSystemPartitions(AsyncOperationS
 }
 
 AsyncOperationSPtr ServiceAdminClient::BeginGetServiceDescription(
-    wstring const& serviceName,
+    std::wstring const& serviceName,
     FabricActivityHeader const& activityHeader,
     TimeSpan timeout,
     AsyncCallback const& callback,
@@ -1004,7 +1003,7 @@ AsyncOperationSPtr ServiceAdminClient::BeginGetServiceDescription(
 }
 
 AsyncOperationSPtr ServiceAdminClient::BeginGetServiceDescriptionWithCuids(
-    wstring const& serviceName,
+    std::wstring const& serviceName,
     FabricActivityHeader const& activityHeader,
     TimeSpan timeout,
     AsyncCallback const& callback,
@@ -1020,7 +1019,7 @@ AsyncOperationSPtr ServiceAdminClient::BeginGetServiceDescriptionWithCuids(
 }
 
 AsyncOperationSPtr ServiceAdminClient::BeginGetServiceDescriptionInternal(
-    wstring const& serviceName,
+    std::wstring const& serviceName,
     bool includeCuids,
     FabricActivityHeader const& activityHeader,
     TimeSpan timeout,
@@ -1047,8 +1046,8 @@ AsyncOperationSPtr ServiceAdminClient::BeginGetServiceDescriptionInternal(
         transport_.BeginRequestToFMM(std::move(request), FailoverConfig::GetConfig().RoutingRetryTimeout, timeout, callback, parent) :
         transport_.BeginRequestToFM(std::move(request), FailoverConfig::GetConfig().RoutingRetryTimeout, timeout, callback, parent);
 
-    operation->PushOperationContext(make_unique<OperationContext<ActivityId>>(move(activityId)));
-    operation->PushOperationContext(make_unique<OperationContext<bool>>(move(isTargetFMM)));
+    operation->PushOperationContext(std::make_unique<OperationContext<ActivityId>>(std::move(activityId)));
+    operation->PushOperationContext(std::make_unique<OperationContext<bool>>(std::move(isTargetFMM)));
 
     return operation;
 }
@@ -1102,7 +1101,7 @@ AsyncOperationSPtr ServiceAdminClient::BeginResetPartitionLoad(
         operation = transport_.BeginRequestToFM(std::move(request), FailoverConfig::GetConfig().RoutingRetryTimeout, timeout, callback, parent);
     }
 
-    operation->PushOperationContext(make_unique<OperationContext<PartitionId>>(PartitionId(partitionId)));
+    operation->PushOperationContext(std::make_unique<OperationContext<PartitionId>>(PartitionId(partitionId)));
     return operation;
 }
 
@@ -1162,7 +1161,7 @@ AsyncOperationSPtr ServiceAdminClient::BeginToggleVerboseServicePlacementHealthR
     //We never route to the FMM, the FMM should always have verbose service placement enabled because if an FM replia isn't getting placed that should always raise a health alert
     operation = transport_.BeginRequestToFM(std::move(request), FailoverConfig::GetConfig().RoutingRetryTimeout, timeout, callback, parent);
 
-    operation->PushOperationContext(make_unique<OperationContext<std::wstring>>(std::wstring(enabled ? L"true" : L"false")));
+    operation->PushOperationContext(std::make_unique<OperationContext<std::wstring>>(std::wstring(enabled ? L"true" : L"false")));
 
     return operation;
 }
@@ -1229,7 +1228,7 @@ AsyncOperationSPtr ServiceAdminClient::BeginCreateNetwork(
 
     AsyncOperationSPtr operation = transport_.BeginRequestToFM(std::move(createNetworkMessage), FailoverConfig::GetConfig().RoutingRetryTimeout, timeout, callback, parent);
 
-    operation->PushOperationContext(make_unique<OperationContext<ActivityId>>(move(activityId)));
+    operation->PushOperationContext(std::make_unique<OperationContext<ActivityId>>(std::move(activityId)));
 
     return operation;
 }
@@ -1283,7 +1282,7 @@ AsyncOperationSPtr ServiceAdminClient::BeginDeleteNetwork(
 
     AsyncOperationSPtr operation = transport_.BeginRequestToFM(std::move(deleteNetworkMessage), FailoverConfig::GetConfig().RoutingRetryTimeout, timeout, callback, parent);
 
-    operation->PushOperationContext(make_unique<OperationContext<ActivityId>>(move(activityId)));
+    operation->PushOperationContext(std::make_unique<OperationContext<ActivityId>>(std::move(activityId)));
 
     return operation;
 }

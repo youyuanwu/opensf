@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Store;
 using namespace Management::CentralSecretService;
@@ -16,7 +15,7 @@ using namespace Management::CentralSecretService;
 SecretManager::GetSecretVersionsAsyncOperation::GetSecretVersionsAsyncOperation(
     IReplicatedStore * replicatedStore,
     Store::PartitionedReplicaId const & partitionedReplicaId,
-    vector<SecretReference> const & secretReferences,
+    std::vector<SecretReference> const & secretReferences,
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent,
@@ -62,11 +61,11 @@ void SecretManager::GetSecretVersionsAsyncOperation::OnStart(AsyncOperationSPtr 
     }
 
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId, this->ActivityId);
-    vector<SecretReference> retrievedSecretVersions;
+    std::vector<SecretReference> retrievedSecretVersions;
 
     for (SecretReference const & secretRef : this->incomingSecretReferences_)
     {
-        vector<SecretDataItem> secretDataItems;
+        std::vector<SecretDataItem> secretDataItems;
 
         // Read the corresponding metadata entry
         SecretMetadataDataItem secretResource(secretRef.Name);
@@ -98,7 +97,7 @@ void SecretManager::GetSecretVersionsAsyncOperation::OnStart(AsyncOperationSPtr 
 
 ErrorCode SecretManager::GetSecretVersionsAsyncOperation::End(
     AsyncOperationSPtr const & operationSPtr,
-    /* [out] */ vector<SecretReference> & secretReferences)
+    /* [out] */ std::vector<SecretReference> & secretReferences)
 {
     auto listVersionsOperationSPtr = AsyncOperation::End<SecretManager::GetSecretVersionsAsyncOperation>(operationSPtr);
 

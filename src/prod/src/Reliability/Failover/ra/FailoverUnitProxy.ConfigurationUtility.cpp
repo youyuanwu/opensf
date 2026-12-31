@@ -10,7 +10,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -74,7 +73,7 @@ bool ReplicaConfiguration::IsConfigurationMessageBodyStale(
 
 bool ReplicaConfiguration::CheckConfigurationMessageBodyForUpdates(
     std::int64_t localReplicaId,
-    vector<Reliability::ReplicaDescription> const & replicaDescriptions,
+    std::vector<Reliability::ReplicaDescription> const & replicaDescriptions,
     bool shouldApply,
     ConfigurationReplicaStore & configurationReplicas) const
 {
@@ -97,7 +96,7 @@ bool ReplicaConfiguration::CheckConfigurationMessageBodyForUpdates(
 
             if (shouldApply)
             {
-                configurationReplicas.insert(make_pair(replicaDesc->FederationNodeId, *replicaDesc));
+                configurationReplicas.insert(std::make_pair(replicaDesc->FederationNodeId, *replicaDesc));
             }
         }
         else
@@ -128,7 +127,7 @@ bool ReplicaConfiguration::CheckConfigurationMessageBodyForUpdates(
     {
         // Check if there is an existing entry for this replica in the message
         auto it =
-            find_if(
+            std::find_if(
                 replicaDescriptions.begin(), replicaDescriptions.end(),
                 [&iter](Reliability::ReplicaDescription const & entry)
         {

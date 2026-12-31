@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Store;
 
@@ -21,7 +20,7 @@ ResourceDataItem::ResourceDataItem()
 {
 }
 
-ResourceDataItem::ResourceDataItem(wstring const & name)
+ResourceDataItem::ResourceDataItem(std::wstring const & name)
 	: StoreData()
 	, name_(name)
 	, references_()

@@ -13,7 +13,6 @@ import opensf.clustermanager.operations;
 #include "CreateDefaultServiceWithDnsNameIfNeededAsyncOperation.h"
 
 using namespace Common;
-using namespace std;
 using namespace Management::ClusterManager;
 
 CreateDefaultServiceWithDnsNameIfNeededAsyncOperation::CreateDefaultServiceWithDnsNameIfNeededAsyncOperation(
@@ -79,7 +78,7 @@ void CreateDefaultServiceWithDnsNameIfNeededAsyncOperation::OnCreateDnsNameCompl
     if (!error.IsSuccess())
     {
         // dns name creation failed
-        this->TryComplete(operation->Parent, move(error));
+        this->TryComplete(operation->Parent, std::move(error));
         return;
     }
 
@@ -108,5 +107,5 @@ void CreateDefaultServiceWithDnsNameIfNeededAsyncOperation::OnCreateServiceCompl
         error = ErrorCode::Success();
     }
 
-    this->TryComplete(operation->Parent, move(error));
+    this->TryComplete(operation->Parent, std::move(error));
 }

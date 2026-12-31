@@ -12,13 +12,12 @@ import opensf.common.tracing;
 using namespace Common;
 using namespace Data;
 using namespace ktl;
-using namespace std;
 using namespace Store;
 
 TSEnumerationBase::TSEnumerationBase(
     ::Store::PartitionedReplicaId const & partitionedReplicaId,
-    wstring const & type, 
-    wstring const & keyPrefix,
+    std::wstring const & type,
+    std::wstring const & keyPrefix,
     bool strictPrefix)
     : PartitionedReplicaTraceComponent(partitionedReplicaId)
     , targetType_(type)
@@ -66,7 +65,7 @@ ErrorCode TSEnumerationBase::InnerMoveNext()
             this->GetTraceComponent(), 
             "{0} MoveNext: raw='{1}' type='{2}' key='{3}'",
             this->GetTraceId(),
-            wstring(static_cast<wchar_t *>(*kString), kString->Length()),
+            std::wstring(static_cast<wchar_t *>(*kString), kString->Length()),
             currentType_,
             currentKey_);
 

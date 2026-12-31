@@ -11,7 +11,6 @@ import opensf.healthmanager.entities;
 
 using namespace Common;
 using namespace Federation;
-using namespace std;
 using namespace Management::HealthManager;
 
 SequenceStreamRequestContext::SequenceStreamRequestContext(
@@ -20,14 +19,14 @@ SequenceStreamRequestContext::SequenceStreamRequestContext(
     /* [in] */ ISequenceStreamRequestContextProcessor & requestProcessor,
     SequenceStreamInformation && sequenceStream)
     : RequestContext(replicaActivityId, owner)
-    , sequenceStream_(move(sequenceStream))
+    , sequenceStream_(std::move(sequenceStream))
     , requestProcessor_(requestProcessor)
 {
 }
 
 SequenceStreamRequestContext::SequenceStreamRequestContext(SequenceStreamRequestContext && other)
-    : RequestContext(move(other))
-    , sequenceStream_(move(other.sequenceStream_))
+    : RequestContext(std::move(other))
+    , sequenceStream_(std::move(other.sequenceStream_))
     , requestProcessor_(other.requestProcessor_)
 {
 }
@@ -36,11 +35,11 @@ SequenceStreamRequestContext & SequenceStreamRequestContext::operator = (Sequenc
 {
     if (this != &other)
     {
-        sequenceStream_ = move(other.sequenceStream_);
+        sequenceStream_ = std::move(other.sequenceStream_);
         requestProcessor_ = other.requestProcessor_;
     }
 
-    RequestContext::operator=(move(other));
+    RequestContext::operator=(std::move(other));
     return *this;
 }
 
@@ -80,7 +79,7 @@ void SequenceStreamRequestContext::WriteToEtw(std::uint16_t contextSequenceId) c
         sequenceStream_.InvalidateLsn);
 }
 
-size_t SequenceStreamRequestContext::EstimateSize() const
+std::size_t SequenceStreamRequestContext::EstimateSize() const
 {
     return sequenceStream_.EstimateSize();
 }

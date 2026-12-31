@@ -7,7 +7,6 @@ import std;
 import opensf.common.tracing;
 import opensf.failover.fm.diagnostics;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
@@ -21,16 +20,16 @@ NodePeriodicTaskCounts::NodePeriodicTaskCounts()
 {
 }
 
-string NodePeriodicTaskCounts::AddField(Common::TraceEvent & traceEvent, string const & name)
+std::string NodePeriodicTaskCounts::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    string format = "NodesToRemove={0}\r\nNodesRemovesStarted={1}\r\nUpgradeHealthReports={2}\r\nDeactivationStuckHealthReports={3}\r\nDeactivationCompleteHealthReports={4}";
-    size_t index = 0;
+    std::string format = "NodesToRemove={0}\r\nNodesRemovesStarted={1}\r\nUpgradeHealthReports={2}\r\nDeactivationStuckHealthReports={3}\r\nDeactivationCompleteHealthReports={4}";
+    std::size_t index = 0;
 
-    traceEvent.AddEventField<size_t>(format, name + ".nodesToRemove", index);
-    traceEvent.AddEventField<size_t>(format, name + ".nodesRemovesStarted", index);
-    traceEvent.AddEventField<size_t>(format, name + ".upgradeHealthReports", index);
-    traceEvent.AddEventField<size_t>(format, name + ".deactivationStuckHealthReports", index);
-    traceEvent.AddEventField<size_t>(format, name + ".deactivationCompleteHealthReports", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".nodesToRemove", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".nodesRemovesStarted", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".upgradeHealthReports", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".deactivationStuckHealthReports", index);
+    traceEvent.AddEventField<std::size_t>(format, name + ".deactivationCompleteHealthReports", index);
 
     return format;
 }

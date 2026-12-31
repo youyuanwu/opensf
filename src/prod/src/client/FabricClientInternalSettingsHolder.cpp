@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Client;
 
@@ -22,13 +21,13 @@ FabricClientInternalSettingsHolder::FabricClientInternalSettingsHolder(
 FabricClientInternalSettingsHolder::FabricClientInternalSettingsHolder(
     std::wstring const & traceId)
     : client_()
-    , settings_(make_shared<FabricClientInternalSettings>(traceId))
+    , settings_(std::make_shared<FabricClientInternalSettings>(traceId))
 {
 }
 
 FabricClientInternalSettingsHolder::FabricClientInternalSettingsHolder(FabricClientInternalSettingsHolder && other)
     : client_(other.client_)
-    , settings_(move(other.settings_))
+    , settings_(std::move(other.settings_))
 {
 }
 
@@ -37,7 +36,7 @@ FabricClientInternalSettingsHolder & FabricClientInternalSettingsHolder::operato
     if (this != &other)
     {
         client_ = other.client_;
-        settings_ = move(other.settings_);
+        settings_ = std::move(other.settings_);
     }
 
     return *this;

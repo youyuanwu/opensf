@@ -3,12 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 import std;
 import opensf.common.tracing;
 import opensf.failover.fm.diagnostics;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
@@ -35,10 +33,10 @@ QueueCounts::QueueCounts(
 {
 }
 
-string QueueCounts::AddField(Common::TraceEvent & traceEvent, string const & name)
+std::string QueueCounts::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    string format = "CommonQueue={0}/{1}\r\nQueryQueue={2}/{3}\r\nFailoverUnitQueueLength={4}/{5}\r\nCommitQueueLength={6}/{7}\r\nIsUpgradingFabric={8}";
-    size_t index = 0;
+    std::string format = "CommonQueue={0}/{1}\r\nQueryQueue={2}/{3}\r\nFailoverUnitQueueLength={4}/{5}\r\nCommitQueueLength={6}/{7}\r\nIsUpgradingFabric={8}";
+    std::size_t index = 0;
 
     traceEvent.AddEventField<std::uint64_t>(format, name + ".commonQueueLength", index);
     traceEvent.AddEventField<int>(format, name + ".commonQueueCompleted", index);

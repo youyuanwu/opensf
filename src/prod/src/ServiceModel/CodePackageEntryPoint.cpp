@@ -12,7 +12,6 @@ import opensf.common.formatting;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.queryresults;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -28,9 +27,9 @@ CodePackageEntryPoint::CodePackageEntryPoint()
 }
 
 CodePackageEntryPoint::CodePackageEntryPoint(
-    wstring const & entryPointLocation, 
+    std::wstring const & entryPointLocation,
     std::int64_t processId,
-    wstring const & runAsUserName, 
+    std::wstring const & runAsUserName,
     DateTime const & nextActivationTime,        
     EntryPointStatus::Enum entryPointStatus,
     CodePackageEntryPointStatistics const & statistics,
@@ -70,7 +69,7 @@ void CodePackageEntryPoint::WriteTo(Common::TextWriter& w, Common::FormatOptions
     w.Write(ToString());
 }
 
-wstring CodePackageEntryPoint::ToString() const
+std::wstring CodePackageEntryPoint::ToString() const
 {
     return wformatString(
         "EntryPointLocation = {0}, ProcessId = {1}, RunAsUserName = {2}, NextActivationTime = {3}, Status = {4}, Statistics = [{5}], InstanceId = [{6}]",
@@ -85,9 +84,9 @@ wstring CodePackageEntryPoint::ToString() const
 
 ErrorCode CodePackageEntryPoint::FromPublicApi(/* [in] */ FABRIC_CODE_PACKAGE_ENTRY_POINT const & publicDeployedCodePackageQueryResult)
 {
-    entryPointLocation_ = wstring(publicDeployedCodePackageQueryResult.EntryPointLocation);
+    entryPointLocation_ = std::wstring(publicDeployedCodePackageQueryResult.EntryPointLocation);
     processId_ = publicDeployedCodePackageQueryResult.ProcessId;
-    runAsUserName_ = wstring(publicDeployedCodePackageQueryResult.RunAsUserName);
+    runAsUserName_ = std::wstring(publicDeployedCodePackageQueryResult.RunAsUserName);
     nextActivationTime_ = Common::DateTimeInterop::FromFileTime(publicDeployedCodePackageQueryResult.NextActivationUtc);
 
     auto error = EntryPointStatus::FromPublicApi(publicDeployedCodePackageQueryResult.EntryPointStatus, entryPointStatus_);

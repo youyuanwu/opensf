@@ -13,7 +13,6 @@ import opensf.failover.messages;
 
 using namespace Common;
 using namespace Reliability;
-using namespace std;
 
 // Actors for all messages sent to the FailoverManager
 Transport::Actor::Enum const RSMessage::FMActor(Transport::Actor::FM);

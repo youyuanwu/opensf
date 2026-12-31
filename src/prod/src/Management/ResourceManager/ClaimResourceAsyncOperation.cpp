@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 
 using namespace Management::ResourceManager;
@@ -23,8 +22,8 @@ ClaimResourceAsyncOperation<TReceiverContext>::ClaimResourceAsyncOperation(
     AsyncOperationSPtr const & parent)
     : ClaimBasedAsyncOperation<TReceiverContext>(
         context,
-        move(requestMsg),
-        move(receiverContext),
+        std::move(requestMsg),
+        std::move(receiverContext),
         timeout,
         callback,
         parent)
@@ -65,7 +64,7 @@ void ClaimResourceAsyncOperation<TReceiverContext>::ClaimResourceCallback(
 
         if (error.IsSuccess())
         {
-            this->SetReply(make_unique<ResourceMetadata>(metadata));
+            this->SetReply(std::make_unique<ResourceMetadata>(metadata));
         }
     }
 

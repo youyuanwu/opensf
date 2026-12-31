@@ -9,6 +9,7 @@
 #include "ServiceModel/ServiceGroup.Serialization.h"
 #include "ServiceModel/ServiceGroup/Utility.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -18,7 +19,6 @@ using boost::ut::fatal;
 namespace Naming
 {
     using ::byte;
-    using namespace std;
     using namespace Common;
     using namespace Reliability;
     using namespace ServiceModel;
@@ -31,20 +31,20 @@ namespace Naming
 	public:
 		class TestInitData;
 
-        ServiceDescription CreateServiceDescription(wstring const & name, bool stateful, CServiceGroupDescription & serviceGroup, int partitionCount = 1);
-        CServiceGroupDescription CreateServiceGroupDescription(wstring const & name, TestInitData & groupInitData, vector<wstring> & memberNames, vector<TestInitData> & memberInitData, bool isStateful, bool hasPersistedState);
+        ServiceDescription CreateServiceDescription(std::wstring const & name, bool stateful, CServiceGroupDescription & serviceGroup, int partitionCount = 1);
+        CServiceGroupDescription CreateServiceGroupDescription(std::wstring const & name, TestInitData & groupInitData, std::vector<std::wstring> & memberNames, std::vector<TestInitData> & memberInitData, bool isStateful, bool hasPersistedState);
 
-        wstring placementConstraints_;
+        std::wstring placementConstraints_;
         int scaleoutCount_;
-        vector<Reliability::ServiceLoadMetricDescription> metrics_;
+        std::vector<Reliability::ServiceLoadMetricDescription> metrics_;
 
-        wstring groupName_;
-        vector<wstring> memberNames_;
+        std::wstring groupName_;
+        std::vector<std::wstring> memberNames_;
 
         class TestInitData : public Serialization::FabricSerializable
         {
 		public:
-            wstring data_;
+            std::wstring data_;
 
             TestInitData() {}
             TestInitData(std::wstring const & data) : data_(data) { }
@@ -53,7 +53,7 @@ namespace Naming
             {
                 TestInitData other;
 
-                vector<byte> data;
+                std::vector<byte> data;
                 data.resize(actualSize);
                 
                 std::memcpy(data.data(), actual, actualSize);
@@ -67,7 +67,7 @@ namespace Naming
         };
 
         TestInitData groupInitData_;
-        vector<TestInitData> memberInitData_;
+        std::vector<TestInitData> memberInitData_;
     };
 
 
@@ -125,7 +125,7 @@ namespace Naming
 
         FABRIC_STATEFUL_SERVICE_DESCRIPTION* stateful = reinterpret_cast<FABRIC_STATEFUL_SERVICE_DESCRIPTION*>(serviceGroupDescription->Description->Value);
 
-        expect(groupName_ == wstring(stateful->ServiceName)) << fatal;
+        expect(groupName_ == std::wstring(stateful->ServiceName)) << fatal;
         expect(!!stateful->HasPersistedState) << fatal;
 
         // verify service group init data
@@ -173,8 +173,8 @@ namespace Naming
 
             FABRIC_STATEFUL_SERVICE_DESCRIPTION* stateful = reinterpret_cast<FABRIC_STATEFUL_SERVICE_DESCRIPTION*>(memberDescription->Value);
 
-            expect(groupName_ + L"#" + memberNames_[i] == wstring(stateful->ServiceName)) << fatal;
-            expect(memberNames_[i] == wstring(stateful->ServiceTypeName)) << fatal;
+            expect(groupName_ + L"#" + memberNames_[i] == std::wstring(stateful->ServiceName)) << fatal;
+            expect(memberNames_[i] == std::wstring(stateful->ServiceTypeName)) << fatal;
             expect(!!stateful->HasPersistedState) << fatal;
 
             // verify member service init data
@@ -223,9 +223,9 @@ namespace Naming
     {
         placementConstraints_ = L"";
         scaleoutCount_ = 0;
-        metrics_ = vector<Reliability::ServiceLoadMetricDescription>();
+        metrics_ = std::vector<Reliability::ServiceLoadMetricDescription>();
 
-        groupInitData_ = wstring(L"GroupInitData");
+        groupInitData_ = std::wstring(L"GroupInitData");
 
         memberNames_.push_back(L"A");
         memberNames_.push_back(L"B");
@@ -233,14 +233,14 @@ namespace Naming
         memberInitData_.push_back(TestInitData(L"A"));
         memberInitData_.push_back(TestInitData(L"B"));
 
-        groupName_ = wstring(L"fabric:/group");
+        groupName_ = std::wstring(L"fabric:/group");
 
         return true;
     }
 
 
 
-    CServiceGroupDescription ServiceGroupDescriptorTest::CreateServiceGroupDescription(wstring const & name, TestInitData & groupInitData, vector<wstring> & memberNames, vector<TestInitData> & memberInitData, bool isStateful, bool hasPersistedSate)
+    CServiceGroupDescription ServiceGroupDescriptorTest::CreateServiceGroupDescription(std::wstring const & name, TestInitData & groupInitData, std::vector<std::wstring> & memberNames, std::vector<TestInitData> & memberInitData, bool isStateful, bool hasPersistedSate)
     {
         CServiceGroupDescription description;
 
@@ -248,10 +248,10 @@ namespace Naming
 
         expect(FabricSerializer::Serialize(&groupInitData, description.ServiceGroupInitializationData).IsSuccess()) << fatal;
 
-        auto nameIter = begin(memberNames);
-        auto dataIter = begin(memberInitData);
+        auto nameIter = std::begin(memberNames);
+        auto dataIter = std::begin(memberInitData);
 
-        for (; nameIter != end(memberNames) && dataIter != end(memberInitData); ++nameIter, ++dataIter)
+        for (; nameIter != std::end(memberNames) && dataIter != std::end(memberInitData); ++nameIter, ++dataIter)
         {
             CServiceGroupMemberDescription member;
 
@@ -268,9 +268,9 @@ namespace Naming
         return description;
     }
 
-    ServiceDescription ServiceGroupDescriptorTest::CreateServiceDescription(wstring const & name, bool stateful, CServiceGroupDescription & serviceGroup, int partitionCount)
+    ServiceDescription ServiceGroupDescriptorTest::CreateServiceDescription(std::wstring const & name, bool stateful, CServiceGroupDescription & serviceGroup, int partitionCount)
     {
-        vector<byte> initData;
+        std::vector<byte> initData;
 
         expect(FabricSerializer::Serialize(&serviceGroup, initData).IsSuccess()) << fatal;
 
@@ -287,10 +287,10 @@ namespace Naming
             TimeSpan::MaxValue, // quorum loss wait duration
             TimeSpan::FromSeconds(3600.0), // stand by replica keep duration
             ServiceModel::ServiceTypeIdentifier(ServiceModel::ServicePackageIdentifier(), L"ServiceGroupType"), 
-            vector<Reliability::ServiceCorrelationDescription>(),
+            std::vector<Reliability::ServiceCorrelationDescription>(),
             L"",    // placement constraints
             0, 
-            vector<Reliability::ServiceLoadMetricDescription>(), 
+            std::vector<Reliability::ServiceLoadMetricDescription>(),
             0,
             initData);
     }

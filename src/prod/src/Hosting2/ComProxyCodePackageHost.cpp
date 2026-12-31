@@ -9,7 +9,6 @@
 import std;
 import opensf.hosting.com;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -23,7 +22,7 @@ class ComProxyCodePackageHost::ActivateAsyncOperation : public ComProxyAsyncOper
 public:
     ActivateAsyncOperation(
         ComProxyCodePackageHost & owner,
-        wstring const & codePackageId,
+        std::wstring const & codePackageId,
         ComPointer<IFabricCodePackageActivationContext> const & activationContext,
         ComPointer<IFabricRuntime> const & fabricRuntime,
         AsyncCallback const & callback,
@@ -64,7 +63,7 @@ protected:
 
 private:
     ComProxyCodePackageHost & owner_;
-    wstring const codePackageId_;
+    std::wstring const codePackageId_;
     ComPointer<IFabricCodePackageActivationContext> const & activationContext_;
     ComPointer<IFabricRuntime> const & fabricRuntime_;
 };
@@ -80,7 +79,7 @@ class ComProxyCodePackageHost::DeactivateAsyncOperation : public ComProxyAsyncOp
 public:
     DeactivateAsyncOperation(
         ComProxyCodePackageHost & owner,
-        wstring const & codePackageId,
+        std::wstring const & codePackageId,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : ComProxyAsyncOperation(callback, parent),
@@ -115,7 +114,7 @@ protected:
 
 private:
     ComProxyCodePackageHost & owner_;
-    wstring const codePackageId_;
+    std::wstring const codePackageId_;
 };
 
 // ********************************************************************************************************************
@@ -131,7 +130,7 @@ ComProxyCodePackageHost::~ComProxyCodePackageHost()
 }
 
 AsyncOperationSPtr ComProxyCodePackageHost::BeginActivate(
-    wstring const & codePackageId,
+    std::wstring const & codePackageId,
     ComPointer<IFabricCodePackageActivationContext> const & activationContext,
     ComPointer<IFabricRuntime> const & fabricRuntime,
     AsyncCallback const & callback, 
@@ -152,7 +151,7 @@ ErrorCode ComProxyCodePackageHost::EndActivate(AsyncOperationSPtr const & asyncO
 }
 
 AsyncOperationSPtr ComProxyCodePackageHost::BeginDeactivate(
-    wstring const & codePackageId,
+    std::wstring const & codePackageId,
     AsyncCallback const & callback, 
     AsyncOperationSPtr const & parent)
 {

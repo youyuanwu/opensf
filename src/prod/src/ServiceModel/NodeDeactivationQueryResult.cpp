@@ -16,7 +16,6 @@ import opensf.common.serialization;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.queryresults;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ServiceModel;
@@ -40,14 +39,14 @@ NodeDeactivationTaskId::NodeDeactivationTaskId(
 {
 }
 
-NodeDeactivationTaskId::NodeDeactivationTaskId(wstring const& batchId)
+NodeDeactivationTaskId::NodeDeactivationTaskId(std::wstring const& batchId)
 {
-    if (StringUtility::StartsWith<wstring>(batchId, ServiceModel::Constants::NodeDeactivationTaskIdPrefixWindowsAzure.cbegin()))
+    if (StringUtility::StartsWith<std::wstring>(batchId, ServiceModel::Constants::NodeDeactivationTaskIdPrefixWindowsAzure.cbegin()))
     {
         type_ = FABRIC_NODE_DEACTIVATION_TASK_TYPE::FABRIC_NODE_DEACTIVATION_TASK_TYPE_INFRASTRUCTURE;
         id_ = batchId;
     }
-    else if (StringUtility::StartsWith<wstring>(batchId, ServiceModel::Constants::NodeDeactivationTaskIdPrefixRM.cbegin()))
+    else if (StringUtility::StartsWith<std::wstring>(batchId, ServiceModel::Constants::NodeDeactivationTaskIdPrefixRM.cbegin()))
     {
         type_ = FABRIC_NODE_DEACTIVATION_TASK_TYPE::FABRIC_NODE_DEACTIVATION_TASK_TYPE_REPAIR;
 
@@ -62,7 +61,7 @@ NodeDeactivationTaskId::NodeDeactivationTaskId(wstring const& batchId)
 }
 
 NodeDeactivationTaskId::NodeDeactivationTaskId(NodeDeactivationTaskId && other)
-    : id_(move(other.id_))
+    : id_(std::move(other.id_))
     , type_(other.type_)
 {
 }
@@ -71,7 +70,7 @@ NodeDeactivationTaskId & NodeDeactivationTaskId::operator=(NodeDeactivationTaskI
 {
     if (this != &other)
     {
-        id_ = move(other.id_);
+        id_ = std::move(other.id_);
         type_ = other.type_;
     }
 
@@ -103,7 +102,7 @@ Common::ErrorCode NodeDeactivationTaskId::FromPublicApi(/* [in] */ FABRIC_NODE_D
 
 void NodeDeactivationTaskId::WriteTo(Common::TextWriter & w, Common::FormatOptions const&) const
 {
-    wstring objectString;
+    std::wstring objectString;
     auto error = opensf::serialize_json(const_cast<NodeDeactivationTaskId&>(*this), objectString);
     if (error.IsSuccess())
     {
@@ -131,7 +130,7 @@ NodeDeactivationTask::NodeDeactivationTask(
 }
 
 NodeDeactivationTask::NodeDeactivationTask(NodeDeactivationTask && other)
-    : taskId_(move(other.taskId_))
+    : taskId_(std::move(other.taskId_))
     , intent_(other.intent_)
 {
 }
@@ -140,7 +139,7 @@ NodeDeactivationTask & NodeDeactivationTask::operator=(NodeDeactivationTask && o
 {
     if (this != &other)
     {
-        taskId_ = move(other.taskId_);
+        taskId_ = std::move(other.taskId_);
         intent_ = other.intent_;
     }
 
@@ -178,7 +177,7 @@ Common::ErrorCode NodeDeactivationTask::FromPublicApi(/* [in] */ FABRIC_NODE_DEA
 
 void NodeDeactivationTask::WriteTo(Common::TextWriter & w, Common::FormatOptions const&) const
 {
-    wstring objectString;
+    std::wstring objectString;
     auto error = opensf::serialize_json(const_cast<NodeDeactivationTask&>(*this), objectString);
     if (error.IsSuccess())
     {
@@ -202,11 +201,11 @@ NodeDeactivationQueryResult::NodeDeactivationQueryResult()
 NodeDeactivationQueryResult::NodeDeactivationQueryResult(
     FABRIC_NODE_DEACTIVATION_INTENT effectiveIntent,
     FABRIC_NODE_DEACTIVATION_STATUS status,
-    vector<NodeDeactivationTask> && tasks,
-    vector<SafetyCheckWrapper> const& pendingSafetyChecks)
+    std::vector<NodeDeactivationTask> && tasks,
+    std::vector<SafetyCheckWrapper> const& pendingSafetyChecks)
     : effectiveIntent_(effectiveIntent)
     , status_(status)
-    , tasks_(move(tasks))
+    , tasks_(std::move(tasks))
     , pendingSafetyChecks_(pendingSafetyChecks)
 {
 }
@@ -214,8 +213,8 @@ NodeDeactivationQueryResult::NodeDeactivationQueryResult(
 NodeDeactivationQueryResult::NodeDeactivationQueryResult(NodeDeactivationQueryResult && other)
     : effectiveIntent_(other.effectiveIntent_)
     , status_(other.status_)
-    , tasks_(move(other.tasks_))
-    , pendingSafetyChecks_(move(other.pendingSafetyChecks_))
+    , tasks_(std::move(other.tasks_))
+    , pendingSafetyChecks_(std::move(other.pendingSafetyChecks_))
 {
 }
 
@@ -225,8 +224,8 @@ NodeDeactivationQueryResult & NodeDeactivationQueryResult::operator=(NodeDeactiv
     {
         effectiveIntent_ = other.effectiveIntent_;
         status_ = other.status_;
-        tasks_ = move(other.tasks_);
-        pendingSafetyChecks_ = move(other.pendingSafetyChecks_);
+        tasks_ = std::move(other.tasks_);
+        pendingSafetyChecks_ = std::move(other.pendingSafetyChecks_);
     }
 
     return *this;
@@ -280,7 +279,7 @@ Common::ErrorCode NodeDeactivationQueryResult::FromPublicApi(/* [in] */ FABRIC_N
 
 void NodeDeactivationQueryResult::WriteTo(Common::TextWriter & w, Common::FormatOptions const&) const
 {
-    wstring objectString;
+    std::wstring objectString;
     auto error = opensf::serialize_json(const_cast<NodeDeactivationQueryResult&>(*this), objectString);
     if (error.IsSuccess())
     {

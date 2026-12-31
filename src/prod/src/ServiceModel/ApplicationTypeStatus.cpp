@@ -3,20 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <string>
-
 import std;
 import opensf.common.formatting;
 import opensf.fabrictypes;
 import opensf.servicemodel.queryresults;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
 std::wstring ServiceModel::ApplicationTypeStatus::ToString(Enum const & val)
 {
-    wstring applicationTypeStatus;
+    std::wstring applicationTypeStatus;
     StringWriter(applicationTypeStatus).Write(val);
     return applicationTypeStatus;
 }   

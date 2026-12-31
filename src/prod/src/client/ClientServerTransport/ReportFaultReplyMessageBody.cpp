@@ -9,7 +9,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ServiceModel;
@@ -24,10 +23,10 @@ ReportFaultReplyMessageBody::ReportFaultReplyMessageBody(ErrorCode error, std::w
 {
 }
 
-string ReportFaultReplyMessageBody::AddField(Common::TraceEvent & traceEvent, string const & name)
+std::string ReportFaultReplyMessageBody::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    string format = "Error = {0}, Message = {1}";
-    size_t index = 0;
+    std::string format = "Error = {0}, Message = {1}";
+    std::size_t index = 0;
 
     traceEvent.AddEventField<ErrorCode>(format, name + ".error", index);
     traceEvent.AddEventField<std::wstring>(format, name + ".message", index);

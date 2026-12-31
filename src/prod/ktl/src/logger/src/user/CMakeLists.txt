@@ -23,6 +23,9 @@ set( SOURCES
 include_directories("../../inc")
 
 add_library(objects_KtlLoggerUser OBJECT ${SOURCES})
+if(BUILD_SF_NATIVE)
+    set_property(TARGET objects_KtlLoggerUser PROPERTY CXX_SCAN_FOR_MODULES ON)
+endif()
 set_source_files_properties(../InternalKtlLogger.cpp PROPERTIES
     INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/include")
 add_library(${lib_KtlLoggerUser} STATIC $<TARGET_OBJECTS:objects_KtlLoggerUser>)

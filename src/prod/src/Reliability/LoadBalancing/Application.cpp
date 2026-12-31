@@ -9,19 +9,18 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
-GlobalWString const Application::FormatHeader = make_global<wstring>(L"ApplicationName");
+GlobalWString const Application::FormatHeader = make_global<std::wstring>(L"ApplicationName");
 
 Application::Application(ApplicationDescription && desc)
-: applicationDesc_(move(desc))
+: applicationDesc_(std::move(desc))
 {
 }
 
 Application::Application(Application && other)
-: applicationDesc_(move(other.applicationDesc_))
+: applicationDesc_(std::move(other.applicationDesc_))
 {
 }
 
@@ -29,7 +28,7 @@ bool Application::UpdateDescription(ApplicationDescription && desc)
 {
     if (applicationDesc_ != desc)
     {
-        applicationDesc_ = move(desc);
+        applicationDesc_ = std::move(desc);
         return true;
     }
     else
@@ -43,7 +42,7 @@ void Application::AddService(std::wstring const& serviceName)
     services_.insert(serviceName);
 }
 
-size_t Application::RemoveService(std::wstring const& serviceName)
+std::size_t Application::RemoveService(std::wstring const& serviceName)
 {
     return services_.erase(serviceName);
 }

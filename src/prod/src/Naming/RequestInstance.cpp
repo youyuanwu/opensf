@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <string>
 #include "Common/DateTime.h"
 #include "Common/RwLock.h"
 #include "Common/TextTraceComponent.h"
@@ -15,7 +14,6 @@ import opensf.common.tracing;
 namespace Naming
 {
     using namespace Common;
-    using namespace std;
 
     StringLiteral const TraceComponent("RequestInstance");
 
@@ -25,14 +23,14 @@ namespace Naming
     {
     }
 
-    RequestInstance::RequestInstance(wstring const & traceId)
+    RequestInstance::RequestInstance(std::wstring const & traceId)
         : traceId_(traceId)
         , instance_(0)
     {
     }
 
 
-    void RequestInstance::SetTraceId(wstring const & traceId)
+    void RequestInstance::SetTraceId(std::wstring const & traceId)
     {
         traceId_ = traceId;
     }

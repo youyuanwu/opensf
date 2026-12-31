@@ -12,6 +12,7 @@ module;
 #include "ServiceModel/SingleInstanceDeploymentStatus.h"
 
 export module opensf.servicemodel.queryresults;
+import std;
 
 using NodeResultMap = std::map<Federation::NodeId, ServiceModel::NodeQueryResult>;
 template std::pair<NodeResultMap::iterator, bool> NodeResultMap::insert(

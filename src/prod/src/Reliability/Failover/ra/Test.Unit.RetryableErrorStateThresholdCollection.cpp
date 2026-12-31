@@ -22,7 +22,6 @@ import opensf.failover.ra.testing;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Common;
-using namespace std;
 using namespace ReliabilityUnitTest;
 
 class TestRetryableErrorStateThresholdCollection

@@ -12,7 +12,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Management::CentralSecretService;
 
@@ -20,7 +19,7 @@ Crypto::Crypto()
     : certContext_()
 {
     FabricNodeConfig nodeConfig;
-    wstring certThumbprint = CentralSecretServiceConfig::GetConfig().EncryptionCertificateThumbprint;
+    std::wstring certThumbprint = CentralSecretServiceConfig::GetConfig().EncryptionCertificateThumbprint;
     ErrorCode error;
 
     // if EncryptionCertificateThumbprint is not configured,

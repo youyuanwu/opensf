@@ -11,7 +11,6 @@
 
 import std;
 
-using namespace std;
 using namespace Api;
 using namespace Common;
 using namespace Transport;
@@ -28,7 +27,7 @@ HRESULT ComFabricTransportMessage::Create(MessageUPtr && transportMessage, IFabr
     if (!transportMessage) { return E_POINTER; }
     FabricTransportMessageHeader header;
     std::uint32_t const headerSize = transportMessage->Headers.TryReadFirst(header) ? header.HeaderSize : 0;
-    vector<const_buffer> body;
+    std::vector<const_buffer> body;
     transportMessage->GetBody(body);
     if (!std::in_range<ULONG>(body.size()))
     {
@@ -85,7 +84,7 @@ HRESULT ComFabricTransportMessage::ToNativeTransportMessage(
     if (bufferCount && !bodybuffers) { return E_POINTER; }
 
     void * state = nullptr;
-    vector<Common::const_buffer> buffers;
+    std::vector<Common::const_buffer> buffers;
     std::uint32_t const headerSize = headers ? headers->BufferSize : 0;
     if (headerSize > 0)
     {
@@ -117,7 +116,7 @@ HRESULT ComFabricTransportMessage::ToNativeTransportMessage(
     {
         message = std::make_unique<Message>(
             buffers,
-            [fabricTransportMsgCPtr, callback](vector<Common::const_buffer> const & , void *) {
+            [fabricTransportMsgCPtr, callback](std::vector<Common::const_buffer> const & , void *) {
             if (callback)
             {
                 callback(fabricTransportMsgCPtr);
@@ -130,7 +129,7 @@ HRESULT ComFabricTransportMessage::ToNativeTransportMessage(
     {
         message = std::make_unique<Message>(
             buffers,
-            [fabricTransportMsgCPtr](vector<Common::const_buffer> const &, void *) {},
+            [fabricTransportMsgCPtr](std::vector<Common::const_buffer> const &, void *) {},
             state);
      }
     
@@ -142,7 +141,7 @@ HRESULT ComFabricTransportMessage::ToNativeTransportMessage(
     return S_OK;
 }
 
-void ComFabricTransportMessage::SetBuffers(vector<const_buffer> const & body, std::uint32_t headerSize)
+void ComFabricTransportMessage::SetBuffers(std::vector<const_buffer> const & body, std::uint32_t headerSize)
 {
     std::size_t index = 0;
     std::size_t offset = 0;

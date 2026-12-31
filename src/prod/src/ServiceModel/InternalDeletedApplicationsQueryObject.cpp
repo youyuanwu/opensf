@@ -7,7 +7,6 @@ import std;
 import opensf.common.formatting;
 import opensf.servicemodel.queryresults;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -24,7 +23,7 @@ InternalDeletedApplicationsQueryObject::InternalDeletedApplicationsQueryObject(
 
 InternalDeletedApplicationsQueryObject::InternalDeletedApplicationsQueryObject(
     InternalDeletedApplicationsQueryObject && other) 
-    : applicationIds_(move(other.applicationIds_))
+    : applicationIds_(std::move(other.applicationIds_))
 {
 }
 
@@ -32,7 +31,7 @@ InternalDeletedApplicationsQueryObject const & InternalDeletedApplicationsQueryO
 {
     if(this != &other)
     {
-        this->applicationIds_ = move(other.applicationIds_);
+        this->applicationIds_ = std::move(other.applicationIds_);
     }
     return *this;
 }

@@ -9,7 +9,6 @@ import opensf.common.formatting;
 import opensf.hosting.activation;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -22,7 +21,7 @@ InvokeContainerApiReply::InvokeContainerApiReply()
 
 InvokeContainerApiReply::InvokeContainerApiReply(
     ErrorCode const & error,
-    wstring const & errorMessage,
+    std::wstring const & errorMessage,
     ContainerApiExecutionResponse const & apiExecResponse)
     : error_(error)
     , errorMessage_(errorMessage)

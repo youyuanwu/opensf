@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/TimeSpan.h"
 
 import std;
@@ -11,7 +10,6 @@ import opensf.common.error;
 import opensf.common.formatting;
 import opensf.hosting.registration;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -30,18 +28,18 @@ StartRegisterApplicationHostReply::StartRegisterApplicationHostReply()
     nodeWorkFolder_(),
     logicalApplicationDirectories_(),
     logicalNodeDirectories_(),
-    applicationSharedLogSettings_(make_shared<KtlLogger::SharedLogSettings>()),
-    systemServicesSharedLogSettings_(make_shared<KtlLogger::SharedLogSettings>())
+    applicationSharedLogSettings_(std::make_shared<KtlLogger::SharedLogSettings>()),
+    systemServicesSharedLogSettings_(std::make_shared<KtlLogger::SharedLogSettings>())
 {
 }
 
 StartRegisterApplicationHostReply::StartRegisterApplicationHostReply(
-    wstring const & nodeId,
+    std::wstring const & nodeId,
     std::uint64_t nodeInstanceId,
-    wstring const & nodeName,
+    std::wstring const & nodeName,
     std::uint32_t nodeHostProcessId,
-    wstring const & nodeType,
-    wstring const & ipAddressOrFQDN,
+    std::wstring const & nodeType,
+    std::wstring const & ipAddressOrFQDN,
     std::wstring const & clientConnectionAddress,
     std::wstring const & deploymentDirectory,
     Hosting2::NodeLeaseHandle nodeLeaseHandle,

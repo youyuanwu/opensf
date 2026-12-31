@@ -14,7 +14,6 @@ import opensf.servicemodel.naming;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
 
     INITIALIZE_SIZE_ESTIMATION(PartitionInfo)
@@ -35,7 +34,7 @@ namespace Naming
     {
     }
 
-    PartitionInfo::PartitionInfo(wstring const & partitionName) 
+    PartitionInfo::PartitionInfo(std::wstring const & partitionName)
       : scheme_(FABRIC_PARTITION_SCHEME::FABRIC_PARTITION_SCHEME_NAMED)
       , lowKeyInclusive_(0)
       , highKeyInclusive_(0)
@@ -123,10 +122,10 @@ namespace Naming
         }
     }
 
-    string PartitionInfo::AddField(Common::TraceEvent &traceEvent, string const& name)
+    std::string PartitionInfo::AddField(Common::TraceEvent &traceEvent, std::string const& name)
     {
-        traceEvent.AddField<wstring>(name);
-        return string();
+        traceEvent.AddField<std::wstring>(name);
+        return std::string();
     }
 
     void PartitionInfo::FillEventData(TraceEventContext &context) const
@@ -135,13 +134,13 @@ namespace Naming
         {
         case FABRIC_PARTITION_SCHEME::FABRIC_PARTITION_SCHEME_UNIFORM_INT64_RANGE:
             {
-                wstring data = wformatString("[{0}-{1}]", lowKeyInclusive_, highKeyInclusive_);
+                std::wstring data = wformatString("[{0}-{1}]", lowKeyInclusive_, highKeyInclusive_);
                 context.WriteCopy(data);
                 break;
             }
         case FABRIC_PARTITION_SCHEME::FABRIC_PARTITION_SCHEME_NAMED:
             {
-                wstring data = wformatString("[{0}]", partitionName_);
+                std::wstring data = wformatString("[{0}]", partitionName_);
                 context.WriteCopy(data);
                 break;
             }
@@ -153,7 +152,7 @@ namespace Naming
             break;
         default:
             {
-                wstring data = wformatString("Unknown value {0}", static_cast<int>(scheme_));
+                std::wstring data = wformatString("Unknown value {0}", static_cast<int>(scheme_));
                 context.WriteCopy(data);
                 break;
             }

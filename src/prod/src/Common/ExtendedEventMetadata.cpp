@@ -5,11 +5,10 @@
 
 #include "Common/ExtendedEventMetadata.h"
 
-#include <memory>
 #include <stddef.h>
-#include <string>
 #include "Common/StringLiteral.h"
 
+import std;
 import opensf.common.tracing;
 
 namespace Common

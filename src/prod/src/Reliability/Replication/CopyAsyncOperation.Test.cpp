@@ -12,13 +12,13 @@
 #include "ComTestStateProvider.h"
 #include "ComTestOperation.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
 namespace ReplicationUnitTest
 {
     using namespace Common;
-    using namespace std;
     using namespace Reliability::ReplicationComponent;
 
     typedef std::shared_ptr<REConfig> REConfigSPtr;
@@ -117,7 +117,7 @@ namespace ReplicationUnitTest
             // Populate data stream and return ComProxyAsyncEnum
             Common::ComPointer<IFabricOperationDataStream> enumerator;
             ctestSP_->GetCopyContext(enumerator.InitializationAddress());
-            ComProxyAsyncEnumOperationData cpAsyncEnum(move(enumerator));
+            ComProxyAsyncEnumOperationData cpAsyncEnum(std::move(enumerator));
 
             // Create ApiMonitoringWrapper
             IReplicatorHealthClientSPtr healthClient;
@@ -134,7 +134,7 @@ namespace ReplicationUnitTest
                 Desc,
                 endpointId_,
                 replicaId_,
-                move(cpAsyncEnum),
+                std::move(cpAsyncEnum),
                 apiMonitoringWrapper,
                 ApiMonitoring::ApiName::Enum::GetNextCopyState,
                 CopySendOperationCallback(),
@@ -334,14 +334,14 @@ namespace ReplicationUnitTest
 
     void Cases::CopyAsync_QueueDrained_Success()
     {
-        auto testComponent = make_shared<TestCopyComponent>(
+        auto testComponent = std::make_shared<TestCopyComponent>(
             12,
             12,
             12,
             ExpectedCancelAction::None,
             -1);
 
-        auto testCompletedEvent = make_shared<AutoResetEvent>(false);
+        auto testCompletedEvent = std::make_shared<AutoResetEvent>(false);
         auto testComponentPtr = testComponent.get();
         auto testCompletedEventPtr = testCompletedEvent.get();
 
@@ -363,14 +363,14 @@ namespace ReplicationUnitTest
 
     void Cases::CopyAsync_QueueDrained_Cancelled()
     {
-        auto testComponent = make_shared<TestCopyComponent>(
+        auto testComponent = std::make_shared<TestCopyComponent>(
             12,
             12,
             12,
             ExpectedCancelAction::CancelledInLastOperationCallback,
             -1);
 
-        auto testCompletedEvent = make_shared<AutoResetEvent>(false);
+        auto testCompletedEvent = std::make_shared<AutoResetEvent>(false);
         auto testComponentPtr = testComponent.get();
         auto testCompletedEventPtr = testCompletedEvent.get();
 
@@ -396,14 +396,14 @@ namespace ReplicationUnitTest
 
     void Cases::CopyAsync_QueueDraining_Cancelled()
     {
-        auto testComponent = make_shared<TestCopyComponent>(
+        auto testComponent = std::make_shared<TestCopyComponent>(
             12,
             12,
             10,
             ExpectedCancelAction::CancelQueueNotFull,
             10);
 
-        auto testCompletedEvent = make_shared<AutoResetEvent>(false);
+        auto testCompletedEvent = std::make_shared<AutoResetEvent>(false);
         auto testComponentPtr = testComponent.get();
         auto testCompletedEventPtr = testCompletedEvent.get();
 
@@ -429,14 +429,14 @@ namespace ReplicationUnitTest
 
     void Cases::CopyAsync_QueueFull_Cancelled()
     {
-        auto testComponent = make_shared<TestCopyComponent>(
+        auto testComponent = std::make_shared<TestCopyComponent>(
             15,
             15,
             4,
             ExpectedCancelAction::CancelledQueueFull,
             12);
 
-        auto testCompletedEvent = make_shared<AutoResetEvent>(false);
+        auto testCompletedEvent = std::make_shared<AutoResetEvent>(false);
         auto testComponentPtr = testComponent.get();
         auto testCompletedEventPtr = testCompletedEvent.get();
 

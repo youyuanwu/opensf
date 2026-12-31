@@ -16,7 +16,6 @@ namespace Naming
     using namespace Transport;
     using namespace Federation;
     using namespace Reliability;
-    using namespace std;
     using namespace Store;
 
     StringLiteral const TraceComponent("ProcessDeleteName");
@@ -84,7 +83,7 @@ namespace Naming
                 isExplicitRequest_ = header.IsExplicit;
             }
 
-            this->ProcessRecoveryHeader(move(request));
+            this->ProcessRecoveryHeader(std::move(request));
             return ErrorCodeValue::Success;
         }
         else
@@ -131,7 +130,7 @@ namespace Naming
 
         if (!error.IsSuccess())
         {
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
         }
         else
         {
@@ -182,12 +181,12 @@ namespace Naming
         }
         else if (tentativeNames_.IsCurrentNameCompletePending || this->IsLocalRetryable(error))
         {
-            this->CompleteOrScheduleRetry(thisSPtr, move(error), 
+            this->CompleteOrScheduleRetry(thisSPtr, std::move(error),
                 [this](AsyncOperationSPtr const & thisSPtr) { this->StartDeleteName(thisSPtr); });
         }
         else
         {
-            this->CompleteOrRecoverPrimary(thisSPtr, move(error), 
+            this->CompleteOrRecoverPrimary(thisSPtr, std::move(error),
                 [this](AsyncOperationSPtr const & thisSPtr) { this->StartDeleteName(thisSPtr); });
         }
     }
@@ -200,7 +199,7 @@ namespace Naming
         if (error.IsSuccess())
         {
             auto inner = NamingStore::BeginCommit(
-                move(txSPtr),
+                std::move(txSPtr),
                 this->GetRemainingTime(),
                 [this](AsyncOperationSPtr const & operation) { this->OnStoreCommitComplete(operation, false); },
                 thisSPtr);
@@ -224,7 +223,7 @@ namespace Naming
             txSPtr.reset();
 
             // Retry / recover on errors or go to next step
-            this->OnDeleteNameAtAuthorityOwnerDone(thisSPtr, move(error));
+            this->OnDeleteNameAtAuthorityOwnerDone(thisSPtr, std::move(error));
         }
     }
 
@@ -239,7 +238,7 @@ namespace Naming
 
         ErrorCode error = NamingStore::EndCommit(operation);
 
-        this->OnDeleteNameAtAuthorityOwnerDone(thisSPtr, move(error));
+        this->OnDeleteNameAtAuthorityOwnerDone(thisSPtr, std::move(error));
     }
 
     void StoreService::ProcessDeleteNameRequestAsyncOperation::OnDeleteNameAtAuthorityOwnerDone(
@@ -293,7 +292,7 @@ namespace Naming
             }
             else if (tentativeNames_.IsCurrentNameCompletePending || this->IsLocalRetryable(error))
             {
-                this->CompleteOrScheduleRetry(thisSPtr, move(error), 
+                this->CompleteOrScheduleRetry(thisSPtr, std::move(error),
                     [this](AsyncOperationSPtr const & thisSPtr) { this->StartDeleteName(thisSPtr); });
             }
             else
@@ -319,7 +318,7 @@ namespace Naming
                     // primary recovery since releasing the lock will allow user requests to
                     // act on this inconsistent name.
                     //
-                    this->CompleteOrRecoverPrimary(thisSPtr, move(error), 
+                    this->CompleteOrRecoverPrimary(thisSPtr, std::move(error),
                         [this](AsyncOperationSPtr const & thisSPtr) { this->StartDeleteName(thisSPtr); });
                 }
             }
@@ -350,7 +349,7 @@ namespace Naming
 
         if (!error.IsSuccess())
         {
-            this->CompleteOrScheduleRetry(thisSPtr, move(error), 
+            this->CompleteOrScheduleRetry(thisSPtr, std::move(error),
                 [this](AsyncOperationSPtr const & thisSPtr) { this->StartResolveNameOwner(thisSPtr); });
         }
         else
@@ -408,7 +407,7 @@ namespace Naming
         }
         else if (!error.IsSuccess() && !error.IsError(ErrorCodeValue::NameNotFound))
         {
-            this->CompleteOrScheduleRetry(thisSPtr, move(error), 
+            this->CompleteOrScheduleRetry(thisSPtr, std::move(error),
                 [this](AsyncOperationSPtr const & thisSPtr) { this->StartResolveNameOwner(thisSPtr); });
         }
         else
@@ -460,7 +459,7 @@ namespace Naming
         if (error.IsSuccess())
         {
             auto operation = NamingStore::BeginCommit(
-                move(txSPtr),
+                std::move(txSPtr),
                 this->GetRemainingTime(),
                 [this](AsyncOperationSPtr const & operation) { this->OnRevertTentativeComplete(operation, false); },
                 thisSPtr);
@@ -469,7 +468,7 @@ namespace Naming
         else
         {
             txSPtr.reset();
-            this->CompleteOrScheduleRetry(thisSPtr, move(error),
+            this->CompleteOrScheduleRetry(thisSPtr, std::move(error),
                 [this](AsyncOperationSPtr const & thisSPtr) { this->RevertTentativeDelete(thisSPtr); });
         }
     }
@@ -497,7 +496,7 @@ namespace Naming
 
         if (!error.IsSuccess())
         {
-            this->CompleteOrScheduleRetry(thisSPtr, move(error),
+            this->CompleteOrScheduleRetry(thisSPtr, std::move(error),
                 [this](AsyncOperationSPtr const & thisSPtr) { this->RevertTentativeDelete(thisSPtr); });
         }
         else
@@ -538,8 +537,8 @@ namespace Naming
             return error;
         }
         
-        wstring const & dataType = Constants::HierarchyNameEntryType;
-        wstring const & nameString = tentativeNames_.CurrentNameString;
+        std::wstring const & dataType = Constants::HierarchyNameEntryType;
+        std::wstring const & nameString = tentativeNames_.CurrentNameString;
         
         // Can't delete a name that doesn't exist
         std::int64_t nameSequenceNumber = -1;
@@ -621,7 +620,7 @@ namespace Naming
         if (tentativeNames_.IsCurrentNameCompletePending)
         {
             std::int64_t parentNameSequenceNumber = -1;
-            wstring const & parentNameString = tentativeNames_.CurrentParentNameString;
+            std::wstring const & parentNameString = tentativeNames_.CurrentParentNameString;
             error = this->Store.TryGetCurrentSequenceNumber(
                 txSPtr,
                 dataType,
@@ -674,7 +673,7 @@ namespace Naming
 
         if (error.IsSuccess())
         {
-            outTxSPtr = move(txSPtr);
+            outTxSPtr = std::move(txSPtr);
         }
 
         return error;
@@ -692,8 +691,8 @@ namespace Naming
         EnumerationSPtr enumSPtr = nullptr;
 
         std::int64_t nameSequenceNumber = -1;
-        wstring const & dataType = Constants::HierarchyNameEntryType;
-        wstring const & nameString = tentativeNames_.CurrentNameString;
+        std::wstring const & dataType = Constants::HierarchyNameEntryType;
+        std::wstring const & nameString = tentativeNames_.CurrentNameString;
         error = Store.TryGetCurrentSequenceNumber(txSPtr, dataType, nameString, nameSequenceNumber, enumSPtr);
 
         HierarchyNameData nameData(
@@ -720,7 +719,7 @@ namespace Naming
     ErrorCode StoreService::ProcessDeleteNameRequestAsyncOperation::CheckNameCanBeDeleted(
         /* [in] */ EnumerationSPtr & enumSPtr,
         NamingUri const & name,
-        wstring const & nameString,
+        std::wstring const & nameString,
         HierarchyNameData const & nameData)
     {
         if (nameData.ServiceState != UserServiceState::None)
@@ -753,7 +752,7 @@ namespace Naming
         ErrorCode error;
         while ((error = enumSPtr->MoveNext()).IsSuccess())
         {
-            wstring currentName;
+            std::wstring currentName;
             error = enumSPtr->CurrentKey(currentName);
 
             if (!error.IsSuccess())

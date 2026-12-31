@@ -11,7 +11,6 @@ import opensf.clustermanager.requests;
 #include "MoveNextUpgradeDomainAsyncOperation.h"
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::ClusterManager;
 
@@ -28,7 +27,7 @@ AsyncOperationSPtr MoveNextUpgradeDomainAsyncOperation::BeginAcceptRequest(
         return this->Replica.BeginAcceptMoveNextUpgradeDomain(
             body.ApplicationName,
             body.NextUpgradeDomain,
-            move(clientRequest),
+            std::move(clientRequest),
             timeout,
             callback,
             root);
@@ -36,7 +35,7 @@ AsyncOperationSPtr MoveNextUpgradeDomainAsyncOperation::BeginAcceptRequest(
     else
     {
         return this->Replica.RejectInvalidMessage(
-            move(clientRequest),
+            std::move(clientRequest),
             callback,
             root);
     }

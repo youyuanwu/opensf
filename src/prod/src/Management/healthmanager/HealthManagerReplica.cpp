@@ -18,7 +18,6 @@ using namespace SystemServices;
 using namespace Management;
 using namespace Management::HealthManager;
 using namespace ServiceModel;
-using namespace std;
 using namespace ClientServerTransport;
 
 StringLiteral const TraceComponent("HMReplica");
@@ -67,7 +66,7 @@ public:
         /* [in] */ IQueryProcessor * queryProcessor)
     {
         QueryJobItem jobItem(queryOperation, queryProcessor);
-        if (!queryJobQueue_.Enqueue(move(jobItem)))
+        if (!queryJobQueue_.Enqueue(std::move(jobItem)))
         {
             return ErrorCode(
                 ErrorCodeValue::ServiceTooBusy,
@@ -79,8 +78,8 @@ public:
 
     void QueueReportForCompletion(ReportRequestContext && context, Common::ErrorCode && error)
     {
-        CompleteRequestJobItem jobItem(make_unique<ReportRequestContext>(move(context)), move(error));
-        if (!completeRequestJobQueue_.Enqueue(move(jobItem)))
+        CompleteRequestJobItem jobItem(std::make_unique<ReportRequestContext>(std::move(context)), std::move(error));
+        if (!completeRequestJobQueue_.Enqueue(std::move(jobItem)))
         {
             // Enqueue can fail if the job queue was closed
             replica_.WriteNoise(TraceComponent, "{0}: Adding report to completed request job queue failed", replica_.PartitionedReplicaId.TraceId);
@@ -89,8 +88,8 @@ public:
 
     void QueueSequenceStreamForCompletion(SequenceStreamRequestContext && context, Common::ErrorCode && error)
     {
-        CompleteRequestJobItem jobItem(make_unique<SequenceStreamRequestContext>(move(context)), move(error));
-        if (!completeRequestJobQueue_.Enqueue(move(jobItem)))
+        CompleteRequestJobItem jobItem(std::make_unique<SequenceStreamRequestContext>(std::move(context)), std::move(error));
+        if (!completeRequestJobQueue_.Enqueue(std::move(jobItem)))
         {
             // Enqueue can fail if the job queue was closed
             replica_.WriteNoise(TraceComponent, "{0}: Adding sequence stream to completed request job queue failed", replica_.PartitionedReplicaId.TraceId);
@@ -176,7 +175,7 @@ private:
         }
 
         QueryJobItem(QueryJobItem && other)
-            : queryOperation_(move(other.queryOperation_))
+            : queryOperation_(std::move(other.queryOperation_))
             , queryProcessor_(other.queryProcessor_)
         {
         }
@@ -185,7 +184,7 @@ private:
         {
             if (this != &other)
             {
-                queryOperation_ = move(other.queryOperation_);
+                queryOperation_ = std::move(other.queryOperation_);
                 queryProcessor_ = other.queryProcessor_;
             }
 
@@ -218,7 +217,7 @@ private:
         }
 
         CompleteRequestJobItem(CompleteRequestJobItem && other)
-            : context_(move(other.context_))
+            : context_(std::move(other.context_))
         {
         }
 
@@ -226,16 +225,16 @@ private:
         {
             if (this != &other)
             {
-                context_ = move(other.context_);
+                context_ = std::move(other.context_);
             }
 
             return *this;
         }
 
         CompleteRequestJobItem(std::unique_ptr<RequestContext> && context, Common::ErrorCode && error)
-            : context_(move(context))
+            : context_(std::move(context))
         {
-            context_->SetError(move(error));
+            context_->SetError(std::move(error));
         }
 
         void Process(HealthManagerReplica & /*root*/)
@@ -294,7 +293,7 @@ protected:
         ErrorCode error = owner_.GetClusterEntity(activityId_, clusterEntity_);
         if (!error.IsSuccess())
         {
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
             return;
         }
 
@@ -316,13 +315,13 @@ private:
 
         AsyncOperationSPtr const & thisSPtr = operation->Parent;
         auto error = clusterEntity_->EndUpdateClusterHealthPolicy(operation);
-        this->TryComplete(thisSPtr, move(error));
+        this->TryComplete(thisSPtr, std::move(error));
     }
 
     HealthManagerReplica & owner_;
     ActivityId const & activityId_;
-    shared_ptr<ClusterHealthPolicy> const & policy_;
-    shared_ptr<ClusterUpgradeHealthPolicy> const & upgradePolicy_;
+    std::shared_ptr<ClusterHealthPolicy> const & policy_;
+    std::shared_ptr<ClusterUpgradeHealthPolicy> const & upgradePolicy_;
     ApplicationHealthPolicyMapSPtr const & applicationHealthPolicies_;
     TimeSpan timeout_;
     ClusterEntitySPtr clusterEntity_;
@@ -368,18 +367,18 @@ HealthManagerReplica::~HealthManagerReplica()
 
 AsyncOperationSPtr HealthManagerReplica::BeginUpdateApplicationsHealth(
     ActivityId const & activityId,
-    vector<HealthReport> && reports,
+    std::vector<HealthReport> && reports,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    auto body = std::make_unique<ReportHealthMessageBody>(move(reports), vector<SequenceStreamInformation>());
+    auto body = std::make_unique<ReportHealthMessageBody>(std::move(reports), std::vector<SequenceStreamInformation>());
 
     return AsyncOperation::CreateAndStart<ProcessReportRequestAsyncOperation>(
         *entityManager_,
         this->PartitionedReplicaId,
         activityId,
-        HealthManagerTcpMessage::GetReportHealth(activityId, move(body))->GetTcpMessage(),
+        HealthManagerTcpMessage::GetReportHealth(activityId, std::move(body))->GetTcpMessage(),
         RequestReceiverContextUPtr(),
         timeout,
         callback,
@@ -421,7 +420,7 @@ Common::ErrorCode HealthManagerReplica::EndUpdateClusterHealthPolicy(
 ErrorCode HealthManagerReplica::IsApplicationHealthy(
     ActivityId const & activityId,
     std::wstring const & applicationName,
-    vector<wstring> const & upgradeDomains,
+    std::vector<std::wstring> const & upgradeDomains,
     ApplicationHealthPolicy const *policy,
     /* [in][out] */ bool & result,
     /* [in][out] */ std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations) const
@@ -475,7 +474,7 @@ Common::ErrorCode HealthManagerReplica::AppendToClusterUpgradeSnapshot(
 
 ErrorCode HealthManagerReplica::Test_IsClusterHealthy(
     ActivityId const & activityId,
-    vector<wstring> const & upgradeDomains,
+    std::vector<std::wstring> const & upgradeDomains,
     ServiceModel::ClusterHealthPolicySPtr const & policy,
     ServiceModel::ClusterUpgradeHealthPolicySPtr const & upgradePolicy,
     ServiceModel::ApplicationHealthPolicyMapSPtr const & applicationHealthPolicies,
@@ -506,7 +505,7 @@ ErrorCode HealthManagerReplica::Test_IsClusterHealthy(
         return error;
     }
 
-    size_t currentSize = 0;
+    std::size_t currentSize = 0;
     error = HealthEvaluation::GenerateDescriptionAndTrimIfNeeded(
         unhealthyEvaluations,
         ManagementConfig::GetConfig().MaxUnhealthyEvaluationsSizeBytes,
@@ -562,7 +561,7 @@ ErrorCode HealthManagerReplica::Test_IsClusterHealthy(
 
 ErrorCode HealthManagerReplica::IsClusterHealthy(
     ActivityId const & activityId,
-    vector<wstring> const & upgradeDomains,
+    std::vector<std::wstring> const & upgradeDomains,
     ClusterUpgradeStateSnapshot const & baseline,
     /* [in][out] */ bool & result,
     /* [in][out] */ std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations,
@@ -589,7 +588,7 @@ ErrorCode HealthManagerReplica::OnOpen(
     // so there is no need to protect changes with a lock
 
     // Create the replicated store wrapper to be able to access the replicated store
-    storeWrapper_ = make_unique<ReplicatedStoreWrapper>(store, this->PartitionedReplicaId);
+    storeWrapper_ = std::make_unique<ReplicatedStoreWrapper>(store, this->PartitionedReplicaId);
 
     healthManagerCounters_ = HealthManagerCounters::CreateInstance(
         this->PartitionedReplicaId.TraceId + L":" + StringUtility::ToWString(DateTime::Now().Ticks));
@@ -597,16 +596,16 @@ ErrorCode HealthManagerReplica::OnOpen(
     // Create the entity manager that will process incoming reports
     // while the replica is primary.
     // The entity manager keeps the current replica alive, which in turn uses the fabric root.
-    entityManager_ = make_unique<EntityCacheManager>(*this, *this);
+    entityManager_ = std::make_unique<EntityCacheManager>(*this, *this);
 
     // Make a copy of the message filter and use it to filter incoming messages based on the service location
     messageFilterSPtr_ = messageFilter;
     error = RegisterMessageHandler();
     if (!error.IsSuccess()) { return error; }
 
-    jobQueueHolder_ = make_unique<JobQueueHolder>(*this);
+    jobQueueHolder_ = std::make_unique<JobQueueHolder>(*this);
 
-    jobQueueManager_ = make_unique<EntityJobQueueManager>(
+    jobQueueManager_ = std::make_unique<EntityJobQueueManager>(
         this->PartitionedReplicaId,
         *this,
         ManagementConfig::GetConfig().HealthProcessingQueueThreadCount);
@@ -718,13 +717,13 @@ void HealthManagerReplica::ReportTransientFault(Common::ErrorCode const & fatalE
  void HealthManagerReplica::QueueReportForCompletion(ReportRequestContext && context, Common::ErrorCode && error)
  {
      ASSERT_IFNOT(jobQueueHolder_, "{0}: jobQueueHolder_ must exist on QueueReportForCompletion", this->PartitionedReplicaId.TraceId);
-     return jobQueueHolder_->QueueReportForCompletion(move(context), move(error));
+     return jobQueueHolder_->QueueReportForCompletion(std::move(context), std::move(error));
  }
 
  void HealthManagerReplica::QueueSequenceStreamForCompletion(SequenceStreamRequestContext && context, Common::ErrorCode && error)
  {
      ASSERT_IFNOT(jobQueueHolder_, "{0}: jobQueueHolder_ must exist on QueueSequenceStreamForCompletion", this->PartitionedReplicaId.TraceId);
-     return jobQueueHolder_->QueueSequenceStreamForCompletion(move(context), move(error));
+     return jobQueueHolder_->QueueSequenceStreamForCompletion(std::move(context), std::move(error));
  }
 
 // **********************************
@@ -736,7 +735,7 @@ ErrorCode HealthManagerReplica::RegisterMessageHandler()
     auto selfRoot = this->CreateComponentRoot();
 
     // Create and register the query handlers
-    queryMessageHandler_ = make_unique<QueryMessageHandler>(
+    queryMessageHandler_ = std::make_unique<QueryMessageHandler>(
         *selfRoot,
         QueryAddresses::HMAddressSegment);
 
@@ -779,10 +778,10 @@ ErrorCode HealthManagerReplica::RegisterMessageHandler()
         },
         [this, selfRoot](MessageUPtr & message, RequestReceiverContextUPtr & requestReceiverContext)
         {
-            this->RequestMessageHandler(move(message), move(requestReceiverContext));
+            this->RequestMessageHandler(std::move(message), std::move(requestReceiverContext));
         },
         true/*dispatchOnTransportThread*/,
-        move(filter));
+        std::move(filter));
 
     return error;
 }
@@ -897,8 +896,8 @@ void HealthManagerReplica::RequestMessageHandler(
     auto selfRoot = this->CreateComponentRoot();
 
     StartProcessRequest(
-        move(request),
-        move(requestContext),
+        std::move(request),
+        std::move(requestContext),
         activityId,
         timeout,
         [this, selfRoot, activityId, messageId](AsyncOperationSPtr const & asyncOperation) mutable
@@ -936,8 +935,8 @@ AsyncOperationSPtr HealthManagerReplica::StartProcessRequest(
                 *entityManager_,
                 this->PartitionedReplicaId,
                 activityId,
-                move(request),
-                move(requestContext),
+                std::move(request),
+                std::move(requestContext),
                 timeout,
                 callback,
                 parent);
@@ -948,8 +947,8 @@ AsyncOperationSPtr HealthManagerReplica::StartProcessRequest(
               *entityManager_,
               this->PartitionedReplicaId,
               activityId,
-              move(request),
-              move(requestContext),
+              std::move(request),
+              std::move(requestContext),
               timeout,
               callback,
               parent);
@@ -961,8 +960,8 @@ AsyncOperationSPtr HealthManagerReplica::StartProcessRequest(
               this->PartitionedReplicaId,
               activityId,
               queryMessageHandler_,
-              move(request),
-              move(requestContext),
+              std::move(request),
+              std::move(requestContext),
               timeout,
               callback,
               parent);
@@ -983,9 +982,9 @@ AsyncOperationSPtr HealthManagerReplica::StartProcessRequest(
         *entityManager_,
         this->PartitionedReplicaId,
         activityId,
-        move(error),
-        move(request),
-        move(requestContext),
+        std::move(error),
+        std::move(request),
+        std::move(requestContext),
         timeout,
         callback,
         parent);
@@ -1075,7 +1074,7 @@ AsyncOperationSPtr HealthManagerReplica::Test_BeginProcessRequest(
     AsyncOperationSPtr const & parent)
 {
     return StartProcessRequest(
-        move(request),
+        std::move(request),
         nullptr /*requestContext*/,
         activityId,
         timeout,

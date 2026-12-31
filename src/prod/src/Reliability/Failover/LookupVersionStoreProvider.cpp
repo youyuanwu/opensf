@@ -12,7 +12,6 @@ import std;
 import opensf.common.tracing;
 import opensf.failover.requests;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;
@@ -103,7 +102,7 @@ void LookupVersionGlobalState::WriteTo(TextWriter& w, FormatOptions const &) con
     w.Write("FM {0}:{1}, FMM {2}:{3}", fmGeneration_, fmEndVersion_, fmmGeneration_, fmmEndVersion_);
 }
 
-LookupVersionStoreProvider::LookupVersionStoreProvider(wstring const & traceId)
+LookupVersionStoreProvider::LookupVersionStoreProvider(std::wstring const & traceId)
 : traceId_(traceId)
 {
     AddType(SerializableWithActivationTypes::LookupVersion);
@@ -114,7 +113,7 @@ void LookupVersionStoreProvider::AddOutputState(SerializableWithActivationList &
     (void)target;
 
     AcquireReadLock grab(lock_);
-    output.Add(make_unique<LookupVersionGlobalState>(state_));
+    output.Add(std::make_unique<LookupVersionGlobalState>(state_));
 }
 
 void LookupVersionStoreProvider::ProcessInputState(SerializableWithActivation const & input, NodeInstance const & from)

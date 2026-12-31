@@ -7,6 +7,7 @@ module;
 #include "ServiceModel/QueryTypes.h"
 
 export module opensf.servicemodel.query;
+import std;
 
 template void Common::TraceEvent::AddField<std::wstring>(std::string const &);
 template void ServiceModel::ListPager<ServiceModel::NetworkInformation>::SetPagingStatus(

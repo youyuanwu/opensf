@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <functional>
 #include "Common/TimeoutHelper.h"
 #include "Common/WaitHandle.h"
 #include "Common/TextTraceComponent.h"
@@ -12,7 +11,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace TestHooks;
 
@@ -21,7 +19,7 @@ namespace
     const int WaitPollIntervalMilliseconds = 2000;
 }
 
-Signal::Signal(FailTestFunctionPtr failTestFunctionPtr, wstring const & id)
+Signal::Signal(FailTestFunctionPtr failTestFunctionPtr, std::wstring const & id)
 : failTestFunctionPtr_(failTestFunctionPtr),
   id_(id)
 {

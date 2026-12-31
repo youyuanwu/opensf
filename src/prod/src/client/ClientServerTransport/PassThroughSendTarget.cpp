@@ -10,7 +10,6 @@ import opensf.servicemodel.naming;
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Client;
@@ -23,7 +22,7 @@ AsyncOperationSPtr PassThroughSendTarget::BeginReceiveNotification(
     AsyncOperationSPtr const &parent)
 {
     return owningTransport_.BeginReceiveNotification(
-        move(message),
+        std::move(message),
         timeout,
         callback,
         parent);

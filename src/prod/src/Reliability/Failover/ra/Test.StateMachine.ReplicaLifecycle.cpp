@@ -5,6 +5,7 @@
 
 #include "Test.Utility.ScenarioTypes.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -18,7 +19,6 @@ using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::Upgrade;
 using namespace Infrastructure;
-using namespace std;
 using namespace ReconfigurationAgentComponent::Communication;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -27,14 +27,14 @@ using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest:
 #pragma region On App Upgrade
 namespace OnApplicationUpgrade
 {
-    wstring const DownFT = L"O None 000/000/411 {411:1} 1:1 - [N/N/P SB D N F 1:1]";
-    wstring const OpenFT = L"O None 000/000/411 {411:1} 1:1 CM [N/N/P RD U N F 1:1]";
-    wstring const FT = L"SP1";
+    std::wstring const DownFT = L"O None 000/000/411 {411:1} 1:1 - [N/N/P SB D N F 1:1]";
+    std::wstring const OpenFT = L"O None 000/000/411 {411:1} 1:1 CM [N/N/P RD U N F 1:1]";
+    std::wstring const FT = L"SP1";
 
     class TestLifeCycle_OnApplicationUpgrade : public StateMachineTestBase
     {
     protected:
-        void RunTest(wstring const& initial, wstring const & upgradeDescriptionStr)
+        void RunTest(std::wstring const& initial, std::wstring const & upgradeDescriptionStr)
         {
             Test.AddFT(FT, initial);
 
@@ -51,10 +51,10 @@ namespace OnApplicationUpgrade
                               });
         }
 
-        void RunServiceDescriptionAndLocalReplicaVersionEqualityTest(wstring const & initial)
+        void RunServiceDescriptionAndLocalReplicaVersionEqualityTest(std::wstring const & initial)
         {
-            wstring upgradeDescriptionStr = L"2 Rolling false [SP1 2.0] |";
-            wstring newVersionStr = L"2.0:2.0:2";
+            std::wstring upgradeDescriptionStr = L"2 Rolling false [SP1 2.0] |";
+            std::wstring newVersionStr = L"2.0:2.0:2";
 
             ServiceModel::ServicePackageVersionInstance newVersion = Reader::ReadHelper<ServiceModel::ServicePackageVersionInstance>(newVersionStr);
 
@@ -138,9 +138,9 @@ namespace OnApplicationUpgrade
 #pragma region On Code Version Upgraded
 namespace OnCodeVersionUpgrade
 {
-    wstring const ClosedFT = L"C None 000/000/411 1:1 -";
-    wstring const DownFT = L"O None 000/000/411 {411:1} 1:1 CM [N/N/P SB D N F 1:1]";
-    wstring const OpenFT = L"O None 000/000/411 {411:1} 1:1 CM [N/N/P RD U N F 1:1]";
+    std::wstring const ClosedFT = L"C None 000/000/411 1:1 -";
+    std::wstring const DownFT = L"O None 000/000/411 {411:1} 1:1 CM [N/N/P SB D N F 1:1]";
+    std::wstring const OpenFT = L"O None 000/000/411 {411:1} 1:1 CM [N/N/P RD U N F 1:1]";
 
     namespace DeactivationInfoExpectation
     {
@@ -160,7 +160,7 @@ namespace OnCodeVersionUpgrade
         ~TestLifeCycle_OnCodeVersionUpgrade() { expect(TestCleanup()) << fatal; }
         bool TestCleanup();
 
-        void RunTest(wstring const & initial, bool isDeactivationInfoSupported, DeactivationInfoExpectation::Enum expected);
+        void RunTest(std::wstring const & initial, bool isDeactivationInfoSupported, DeactivationInfoExpectation::Enum expected);
 
         ScenarioTestHolderUPtr holder_;
     };
@@ -177,7 +177,7 @@ namespace OnCodeVersionUpgrade
         return true;
     }
 
-    void TestLifeCycle_OnCodeVersionUpgrade::RunTest(wstring const & initial, bool isDeactivationInfoSupported, DeactivationInfoExpectation::Enum expected)
+    void TestLifeCycle_OnCodeVersionUpgrade::RunTest(std::wstring const & initial, bool isDeactivationInfoSupported, DeactivationInfoExpectation::Enum expected)
     {
         auto & test = holder_->Recreate();
 
@@ -291,7 +291,7 @@ namespace Close
     class StateExpectation
     {
     public:
-        StateExpectation(wstring const & state, bool healthReportExpected) :
+        StateExpectation(std::wstring const & state, bool healthReportExpected) :
         state_(state),
         healthReportVerifier_(healthReportExpected),
         terminateActionExpectation_(TerminateActionExpectation::DoNotVerify),
@@ -299,7 +299,7 @@ namespace Close
         {
         }
 
-        StateExpectation(wstring const & state, bool healthReportExpected, TerminateActionExpectation::Enum terminateActionExpectation) :
+        StateExpectation(std::wstring const & state, bool healthReportExpected, TerminateActionExpectation::Enum terminateActionExpectation) :
         state_(state),
         healthReportVerifier_(healthReportExpected),
         terminateActionExpectation_(terminateActionExpectation),
@@ -307,7 +307,7 @@ namespace Close
         {
         }
 
-        StateExpectation(wstring const & state, bool healthReportExpected, TerminateActionExpectation::Enum terminateActionExpectation, CommitExpectation::Enum commitExpectation) :
+        StateExpectation(std::wstring const & state, bool healthReportExpected, TerminateActionExpectation::Enum terminateActionExpectation, CommitExpectation::Enum commitExpectation) :
         state_(state),
         healthReportVerifier_(healthReportExpected),
         terminateActionExpectation_(terminateActionExpectation),
@@ -315,7 +315,7 @@ namespace Close
         {
         }
 
-        StateExpectation(wstring const & state, bool healthReportExpected, CommitExpectation::Enum commitExpectation) :
+        StateExpectation(std::wstring const & state, bool healthReportExpected, CommitExpectation::Enum commitExpectation) :
         state_(state),
         healthReportVerifier_(healthReportExpected),
         terminateActionExpectation_(TerminateActionExpectation::DoNotVerify),
@@ -323,7 +323,7 @@ namespace Close
         {
         }
 
-        StateExpectation(wstring const & state, CommitExpectation::Enum commitExpectation) :
+        StateExpectation(std::wstring const & state, CommitExpectation::Enum commitExpectation) :
         state_(state),
         healthReportVerifier_(false),
         terminateActionExpectation_(TerminateActionExpectation::DoNotVerify),
@@ -389,89 +389,89 @@ namespace Close
             }
         }
 
-        wstring state_;
+        std::wstring state_;
         HealthReportVerifier healthReportVerifier_;
         TerminateActionExpectation::Enum terminateActionExpectation_;
         CommitExpectation::Enum commitExpectation_;
     };
 
-    wstring const FT = L"SP1";
+    std::wstring const FT = L"SP1";
     NodeInstance const SenderNode = CreateNodeInstanceEx(2, 1);
     namespace State
     {
         // Closed FT
-        wstring const Closed = L"C None 000/000/411 1:1 -";
+        std::wstring const Closed = L"C None 000/000/411 1:1 -";
 
         // Down FT
-        wstring const Down = L"O None 000/000/411 1:1 - [N/N/P SB D N F 1:1]";
-        wstring const DownInDrop = L"O None 000/000/411 1:1 - [N/N/P ID D N F 1:1]";
-        wstring const DownDeleted = L"O None 000/000/411 1:1 L [N/N/P ID D N F 1:1]";
+        std::wstring const Down = L"O None 000/000/411 1:1 - [N/N/P SB D N F 1:1]";
+        std::wstring const DownInDrop = L"O None 000/000/411 1:1 - [N/N/P ID D N F 1:1]";
+        std::wstring const DownDeleted = L"O None 000/000/411 1:1 L [N/N/P ID D N F 1:1]";
 
         // Initial replica create without service type registration
         // No open has been sent
-        wstring const InitialCreateWithoutSTR = L"O None 000/000/411 1:1 S [N/N/P IC U N F 1:1]";
-        wstring const InitialCreateWithoutSTRClosing_SV = L"C None 000/000/411 1:1 I";
-        wstring const InitialCreateWithoutSTRClosing_SP = L"O None 000/000/411 1:1 1 I [N/N/P SB D N F 1:1]";
-        wstring const InitialCreateWithoutSTRDropping = L"C None 000/000/411 1:1 G";
+        std::wstring const InitialCreateWithoutSTR = L"O None 000/000/411 1:1 S [N/N/P IC U N F 1:1]";
+        std::wstring const InitialCreateWithoutSTRClosing_SV = L"C None 000/000/411 1:1 I";
+        std::wstring const InitialCreateWithoutSTRClosing_SP = L"O None 000/000/411 1:1 1 I [N/N/P SB D N F 1:1]";
+        std::wstring const InitialCreateWithoutSTRDropping = L"C None 000/000/411 1:1 G";
 
         // Initial replica create with STR
         // ReplicaOpen may have been sent
-        wstring const InitialCreateWithSTR = L"O None 000/000/411 1:1 SM [N/N/P IC U N F 1:1]";
-        wstring const InitialCreateWithSTRClosing = L"O None 000/000/411 1:1 MHc [N/N/P IC U N F 1:1]";
-        wstring const InitialCreateWithSTRDropping = L"O None 000/000/411 1:1 MHd [N/N/P ID U N F 1:1]";
-        wstring const InitialCreateWithSTRObliterating = L"O None 000/000/411 1:1 MHo [N/N/P ID U N F 1:1]";
+        std::wstring const InitialCreateWithSTR = L"O None 000/000/411 1:1 SM [N/N/P IC U N F 1:1]";
+        std::wstring const InitialCreateWithSTRClosing = L"O None 000/000/411 1:1 MHc [N/N/P IC U N F 1:1]";
+        std::wstring const InitialCreateWithSTRDropping = L"O None 000/000/411 1:1 MHd [N/N/P ID U N F 1:1]";
+        std::wstring const InitialCreateWithSTRObliterating = L"O None 000/000/411 1:1 MHo [N/N/P ID U N F 1:1]";
 
         // Change Role on an existing replica
         // The replica has state on the node
-        wstring const ChangeRoleOnExistingReplica = L"O None 000/000/411 1:1 CMS [N/N/P IC U N F 1:1]";
-        wstring const ChangeRoleOnExistingReplicaClosing = L"O None 000/000/411 1:1 CMHc [N/N/P IC U N F 1:1]";
-        wstring const ChangeRoleOnExistingReplicaDropping = L"O None 000/000/411 1:1 CMHd [N/N/P ID U N F 1:1]";
-        wstring const ChangeRoleOnExistingReplicaObliterating = L"O None 000/000/411 1:1 CMHo [N/N/P ID U N F 1:1]";
+        std::wstring const ChangeRoleOnExistingReplica = L"O None 000/000/411 1:1 CMS [N/N/P IC U N F 1:1]";
+        std::wstring const ChangeRoleOnExistingReplicaClosing = L"O None 000/000/411 1:1 CMHc [N/N/P IC U N F 1:1]";
+        std::wstring const ChangeRoleOnExistingReplicaDropping = L"O None 000/000/411 1:1 CMHd [N/N/P ID U N F 1:1]";
+        std::wstring const ChangeRoleOnExistingReplicaObliterating = L"O None 000/000/411 1:1 CMHo [N/N/P ID U N F 1:1]";
 
         // Ready replica
-        wstring const ReadyReplica = L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]";
-        wstring const MessagePendingFlagsAreReset = L"O None 000/000/411 1:1 CMTN [N/N/P RD U N F 1:1]";
-        wstring const ReadyReplicaClosing = L"O None 000/000/411 1:1 CMHc [N/N/P RD U N F 1:1]";
-        wstring const ReadyReplicaClosingReadWriteStatusRevoked = L"O None 000/000/411 1:1 1 ICMHc [N/N/P RD U N F 1:1]";
-        wstring const ReadyReplicaDropping = L"O None 000/000/411 1:1 CMHd [N/N/P ID U N F 1:1]";
-        wstring const ReadyReplicaDroppingReadWriteStatusRevoked = L"O None 000/000/411 1:1 1 ICMHd [N/N/P ID U N F 1:1]";
-        wstring const ReadyReplicaObliterating = L"O None 000/000/411 1:1 CMHo [N/N/P ID U N F 1:1]";
-        wstring const ReadyReplicaDeleting = L"O None 000/000/411 1:1 CHlLM [N/N/P ID U N F 1:1]";
-        wstring const ReadyReplicaDropped = L"C None 000/000/411 1:1 G";
-        wstring const ReadyReplicaDown_SP = L"O None 000/000/411 1:1 1 I [N/N/P SB D N F 1:1]";
-        wstring const ReadyReplicaDown_SV = L"C None 000/000/411 1:1 I";
-        wstring const ReadyReplicaClosed = L"C None 000/000/411 1:1 -";
-        wstring const ReadyReplicaDeleted = L"C None 000/000/411 1:1 PL";
-        wstring const ReadyReplicaEndpointUpdatePending = L"O Phase2_Catchup 411/000/422 1:1 CME [S/N/P RD U N F 1:1] [P/N/S DD D N F 2:1]";
+        std::wstring const ReadyReplica = L"O None 000/000/411 1:1 CM [N/N/P RD U N F 1:1]";
+        std::wstring const MessagePendingFlagsAreReset = L"O None 000/000/411 1:1 CMTN [N/N/P RD U N F 1:1]";
+        std::wstring const ReadyReplicaClosing = L"O None 000/000/411 1:1 CMHc [N/N/P RD U N F 1:1]";
+        std::wstring const ReadyReplicaClosingReadWriteStatusRevoked = L"O None 000/000/411 1:1 1 ICMHc [N/N/P RD U N F 1:1]";
+        std::wstring const ReadyReplicaDropping = L"O None 000/000/411 1:1 CMHd [N/N/P ID U N F 1:1]";
+        std::wstring const ReadyReplicaDroppingReadWriteStatusRevoked = L"O None 000/000/411 1:1 1 ICMHd [N/N/P ID U N F 1:1]";
+        std::wstring const ReadyReplicaObliterating = L"O None 000/000/411 1:1 CMHo [N/N/P ID U N F 1:1]";
+        std::wstring const ReadyReplicaDeleting = L"O None 000/000/411 1:1 CHlLM [N/N/P ID U N F 1:1]";
+        std::wstring const ReadyReplicaDropped = L"C None 000/000/411 1:1 G";
+        std::wstring const ReadyReplicaDown_SP = L"O None 000/000/411 1:1 1 I [N/N/P SB D N F 1:1]";
+        std::wstring const ReadyReplicaDown_SV = L"C None 000/000/411 1:1 I";
+        std::wstring const ReadyReplicaClosed = L"C None 000/000/411 1:1 -";
+        std::wstring const ReadyReplicaDeleted = L"C None 000/000/411 1:1 PL";
+        std::wstring const ReadyReplicaEndpointUpdatePending = L"O Phase2_Catchup 411/000/422 1:1 CME [S/N/P RD U N F 1:1] [P/N/S DD D N F 2:1]";
 
         // Reopening replica
-        wstring const OpeningStandbyReplicaWithoutSTR = L"O None 000/000/411 1:1 S [N/N/S SB U N F 1:1]";
-        wstring const OpeningStandbyReplicaWithoutSTRClosing = L"O None 000/000/411 1:1 1 I [N/N/S SB D N F 1:1]";
-        wstring const OpeningStandbyReplicaWithoutSTRDropping = L"O None 000/000/411 1:1 Hd [N/N/S ID U N F 1:1]";
+        std::wstring const OpeningStandbyReplicaWithoutSTR = L"O None 000/000/411 1:1 S [N/N/S SB U N F 1:1]";
+        std::wstring const OpeningStandbyReplicaWithoutSTRClosing = L"O None 000/000/411 1:1 1 I [N/N/S SB D N F 1:1]";
+        std::wstring const OpeningStandbyReplicaWithoutSTRDropping = L"O None 000/000/411 1:1 Hd [N/N/S ID U N F 1:1]";
 
         // Opening SB replica with STR
-        wstring const OpeningStandbyReplicaWithSTR = L"O None 000/000/411 1:1 MS [N/N/S SB U N F 1:1]";
-        wstring const OpeningStandbyReplicaWithSTRClosing = L"O None 000/000/411 1:1 MHc [N/N/S SB U N F 1:1]";
-        wstring const OpeningStandbyReplicaWithSTRClosingReadWriteStatusRevoked = L"O None 000/000/411 1:1 1 IMHc [N/N/S SB U N F 1:1]";
-        wstring const OpeningStandbyReplicaWithSTRDropping = L"O None 000/000/411 1:1 MHd [N/N/S ID U N F 1:1]";
-        wstring const OpeningStandbyReplicaWithSTRDroppingReadWriteStatusRevoked = L"O None 000/000/411 1:1 1 IMHd [N/N/S ID U N F 1:1]";
-        wstring const OpeningStandbyReplicaWithSTRObliterating = L"O None 000/000/411 1:1 MHo [N/N/S ID U N F 1:1]";
+        std::wstring const OpeningStandbyReplicaWithSTR = L"O None 000/000/411 1:1 MS [N/N/S SB U N F 1:1]";
+        std::wstring const OpeningStandbyReplicaWithSTRClosing = L"O None 000/000/411 1:1 MHc [N/N/S SB U N F 1:1]";
+        std::wstring const OpeningStandbyReplicaWithSTRClosingReadWriteStatusRevoked = L"O None 000/000/411 1:1 1 IMHc [N/N/S SB U N F 1:1]";
+        std::wstring const OpeningStandbyReplicaWithSTRDropping = L"O None 000/000/411 1:1 MHd [N/N/S ID U N F 1:1]";
+        std::wstring const OpeningStandbyReplicaWithSTRDroppingReadWriteStatusRevoked = L"O None 000/000/411 1:1 1 IMHd [N/N/S ID U N F 1:1]";
+        std::wstring const OpeningStandbyReplicaWithSTRObliterating = L"O None 000/000/411 1:1 MHo [N/N/S ID U N F 1:1]";
 
         // Open SB Replica
-        wstring const OpenStandbyReplica = L"O None 000/000/411 1:1 CM [N/N/S SB U N F 1:1]";
-        wstring const OpenStandbyReplicaClosing = L"O None 000/000/411 1:1 CMHc [N/N/S SB U N F 1:1]";
-        wstring const OpenStandbyReplicaClosingReadWriteStatusRevoked = L"O None 000/000/411 1:1 1 ICMHc [N/N/S SB U N F 1:1]";
-        wstring const OpenStandbyReplicaDropping = L"O None 000/000/411 1:1 CMHd [N/N/S ID U N F 1:1]";
-        wstring const OpenStandbyReplicaDroppingReadWriteStatusRevoked = L"O None 000/000/411 1:1 1 ICMHd [N/N/S ID U N F 1:1]";
-        wstring const OpenStandbyReplicaWithReplicaUpPending = L"O None 000/000/411 1:1 CMKU [N/N/S SB U N F 1:1]";
-        wstring const OpenStandbyReplicaObliterating = L"O None 000/000/411 1:1 CMHo [N/N/S ID U N F 1:1]";
+        std::wstring const OpenStandbyReplica = L"O None 000/000/411 1:1 CM [N/N/S SB U N F 1:1]";
+        std::wstring const OpenStandbyReplicaClosing = L"O None 000/000/411 1:1 CMHc [N/N/S SB U N F 1:1]";
+        std::wstring const OpenStandbyReplicaClosingReadWriteStatusRevoked = L"O None 000/000/411 1:1 1 ICMHc [N/N/S SB U N F 1:1]";
+        std::wstring const OpenStandbyReplicaDropping = L"O None 000/000/411 1:1 CMHd [N/N/S ID U N F 1:1]";
+        std::wstring const OpenStandbyReplicaDroppingReadWriteStatusRevoked = L"O None 000/000/411 1:1 1 ICMHd [N/N/S ID U N F 1:1]";
+        std::wstring const OpenStandbyReplicaWithReplicaUpPending = L"O None 000/000/411 1:1 CMKU [N/N/S SB U N F 1:1]";
+        std::wstring const OpenStandbyReplicaObliterating = L"O None 000/000/411 1:1 CMHo [N/N/S ID U N F 1:1]";
 
         // Aborting replica
-        wstring const AbortingReplica = L"O None 000/000/411 1:1 CMHa [N/N/S ID U N F 1:1]";
-        wstring const AbortingReplicaReadWriteStatusRevoked = L"O None 000/000/411 1:1 1 ICMHa [N/N/S ID U N F 1:1]";
+        std::wstring const AbortingReplica = L"O None 000/000/411 1:1 CMHa [N/N/S ID U N F 1:1]";
+        std::wstring const AbortingReplicaReadWriteStatusRevoked = L"O None 000/000/411 1:1 1 ICMHa [N/N/S ID U N F 1:1]";
 
-        wstring const DroppingReplicaWithoutSTR = L"O None 000/000/411 1:1 Hd [N/N/P ID U N F 1:1]";
-        wstring const DeletingReplicaWithoutSTR = L"O None 000/000/411 1:1 LHd [N/N/P ID U N F 1:1]";
+        std::wstring const DroppingReplicaWithoutSTR = L"O None 000/000/411 1:1 Hd [N/N/P ID U N F 1:1]";
+        std::wstring const DeletingReplicaWithoutSTR = L"O None 000/000/411 1:1 LHd [N/N/P ID U N F 1:1]";
 
     }
 
@@ -498,10 +498,10 @@ namespace Close
 
         void SendCloseMessageTestHelper(
             ReplicaCloseMode closeMode,
-            wstring const & messageExpected);
+            std::wstring const & messageExpected);
 
         ScenarioTest &AddFTAndInvokeRetryTimer(
-            wstring const & initialState);
+            std::wstring const & initialState);
 
         void ProcessReplicaCloseReplyAfterReadWriteStatusRevokedTestHelper(
             ReplicaCloseMode closeMode,
@@ -509,7 +509,7 @@ namespace Close
             bool isCloseCompleted);
 
         void ProcessReplicaCloseReplyTestHelper(
-            wstring const & ftShortName,
+            std::wstring const & ftShortName,
             ReplicaCloseMode closeMode,
             StateExpectation const & expected,
             bool isCloseCompleted);
@@ -522,7 +522,7 @@ namespace Close
 
         void ExecuteReplicaCloseReplyAndVerify(
             ScenarioTest & test,
-            wstring const & ftShortName,
+            std::wstring const & ftShortName,
             ReplicaCloseMode closeMode,
             StateExpectation const & expected,
             bool isCompleted);
@@ -532,106 +532,106 @@ namespace Close
             bool shouldBeProcessed);
 
         void ExecuteReadWriteStatusRevokedNotification(
-            wstring const & tag,
-            wstring const & ftShortName,
-            wstring const & initial,
+            std::wstring const & tag,
+            std::wstring const & ftShortName,
+            std::wstring const & initial,
             StateExpectation expected);
 
         ScenarioTest & StartCloseCompletionTest(
-            wstring const & ftShortName,
+            std::wstring const & ftShortName,
             ReplicaCloseMode closeMode,
-            wstring const & state);
+            std::wstring const & state);
 
         ScenarioTest & CloseCompletionTestHelper(
-            wstring const & ftShortName,
+            std::wstring const & ftShortName,
             ReplicaCloseMode closeMode,
-            wstring const & state);
+            std::wstring const & state);
 
         ScenarioTest & CloseCompletionTestHelper(
-            wstring const & ftShortName,
+            std::wstring const & ftShortName,
             ReplicaCloseMode closeMode);
 
         ScenarioTest & ExecuteCloseDropAndObliterateTest(
-            wstring const & ftShortName,
-            wstring const & initial,
+            std::wstring const & ftShortName,
+            std::wstring const & initial,
             StateExpectation const & closing,
             StateExpectation const & dropping,
             StateExpectation const & obliterating);
 
         ScenarioTest & ExecuteCloseDropAndObliterateTest(
-            wstring const & initial,
+            std::wstring const & initial,
             StateExpectation const & closing,
             StateExpectation const & dropping,
             StateExpectation const & obliterating);
 
         ScenarioTest & ExecuteTest(
-            wstring const & ft,
-            wstring const & state,
+            std::wstring const & ft,
+            std::wstring const & state,
             ReplicaCloseMode closeMode);
 
         ScenarioTest & ExecuteTestAndVerifyEx(
-            wstring const & ft,
-            wstring const & state,
+            std::wstring const & ft,
+            std::wstring const & state,
             ReplicaCloseMode closeMode,
-            function<void(ScenarioTest&, FailoverUnit&)> verifier);
+            std::function<void(ScenarioTest&, FailoverUnit&)> verifier);
 
         ScenarioTest & ExecuteTestAndVerify(
-            wstring const & ft,
-            wstring const & state,
+            std::wstring const & ft,
+            std::wstring const & state,
             ReplicaCloseMode closeMode,
-            function<void(FailoverUnit&)> verifier);
+            std::function<void(FailoverUnit&)> verifier);
 
         ScenarioTest & ExecuteTest(
-            wstring const & ft,
-            wstring const & initialState,
+            std::wstring const & ft,
+            std::wstring const & initialState,
             StateExpectation const & finalState,
             ReplicaCloseMode closeMode);
 
         ScenarioTest & ExecuteForceScenarioTest(
-            wstring const & initial,
+            std::wstring const & initial,
             bool healthReportExpected);
 
         ScenarioTest & ExecuteObliterateScenarioWithReplicaDropped(
-            wstring const & initial,
+            std::wstring const & initial,
             bool healthReportExpected);
 
         void OperationResultTestHelper(
-            wstring const & log,
-            wstring const & ftShortName,
-            wstring const & state,
+            std::wstring const & log,
+            std::wstring const & ftShortName,
+            std::wstring const & state,
             ReplicaCloseMode closeMode,
             OperationResult::Enum expected);
 
         void OperationResultTestHelper(
-            wstring const & log,
-            wstring const & ftShortName,
-            wstring const & state,
+            std::wstring const & log,
+            std::wstring const & ftShortName,
+            std::wstring const & state,
             OperationResult::Enum expected);
 
         void VerifyIsComplete(
-            wstring const & ftShortName,
+            std::wstring const & ftShortName,
             ReplicaCloseMode closeMode,
             bool isCompleteExpected);
 
         void InvokeStartCloseOnFT(
-            wstring const & ftShortName,
+            std::wstring const & ftShortName,
             ReplicaCloseMode closeMode);
 
         void InvokeStartCloseOnRA(
-            wstring const & ftShortName,
+            std::wstring const & ftShortName,
             ReplicaCloseMode closeMode);
 
         void InvokeReadWriteStatusRevokedOnFT(
             ScenarioTest & test,
-            wstring const & ftShortName);
+            std::wstring const & ftShortName);
 
         void ValidateReplicaDroppedMessage(
             ScenarioTest & test,
-            wstring const & ftShortName);
+            std::wstring const & ftShortName);
 
         // void InvokeCloseAndVerifyProcessed(wstring const & ft, wstring const & state, ReplicaCloseMode closeMode)
         ScenarioTestHolderUPtr holder_;
-        vector<ReplicaCloseMode> allCloseModes_;
+        std::vector<ReplicaCloseMode> allCloseModes_;
         bool isAssertDebugBreakDisabled_; // used for testing obliterate of FM
         CommitTypeDescriptionUtility lastCommit_;
     };
@@ -663,9 +663,9 @@ namespace Close
     }
 
     void TestLifeCycle_Close::OperationResultTestHelper(
-        wstring const & log,
-        wstring const & ftShortName,
-        wstring const & state,
+        std::wstring const & log,
+        std::wstring const & ftShortName,
+        std::wstring const & state,
         ReplicaCloseMode closeMode,
         OperationResult::Enum expected)
     {
@@ -717,9 +717,9 @@ namespace Close
     }
 
     void TestLifeCycle_Close::OperationResultTestHelper(
-        wstring const & log,
-        wstring const & ftShortName,
-        wstring const & state,
+        std::wstring const & log,
+        std::wstring const & ftShortName,
+        std::wstring const & state,
         OperationResult::Enum expected)
     {
         for (auto i : allCloseModes_)
@@ -729,7 +729,7 @@ namespace Close
     }
 
     void TestLifeCycle_Close::InvokeStartCloseOnFT(
-        wstring const & ftShortName,
+        std::wstring const & ftShortName,
         ReplicaCloseMode closeMode)
     {
         auto & test = holder_->ScenarioTestObj;
@@ -745,7 +745,7 @@ namespace Close
     }
 
     void TestLifeCycle_Close::InvokeStartCloseOnRA(
-        wstring const & ftShortName,
+        std::wstring const & ftShortName,
         ReplicaCloseMode closeMode)
     {
         auto & test = holder_->ScenarioTestObj;
@@ -763,7 +763,7 @@ namespace Close
     
     void TestLifeCycle_Close::InvokeReadWriteStatusRevokedOnFT(
         ScenarioTest & test,
-        wstring const & ftShortName)
+        std::wstring const & ftShortName)
     {
         auto & ft = test.GetFT(ftShortName);
 
@@ -777,7 +777,7 @@ namespace Close
     }
 
     void TestLifeCycle_Close::VerifyIsComplete(
-        wstring const & ftShortName,
+        std::wstring const & ftShortName,
         ReplicaCloseMode closeMode,
         bool isCompleteExpected)
     {
@@ -786,16 +786,16 @@ namespace Close
     }
 
     ScenarioTest & TestLifeCycle_Close::ExecuteTest(
-        wstring const & ftShortName,
-        wstring const & state,
+        std::wstring const & ftShortName,
+        std::wstring const & state,
         ReplicaCloseMode closeMode)
     {
         auto & test = holder_->Recreate();
-        unique_ptr<Assert::DisableDebugBreakInThisScope> disabler;
+        std::unique_ptr<Assert::DisableDebugBreakInThisScope> disabler;
 
         if (isAssertDebugBreakDisabled_)
         {
-            disabler = make_unique<Assert::DisableDebugBreakInThisScope>();
+            disabler = std::make_unique<Assert::DisableDebugBreakInThisScope>();
         }
 
         test.LogStep(wformatString("Executing {0}", closeMode));
@@ -807,8 +807,8 @@ namespace Close
     }
 
     ScenarioTest & TestLifeCycle_Close::ExecuteTest(
-        wstring const & ftShortName,
-        wstring const & initialState,
+        std::wstring const & ftShortName,
+        std::wstring const & initialState,
         StateExpectation const & finalState,
         ReplicaCloseMode closeMode)
     {
@@ -818,10 +818,10 @@ namespace Close
     }
 
     ScenarioTest & TestLifeCycle_Close::ExecuteTestAndVerify(
-        wstring const & ftShortName,
-        wstring const & state,
+        std::wstring const & ftShortName,
+        std::wstring const & state,
         ReplicaCloseMode closeMode,
-        function<void(FailoverUnit&)> verifier)
+        std::function<void(FailoverUnit&)> verifier)
     {
         return ExecuteTestAndVerifyEx(
             ftShortName,
@@ -831,10 +831,10 @@ namespace Close
     }
 
     ScenarioTest & TestLifeCycle_Close::ExecuteTestAndVerifyEx(
-        wstring const & ftShortName,
-        wstring const & state,
+        std::wstring const & ftShortName,
+        std::wstring const & state,
         ReplicaCloseMode closeMode,
-        function<void(ScenarioTest &, FailoverUnit&)> verifier)
+        std::function<void(ScenarioTest &, FailoverUnit&)> verifier)
     {
         auto & test = ExecuteTest(ftShortName, state, closeMode);
         auto & ft = test.GetFT(ftShortName);
@@ -843,7 +843,7 @@ namespace Close
     }
 
     ScenarioTest & TestLifeCycle_Close::ExecuteCloseDropAndObliterateTest(
-        wstring const & initial,
+        std::wstring const & initial,
         StateExpectation const & closing,
         StateExpectation const & dropping,
         StateExpectation const & obliterating)
@@ -852,8 +852,8 @@ namespace Close
     }
 
     ScenarioTest & TestLifeCycle_Close::ExecuteCloseDropAndObliterateTest(
-        wstring const & ftShortName,
-        wstring const & initial,
+        std::wstring const & ftShortName,
+        std::wstring const & initial,
         StateExpectation const & closing,
         StateExpectation const & dropping,
         StateExpectation const & obliterating)
@@ -864,7 +864,7 @@ namespace Close
     }
 
     ScenarioTest & TestLifeCycle_Close::ExecuteForceScenarioTest(
-        wstring const & initial,
+        std::wstring const & initial,
         bool healthReportExpected)
     {
         ExecuteTest(
@@ -881,7 +881,7 @@ namespace Close
     }
 
     ScenarioTest & TestLifeCycle_Close::ExecuteObliterateScenarioWithReplicaDropped(
-        wstring const & initial,
+        std::wstring const & initial,
         bool healthReportExpected)
     {
         return ExecuteTest(
@@ -893,16 +893,16 @@ namespace Close
 
     void TestLifeCycle_Close::ValidateReplicaDroppedMessage(
         ScenarioTest & test,
-        wstring const & ftShortName)
+        std::wstring const & ftShortName)
     {
         auto msg = L"false false | {" + ftShortName + L" 000/000/411 [N/N/N DD D 1:1 n] } ";
         test.ValidateFMMessage<MessageType::ReplicaUp>(msg);
     }
 
     void TestLifeCycle_Close::ExecuteReadWriteStatusRevokedNotification(
-        wstring const & tag,
-        wstring const & ftShortName,
-        wstring const & initial,
+        std::wstring const & tag,
+        std::wstring const & ftShortName,
+        std::wstring const & initial,
         StateExpectation expected)
     {
         TestLog::WriteInfo(tag);
@@ -943,16 +943,16 @@ namespace Close
 
 
     ScenarioTest & TestLifeCycle_Close::CloseCompletionTestHelper(
-        wstring const & ftShortName,
+        std::wstring const & ftShortName,
         ReplicaCloseMode closeMode)
     {
         return CloseCompletionTestHelper(ftShortName, closeMode, State::ReadyReplica);
     }
 
     ScenarioTest & TestLifeCycle_Close::CloseCompletionTestHelper(
-        wstring const & ftShortName,
+        std::wstring const & ftShortName,
         ReplicaCloseMode closeMode,
-        wstring const & state)
+        std::wstring const & state)
     {
         auto & test = StartCloseCompletionTest(ftShortName, closeMode, state);
 
@@ -986,7 +986,7 @@ namespace Close
 
     void TestLifeCycle_Close::SendCloseMessageTestHelper(
         ReplicaCloseMode closeMode,
-        wstring const & messageExpected)
+        std::wstring const & messageExpected)
     {
         auto & test = holder_->Recreate();
         test.AddFT(FT, State::ReadyReplica);
@@ -1005,7 +1005,7 @@ namespace Close
     }
 
     ScenarioTest & TestLifeCycle_Close::AddFTAndInvokeRetryTimer(
-        wstring const & initialState)
+        std::wstring const & initialState)
     {
         auto & test = holder_->Recreate();
 
@@ -1017,7 +1017,7 @@ namespace Close
 
     void TestLifeCycle_Close::ExecuteReplicaCloseReplyAndVerify(
         ScenarioTest & test,
-        wstring const & ftShortName,
+        std::wstring const & ftShortName,
         ReplicaCloseMode closeMode,
         StateExpectation const & expected,
         bool isCloseCompleted)
@@ -1039,7 +1039,7 @@ namespace Close
     }
 
     void TestLifeCycle_Close::ProcessReplicaCloseReplyTestHelper(
-        wstring const & ftShortName,
+        std::wstring const & ftShortName,
         ReplicaCloseMode closeMode,
         StateExpectation const & expected,
         bool isCloseCompleted)
@@ -1070,7 +1070,7 @@ namespace Close
         StateExpectation const & expected,
         bool isCloseCompleted)
     {
-        wstring ftShortName = FT;
+        std::wstring ftShortName = FT;
 
         auto & test = holder_->Recreate();
 
@@ -1086,9 +1086,9 @@ namespace Close
     }
 
     ScenarioTest & TestLifeCycle_Close::StartCloseCompletionTest(
-        wstring const & ftShortName,
+        std::wstring const & ftShortName,
         ReplicaCloseMode closeMode,
-        wstring const & state)
+        std::wstring const & state)
     {
         auto & test = holder_->ScenarioTestObj;
         test.AddFT(ftShortName, state);
@@ -1158,8 +1158,8 @@ namespace Close
 
     void Cases::IsLocalReplicaClosedTest()
     {
-        wstring tc;
-        wstring const ft = L"SP1";
+        std::wstring tc;
+        std::wstring const ft = L"SP1";
 
         // Closed FT
         // A closed FT cannot be restarted
@@ -1571,7 +1571,7 @@ namespace Close
 
     void Cases::EndpointUpdateIsResetTest()
     {
-        function<void(FailoverUnit&)> verifier = [](FailoverUnit& ft)
+        std::function<void(FailoverUnit&)> verifier = [](FailoverUnit& ft)
         {
             Verify::IsTrueLogOnError(!ft.IsEndpointPublishPending, wformatString("Expected IsEndpointAvailable {0}", ft));
         };
@@ -1588,7 +1588,7 @@ namespace Close
 
     void Cases::MessageRetryIsCleared()
     {
-        function<void(FailoverUnit&)> verifier = [](FailoverUnit& ft)
+        std::function<void(FailoverUnit&)> verifier = [](FailoverUnit& ft)
         {
             Verify::IsTrueLogOnError(!ft.IsEndpointPublishPending, wformatString("Expected IsEndpointAvailable {0}", ft));
         };
@@ -1684,17 +1684,17 @@ namespace Close
 
     void Cases::DeleteTest()
     {
-        function<void(FailoverUnit&)> LocalReplicaDeletedFlagSetVerifier = [](FailoverUnit& ft)
+        std::function<void(FailoverUnit&)> LocalReplicaDeletedFlagSetVerifier = [](FailoverUnit& ft)
         {
             Verify::IsTrueLogOnError(ft.LocalReplicaDeleted, wformatString("Expected LocalReplicaDeleted {0}", ft));
         };
 
-        function<void(FailoverUnit&)> FMMessageStateClearedVerifier = [](FailoverUnit & ft)
+        std::function<void(FailoverUnit&)> FMMessageStateClearedVerifier = [](FailoverUnit & ft)
         {
             Verify::IsTrueLogOnError(ft.FMMessageStage == FMMessageStage::None, wformatString("Expected no fm message to be pending {0}", ft));
         };
 
-        function<void(FailoverUnit&)> LastReplicaUpClearedVerifier = [](FailoverUnit & ft)
+        std::function<void(FailoverUnit&)> LastReplicaUpClearedVerifier = [](FailoverUnit & ft)
         {
             Verify::IsTrueLogOnError(!ft.Test_GetReplicaUploadState().IsUploadPending, wformatString("Expected last replica up to not be pending {0}", ft));
         };
@@ -1831,9 +1831,9 @@ namespace Close
 
     void Cases::SendCloseMessageTest()
     {
-        wstring const AbortMessage = L"000/411 [N/N RD U 1:1 n] A s";
-        wstring const DropMessage = L"000/411 [N/N RD U 1:1 n] D s";
-        wstring const CloseMessage = L"000/411 [N/N RD U 1:1 n] - s";
+        std::wstring const AbortMessage = L"000/411 [N/N RD U 1:1 n] A s";
+        std::wstring const DropMessage = L"000/411 [N/N RD U 1:1 n] D s";
+        std::wstring const CloseMessage = L"000/411 [N/N RD U 1:1 n] - s";
 
         SendCloseMessageTestHelper(ReplicaCloseMode::Abort, AbortMessage);
         SendCloseMessageTestHelper(ReplicaCloseMode::Drop, DropMessage);
@@ -2144,23 +2144,23 @@ namespace ResetLocalState
         bool TestCleanup();
 
         ScenarioTest & Execute(
-            wstring const & log,
-            wstring const & ftShortName,
-            wstring const & initialState,
-            function<void(FailoverUnit&)> setter);
+            std::wstring const & log,
+            std::wstring const & ftShortName,
+            std::wstring const & initialState,
+            std::function<void(FailoverUnit&)> setter);
 
         ScenarioTest & ExecuteAndVerify(
-            wstring const & log,
-            wstring const & ftShortName,
-            wstring const & initialState,
-            function<void(FailoverUnit&)> verifier);
+            std::wstring const & log,
+            std::wstring const & ftShortName,
+            std::wstring const & initialState,
+            std::function<void(FailoverUnit&)> verifier);
 
         ScenarioTest & ExecuteAndVerify(
-            wstring const & log,
-            wstring const & ftShortName,
-            wstring const & initialState,
-            function<void(FailoverUnit&)> setter,
-            function<void(FailoverUnit&)> verifier);
+            std::wstring const & log,
+            std::wstring const & ftShortName,
+            std::wstring const & initialState,
+            std::function<void(FailoverUnit&)> setter,
+            std::function<void(FailoverUnit&)> verifier);
 
         ScenarioTestHolderUPtr holder_;
     };
@@ -2178,10 +2178,10 @@ namespace ResetLocalState
     }
 
     ScenarioTest & TestLifeCycle_ResetLocalState::Execute(
-        wstring const & log,
-        wstring const & ftShortName,
-        wstring const & initialState,
-        function<void(FailoverUnit&)> setter)
+        std::wstring const & log,
+        std::wstring const & ftShortName,
+        std::wstring const & initialState,
+        std::function<void(FailoverUnit&)> setter)
     {
         auto & test = holder_->Recreate();
         test.LogStep(log);
@@ -2204,10 +2204,10 @@ namespace ResetLocalState
     }
 
     ScenarioTest & TestLifeCycle_ResetLocalState::ExecuteAndVerify(
-        wstring const & log,
-        wstring const & ftShortName,
-        wstring const & initialState,
-        function<void(FailoverUnit&)> verifier)
+        std::wstring const & log,
+        std::wstring const & ftShortName,
+        std::wstring const & initialState,
+        std::function<void(FailoverUnit&)> verifier)
     {
         return ExecuteAndVerify(
             log,
@@ -2218,11 +2218,11 @@ namespace ResetLocalState
     }
 
     ScenarioTest & TestLifeCycle_ResetLocalState::ExecuteAndVerify(
-        wstring const & log,
-        wstring const & ftShortName,
-        wstring const & initialState,
-        function<void(FailoverUnit&)> setter,
-        function<void(FailoverUnit&)> verifier)
+        std::wstring const & log,
+        std::wstring const & ftShortName,
+        std::wstring const & initialState,
+        std::function<void(FailoverUnit&)> setter,
+        std::function<void(FailoverUnit&)> verifier)
     {
         auto & test = Execute(log, ftShortName, initialState, setter);
 
@@ -2331,21 +2331,21 @@ namespace ResetLocalState
 #pragma region Down
 namespace Down
 {
-    wstring const FT = L"SP1";
+    std::wstring const FT = L"SP1";
 
     namespace State
     {
-        wstring const Closed = L"C None 000/000/411 1:1 -";
+        std::wstring const Closed = L"C None 000/000/411 1:1 -";
 
-        wstring const DownReplyPendingForClosed = L"C None 000/000/411 1:1 I";
+        std::wstring const DownReplyPendingForClosed = L"C None 000/000/411 1:1 I";
 
-        wstring const DownReplyPendingForOpeningSB = L"O None 000/000/411 1:2 1 IS [N/N/P SB U N F 1:2]";
+        std::wstring const DownReplyPendingForOpeningSB = L"O None 000/000/411 1:2 1 IS [N/N/P SB U N F 1:2]";
 
-        wstring const DownReplyPendingForDown = L"O None 000/000/411 1:1 1 I [N/N/P SB D N F 1:1]";
+        std::wstring const DownReplyPendingForDown = L"O None 000/000/411 1:1 1 I [N/N/P SB D N F 1:1]";
 
-        wstring const DownReplyPendingForIDDown = L"O None 000/000/411 1:1 1 I [N/N/P ID D N F 1:1]";
+        std::wstring const DownReplyPendingForIDDown = L"O None 000/000/411 1:1 1 I [N/N/P ID D N F 1:1]";
 
-        wstring const DownReplyPendingForOpeningID = L"O None 000/000/411 1:2 1 IS [N/N/P ID U N F 1:2]";
+        std::wstring const DownReplyPendingForOpeningID = L"O None 000/000/411 1:2 1 IS [N/N/P ID U N F 1:2]";
     }
 
     class TestLifeCycle_ReplicaDownSender
@@ -2357,9 +2357,9 @@ namespace Down
         bool TestCleanup();
 
         void ReplicaDownTestHelper(
-            wstring const & log,
-            wstring const & state,
-            wstring const & expectedReplicaDescription);
+            std::wstring const & log,
+            std::wstring const & state,
+            std::wstring const & expectedReplicaDescription);
 
         ScenarioTestHolderUPtr holder_;
     };
@@ -2377,9 +2377,9 @@ namespace Down
     }
 
     void TestLifeCycle_ReplicaDownSender::ReplicaDownTestHelper(
-        wstring const & log,
-        wstring const & state,
-        wstring const & expectedReplicaDescription)
+        std::wstring const & log,
+        std::wstring const & state,
+        std::wstring const & expectedReplicaDescription)
     {
         auto & test = holder_->Recreate();
         test.LogStep(log);
@@ -2457,21 +2457,21 @@ namespace Down
         bool TestCleanup();
 
         ScenarioTest & Execute(
-            wstring const & log,
-            wstring const & ftShortName,
-            wstring const & initialState);
+            std::wstring const & log,
+            std::wstring const & ftShortName,
+            std::wstring const & initialState);
 
         ScenarioTest & ExecuteAndVerifyState(
-            wstring const & log,
-            wstring const & ftShortName,
-            wstring const & initialState,
-            wstring const & finalState);
+            std::wstring const & log,
+            std::wstring const & ftShortName,
+            std::wstring const & initialState,
+            std::wstring const & finalState);
 
         ScenarioTest & ExecuteAndVerify(
-            wstring const & log,
-            wstring const & ftShortName,
-            wstring const & initialState,
-            function<void(FailoverUnit&)> verifier);
+            std::wstring const & log,
+            std::wstring const & ftShortName,
+            std::wstring const & initialState,
+            std::function<void(FailoverUnit&)> verifier);
 
         ScenarioTestHolderUPtr holder_;
     };
@@ -2489,9 +2489,9 @@ namespace Down
     }
 
     ScenarioTest & TestLifeCycle_Down::Execute(
-        wstring const & log,
-        wstring const & ftShortName,
-        wstring const & initialState)
+        std::wstring const & log,
+        std::wstring const & ftShortName,
+        std::wstring const & initialState)
     {
         auto & test = holder_->Recreate();
         test.LogStep(log);
@@ -2509,10 +2509,10 @@ namespace Down
     }
 
     ScenarioTest & TestLifeCycle_Down::ExecuteAndVerifyState(
-        wstring const & log,
-        wstring const & ftShortName,
-        wstring const & initialState,
-        wstring const & finalState)
+        std::wstring const & log,
+        std::wstring const & ftShortName,
+        std::wstring const & initialState,
+        std::wstring const & finalState)
     {
         auto & test = Execute(log, ftShortName, initialState);
 
@@ -2522,10 +2522,10 @@ namespace Down
     }
 
     ScenarioTest & TestLifeCycle_Down::ExecuteAndVerify(
-        wstring const & log,
-        wstring const & ftShortName,
-        wstring const & initialState,
-        function<void(FailoverUnit&)> verifier)
+        std::wstring const & log,
+        std::wstring const & ftShortName,
+        std::wstring const & initialState,
+        std::function<void(FailoverUnit&)> verifier)
     {
         auto & test = Execute(log, ftShortName, initialState);
 
@@ -2612,28 +2612,28 @@ namespace Down
 #pragma region Reopen Down Replica
 namespace ReopenDownReplica
 {
-    wstring const FT = L"SP1";
+    std::wstring const FT = L"SP1";
 
     namespace State
     {
-        wstring const Closed = L"C None 000/000/411 1:1 -";
+        std::wstring const Closed = L"C None 000/000/411 1:1 -";
 
-        wstring const InDropDown = L"O None 000/000/411 1:1 1 I [N/N/P ID D N F 1:1]";
-        wstring const InDropUp = L"O None 000/000/411 1:2 1 IHd [N/N/P ID U N F 1:2]";
-        wstring const InDropUpWithSTR = L"O None 000/000/411 1:2 1 IMHd [N/N/P ID U N F 1:2]";
+        std::wstring const InDropDown = L"O None 000/000/411 1:1 1 I [N/N/P ID D N F 1:1]";
+        std::wstring const InDropUp = L"O None 000/000/411 1:2 1 IHd [N/N/P ID U N F 1:2]";
+        std::wstring const InDropUpWithSTR = L"O None 000/000/411 1:2 1 IMHd [N/N/P ID U N F 1:2]";
 
-        wstring const InDropDownDeleted = L"O None 000/000/411 1:1 L [N/N/P ID D N F 1:1]";
-        wstring const InDropUpDeleted = L"O None 000/000/411 1:2 LHf [N/N/P ID U N F 1:2]";
-        wstring const InDropUpWithSTRDeleted = L"O None 000/000/411 1:2 LMHf [N/N/P ID U N F 1:2]";
+        std::wstring const InDropDownDeleted = L"O None 000/000/411 1:1 L [N/N/P ID D N F 1:1]";
+        std::wstring const InDropUpDeleted = L"O None 000/000/411 1:2 LHf [N/N/P ID U N F 1:2]";
+        std::wstring const InDropUpWithSTRDeleted = L"O None 000/000/411 1:2 LMHf [N/N/P ID U N F 1:2]";
 
-        wstring const StandByDown = L"O None 000/000/411 1:1 1 I [N/N/P SB D N F 1:1]";
-        wstring const StandByUp = L"O None 000/000/411 1:2 1 IS [N/N/P SB U N F 1:2]";
+        std::wstring const StandByDown = L"O None 000/000/411 1:1 1 I [N/N/P SB D N F 1:1]";
+        std::wstring const StandByUp = L"O None 000/000/411 1:2 1 IS [N/N/P SB U N F 1:2]";
 
-        wstring const StandByDownNoReplicaDown = L"O None 000/000/411 1:1 1 - [N/N/P SB D N F 1:1]";
-        wstring const StandByUpNoReplicaDown = L"O None 000/000/411 1:2 1 S [N/N/P SB U N F 1:2]";
-        wstring const StandByUpNoReplicaWithSTR = L"O None 000/000/411 1:2 1 SM [N/N/P SB U N F 1:2]";
+        std::wstring const StandByDownNoReplicaDown = L"O None 000/000/411 1:1 1 - [N/N/P SB D N F 1:1]";
+        std::wstring const StandByUpNoReplicaDown = L"O None 000/000/411 1:2 1 S [N/N/P SB U N F 1:2]";
+        std::wstring const StandByUpNoReplicaWithSTR = L"O None 000/000/411 1:2 1 SM [N/N/P SB U N F 1:2]";
 
-        wstring const Up = L"O None 000/000/411 1:1 S [N/N/P IC U N F 1:1]";
+        std::wstring const Up = L"O None 000/000/411 1:1 S [N/N/P IC U N F 1:1]";
     }
 
     class TestLifeCycle_ReopenDownReplica
@@ -2645,18 +2645,18 @@ namespace ReopenDownReplica
         bool TestCleanup();
 
         void CanProcessFalseTestHelper(
-            wstring const & log,
-            wstring const & ftShortName,
-            wstring const & ftState);
+            std::wstring const & log,
+            std::wstring const & ftShortName,
+            std::wstring const & ftState);
 
         ScenarioTest & InitializeFTWithState(
-            wstring const & log,
-            wstring const & initial);
+            std::wstring const & log,
+            std::wstring const & initial);
 
         ScenarioTest & ExecuteTestOnFT(
-            wstring const & log,
-            wstring const & initial,
-            wstring const & finalState,
+            std::wstring const & log,
+            std::wstring const & initial,
+            std::wstring const & finalState,
             RetryableErrorStateName::Enum expectedRES);
 
         ScenarioTest & InvokeOnRA();
@@ -2677,8 +2677,8 @@ namespace ReopenDownReplica
     }
 
     ScenarioTest & TestLifeCycle_ReopenDownReplica::InitializeFTWithState(
-        wstring const & log,
-        wstring const & initial)
+        std::wstring const & log,
+        std::wstring const & initial)
     {
         auto & test = holder_->Recreate();
         test.LogStep(log);
@@ -2687,9 +2687,9 @@ namespace ReopenDownReplica
     }
 
     ScenarioTest & TestLifeCycle_ReopenDownReplica::ExecuteTestOnFT(
-        wstring const & log,
-        wstring const & initial,
-        wstring const & finalState,
+        std::wstring const & log,
+        std::wstring const & initial,
+        std::wstring const & finalState,
         RetryableErrorStateName::Enum expectedRES)
     {
         auto & test = InitializeFTWithState(log, initial);
@@ -2727,9 +2727,9 @@ namespace ReopenDownReplica
     }
 
     void TestLifeCycle_ReopenDownReplica::CanProcessFalseTestHelper(
-        wstring const & log,
-        wstring const & ftShortName,
-        wstring const & ftState)
+        std::wstring const & log,
+        std::wstring const & ftShortName,
+        std::wstring const & ftState)
     {
         auto & test = holder_->Recreate();
 
@@ -2860,15 +2860,15 @@ namespace ReopenDownReplica
 #pragma region Opening
 namespace Opening
 {
-    wstring const FT = L"SP1";
+    std::wstring const FT = L"SP1";
 
     namespace State
     {
-        wstring const OpeningSBReplicaWithoutSTR = L"O None 000/000/411 1:2 1 IS [N/N/P SB U N F 1:2]";
-        wstring const OpeningSBReplicaWithSTR = L"O None 000/000/411 1:2 1 IMS [N/N/P SB U N F 1:2]";
-        wstring const ChangeRoleSBReplicaWithSTR = L"O None 000/000/411 1:1 CMS [N/N/P IC U N F 1:1]";
-        wstring const OpeningICReplicaWithoutSTR = L"O None 000/000/411 1:1 S [N/N/P IC U N F 1:1]";
-        wstring const OpeningICReplicaWithSTR = L"O None 000/000/411 1:1 SM [N/N/P IC U N F 1:1]";
+        std::wstring const OpeningSBReplicaWithoutSTR = L"O None 000/000/411 1:2 1 IS [N/N/P SB U N F 1:2]";
+        std::wstring const OpeningSBReplicaWithSTR = L"O None 000/000/411 1:2 1 IMS [N/N/P SB U N F 1:2]";
+        std::wstring const ChangeRoleSBReplicaWithSTR = L"O None 000/000/411 1:1 CMS [N/N/P IC U N F 1:1]";
+        std::wstring const OpeningICReplicaWithoutSTR = L"O None 000/000/411 1:1 S [N/N/P IC U N F 1:1]";
+        std::wstring const OpeningICReplicaWithSTR = L"O None 000/000/411 1:1 SM [N/N/P IC U N F 1:1]";
     }
 
     class TestLifeCycle_Opening
@@ -2881,10 +2881,10 @@ namespace Opening
 
         template<MessageType::Enum T>
         void ValidateMessageScenario(
-            wstring const & initial,
+            std::wstring const & initial,
             RetryableErrorStateName::Enum retryableErrorState,
-            wstring const & finalState,
-            wstring const & message)
+            std::wstring const & finalState,
+            std::wstring const & message)
         {
             auto & test = InitializeFTWithState(FT, initial);
 
@@ -2899,8 +2899,8 @@ namespace Opening
         }
 
         ScenarioTest & InitializeFTWithState(
-            wstring const & log,
-            wstring const & initial);
+            std::wstring const & log,
+            std::wstring const & initial);
 
         ScenarioTest & ExecuteRetry();
 
@@ -2920,8 +2920,8 @@ namespace Opening
     }
 
     ScenarioTest & TestLifeCycle_Opening::InitializeFTWithState(
-        wstring const & log,
-        wstring const & initial)
+        std::wstring const & log,
+        std::wstring const & initial)
     {
         auto & test = holder_->Recreate();
 

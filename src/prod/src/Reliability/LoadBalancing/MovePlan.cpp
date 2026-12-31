@@ -12,7 +12,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -29,13 +28,13 @@ MovePlan::MovePlan()
 }
 
 MovePlan::MovePlan(MovePlan && other)
-    : pendingMovements_(move(other.pendingMovements_)),
+    : pendingMovements_(std::move(other.pendingMovements_)),
     pendingMovementsTime_(other.pendingMovementsTime_),
-    ongoingMovements_(move(other.ongoingMovements_)),
+    ongoingMovements_(std::move(other.ongoingMovements_)),
     ongoingMovementsTime_(other.ongoingMovementsTime_),
-    inBuildThrottledServiceNames_(move(other.inBuildThrottledServiceNames_)),
+    inBuildThrottledServiceNames_(std::move(other.inBuildThrottledServiceNames_)),
     inBuildReplicaCount_(other.inBuildReplicaCount_),
-    swapPrimaryThrottledServiceNames_(move(other.swapPrimaryThrottledServiceNames_)),
+    swapPrimaryThrottledServiceNames_(std::move(other.swapPrimaryThrottledServiceNames_)),
     swapPrimaryReplicaCount_(other.swapPrimaryReplicaCount_)
 {
 }
@@ -45,7 +44,7 @@ void MovePlan::Merge(MovePlan && other)
     pendingMovements_.clear();
     pendingMovementsTime_ = StopwatchTime::Zero;
     ongoingMovements_.insert(other.ongoingMovements_.begin(), other.ongoingMovements_.end());
-    ongoingMovementsTime_ = max(ongoingMovementsTime_, other.ongoingMovementsTime_);
+    ongoingMovementsTime_ = std::max(ongoingMovementsTime_, other.ongoingMovementsTime_);
 
     inBuildThrottledServiceNames_.insert(other.inBuildThrottledServiceNames_.begin(), other.inBuildThrottledServiceNames_.end());
     inBuildReplicaCount_ += other.inBuildReplicaCount_;
@@ -95,7 +94,7 @@ void MovePlan::OnServiceChanged(Service const& service)
     }
 }
 
-void MovePlan::OnServiceDeleted(wstring const& serviceName)
+void MovePlan::OnServiceDeleted(std::wstring const& serviceName)
 {
     inBuildThrottledServiceNames_.erase(serviceName);
     swapPrimaryThrottledServiceNames_.erase(serviceName);
@@ -197,7 +196,7 @@ void MovePlan::OnMovementGenerated(FailoverUnitMovementTable && movementList, St
 {
     ASSERT_IFNOT(IsEmpty, "The move plan should be empty when adding movements");
 
-    pendingMovements_ = move(movementList);
+    pendingMovements_ = std::move(movementList);
     pendingMovementsTime_ = timestamp;
 }
 
@@ -248,16 +247,16 @@ FailoverUnitMovementTable MovePlan::GetMovements(StopwatchTime timestamp)
 
         if (!inBuildThrottled && !swapPrimaryThrottled)
         {
-            movementTable.insert(make_pair(itMovement->first, move(itMovement->second)));
+            movementTable.insert(std::make_pair(itMovement->first, std::move(itMovement->second)));
             itMovement = pendingMovements_.erase(itMovement);
             continue;
         }
 
-        vector<FailoverUnitMovement::PLBAction> const& actionList = itMovement->second.Actions;
+        std::vector<FailoverUnitMovement::PLBAction> const& actionList = itMovement->second.Actions;
 
         if (swapPrimaryThrottled)
         {
-            auto itPrimaryMovement = find_if(actionList.begin(), actionList.end(), [](FailoverUnitMovement::PLBAction const& action)
+            auto itPrimaryMovement = std::find_if(actionList.begin(), actionList.end(), [](FailoverUnitMovement::PLBAction const& action)
             {
                 return action.Action == FailoverUnitMovementType::MovePrimary || action.Action == FailoverUnitMovementType::SwapPrimarySecondary;
             });
@@ -277,8 +276,8 @@ FailoverUnitMovementTable MovePlan::GetMovements(StopwatchTime timestamp)
             }
         }
 
-        vector<FailoverUnitMovement::PLBAction> remainingActions;
-        vector<FailoverUnitMovement::PLBAction> selectedActions;
+        std::vector<FailoverUnitMovement::PLBAction> remainingActions;
+        std::vector<FailoverUnitMovement::PLBAction> selectedActions;
 
         for (auto itAction = actionList.begin(); itAction != actionList.end(); ++itAction)
         {
@@ -348,18 +347,18 @@ FailoverUnitMovementTable MovePlan::GetMovements(StopwatchTime timestamp)
 
         if (!selectedActions.empty())
         {
-            movementTable.insert(make_pair(itMovement->first, FailoverUnitMovement(
+            movementTable.insert(std::make_pair(itMovement->first, FailoverUnitMovement(
                 itMovement->second.FailoverUnitId,
-                wstring(itMovement->second.ServiceName),
+                std::wstring(itMovement->second.ServiceName),
                 itMovement->second.IsStateful,
                 itMovement->second.Version,
                 itMovement->second.IsFuInTransition,
-                move(selectedActions))));
+                std::move(selectedActions))));
         }
 
         if (!remainingActions.empty())
         {
-            itMovement->second.UpdateActions(move(remainingActions));
+            itMovement->second.UpdateActions(std::move(remainingActions));
             ++itMovement;
         }
         else

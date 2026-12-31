@@ -12,14 +12,13 @@ import opensf.fabrictypes;
 import opensf.hosting.com;
 import opensf.hosting.guest;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
 StringLiteral const TraceType("ComDummyReplicator");
 
 ComDummyReplicator::ComDummyReplicator(
-    wstring const & serviceName,
+    std::wstring const & serviceName,
     Guid const & partitionId,
     FABRIC_REPLICA_ID replicaId)
     : IFabricPrimaryReplicator()
@@ -61,7 +60,7 @@ SfResult ComDummyReplicator::EndOpen(
         return ComUtility::OnPublicApiReturn(hr); 
     }
 
-    return ComStringResult::ReturnStringResult(wstring(), replicationAddress);
+    return ComStringResult::ReturnStringResult(std::wstring(), replicationAddress);
 }
 
 SfResult ComDummyReplicator::BeginChangeRole(

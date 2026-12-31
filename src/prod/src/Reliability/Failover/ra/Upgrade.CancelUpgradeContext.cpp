@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;
@@ -19,14 +18,14 @@ CancelFabricUpgradeContext::CancelFabricUpgradeContext(
     ServiceModel::FabricUpgradeSpecification && upgradeSpecification, 
     ReconfigurationAgent & ra)
 :  ICancelUpgradeContext(upgradeSpecification.InstanceId),
-   upgradeSpecification_(move(upgradeSpecification)),
+   upgradeSpecification_(std::move(upgradeSpecification)),
    ra_(ra)
 {
 }
 
 ICancelUpgradeContextSPtr CancelFabricUpgradeContext::Create(ServiceModel::FabricUpgradeSpecification && upgradeSpecification, ReconfigurationAgent & ra)
 {
-    return make_shared<CancelFabricUpgradeContext>(move(upgradeSpecification), ra);
+    return std::make_shared<CancelFabricUpgradeContext>(std::move(upgradeSpecification), ra);
 }
 
 void CancelFabricUpgradeContext::SendReply()
@@ -38,19 +37,19 @@ void CancelFabricUpgradeContext::SendReply()
 
 CancelApplicationUpgradeContext::CancelApplicationUpgradeContext(UpgradeDescription && upgradeDescription, ReconfigurationAgent & ra)
 : ICancelUpgradeContext(upgradeDescription.InstanceId),
-  upgradeDescription_(move(upgradeDescription)),
+  upgradeDescription_(std::move(upgradeDescription)),
   ra_(ra)
 {
 }
 
 ICancelUpgradeContextSPtr CancelApplicationUpgradeContext::Create(UpgradeDescription && upgradeDescription, ReconfigurationAgent & ra)
 {
-    return make_shared<CancelApplicationUpgradeContext>(move(upgradeDescription), ra);
+    return std::make_shared<CancelApplicationUpgradeContext>(std::move(upgradeDescription), ra);
 }
 
 void CancelApplicationUpgradeContext::SendReply()
 {
-    vector<FailoverUnitInfo> dropped, up;
-    NodeUpgradeReplyMessageBody reply(upgradeDescription_.Specification, move(dropped), move(up));
+    std::vector<FailoverUnitInfo> dropped, up;
+    NodeUpgradeReplyMessageBody reply(upgradeDescription_.Specification, std::move(dropped), std::move(up));
     ra_.FMTransportObj.SendCancelApplicationUpgradeReplyMessage(L"", reply);
 }

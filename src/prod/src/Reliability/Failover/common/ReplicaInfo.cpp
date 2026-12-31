@@ -14,7 +14,6 @@ import opensf.common.formatting;
 import opensf.failover.events;
 import opensf.failover.replicas;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 

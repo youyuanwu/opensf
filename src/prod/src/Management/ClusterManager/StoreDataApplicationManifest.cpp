@@ -3,14 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
-
 import std;
 import opensf.common.tracing;
 import opensf.clustermanager.rollout;
 
 using namespace Common;
-using namespace std;
 using namespace Naming;
 using namespace Management::ClusterManager;
 using namespace ServiceModel;
@@ -37,36 +34,36 @@ StoreDataApplicationManifest::StoreDataApplicationManifest(
 
 StoreDataApplicationManifest::StoreDataApplicationManifest(
     StoreDataApplicationManifest && other)
-    : typeName_(move(other.typeName_))
-    , typeVersion_(move(other.typeVersion_))
-    , applicationManifest_(move(other.applicationManifest_))
-    , healthPolicy_(move(other.healthPolicy_))
-    , applicationParameters_(move(other.applicationParameters_))
+    : typeName_(std::move(other.typeName_))
+    , typeVersion_(std::move(other.typeVersion_))
+    , applicationManifest_(std::move(other.applicationManifest_))
+    , healthPolicy_(std::move(other.healthPolicy_))
+    , applicationParameters_(std::move(other.applicationParameters_))
 {
 }
 
 StoreDataApplicationManifest::StoreDataApplicationManifest(
     ServiceModelTypeName const & typeName,
     ServiceModelVersion const & typeVersion,
-    wstring && applicationManifest,
+    std::wstring && applicationManifest,
     ServiceModel::ApplicationHealthPolicy && healthPolicy,
-    map<wstring, wstring> && applicationParameters)
+    std::map<std::wstring, std::wstring> && applicationParameters)
     : typeName_(typeName)
     , typeVersion_(typeVersion)    
-    , applicationManifest_(move(applicationManifest))
-    , healthPolicy_(move(healthPolicy))
-    , applicationParameters_(move(applicationParameters))
+    , applicationManifest_(std::move(applicationManifest))
+    , healthPolicy_(std::move(healthPolicy))
+    , applicationParameters_(std::move(applicationParameters))
 {
 }
 
-wstring const & StoreDataApplicationManifest::get_Type() const
+std::wstring const & StoreDataApplicationManifest::get_Type() const
 {
     return Constants::StoreType_ApplicationManifest;
 }
 
-wstring StoreDataApplicationManifest::ConstructKey() const
+std::wstring StoreDataApplicationManifest::ConstructKey() const
 {
-    wstring temp;
+    std::wstring temp;
     StringWriter writer(temp);
     writer.Write("{0}{1}{2}",
         typeName_,
@@ -77,7 +74,7 @@ wstring StoreDataApplicationManifest::ConstructKey() const
 
 void StoreDataApplicationManifest::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
-    wstring applicationParameters = L"";
+    std::wstring applicationParameters = L"";
     for (auto itApplicationParameter = applicationParameters_.begin(); itApplicationParameter != applicationParameters_.end(); ++ itApplicationParameter)
     {
         applicationParameters.append(wformatString("{0}={1};", itApplicationParameter->first, itApplicationParameter->second));
@@ -86,8 +83,8 @@ void StoreDataApplicationManifest::WriteTo(Common::TextWriter & w, Common::Forma
     w.Write("StoreDataApplicationManifest[{0}, {1}, {2}]", typeName_, typeVersion_, applicationParameters);
 }
 
-map<wstring, wstring> StoreDataApplicationManifest::GetMergedApplicationParameters(
-    map<wstring, wstring> const & parameters) const
+std::map<std::wstring, std::wstring> StoreDataApplicationManifest::GetMergedApplicationParameters(
+    std::map<std::wstring, std::wstring> const & parameters) const
 {
     auto mergedParameters = parameters;
 
@@ -100,5 +97,5 @@ map<wstring, wstring> StoreDataApplicationManifest::GetMergedApplicationParamete
         }
     }
 
-    return move(mergedParameters);
+    return std::move(mergedParameters);
 }

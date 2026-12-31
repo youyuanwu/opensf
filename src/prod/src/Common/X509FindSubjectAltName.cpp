@@ -25,7 +25,6 @@ import opensf.common.strings;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 
 static StringLiteral const TraceType("Security");
 
@@ -33,9 +32,9 @@ X509FindSubjectAltName::X509FindSubjectAltName() : certAltName_()
 {
 }
 
-ErrorCode X509FindSubjectAltName::Create(wstring const & nameTypeAndValue, SPtr & result)
+ErrorCode X509FindSubjectAltName::Create(std::wstring const & nameTypeAndValue, SPtr & result)
 {
-    result = make_shared<X509FindSubjectAltName>();
+    result = std::make_shared<X509FindSubjectAltName>();
     auto error = result->Initialize(nameTypeAndValue);
     if (!error.IsSuccess())
     {
@@ -47,7 +46,7 @@ ErrorCode X509FindSubjectAltName::Create(wstring const & nameTypeAndValue, SPtr 
 
 ErrorCode X509FindSubjectAltName::Create(CERT_ALT_NAME_ENTRY const & certAltName, SPtr & result)
 {
-    result = make_shared<X509FindSubjectAltName>();
+    result = std::make_shared<X509FindSubjectAltName>();
     auto error = result->Initialize(certAltName);
     if (!error.IsSuccess())
     {
@@ -63,7 +62,7 @@ ErrorCode X509FindSubjectAltName::Initialize(CERT_ALT_NAME_ENTRY const & certAlt
     if (certAltName_.dwAltNameChoice != opensf::win32::DnsName)
         return Common::NtStatusInterop::ToErrorCode(ktl::status::not_supported);
 
-    wstring dnsName(certAltName.pwszDNSName);
+    std::wstring dnsName(certAltName.pwszDNSName);
     nameBuffer_.resize((dnsName.size() + 1) * sizeof(WCHAR));
     std::memcpy(nameBuffer_.data(), dnsName.c_str(), nameBuffer_.size());
 
@@ -71,13 +70,13 @@ ErrorCode X509FindSubjectAltName::Initialize(CERT_ALT_NAME_ENTRY const & certAlt
     return ErrorCode::Success();
 }
 
-ErrorCode X509FindSubjectAltName::Initialize(wstring const & nameTypeAndValue)
+ErrorCode X509FindSubjectAltName::Initialize(std::wstring const & nameTypeAndValue)
 {
     auto pos = nameTypeAndValue.find_first_of(L'=');
-    if (pos == wstring::npos) return ErrorCodeValue::InvalidArgument;
+    if (pos == std::wstring::npos) return ErrorCodeValue::InvalidArgument;
 
-    wstring nameType = nameTypeAndValue.substr(0, pos);
-    wstring nameValue = nameTypeAndValue.substr(pos + 1, nameTypeAndValue.size() - pos - 1);
+    std::wstring nameType = nameTypeAndValue.substr(0, pos);
+    std::wstring nameValue = nameTypeAndValue.substr(pos + 1, nameTypeAndValue.size() - pos - 1);
     StringUtility::TrimWhitespaces(nameValue);
 
     if (!StringUtility::TryFromWString(nameType, certAltName_.dwAltNameChoice, 10))

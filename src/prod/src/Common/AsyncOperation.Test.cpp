@@ -21,13 +21,12 @@ import opensf.fabriccommon;
 #include "ComponentRoot.h"
 #include "RootedObject.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
 using boost::ut::expect;
 using boost::ut::fatal;
-
-using namespace std;
 
 Common::StringLiteral const TraceType("AsyncOperationTest");
 
@@ -74,7 +73,7 @@ namespace Common
         ErrorCode EndFooB2(AsyncOperationSPtr const& fooB2Operation);
 
     private:
-        unique_ptr<ComponentC> componentC;
+        std::unique_ptr<ComponentC> componentC;
         class FooB1AsyncOperation;
         class FooB2AsyncOperation;
     };
@@ -87,14 +86,14 @@ namespace Common
         ComponentA() : 
         ComponentRoot()
         {
-            componentB = make_unique<ComponentB>(*this);
+            componentB = std::make_unique<ComponentB>(*this);
         }
 
         AsyncOperationSPtr BeginFooA(const AsyncCallback callback, AsyncOperationSPtr const& parent);
         ErrorCode EndFooA(AsyncOperationSPtr const& fooAOperation);
 
     private:
-        unique_ptr<ComponentB> componentB;
+        std::unique_ptr<ComponentB> componentB;
         class FooAAsyncOperation;
     };
 
@@ -533,7 +532,7 @@ namespace Common
 
     void Cases::BasicScenarioTest()
     {
-        auto componentA = make_shared<ComponentA>();
+        auto componentA = std::make_shared<ComponentA>();
         auto componentAPtr = componentA.get();
 
         auto operation = componentA->BeginFooA(
@@ -551,7 +550,7 @@ namespace Common
     {
         Common::CancelScenario = true;  // Will cause a cancel to occur partway through
 
-        auto componentA = make_shared<ComponentA>();
+        auto componentA = std::make_shared<ComponentA>();
         auto componentAPtr = componentA.get();
 
         auto operation = componentA->BeginFooA(
@@ -569,7 +568,7 @@ namespace Common
 
     void Cases::CallBeginButNotEnd()
     {
-        auto componentA = make_shared<ComponentA>();
+        auto componentA = std::make_shared<ComponentA>();
         auto operation = componentA->BeginFooA(
             [componentA](AsyncOperationSPtr const &) { },
             componentA->CreateAsyncOperationRoot());
@@ -599,8 +598,8 @@ namespace Common
         {
         }
 
-        __declspec(property(get=get_ChildrenCount)) size_t ChildrenCount;
-        inline size_t get_ChildrenCount() const { return this->Test_ChildrenCount; }
+        __declspec(property(get=get_ChildrenCount)) std::size_t ChildrenCount;
+        inline std::size_t get_ChildrenCount() const { return this->Test_ChildrenCount; }
 
     protected:
         void OnStart(AsyncOperationSPtr const & thisSPtr) { start_(thisSPtr); }
@@ -637,9 +636,9 @@ namespace Common
         // 1. Have a parent async op
         // 2. Create a child and cancel it synchronously.
         // 3. Verify the parent's children count is 0
-        std::shared_ptr<ManualResetEvent> childStartedEvent = make_shared<ManualResetEvent>();
+        std::shared_ptr<ManualResetEvent> childStartedEvent = std::make_shared<ManualResetEvent>();
         AsyncCallback asyncCallback = [](AsyncOperationSPtr const &){};
-        AsyncOperationSPtr root = AsyncOperationRoot<shared_ptr<ManualResetEvent>>::Create(childStartedEvent);
+        AsyncOperationSPtr root = AsyncOperationRoot<std::shared_ptr<ManualResetEvent>>::Create(childStartedEvent);
 
         AsyncOperationSPtr child;
         AsyncCallback childStart = [&](AsyncOperationSPtr const &) { childStartedEvent->Set(); };
@@ -666,9 +665,9 @@ namespace Common
         // 1. Have a parent async op
         // 2. Create a child and cancel it synchronously.
         // 3. Verify the parent's children count is 0
-        std::shared_ptr<ManualResetEvent> childStartedEvent = make_shared<ManualResetEvent>();
+        std::shared_ptr<ManualResetEvent> childStartedEvent = std::make_shared<ManualResetEvent>();
         AsyncCallback asyncCallback = [](AsyncOperationSPtr const &){};
-        AsyncOperationSPtr root = AsyncOperationRoot<shared_ptr<ManualResetEvent>>::Create(childStartedEvent);
+        AsyncOperationSPtr root = AsyncOperationRoot<std::shared_ptr<ManualResetEvent>>::Create(childStartedEvent);
 
         AsyncOperationSPtr child;
         AsyncCallback childStart = [&](AsyncOperationSPtr const &) { childStartedEvent->Set(); };
@@ -695,9 +694,9 @@ namespace Common
         // 1. Have a parent async op
         // 2. Create a child and have a long running event in it
         // 3. Verify the parents cancel leads to calling OnCancel() on child
-        std::shared_ptr<ManualResetEvent> childCancelled = make_shared<ManualResetEvent>();
+        std::shared_ptr<ManualResetEvent> childCancelled = std::make_shared<ManualResetEvent>();
         AsyncCallback asyncCallback = [](AsyncOperationSPtr const &){};
-        AsyncOperationSPtr root = AsyncOperationRoot<shared_ptr<ManualResetEvent>>::Create(childCancelled);
+        AsyncOperationSPtr root = AsyncOperationRoot<std::shared_ptr<ManualResetEvent>>::Create(childCancelled);
 
         AsyncCallback childStart = [&](AsyncOperationSPtr const &) { bool done = childCancelled->WaitOne(TimeSpan::FromSeconds(10)); ASSERT_IFNOT(done," Child was not cancelled") };
         ActionVoid childCancel = [&]() { childCancelled->Set(); };
@@ -736,9 +735,9 @@ namespace Common
     // Verifies that child is canceled even if Cancel is called while/before child is starting
     void Cases::CancelParentInStart()
     {
-        std::shared_ptr<ManualResetEvent> childWasCanceledEvent = make_shared<ManualResetEvent>();
+        std::shared_ptr<ManualResetEvent> childWasCanceledEvent = std::make_shared<ManualResetEvent>();
         AsyncCallback asyncCallback = [](AsyncOperationSPtr const &){};
-        AsyncOperationSPtr root = AsyncOperationRoot<shared_ptr<ManualResetEvent>>::Create(childWasCanceledEvent);
+        AsyncOperationSPtr root = AsyncOperationRoot<std::shared_ptr<ManualResetEvent>>::Create(childWasCanceledEvent);
 
         AsyncOperationSPtr child;
         AsyncCallback childStart = [](AsyncOperationSPtr const &){};

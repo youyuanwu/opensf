@@ -11,7 +11,6 @@ import std;
 import opensf.common.tracing;
 import opensf.loadbalancing.events;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 

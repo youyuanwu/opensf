@@ -18,7 +18,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -65,7 +64,7 @@ Common::ErrorCode ServiceModel::DeployedApplicationQueryDescription::FromPublicA
             return error;
         }
 
-        queryPagingDescription_ = make_unique<QueryPagingDescription>(move(pagingDescription));
+        queryPagingDescription_ = std::make_unique<QueryPagingDescription>(std::move(pagingDescription));
     }
 
     return ErrorCode::Success();
@@ -74,11 +73,11 @@ Common::ErrorCode ServiceModel::DeployedApplicationQueryDescription::FromPublicA
 Common::ErrorCode DeployedApplicationQueryDescription::GetDescriptionFromQueryArgumentMap(
     QueryArgumentMap const & argMap)
 {
-    wstring nodeId;
+    std::wstring nodeId;
     bool nodeIdProvided = argMap.TryGetValue(Query::QueryResourceProperties::Node::Name, nodeId);
     if (nodeIdProvided)
     {
-        nodeName_ = move(nodeId);
+        nodeName_ = std::move(nodeId);
     }
     else
     {
@@ -93,11 +92,11 @@ Common::ErrorCode DeployedApplicationQueryDescription::GetDescriptionFromQueryAr
     }
 
     // We don't worry about this string being blank because it is initialized and we check for empty later.
-    wstring applicationNameArgument;
+    std::wstring applicationNameArgument;
     bool appNameProvided = argMap.TryGetValue(Query::QueryResourceProperties::Application::ApplicationName, applicationNameArgument);
     if (appNameProvided)
     {
-        wstring trimmed; // The passed in "fabric:/applicationName" minus the "fabric:/" so that we don't end up with two "fabric:"s
+        std::wstring trimmed; // The passed in "fabric:/applicationName" minus the "fabric:/" so that we don't end up with two "fabric:"s
         NamingUri::FabricNameToId(applicationNameArgument, trimmed);
         applicationName_ = NamingUri(trimmed);
     }
@@ -110,7 +109,7 @@ Common::ErrorCode DeployedApplicationQueryDescription::GetDescriptionFromQueryAr
     }
     else if (error.IsError(ErrorCodeValue::InvalidArgument))
     {
-        wstring includeHealthStateString;
+        std::wstring includeHealthStateString;
         argMap.TryGetValue(Query::QueryResourceProperties::QueryMetadata::IncludeHealthState, includeHealthStateString);
 
         return ErrorCode(
@@ -126,7 +125,7 @@ Common::ErrorCode DeployedApplicationQueryDescription::GetDescriptionFromQueryAr
     error = pagingDescription.GetFromArgumentMap(argMap);
     if (error.IsSuccess())
     {
-        queryPagingDescription_ = make_unique<QueryPagingDescription>(move(pagingDescription));
+        queryPagingDescription_ = std::make_unique<QueryPagingDescription>(std::move(pagingDescription));
     }
 
     return error;
@@ -139,7 +138,7 @@ void DeployedApplicationQueryDescription::GetQueryArgumentMap(/* [out] */ QueryA
         Query::QueryResourceProperties::Node::Name,
         nodeName_);
 
-    wstring applicationNameString = move(GetApplicationNameString());
+    std::wstring applicationNameString = std::move(GetApplicationNameString());
     if (!applicationNameString.empty())
     {
         argMap.Insert(
@@ -158,7 +157,7 @@ void DeployedApplicationQueryDescription::GetQueryArgumentMap(/* [out] */ QueryA
     }
 }
 
-wstring DeployedApplicationQueryDescription::GetApplicationNameString() const
+std::wstring DeployedApplicationQueryDescription::GetApplicationNameString() const
 {
     if (!applicationName_.IsRootNamingUri)
     {
@@ -166,7 +165,7 @@ wstring DeployedApplicationQueryDescription::GetApplicationNameString() const
     }
     else
     {
-        return wstring();
+        return std::wstring();
     }
 }
 

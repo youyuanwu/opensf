@@ -11,7 +11,6 @@ import opensf.common.tracing;
 
 using namespace Common;
 using namespace Federation;
-using namespace std;
 using namespace ServiceModel;
 using namespace Store;
 using namespace Management::HealthManager;
@@ -23,7 +22,7 @@ ReplicaEntity::ReplicaEntity(
     /* [in] */ HealthManagerReplica & healthManagerReplica,
     HealthEntityState::Enum entityState)
     : HealthEntity(
-        move(attributes), 
+        std::move(attributes),
         healthManagerReplica, 
         false /*considerSystemErrorUnhealthy*/,
         true /*expectSystemReports*/, 
@@ -126,7 +125,7 @@ Common::ErrorCode ReplicaEntity::UpdateContextHealthPoliciesCallerHoldsLock(
                 wformatString("{0} {1}", Resources::GetResources().ParentPartitionNotFound, this->EntityIdString));
         }
         
-        shared_ptr<ApplicationHealthPolicy> hierarchyAppHealthPolicy;
+        std::shared_ptr<ApplicationHealthPolicy> hierarchyAppHealthPolicy;
         auto error = PartitionsCache::GetCastedEntityPtr(partition)->GetCachedApplicationHealthPolicy(context.ActivityId, hierarchyAppHealthPolicy);
         if (!error.IsSuccess())
         {
@@ -135,7 +134,7 @@ Common::ErrorCode ReplicaEntity::UpdateContextHealthPoliciesCallerHoldsLock(
          
         // Save the application health policy taken from application attributes into the context,
         // to be used for processing
-        context.ApplicationPolicy = move(hierarchyAppHealthPolicy);
+        context.ApplicationPolicy = std::move(hierarchyAppHealthPolicy);
     }
     
     return ErrorCode(ErrorCodeValue::Success);
@@ -181,13 +180,13 @@ Common::ErrorCode ReplicaEntity::SetDetailQueryResult(
         kind = FABRIC_SERVICE_KIND_STATELESS;
     }
 
-    auto health = make_unique<ReplicaHealth>(
+    auto health = std::make_unique<ReplicaHealth>(
         kind,
         this->EntityId.PartitionId,
         this->EntityId.ReplicaId,
-        move(queryEvents),
+        std::move(queryEvents),
         entityEventsState,
-        move(unhealthyEvaluations));
+        std::move(unhealthyEvaluations));
     auto error = health->UpdateUnhealthyEvalautionsPerMaxAllowedSize(QueryRequestContext::GetMaxAllowedSize());
     if (!error.IsSuccess())
     {

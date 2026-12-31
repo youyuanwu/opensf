@@ -9,14 +9,13 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
 Score::Score(
-    size_t totalMetricCount,
+    std::size_t totalMetricCount,
     std::vector<LoadBalancingDomainEntry> const& lbDomainEntries,
-    size_t totalReplicaCount,
+    std::size_t totalReplicaCount,
     LoadBalancingDomainEntry::DomainAccMinMaxTree const& faultDomainInitialLoads,
     LoadBalancingDomainEntry::DomainAccMinMaxTree const& upgradeDomainInitialLoads,
     bool existDefragMetric,
@@ -49,14 +48,14 @@ Score::Score(
 
     nodeMetricScores_.reserve(totalMetricCount_);
 
-    size_t lbDomainCount = lbDomainEntries_.size();
+    std::size_t lbDomainCount = lbDomainEntries_.size();
 
-    for (size_t i = 0; i < lbDomainCount; i++)
+    for (std::size_t i = 0; i < lbDomainCount; i++)
     {
         LoadBalancingDomainEntry const& lbDomain = lbDomainEntries_[i];
-        size_t metricCount = lbDomain.MetricCount;
+        std::size_t metricCount = lbDomain.MetricCount;
 
-        for (size_t j = 0; j < metricCount; j++)
+        for (std::size_t j = 0; j < metricCount; j++)
         {
             AccumulatorWithMinMax const& loadStat = lbDomain.GetLoadStat(j);
             nodeMetricScores_.push_back(Accumulator(loadStat));
@@ -78,12 +77,12 @@ Score::Score(Score && other)
     : totalMetricCount_(other.totalMetricCount_),
     lbDomainEntries_(other.lbDomainEntries_),
     totalReplicaCount_(other.totalReplicaCount_),
-    faultDomainInitialLoads_(move(other.faultDomainInitialLoads_)),
-    upgradeDomainInitialLoads_(move(other.upgradeDomainInitialLoads_)),
+    faultDomainInitialLoads_(std::move(other.faultDomainInitialLoads_)),
+    upgradeDomainInitialLoads_(std::move(other.upgradeDomainInitialLoads_)),
     dynamicNodeLoads_(other.dynamicNodeLoads_),
-    nodeMetricScores_(move(other.nodeMetricScores_)),
-    udMetricScores_(move(other.udMetricScores_)),
-    fdMetricScores_(move(other.fdMetricScores_)),
+    nodeMetricScores_(std::move(other.nodeMetricScores_)),
+    udMetricScores_(std::move(other.udMetricScores_)),
+    fdMetricScores_(std::move(other.fdMetricScores_)),
     existDefragMetric_(other.existDefragMetric_),
     existScopedDefragMetric_(other.existScopedDefragMetric_),
     defragTargetEmptyNodesAchieved_(other.defragTargetEmptyNodesAchieved_),
@@ -125,12 +124,12 @@ Score & Score::operator = (Score && other)
             other.totalMetricCount_);
 
         totalReplicaCount_ = other.totalReplicaCount_;
-        faultDomainInitialLoads_ = move(other.faultDomainInitialLoads_);
-        upgradeDomainInitialLoads_ = move(other.upgradeDomainInitialLoads_);
+        faultDomainInitialLoads_ = std::move(other.faultDomainInitialLoads_);
+        upgradeDomainInitialLoads_ = std::move(other.upgradeDomainInitialLoads_);
         dynamicNodeLoads_ = other.dynamicNodeLoads_;
-        nodeMetricScores_ = move(other.nodeMetricScores_);
-        udMetricScores_ = move(other.udMetricScores_);
-        fdMetricScores_ = move(other.fdMetricScores_);
+        nodeMetricScores_ = std::move(other.nodeMetricScores_);
+        udMetricScores_ = std::move(other.udMetricScores_);
+        fdMetricScores_ = std::move(other.fdMetricScores_);
         existDefragMetric_ = other.existDefragMetric_;
         existScopedDefragMetric_ = other.existScopedDefragMetric_;
         defragTargetEmptyNodesAchieved_ = other.defragTargetEmptyNodesAchieved_;
@@ -148,7 +147,7 @@ void Score::InitializeDomainAccTree(
 {
     if (!sourceTree.IsEmpty)
     {
-        targetTree.SetRoot(make_unique<DomainAccTree::Node>(
+        targetTree.SetRoot(std::make_unique<DomainAccTree::Node>(
             DomainAccTree::Node::Create<LoadBalancingDomainEntry::DomainMetricAccsWithMinMax>(
                 sourceTree.Root,
                 [](LoadBalancingDomainEntry::DomainMetricAccsWithMinMax const& d) -> DomainMetricAccs
@@ -170,14 +169,14 @@ void Score::Calculate(double moveCost)
     CalculateEnergy();
 }
 
-void Score::ForEachValidMetric(NodeEntry const* node, std::function<void(size_t, size_t, bool, bool)> processor)
+void Score::ForEachValidMetric(NodeEntry const* node, std::function<void(std::size_t, std::size_t, bool, bool)> processor)
 {
     if (node->IsDeactivated || !node->IsUp)
     {
         return;
     }
 
-    size_t totalMetricIndex = 0;
+    std::size_t totalMetricIndex = 0;
     for (auto itDomain = lbDomainEntries_.begin(); itDomain != lbDomainEntries_.end(); ++itDomain)
     {
         for (auto itMetric = itDomain->Metrics.begin(); itMetric != itDomain->Metrics.end(); ++itMetric)
@@ -197,7 +196,7 @@ void Score::UpdateDomainLoads(
     std::int64_t nodeLoadOld,
     std::int64_t nodeLoadNew,
     std::int64_t nodeCapacity,
-    size_t totalMetricIndex,
+    std::size_t totalMetricIndex,
     std::vector<Accumulator> & aggregatedDomainLoads,
     bool updateAggregates)
 {
@@ -221,7 +220,7 @@ void Score::ResetDynamicNodeLoads()
     dynamicNodeLoads_->ResetLoads();
 }
 
-void Score::UpdateDynamicNodeLoads(DynamicNodeLoadSet* nodeLoadSet, int nodeIndex, std::int64_t newNodeLoad, size_t totalMetricIndex)
+void Score::UpdateDynamicNodeLoads(DynamicNodeLoadSet* nodeLoadSet, int nodeIndex, std::int64_t newNodeLoad, std::size_t totalMetricIndex)
 {
     nodeLoadSet->UpdateNodeLoad(nodeIndex, newNodeLoad, totalMetricIndex);
 }
@@ -240,12 +239,12 @@ void Score::UpdateMetricScores(NodeMetrics const& nodeChanges)
         upgradeDomainTempLoads = DomainAccTree(upgradeDomainInitialLoads_);
     }
 
-    nodeChanges.ForEach([&](pair<NodeEntry const*, LoadEntry> const& p) -> bool
+    nodeChanges.ForEach([&](std::pair<NodeEntry const*, LoadEntry> const& p) -> bool
     {
         LoadEntry const& changes = p.second;
         NodeEntry const* node = p.first;
 
-        ForEachValidMetric(node, [&](size_t totalMetricIndex, size_t globalMetricIndex, bool isDefragMetric, bool isScopedDefragMetric)
+        ForEachValidMetric(node, [&](std::size_t totalMetricIndex, std::size_t globalMetricIndex, bool isDefragMetric, bool isScopedDefragMetric)
         {
             std::int64_t loadLevelOld = node->GetLoadLevel(totalMetricIndex);
             std::int64_t loadLevelNew = node->GetLoadLevel(totalMetricIndex, changes.Values[totalMetricIndex]);
@@ -296,12 +295,12 @@ void Score::UpdateMetricScores(NodeMetrics const& newNodeChanges, NodeMetrics co
         // after applying in domain tree accumulators, domain change should be applied to udMetricScore_ or fdMetricScore_.
         faultDomainTempLoads = DomainAccTree(faultDomainInitialLoads_);
         upgradeDomainTempLoads = DomainAccTree(upgradeDomainInitialLoads_);
-        oldNodeChanges.ForEach([&](pair<NodeEntry const*, LoadEntry> const& p) -> bool
+        oldNodeChanges.ForEach([&](std::pair<NodeEntry const*, LoadEntry> const& p) -> bool
         {
             LoadEntry const& oldChanges = p.second;
             NodeEntry const* node = p.first;
 
-            ForEachValidMetric(node, [&](size_t totalMetricIndex, size_t globalMetricIndex, bool isDefragMetric, bool isScopedDefragMetric)
+            ForEachValidMetric(node, [&](std::size_t totalMetricIndex, std::size_t globalMetricIndex, bool isDefragMetric, bool isScopedDefragMetric)
             {
                 (void)isScopedDefragMetric;
 
@@ -337,14 +336,14 @@ void Score::UpdateMetricScores(NodeMetrics const& newNodeChanges, NodeMetrics co
         });
     }
 
-    newNodeChanges.ForEach([&](pair<NodeEntry const*, LoadEntry> const& p) -> bool
+    newNodeChanges.ForEach([&](std::pair<NodeEntry const*, LoadEntry> const& p) -> bool
     {
         LoadEntry const& newChanges = p.second;
         NodeEntry const* node = p.first;
 
         LoadEntry const& oldChanges = oldNodeChanges[node];
 
-        ForEachValidMetric(node, [&](size_t totalMetricIndex, size_t globalMetricIndex, bool isDefragMetric, bool isScopedDefragMetric)
+        ForEachValidMetric(node, [&](std::size_t totalMetricIndex, std::size_t globalMetricIndex, bool isDefragMetric, bool isScopedDefragMetric)
         {
             std::int64_t loadLevelOld = oldChanges.Values.empty() ?
                 node->GetLoadLevel(totalMetricIndex) : node->GetLoadLevel(totalMetricIndex, oldChanges.Values[totalMetricIndex]);
@@ -390,12 +389,12 @@ void Score::UndoMetricScoresForDynamicLoads(NodeMetrics const& newNodeChanges, N
         return;
     }
 
-    newNodeChanges.ForEach([&](pair<NodeEntry const*, LoadEntry> const& p) -> bool
+    newNodeChanges.ForEach([&](std::pair<NodeEntry const*, LoadEntry> const& p) -> bool
     {
         NodeEntry const* node = p.first;
         LoadEntry const& oldChanges = oldNodeChanges[node];
 
-        ForEachValidMetric(node, [&](size_t totalMetricIndex, size_t globalMetricIndex, bool isDefragMetric, bool isScopedDefragMetric)
+        ForEachValidMetric(node, [&](std::size_t totalMetricIndex, std::size_t globalMetricIndex, bool isDefragMetric, bool isScopedDefragMetric)
         {
             (void)globalMetricIndex;
             if (isDefragMetric && isScopedDefragMetric)
@@ -410,7 +409,7 @@ void Score::UndoMetricScoresForDynamicLoads(NodeMetrics const& newNodeChanges, N
     });
 }
 
-double Score::StdDevCaculationHelper(size_t metricScoreIndex,
+double Score::StdDevCaculationHelper(std::size_t metricScoreIndex,
     bool isDefrag,
     bool isScopedDefrag,
     Metric::PlacementStrategy const& placementStrategy,
@@ -418,7 +417,7 @@ double Score::StdDevCaculationHelper(size_t metricScoreIndex,
     double defragEmptyNodeWeight,
     double defragNonEmptyNodeWeight,
     Metric::DefragDistributionType const& defragDistributionType,
-    size_t reservationLoad,
+    std::size_t reservationLoad,
     double weight)
 {
     if (isDefrag)
@@ -476,14 +475,14 @@ double Score::StdDevCaculationHelper(size_t metricScoreIndex,
     }
 }
 
-double Score::CalculateAvgStdDevForMetric(wstring const & metricName)
+double Score::CalculateAvgStdDevForMetric(std::wstring const & metricName)
 {
     LoadBalancingDomainEntry const& lbDomain = lbDomainEntries_.back();
-    size_t globalMetricCount = lbDomain.MetricCount;
-    size_t globalMetricStartIndex = totalMetricCount_ - globalMetricCount;
+    std::size_t globalMetricCount = lbDomain.MetricCount;
+    std::size_t globalMetricStartIndex = totalMetricCount_ - globalMetricCount;
     double metricAvgStdDev = 0.0;
 
-    for (size_t j = 0; j < globalMetricCount; j++)
+    for (std::size_t j = 0; j < globalMetricCount; j++)
     {
         if (lbDomain.Metrics[j].Name == metricName)
         {
@@ -509,21 +508,21 @@ double Score::CalculateAvgStdDevForMetric(wstring const & metricName)
 
 void Score::CalculateAvgStdDev()
 {
-    size_t lbDomainCount = lbDomainEntries_.size();
+    std::size_t lbDomainCount = lbDomainEntries_.size();
 
     double avgStdDev = 0.0;
-    size_t currentIndex = 0;
+    std::size_t currentIndex = 0;
 
     //the last LB Domain is a global domain...
-    size_t actualLocalDomainCount = lbDomainCount - 1;
-    for (size_t i = 0; i < lbDomainCount; i++)
+    std::size_t actualLocalDomainCount = lbDomainCount - 1;
+    for (std::size_t i = 0; i < lbDomainCount; i++)
     {
         LoadBalancingDomainEntry const& lbDomain = lbDomainEntries_[i];
         double weightSum = lbDomain.MetricWeightSum;
-        size_t metricCount = lbDomain.MetricCount;
+        std::size_t metricCount = lbDomain.MetricCount;
 
         double lbDomainScore = 0.0;
-        for (size_t j = 0; j < metricCount; j++)
+        for (std::size_t j = 0; j < metricCount; j++)
         {
             auto& metric = lbDomain.Metrics[j];
 
@@ -558,7 +557,7 @@ void Score::CalculateAvgStdDev()
         {
             // This is the last LB domain, and it is global
             // We'll divide the sum of local standard deviations with their count, and will add global score
-            avgStdDev = avgStdDev / max(size_t(1), actualLocalDomainCount);
+            avgStdDev = avgStdDev / std::max(std::size_t(1), actualLocalDomainCount);
             double localDomainWeight = settings_.LocalDomainWeight;
             avgStdDev = localDomainWeight * avgStdDev + (1 - localDomainWeight) * lbDomainScore;
         }
@@ -588,10 +587,10 @@ void Score::CalculateEnergy()
     }
 }
 
-double Score::CalculateFreeNodeScoreHelper(size_t metricScoreIndex,
+double Score::CalculateFreeNodeScoreHelper(std::size_t metricScoreIndex,
     std::int32_t emptyNodesTarget,
     Metric::DefragDistributionType const& defragDistributionType,
-    size_t reservationLoad)
+    std::size_t reservationLoad)
 {
     // We reward emptyNodesTarget for value up to 1
     // We additionaly reward for 1 when a node is completely empty to enforce empty nodes

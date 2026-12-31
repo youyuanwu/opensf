@@ -12,6 +12,7 @@
 #include "Reliability/Failover/common/NodeDescription.h"
 #include "Reliability/Failover/common/NodeUpMessageBody.h"
 
+import std;
 import boost.ut;
 import opensf.common.formatting;
 import opensf.failover.requests;
@@ -22,7 +23,6 @@ using boost::ut::fatal;
 using namespace Reliability;
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 class NodeUpOperationFactoryTest
 {
@@ -67,7 +67,7 @@ protected:
 
     void ValidatePackage(ServicePackageName::Enum e, ServicePackageInfo const & package);
 
-    pair<ServicePackageIdentifier*, ServicePackageVersionInstance*> Get(ServicePackageName::Enum e);
+    std::pair<ServicePackageIdentifier*, ServicePackageVersionInstance*> Get(ServicePackageName::Enum e);
 
     ServicePackageIdentifier sp1Id_;
     ServicePackageVersionInstance sp1Instance_;
@@ -93,7 +93,7 @@ bool NodeUpOperationFactoryTest::TestSetup()
 
 	fmFTId_ = FailoverUnitId(Reliability::Constants::FMServiceGuid);
 
-	factory_ = move(NodeUpOperationFactory());
+	factory_ = std::move(NodeUpOperationFactory());
 	return true;
 }
 
@@ -107,7 +107,7 @@ void NodeUpOperationFactoryTest::ValidatePackageList(
     ServicePackageName::Enum e1,
     ServicePackageName::Enum e2)
 {
-    size_t count = 0;
+    std::size_t count = 0;
     if (e1 != ServicePackageName::Invalid)
     {
         count++;            
@@ -167,7 +167,7 @@ void NodeUpOperationFactoryTest::AddClosedFT(FailoverUnitId const & ftId)
 	factory_.AddClosedFailoverUnitFromLfumLoad(ftId);
 }
 
-pair<ServicePackageIdentifier*, ServicePackageVersionInstance*> NodeUpOperationFactoryTest::Get(ServicePackageName::Enum e)
+std::pair<ServicePackageIdentifier*, ServicePackageVersionInstance*> NodeUpOperationFactoryTest::Get(ServicePackageName::Enum e)
 {
     ServicePackageIdentifier * spId = nullptr;
     ServicePackageVersionInstance * spInstance = nullptr;
@@ -192,7 +192,7 @@ pair<ServicePackageIdentifier*, ServicePackageVersionInstance*> NodeUpOperationF
         break;
     }
 
-    return make_pair(spId, spInstance);
+    return std::make_pair(spId, spInstance);
 }
 
 void NodeUpOperationFactoryTest::AddOpenFT(FailoverUnitId const & ftId, NodeUpOperationFactoryTest::ServicePackageName::Enum e)

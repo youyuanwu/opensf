@@ -17,7 +17,6 @@ import opensf.common.tracing;
 import opensf.api.proxies;
 import opensf.api.store;
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 

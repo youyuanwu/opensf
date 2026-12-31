@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <functional>
-#include <string>
 #include "Common/Global.h"
 #include "Common/macro.h"
 
@@ -16,9 +14,8 @@ import opensf.servicemodel.management;
 using namespace Common;
 using namespace Serialization;
 using namespace Management::ResourceManager;
-using namespace std;
 
-GlobalWString ResourceIdentifier::InvalidResourceType = make_global<wstring>(L"InvalidResourceType");
+GlobalWString ResourceIdentifier::InvalidResourceType = make_global<std::wstring>(L"InvalidResourceType");
 
 ResourceIdentifier::ResourceIdentifier()
     : resourceType_(InvalidResourceType)
@@ -26,14 +23,14 @@ ResourceIdentifier::ResourceIdentifier()
 {
 }
 
-ResourceIdentifier::ResourceIdentifier(wstring const & resourceType)
+ResourceIdentifier::ResourceIdentifier(std::wstring const & resourceType)
     : resourceType_(resourceType)
     , resourceName_()
 {
 
 }
 
-ResourceIdentifier::ResourceIdentifier(wstring const & resourceType, wstring const & resourceName)
+ResourceIdentifier::ResourceIdentifier(std::wstring const & resourceType, std::wstring const & resourceName)
     : resourceType_(resourceType)
     , resourceName_(resourceName)
 {
@@ -79,7 +76,7 @@ void ResourceIdentifier::WriteTo(/* [in] */ TextWriter & writer, FormatOptions c
     writer.Write("ResId:{0}#{1}#", this->ResourceType, this->ResourceName);
 }
 
-size_t hash<ResourceIdentifier>::operator()(ResourceIdentifier const & resourceId) const noexcept
+std::size_t std::hash<ResourceIdentifier>::operator()(ResourceIdentifier const & resourceId) const noexcept
 {
-    return hash<wstring>{}(resourceId.ResourceType + resourceId.ResourceName);
+    return std::hash<std::wstring>{}(resourceId.ResourceType + resourceId.ResourceName);
 }

@@ -11,7 +11,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace ClientServerTransport;
 using namespace Common;
 using namespace Federation;
@@ -42,7 +41,7 @@ public:
     FinishAcceptRequestAsyncOperation(
         /* [in] */ RepairManagerServiceReplica &,
         StoreTransaction &&,
-        shared_ptr<RepairTaskContext> &&,
+        std::shared_ptr<RepairTaskContext> &&,
         TimeSpan const,
         AsyncCallback const &,
         AsyncOperationSPtr const &);
@@ -57,7 +56,7 @@ private:
 
     RepairManagerServiceReplica & owner_;
     StoreTransaction storeTx_;
-    shared_ptr<RepairTaskContext> context_;
+    std::shared_ptr<RepairTaskContext> context_;
     std::int64_t commitVersion_;
     ErrorCode error_;
     ReplicaActivityId activityId_;
@@ -73,7 +72,7 @@ RepairManagerServiceReplica::FinishAcceptRequestAsyncOperation::FinishAcceptRequ
     , storeTx_(StoreTransaction::CreateInvalid(owner.ReplicatedStore, owner.PartitionedReplicaId))
     , context_()
     , commitVersion_(0)
-    , error_(move(error))
+    , error_(std::move(error))
     , activityId_(ReplicaActivityId(owner.PartitionedReplicaId, ActivityId()))
 {
 }
@@ -81,14 +80,14 @@ RepairManagerServiceReplica::FinishAcceptRequestAsyncOperation::FinishAcceptRequ
 RepairManagerServiceReplica::FinishAcceptRequestAsyncOperation::FinishAcceptRequestAsyncOperation(
     /* [in] */ RepairManagerServiceReplica & owner,
     StoreTransaction && storeTx,
-    shared_ptr<RepairTaskContext> && context,
+    std::shared_ptr<RepairTaskContext> && context,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)
     : AsyncOperation(callback, root)
     , owner_(owner)
-    , storeTx_(move(storeTx))
-    , context_(move(context))
+    , storeTx_(std::move(storeTx))
+    , context_(std::move(context))
     , commitVersion_(0)
     , error_(ErrorCode::Success())
     , activityId_(storeTx_.ReplicaActivityId)
@@ -116,7 +115,7 @@ void RepairManagerServiceReplica::FinishAcceptRequestAsyncOperation::OnStart(Asy
     if (context_)
     {
         auto operation = StoreTransaction::BeginCommit(
-            move(storeTx_),
+            std::move(storeTx_),
             *context_,
             TimeSpan::MaxValue,
             [this](AsyncOperationSPtr const & operation) { this->OnCommitComplete(operation, false); },
@@ -145,7 +144,7 @@ void RepairManagerServiceReplica::FinishAcceptRequestAsyncOperation::OnCommitCom
         // Store the version before the context becomes inaccessible
         commitVersion_ = context_->Task.Version;
 
-        owner_.TryEnqueueTask(move(context_), activityId_);
+        owner_.TryEnqueueTask(std::move(context_), activityId_);
     }
     else
     {
@@ -199,7 +198,7 @@ private:
 RepairManagerServiceReplica::RepairManagerServiceReplica(
     Guid const & partitionId,
     FABRIC_REPLICA_ID replicaId,
-    wstring const & serviceName,
+    std::wstring const & serviceName,
     /* [in] */ ServiceRoutingAgentProxy & routingAgentProxy,
     Api::IClientFactoryPtr const & clientFactory,
     Federation::NodeInstance const & nodeInstance,
@@ -291,7 +290,7 @@ ErrorCode RepairManagerServiceReplica::OnOpen(ComPointer<IFabricStatefulServiceP
     return ErrorCode::Success();
 }
 
-ErrorCode RepairManagerServiceReplica::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, /* [out] */ wstring & serviceLocation)
+ErrorCode RepairManagerServiceReplica::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, /* [out] */ std::wstring & serviceLocation)
 {
     RMEvents::Trace->ReplicaChangeRole(
         this->PartitionedReplicaId,
@@ -355,7 +354,7 @@ void RepairManagerServiceReplica::OnAbort()
     OnClose();
 }
 
-wstring RepairManagerServiceReplica::ToWString(FABRIC_REPLICA_ROLE role)
+std::wstring RepairManagerServiceReplica::ToWString(FABRIC_REPLICA_ROLE role)
 {
     switch (role)
     {
@@ -380,11 +379,11 @@ void RepairManagerServiceReplica::RegisterMessageHandler()
         serviceLocation_,
         [this, selfRoot](MessageUPtr & message, IpcReceiverContextUPtr & receiverContext)
         {
-            this->RequestMessageHandler(move(message), move(receiverContext));
+            this->RequestMessageHandler(std::move(message), std::move(receiverContext));
         });
 
     // Create and register the query handlers
-    queryMessageHandler_ = make_unique<QueryMessageHandler>(*selfRoot, QueryAddresses::RMAddressSegment);
+    queryMessageHandler_ = std::make_unique<QueryMessageHandler>(*selfRoot, QueryAddresses::RMAddressSegment);
     queryMessageHandler_->RegisterQueryHandler(
         [this](QueryNames::Enum queryName, QueryArgumentMap const & queryArgs, Common::ActivityId const & activityId, TimeSpan timeout, AsyncCallback const & callback, AsyncOperationSPtr const & parent)
         {
@@ -423,12 +422,12 @@ TimeSpan RepairManagerServiceReplica::GetRandomizedOperationRetryDelay(ErrorCode
         RepairManagerConfig::GetConfig().MaxOperationRetryDelay);
 }
 
-GlobalWString RepairManagerServiceReplica::RejectReasonMissingActivityHeader = make_global<wstring>(L"Missing Activity Header");
-GlobalWString RepairManagerServiceReplica::RejectReasonMissingTimeoutHeader = make_global<wstring>(L"Missing Timeout Header");
-GlobalWString RepairManagerServiceReplica::RejectReasonIncorrectActor = make_global<wstring>(L"Incorrect Actor");
-GlobalWString RepairManagerServiceReplica::RejectReasonInvalidAction = make_global<wstring>(L"Invalid Action");
+GlobalWString RepairManagerServiceReplica::RejectReasonMissingActivityHeader = make_global<std::wstring>(L"Missing Activity Header");
+GlobalWString RepairManagerServiceReplica::RejectReasonMissingTimeoutHeader = make_global<std::wstring>(L"Missing Timeout Header");
+GlobalWString RepairManagerServiceReplica::RejectReasonIncorrectActor = make_global<std::wstring>(L"Incorrect Actor");
+GlobalWString RepairManagerServiceReplica::RejectReasonInvalidAction = make_global<std::wstring>(L"Invalid Action");
 
-bool RepairManagerServiceReplica::ValidateClientMessage(/* [in] */ Transport::MessageUPtr & message, /* [out] */ wstring & rejectReason)
+bool RepairManagerServiceReplica::ValidateClientMessage(/* [in] */ Transport::MessageUPtr & message, /* [out] */ std::wstring & rejectReason)
 {
     bool success = true;
 
@@ -471,7 +470,7 @@ void RepairManagerServiceReplica::RequestMessageHandler(
     MessageUPtr && request,
     IpcReceiverContextUPtr && receiverContext)
 {
-    wstring rejectReason;
+    std::wstring rejectReason;
     if (!ValidateClientMessage(request, rejectReason))
     {
         RMEvents::Trace->RequestValidationFailed(
@@ -495,8 +494,8 @@ void RepairManagerServiceReplica::RequestMessageHandler(
         timeout);
 
     BeginProcessRequest(
-        move(request),
-        move(receiverContext),
+        std::move(request),
+        std::move(receiverContext),
         activityId,
         timeout,
         [this, activityId, messageId](AsyncOperationSPtr const & asyncOperation)
@@ -519,8 +518,8 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginProcessRequest(
         return AsyncOperation::CreateAndStart<RepairManagerQueryMessageHandler>(
             *this,
             *queryMessageHandler_,
-            move(request),
-            move(receiverContext),
+            std::move(request),
+            std::move(receiverContext),
             timeout,
             callback,
             parent);
@@ -529,8 +528,8 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginProcessRequest(
     {
         return AsyncOperation::CreateAndStart<CreateRepairRequestAsyncOperation>(
             *this,
-            move(request),
-            move(receiverContext),
+            std::move(request),
+            std::move(receiverContext),
             timeout,
             callback, 
             parent);
@@ -539,8 +538,8 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginProcessRequest(
     {
         return AsyncOperation::CreateAndStart<CancelRepairRequestAsyncOperation>(
             *this,
-            move(request),
-            move(receiverContext),
+            std::move(request),
+            std::move(receiverContext),
             timeout,
             callback, 
             parent);
@@ -549,8 +548,8 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginProcessRequest(
     {
         return AsyncOperation::CreateAndStart<ForceApproveRepairAsyncOperation>(
             *this,
-            move(request),
-            move(receiverContext),
+            std::move(request),
+            std::move(receiverContext),
             timeout,
             callback, 
             parent);
@@ -559,8 +558,8 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginProcessRequest(
     {
         return AsyncOperation::CreateAndStart<DeleteRepairRequestAsyncOperation>(
             *this,
-            move(request),
-            move(receiverContext),
+            std::move(request),
+            std::move(receiverContext),
             timeout,
             callback, 
             parent);
@@ -569,8 +568,8 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginProcessRequest(
     {
         return AsyncOperation::CreateAndStart<UpdateRepairExecutionStateAsyncOperation>(
             *this,
-            move(request),
-            move(receiverContext),
+            std::move(request),
+            std::move(receiverContext),
             timeout,
             callback, 
             parent);
@@ -579,8 +578,8 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginProcessRequest(
     {
         return AsyncOperation::CreateAndStart<UpdateRepairTaskHealthPolicyAsyncOperation>(
             *this,
-            move(request),
-            move(receiverContext),
+            std::move(request),
+            std::move(receiverContext),
             timeout,
             callback,
             parent);
@@ -598,8 +597,8 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginProcessRequest(
         return AsyncOperation::CreateAndStart<ClientRequestAsyncOperation>(
             *this,
             ErrorCodeValue::InvalidMessage,
-            move(request),
-            move(receiverContext),
+            std::move(request),
+            std::move(receiverContext),
             timeout,
             callback, 
             parent);
@@ -630,7 +629,7 @@ void RepairManagerServiceReplica::OnProcessRequestComplete(
             messageId);
 
         reply->Headers.Replace(FabricActivityHeader(activityId));
-        routingAgentProxy_.SendIpcReply(move(reply), *receiverContext);
+        routingAgentProxy_.SendIpcReply(std::move(reply), *receiverContext);
     }
     else
     {
@@ -698,22 +697,22 @@ AsyncOperationSPtr RepairManagerServiceReplica::RejectRequest(
 
     return AsyncOperation::CreateAndStart<FinishAcceptRequestAsyncOperation>(
         *this,
-        move(error),
+        std::move(error),
         callback,
         parent);
 }
 
 AsyncOperationSPtr RepairManagerServiceReplica::FinishAcceptRequest(
     StoreTransaction && storeTx,
-    shared_ptr<RepairTaskContext> && context,
+    std::shared_ptr<RepairTaskContext> && context,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
     return AsyncOperation::CreateAndStart<FinishAcceptRequestAsyncOperation>(
         *this,
-        move(storeTx),
-        move(context),
+        std::move(storeTx),
+        std::move(context),
         timeout,
         callback,
         parent);
@@ -724,7 +723,7 @@ AsyncOperationSPtr RepairManagerServiceReplica::RejectInvalidMessage(
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    return this->RejectRequest(move(clientRequest), ErrorCodeValue::InvalidMessage, callback, parent);
+    return this->RejectRequest(std::move(clientRequest), ErrorCodeValue::InvalidMessage, callback, parent);
 }
 
 ErrorCode RepairManagerServiceReplica::ValidateImpact(RepairTask const & task) const
@@ -750,8 +749,8 @@ ErrorCode RepairManagerServiceReplica::ValidateImpact(RepairTask const & task) c
             if (RepairManagerConfig::GetConfig().ValidateImpactedNodeNames ||
                 task.Action == L"System.Manual")
             {
-                auto nodeImpact = dynamic_pointer_cast<NodeRepairImpactDescription const>(task.Impact);
-                vector<NodeImpact> const & impactList = nodeImpact->NodeImpactList;
+                auto nodeImpact = std::dynamic_pointer_cast<NodeRepairImpactDescription const>(task.Impact);
+                std::vector<NodeImpact> const & impactList = nodeImpact->NodeImpactList;
 
                 AcquireReadLock lock(lock_);
                 for (auto it = impactList.begin(); it != impactList.end(); ++it)
@@ -784,14 +783,14 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptCreateRepairRequest(
 {
     if (!RepairManagerConfig::GetConfig().AllowNewTasks)
     {
-        return RejectRequest(move(clientRequest), ErrorCodeValue::NotReady, callback, parent);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::NotReady, callback, parent);
     }
 
     auto error = ValidateRepairTaskHealthCheckFlags(task.PerformPreparingHealthCheck, task.PerformRestoringHealthCheck);
     if (!error.IsSuccess())
     {
         WriteInfo(TraceComponent, "{0} health check flags validation failed with {1}", clientRequest->ReplicaActivityId, error);
-        return RejectRequest(move(clientRequest), move(error), callback, parent);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, parent);
     }
 
     // Validate the incoming task and prepare it for insertion
@@ -799,7 +798,7 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptCreateRepairRequest(
     if (!error.IsSuccess())
     {
         WriteInfo(TraceComponent, "{0} TryPrepareForCreate failed with {1}", clientRequest->ReplicaActivityId, error);
-        return RejectRequest(move(clientRequest), move(error), callback, parent);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, parent);
     }
 
     // If impact is specified, it requires additional validation
@@ -807,17 +806,17 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptCreateRepairRequest(
     if (!error.IsSuccess())
     {
         WriteInfo(TraceComponent, "{0} ValidateImpact failed with {1}", clientRequest->ReplicaActivityId, error);
-        return RejectRequest(move(clientRequest), move(error), callback, parent);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, parent);
     }
 
     ChargeTask charge(*this, clientRequest->ReplicaActivityId);
     if (!charge.ChargeSucceeded())
     {
         WriteInfo(TraceComponent, "{0} Service is too busy to handle this request", clientRequest->ReplicaActivityId);
-        return RejectRequest(move(clientRequest), ErrorCodeValue::ServiceTooBusy, callback, parent);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::ServiceTooBusy, callback, parent);
     }
 
-    auto context = make_unique<RepairTaskContext>(move(task));
+    auto context = std::make_unique<RepairTaskContext>(std::move(task));
 
     auto storeTx = CreateTransaction(clientRequest->ActivityId);
 
@@ -828,13 +827,13 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptCreateRepairRequest(
     if (!error.IsSuccess())
     {
         WriteInfo(TraceComponent, "{0} InsertIfNotFound failed with {1}", clientRequest->ReplicaActivityId, error);
-        return RejectRequest(move(clientRequest), move(error), callback, parent);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, parent);
     }
 
     if (!inserted)
     {
         WriteInfo(TraceComponent, "{0} Repair task already exists: id = {1}", clientRequest->ReplicaActivityId, context->TaskId);
-        return RejectRequest(move(clientRequest), ErrorCodeValue::RepairTaskAlreadyExists, callback, parent);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::RepairTaskAlreadyExists, callback, parent);
     }
 
     // Commit the charges to the active/total task counts
@@ -847,8 +846,8 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptCreateRepairRequest(
         context->Task);
 
     return FinishAcceptRequest(
-        move(storeTx),
-        move(context),
+        std::move(storeTx),
+        std::move(context),
         timeout,
         callback,
         parent);
@@ -856,7 +855,7 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptCreateRepairRequest(
 
 AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptCancelRepairRequest(
     RepairScopeIdentifierBase const & operationScope,
-    wstring const & taskId,
+    std::wstring const & taskId,
     std::int64_t const expectedVersion,
     bool const requestAbort,
     ClientRequestSPtr && clientRequest,
@@ -866,19 +865,19 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptCancelRepairRequest(
 {
     auto storeTx = CreateTransaction(clientRequest->ActivityId);
 
-    auto context = make_unique<RepairTaskContext>(RepairTask(taskId));
+    auto context = std::make_unique<RepairTaskContext>(RepairTask(taskId));
 
     // Read repair task context from the store
     auto error = storeTx.ReadExact(*context);
     if (error.IsError(ErrorCodeValue::NotFound))
     {
         WriteInfo(TraceComponent, "{0} ReadExact failed with {1}", clientRequest->ReplicaActivityId, error);
-        return RejectRequest(move(clientRequest), ErrorCodeValue::RepairTaskNotFound, callback, parent);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::RepairTaskNotFound, callback, parent);
     }
     else if (!error.IsSuccess())
     {
         WriteInfo(TraceComponent, "{0} ReadExact failed with {1}", clientRequest->ReplicaActivityId, error);
-        return RejectRequest(move(clientRequest), move(error), callback, parent);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, parent);
     }
 
     RepairTask & task = context->Task;
@@ -893,7 +892,7 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptCancelRepairRequest(
             task.TaskId,
             task.Scope,
             operationScope);
-        return RejectRequest(move(clientRequest), ErrorCodeValue::RepairTaskNotFound, callback, parent);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::RepairTaskNotFound, callback, parent);
     }
 
     // Optimistic concurrency check
@@ -905,7 +904,7 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptCancelRepairRequest(
             expectedVersion,
             task.Version);
 
-        return RejectRequest(move(clientRequest), ErrorCodeValue::StaleRequest, callback, parent);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::StaleRequest, callback, parent);
     }
 
     // Validate and perform state transition
@@ -913,14 +912,14 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptCancelRepairRequest(
     if (!error.IsSuccess())
     {
         WriteInfo(TraceComponent, "{0} TryPrepareForCancel failed with {1}", clientRequest->ReplicaActivityId, error);
-        return RejectRequest(move(clientRequest), move(error), callback, parent);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, parent);
     }
 
     error = storeTx.Update(*context);
     if (!error.IsSuccess())
     {
         WriteInfo(TraceComponent, "{0} Update failed with {1}", clientRequest->ReplicaActivityId, error);
-        return RejectRequest(move(clientRequest), move(error), callback, parent);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, parent);
     }
 
     if (task.IsCompleted)
@@ -937,8 +936,8 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptCancelRepairRequest(
         context->TaskState);
 
     return FinishAcceptRequest(
-        move(storeTx),
-        move(context),
+        std::move(storeTx),
+        std::move(context),
         timeout,
         callback,
         parent);
@@ -946,7 +945,7 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptCancelRepairRequest(
 
 AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptForceApproveRepair(
     RepairScopeIdentifierBase const & operationScope,
-    wstring const & taskId,
+    std::wstring const & taskId,
     std::int64_t const expectedVersion,
     ClientRequestSPtr && clientRequest,
     TimeSpan const timeout,
@@ -955,19 +954,19 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptForceApproveRepair(
 {
     auto storeTx = CreateTransaction(clientRequest->ActivityId);
 
-    auto context = make_unique<RepairTaskContext>(RepairTask(taskId));
+    auto context = std::make_unique<RepairTaskContext>(RepairTask(taskId));
 
     // Read repair task context from the store
     auto error = storeTx.ReadExact(*context);
     if (error.IsError(ErrorCodeValue::NotFound))
     {
         WriteInfo(TraceComponent, "{0} ReadExact failed with {1}", clientRequest->ReplicaActivityId, error);
-        return RejectRequest(move(clientRequest), ErrorCodeValue::RepairTaskNotFound, callback, parent);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::RepairTaskNotFound, callback, parent);
     }
     else if (!error.IsSuccess())
     {
         WriteInfo(TraceComponent, "{0} ReadExact failed with {1}", clientRequest->ReplicaActivityId, error);
-        return RejectRequest(move(clientRequest), move(error), callback, parent);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, parent);
     }
 
     RepairTask & task = context->Task;
@@ -982,7 +981,7 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptForceApproveRepair(
             task.TaskId,
             task.Scope,
             operationScope);
-        return RejectRequest(move(clientRequest), ErrorCodeValue::RepairTaskNotFound, callback, parent);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::RepairTaskNotFound, callback, parent);
     }
 
     // Optimistic concurrency check
@@ -994,7 +993,7 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptForceApproveRepair(
             expectedVersion,
             task.Version);
 
-        return RejectRequest(move(clientRequest), ErrorCodeValue::StaleRequest, callback, parent);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::StaleRequest, callback, parent);
     }
 
     // Validate and perform state transition
@@ -1002,14 +1001,14 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptForceApproveRepair(
     if (!error.IsSuccess())
     {
         WriteInfo(TraceComponent, "{0} TryPrepareForForceApprove failed with {1}", clientRequest->ReplicaActivityId, error);
-        return RejectRequest(move(clientRequest), move(error), callback, parent);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, parent);
     }
 
     error = storeTx.Update(*context);
     if (!error.IsSuccess())
     {
         WriteInfo(TraceComponent, "{0} Update failed with {1}", clientRequest->ReplicaActivityId, error);
-        return RejectRequest(move(clientRequest), move(error), callback, parent);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, parent);
     }
 
     // No charge/credit needed, task is still active
@@ -1023,8 +1022,8 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptForceApproveRepair(
         context->TaskState);
 
     return FinishAcceptRequest(
-        move(storeTx),
-        move(context),
+        std::move(storeTx),
+        std::move(context),
         timeout,
         callback,
         parent);
@@ -1032,7 +1031,7 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptForceApproveRepair(
 
 AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptDeleteRepairRequest(
     RepairScopeIdentifierBase const & operationScope,
-    wstring const & taskId,
+    std::wstring const & taskId,
     std::int64_t const expectedVersion,
     ClientRequestSPtr && clientRequest,
     TimeSpan const timeout,
@@ -1041,19 +1040,19 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptDeleteRepairRequest(
 {
     auto storeTx = CreateTransaction(clientRequest->ActivityId);
 
-    auto context = make_unique<RepairTaskContext>(RepairTask(taskId));
+    auto context = std::make_unique<RepairTaskContext>(RepairTask(taskId));
 
     // Read repair task context from the store
     auto error = storeTx.ReadExact(*context);
     if (error.IsError(ErrorCodeValue::NotFound))
     {
         WriteInfo(TraceComponent, "{0} ReadExact failed with {1}", clientRequest->ReplicaActivityId, error);
-        return RejectRequest(move(clientRequest), ErrorCodeValue::RepairTaskNotFound, callback, parent);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::RepairTaskNotFound, callback, parent);
     }
     else if (!error.IsSuccess())
     {
         WriteInfo(TraceComponent, "{0} ReadExact failed with {1}", clientRequest->ReplicaActivityId, error);
-        return RejectRequest(move(clientRequest), move(error), callback, parent);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, parent);
     }
 
     RepairTask & task = context->Task;
@@ -1067,7 +1066,7 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptDeleteRepairRequest(
             task.TaskId,
             task.Scope,
             operationScope);
-        return RejectRequest(move(clientRequest), ErrorCodeValue::RepairTaskNotFound, callback, parent);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::RepairTaskNotFound, callback, parent);
     }
 
     // Optimistic concurrency check
@@ -1079,20 +1078,20 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptDeleteRepairRequest(
             expectedVersion,
             task.Version);
 
-        return RejectRequest(move(clientRequest), ErrorCodeValue::StaleRequest, callback, parent);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::StaleRequest, callback, parent);
     }
 
     if (!task.IsCompleted)
     {
         WriteInfo(TraceComponent, "{0} Repair task is still active: id = {1}", clientRequest->ReplicaActivityId, task.TaskId);
-        return RejectRequest(move(clientRequest), ErrorCodeValue::InvalidState, callback, parent);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::InvalidState, callback, parent);
     }
 
     error = storeTx.Delete(*context);
     if (!error.IsSuccess())
     {
         WriteInfo(TraceComponent, "{0} Delete failed with {1}", clientRequest->ReplicaActivityId, error);
-        return RejectRequest(move(clientRequest), move(error), callback, parent);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, parent);
     }
 
     CreditDeletedTask(storeTx.ReplicaActivityId);
@@ -1104,8 +1103,8 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptDeleteRepairRequest(
         context->Task);
 
     return FinishAcceptRequest(
-        move(storeTx),
-        move(context),
+        std::move(storeTx),
+        std::move(context),
         timeout,
         callback,
         parent);
@@ -1120,19 +1119,19 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptUpdateRepairExecution
 {
     auto storeTx = CreateTransaction(clientRequest->ActivityId);
 
-    auto context = make_unique<RepairTaskContext>(RepairTask(updatedTask.TaskId));
+    auto context = std::make_unique<RepairTaskContext>(RepairTask(updatedTask.TaskId));
 
     // Read repair task context from the store
     auto error = storeTx.ReadExact(*context);
     if (error.IsError(ErrorCodeValue::NotFound))
     {
         WriteInfo(TraceComponent, "{0} ReadExact failed with {1}", clientRequest->ReplicaActivityId, error);
-        return RejectRequest(move(clientRequest), ErrorCodeValue::RepairTaskNotFound, callback, parent);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::RepairTaskNotFound, callback, parent);
     }
     else if (!error.IsSuccess())
     {
         WriteInfo(TraceComponent, "{0} ReadExact failed with {1}", clientRequest->ReplicaActivityId, error);
-        return RejectRequest(move(clientRequest), move(error), callback, parent);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, parent);
     }
 
     RepairTask & currentTask = context->Task;
@@ -1141,7 +1140,7 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptUpdateRepairExecution
     // SECURITY CRITICAL - Scope check
     if (!updatedTask.Scope)
     {
-        return RejectInvalidMessage(move(clientRequest), callback, parent);
+        return RejectInvalidMessage(std::move(clientRequest), callback, parent);
     }
     else if (!currentTask.IsVisibleTo(*updatedTask.Scope))
     {
@@ -1151,7 +1150,7 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptUpdateRepairExecution
             currentTask.TaskId,
             currentTask.Scope,
             updatedTask.Scope);
-        return RejectRequest(move(clientRequest), ErrorCodeValue::RepairTaskNotFound, callback, parent);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::RepairTaskNotFound, callback, parent);
     }
 
     // Optimistic concurrency check
@@ -1163,7 +1162,7 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptUpdateRepairExecution
             updatedTask.Version,
             currentTask.Version);
 
-        return RejectRequest(move(clientRequest), ErrorCodeValue::StaleRequest, callback, parent);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::StaleRequest, callback, parent);
     }
 
     // Validate and perform state transition
@@ -1171,7 +1170,7 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptUpdateRepairExecution
     if (!error.IsSuccess())
     {
         WriteInfo(TraceComponent, "{0} TryPrepareForUpdate failed with {1}", clientRequest->ReplicaActivityId, error);
-        return RejectRequest(move(clientRequest), move(error), callback, parent);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, parent);
     }
 
     // If impact is specified, it requires additional validation
@@ -1179,14 +1178,14 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptUpdateRepairExecution
     if (!error.IsSuccess())
     {
         WriteInfo(TraceComponent, "{0} ValidateImpact failed with {1}", clientRequest->ReplicaActivityId, error);
-        return RejectRequest(move(clientRequest), move(error), callback, parent);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, parent);
     }
 
     error = storeTx.Update(*context);
     if (!error.IsSuccess())
     {
         WriteInfo(TraceComponent, "{0} Update failed with {1}", clientRequest->ReplicaActivityId, error);
-        return RejectRequest(move(clientRequest), move(error), callback, parent);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, parent);
     }
 
     // check original state to not double-credit the task
@@ -1202,8 +1201,8 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptUpdateRepairExecution
         context->Task);
 
     return FinishAcceptRequest(
-        move(storeTx),
-        move(context),
+        std::move(storeTx),
+        std::move(context),
         timeout,
         callback,
         parent);
@@ -1211,7 +1210,7 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptUpdateRepairExecution
 
 AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptUpdateRepairTaskHealthPolicy(
     RepairScopeIdentifierBase const & operationScope,
-    wstring const & taskId,
+    std::wstring const & taskId,
     std::int64_t const expectedVersion,
     std::shared_ptr<bool> const & performPreparingHealthCheckSPtr,
     std::shared_ptr<bool> const & performRestoringHealthCheckSPtr,
@@ -1231,19 +1230,19 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptUpdateRepairTaskHealt
     
     auto storeTx = CreateTransaction(clientRequest->ActivityId);
 
-    auto context = make_unique<RepairTaskContext>(RepairTask(taskId));
+    auto context = std::make_unique<RepairTaskContext>(RepairTask(taskId));
 
     // Read repair task context from the store
     auto error = storeTx.ReadExact(*context);
     if (error.IsError(ErrorCodeValue::NotFound))
     {
         WriteInfo(TraceComponent, "{0} ReadExact failed with {1}", clientRequest->ReplicaActivityId, error);
-        return RejectRequest(move(clientRequest), ErrorCodeValue::RepairTaskNotFound, callback, parent);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::RepairTaskNotFound, callback, parent);
     }
     else if (!error.IsSuccess())
     {
         WriteInfo(TraceComponent, "{0} ReadExact failed with {1}", clientRequest->ReplicaActivityId, error);
-        return RejectRequest(move(clientRequest), move(error), callback, parent);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, parent);
     }
 
     error = ValidateRepairTaskHealthCheckFlags(
@@ -1252,7 +1251,7 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptUpdateRepairTaskHealt
     if (!error.IsSuccess())
     {
         WriteInfo(TraceComponent, "{0} health check flags validation failed with {1}", clientRequest->ReplicaActivityId, error);
-        return RejectRequest(move(clientRequest), move(error), callback, parent);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, parent);
     }
 
     RepairTask & task = context->Task;
@@ -1266,7 +1265,7 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptUpdateRepairTaskHealt
             task.TaskId,
             task.Scope,
             operationScope);
-        return RejectRequest(move(clientRequest), ErrorCodeValue::RepairTaskNotFound, callback, parent);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::RepairTaskNotFound, callback, parent);
     }
 
     // Optimistic concurrency check
@@ -1278,7 +1277,7 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptUpdateRepairTaskHealt
             expectedVersion,
             task.Version);
 
-        return RejectRequest(move(clientRequest), ErrorCodeValue::StaleRequest, callback, parent);
+        return RejectRequest(std::move(clientRequest), ErrorCodeValue::StaleRequest, callback, parent);
     }
     
     // Validate and perform state transition
@@ -1286,19 +1285,19 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptUpdateRepairTaskHealt
     if (!error.IsSuccess())
     {
         WriteInfo(TraceComponent, "{0} TryPrepareForUpdateHealthPolicy failed with {1}", clientRequest->ReplicaActivityId, error);
-        return RejectRequest(move(clientRequest), move(error), callback, parent);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, parent);
     }
 
     error = storeTx.Update(*context);
     if (!error.IsSuccess())
     {
         WriteInfo(TraceComponent, "{0} Update failed with {1}", clientRequest->ReplicaActivityId, error);
-        return RejectRequest(move(clientRequest), move(error), callback, parent);
+        return RejectRequest(std::move(clientRequest), std::move(error), callback, parent);
     }
 
     return FinishAcceptRequest(
-        move(storeTx),
-        move(context),
+        std::move(storeTx),
+        std::move(context),
         timeout,
         callback,
         parent);
@@ -1325,7 +1324,7 @@ ErrorCode RepairManagerServiceReplica::ProcessQuery(
     }
 
     ErrorCode result = queryResult->QueryProcessingError;
-    reply = move(RepairManagerTcpMessage::GetClientOperationSuccess(std::move(queryResult))->GetTcpMessage());
+    reply = std::move(RepairManagerTcpMessage::GetClientOperationSuccess(std::move(queryResult))->GetTcpMessage());
     return result;
 }
 
@@ -1333,10 +1332,10 @@ QueryResult RepairManagerServiceReplica::GetRepairList(
     QueryArgumentMap const & queryArgs,
     ReplicaActivityId const & replicaActivityId)
 {
-    wstring scopeString;
-    wstring taskIdPrefix;
-    wstring stateMaskString;
-    wstring executorName;
+    std::wstring scopeString;
+    std::wstring taskIdPrefix;
+    std::wstring stateMaskString;
+    std::wstring executorName;
 
     if (!queryArgs.TryGetValue(QueryResourceProperties::Repair::Scope, scopeString) || 
         !queryArgs.TryGetValue(QueryResourceProperties::Repair::TaskIdPrefix, taskIdPrefix) ||
@@ -1373,22 +1372,22 @@ QueryResult RepairManagerServiceReplica::GetRepairList(
         return QueryResult(ErrorCodeValue::InvalidArgument);
     }
 
-    vector<RepairTask> resultList;
+    std::vector<RepairTask> resultList;
     error = GetRepairList(*scope, resultList, taskIdPrefix, stateMask, executorName, replicaActivityId);
     if (!error.IsSuccess())
     {
         return QueryResult(error);
     }
 
-    return QueryResult(move(resultList));
+    return QueryResult(std::move(resultList));
 }
 
 ErrorCode RepairManagerServiceReplica::GetRepairList(
     RepairScopeIdentifierBase const & operationScope,
-    vector<RepairTask> & resultList,
-    wstring const & taskIdPrefix,
+    std::vector<RepairTask> & resultList,
+    std::wstring const & taskIdPrefix,
     RepairTaskState::Enum const stateMask,
-    wstring const & executorName,
+    std::wstring const & executorName,
     ReplicaActivityId const & replicaActivityId)
 {
     bool filterByState = (stateMask != RepairTaskState::Invalid);
@@ -1397,7 +1396,7 @@ ErrorCode RepairManagerServiceReplica::GetRepairList(
     auto storeTx = CreateTransaction(replicaActivityId.ActivityId);
 
     // Read from the store, filtering by task ID prefix.
-    vector<RepairTaskContext> contexts;
+    std::vector<RepairTaskContext> contexts;
     auto error = storeTx.ReadPrefix<RepairTaskContext>(
         Constants::StoreType_RepairTaskContext,
         taskIdPrefix,
@@ -1435,7 +1434,7 @@ ErrorCode RepairManagerServiceReplica::GetRepairList(
             continue;
         }
 
-        resultList.push_back(move(task));
+        resultList.push_back(std::move(task));
     }
 
     return ErrorCode::Success();
@@ -1450,8 +1449,8 @@ bool RepairManagerServiceReplica::TryChargeNewTask(ReplicaActivityId const & act
 {
     RepairManagerConfig & config = RepairManagerConfig::GetConfig();
 
-    unsigned int maxActive = static_cast<unsigned int>(max(0, config.MaxActiveTasks));
-    unsigned int maxTotal = static_cast<unsigned int>(max(0, config.MaxTotalTasks));
+    unsigned int maxActive = static_cast<unsigned int>(std::max(0, config.MaxActiveTasks));
+    unsigned int maxTotal = static_cast<unsigned int>(std::max(0, config.MaxTotalTasks));
 
     AcquireWriteLock lock(lock_);
 
@@ -1720,7 +1719,7 @@ ErrorCode RepairManagerServiceReplica::OnGetNodeListComplete(
     ReplicaActivityId const & activityId,
     AsyncOperationSPtr const & operation)
 {
-    vector<NodeQueryResult> nodeQueryResultList;
+    std::vector<NodeQueryResult> nodeQueryResultList;
     PagingStatusUPtr pagingStatus;
     auto error = queryClient_->EndGetNodeList(operation, nodeQueryResultList, pagingStatus);
 
@@ -1728,7 +1727,7 @@ ErrorCode RepairManagerServiceReplica::OnGetNodeListComplete(
 
     if (error.IsSuccess())
     {
-        set<wstring> validNodes;
+        std::set<std::wstring> validNodes;
         for (auto it = nodeQueryResultList.begin(); it != nodeQueryResultList.end(); ++it)
         {
             validNodes.insert(it->NodeName);
@@ -1761,7 +1760,7 @@ void RepairManagerServiceReplica::RecoverState(ReplicaActivityId const & activit
     WriteInfo(TraceComponent, "{0} RecoverState: recovery started", activityId);
 
     // Read all contexts
-    vector<RepairTaskContext> contexts;
+    std::vector<RepairTaskContext> contexts;
     auto error = storeTx.ReadPrefix<RepairTaskContext>(
         Constants::StoreType_RepairTaskContext,
         L"",
@@ -1785,8 +1784,8 @@ void RepairManagerServiceReplica::RecoverState(ReplicaActivityId const & activit
 
             if (this->TaskNeedsProcessing(*it))
             {
-                auto contextSPtr = make_shared<RepairTaskContext>(move(*it));
-                this->EnqueueTask(move(contextSPtr), activityId);
+                auto contextSPtr = std::make_shared<RepairTaskContext>(std::move(*it));
+                this->EnqueueTask(std::move(contextSPtr), activityId);
             }
         }
 
@@ -1839,7 +1838,7 @@ bool RepairManagerServiceReplica::TaskNeedsProcessing(RepairTaskContext const & 
     return (state == RepairTaskState::Preparing || state == RepairTaskState::Restoring);
 }
 
-void RepairManagerServiceReplica::TryEnqueueTask(shared_ptr<RepairTaskContext> && context, ReplicaActivityId const & activityId)
+void RepairManagerServiceReplica::TryEnqueueTask(std::shared_ptr<RepairTaskContext> && context, ReplicaActivityId const & activityId)
 {
     if (!this->TaskNeedsProcessing(*context))
     {
@@ -1855,12 +1854,12 @@ void RepairManagerServiceReplica::TryEnqueueTask(shared_ptr<RepairTaskContext> &
         return;
     }
 
-    this->EnqueueTask(move(context), activityId);
+    this->EnqueueTask(std::move(context), activityId);
     this->ScheduleBackgroundProcessing(TimeSpan::Zero, activityId);    
 }
 
 // caller holds lock
-void RepairManagerServiceReplica::EnqueueTask(shared_ptr<RepairTaskContext> && context, ReplicaActivityId const & activityId)
+void RepairManagerServiceReplica::EnqueueTask(std::shared_ptr<RepairTaskContext> && context, ReplicaActivityId const & activityId)
 {
     auto iter = busyTasks_.find(context->TaskId);
     if (iter == busyTasks_.end())
@@ -1870,7 +1869,7 @@ void RepairManagerServiceReplica::EnqueueTask(shared_ptr<RepairTaskContext> && c
             context->TaskId,
             context->TaskState);
 
-        busyTasks_[context->TaskId] = move(context);
+        busyTasks_[context->TaskId] = std::move(context);
     }
     else
     {
@@ -1919,11 +1918,11 @@ void RepairManagerServiceReplica::TryRemoveTask(
     }
 }
 
-void RepairManagerServiceReplica::SnapshotTasks(vector<shared_ptr<RepairTaskContext>> & tasks)
+void RepairManagerServiceReplica::SnapshotTasks(std::vector<std::shared_ptr<RepairTaskContext>> & tasks)
 {
     AcquireReadLock lock(lock_);
 
-    vector<shared_ptr<RepairTaskContext>> result;
+    std::vector<std::shared_ptr<RepairTaskContext>> result;
     result.reserve(busyTasks_.size());
 
     for (auto it = busyTasks_.begin(); it != busyTasks_.end(); ++it)
@@ -1931,7 +1930,7 @@ void RepairManagerServiceReplica::SnapshotTasks(vector<shared_ptr<RepairTaskCont
         result.push_back(it->second);
     }
 
-    tasks = move(result);
+    tasks = std::move(result);
 }
 
 // caller holds lock
@@ -2025,12 +2024,12 @@ void RepairManagerServiceReplica::ScheduleBackgroundProcessing(TimeSpan const de
 
 void RepairManagerServiceReplica::ProcessTasks(ReplicaActivityId const & activityId)
 {
-    vector<shared_ptr<RepairTaskContext>> snapshot;
+    std::vector<std::shared_ptr<RepairTaskContext>> snapshot;
     this->SnapshotTasks(snapshot);
 
     AsyncOperation::CreateAndStart<ProcessRepairTaskContextsAsyncOperation>(
         *this,
-        move(snapshot),
+        std::move(snapshot),
         activityId,
         [this, activityId](AsyncOperationSPtr const & asyncOperation)
         {

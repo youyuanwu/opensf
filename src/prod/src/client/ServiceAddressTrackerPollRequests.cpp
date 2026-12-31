@@ -10,7 +10,6 @@ import opensf.common.tracing;
 
 namespace Client
 {
-    using namespace std;
     using namespace Common;
     using namespace Transport;
     using Naming::ServiceLocationNotificationRequestData;
@@ -19,7 +18,7 @@ namespace Client
         FabricActivityHeader const & activityHeader,
         std::wstring const & traceId,
         std::uint64_t pollIndex,
-        size_t messageContentThreshold) 
+        std::size_t messageContentThreshold)
         : activityHeader_(activityHeader)
         , traceId_(traceId)
         , pollIndex_(pollIndex)
@@ -84,7 +83,7 @@ namespace Client
 
     bool ServiceAddressTrackerPollRequests::CanFit(
         ServiceLocationNotificationRequestData const & pendingRequest, 
-        size_t pendingRequestSize) const
+        std::size_t pendingRequestSize) const
     {
         int maxConfigEntries = ClientConfig::GetConfig().MaxServiceChangePollBatchedRequests;
         if ((maxConfigEntries > 0 && static_cast<int>(requests_.size()) >= maxConfigEntries) || 
@@ -106,7 +105,7 @@ namespace Client
 
     void ServiceAddressTrackerPollRequests::AddRequest(
         ServiceLocationNotificationRequestData && pendingRequest, 
-        size_t pendingRequestSize)
+        std::size_t pendingRequestSize)
     {
         estimatedRequestsSize_ += pendingRequestSize;
         requests_.push_back(std::move(pendingRequest));

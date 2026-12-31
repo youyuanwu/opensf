@@ -10,7 +10,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::ClusterManager;
 
@@ -66,10 +65,10 @@ ErrorCode ApplicationTypeRequestTracker::TryStartRequest(
 
     AcquireExclusiveLock lock(lock_);
 
-    auto result = pendingRequests_.insert(make_pair(typeName, make_shared<PendingRequestEntry>(version, provisionAsyncOperation)));
+    auto result = pendingRequests_.insert(std::make_pair(typeName, std::make_shared<PendingRequestEntry>(version, provisionAsyncOperation)));
     if (!result.second)
     {
-        shared_ptr<PendingRequestEntry> const & entry = result.first->second;
+        std::shared_ptr<PendingRequestEntry> const & entry = result.first->second;
 
         bool isProvisionExisting = entry->IsProvision;
 
@@ -95,7 +94,7 @@ ErrorCode ApplicationTypeRequestTracker::TryStartRequest(
 
 void ApplicationTypeRequestTracker::TryCancel(ServiceModelTypeName const & typeName)
 {
-    shared_ptr<PendingRequestEntry> entry;
+    std::shared_ptr<PendingRequestEntry> entry;
     {
         AcquireExclusiveLock lock(lock_);
 

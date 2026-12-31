@@ -8,8 +8,7 @@
 import std;
 import opensf.servicemodel.storage;
 
-using namespace std;
 using namespace Common;
 using namespace Management::ImageStore;
 
-GlobalWString Constants::NativeImageStoreSchemaTag = make_global<wstring>(L"fabric:ImageStore");
+GlobalWString Constants::NativeImageStoreSchemaTag = make_global<std::wstring>(L"fabric:ImageStore");

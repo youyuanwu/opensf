@@ -12,7 +12,6 @@ import opensf.common.tracing;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace Transport;
     using namespace Federation;
@@ -49,7 +48,7 @@ namespace Naming
         //
         if (NamingConfig::GetConfig().EnableTStore || StoreConfig::GetConfig().EnableTStore)
         {
-            sequenceNumberCache_ = make_unique<unordered_map<wstring, std::int64_t>>();
+            sequenceNumberCache_ = std::make_unique<std::unordered_map<std::wstring, std::int64_t>>();
         }
     }
 
@@ -155,7 +154,7 @@ namespace Naming
             if (!acceptBatch)
             {
                 acceptBatch = true;
-                set<wstring> acceptedProperties;
+                std::set<std::wstring> acceptedProperties;
 
                 for (auto iter = batch_.Operations.begin(); iter != batch_.Operations.end(); ++iter)
                 {
@@ -203,7 +202,7 @@ namespace Naming
 
         if (!accepted)
         {
-            this->Reply = move(failureReply);
+            this->Reply = std::move(failureReply);
 
             this->TryComplete(thisSPtr, ErrorCodeValue::Success);
         }
@@ -216,7 +215,7 @@ namespace Naming
         TransactionSPtr txSPtr;
         ErrorCode error = Store.CreateTransaction(this->ActivityHeader, txSPtr);
 
-        wstring nameOwnerName = this->NameWithoutFragment.ToString();
+        std::wstring nameOwnerName = this->NameWithoutFragment.ToString();
 
         // Make sure the name exists and also update it conditional on the sequence number 
         // to make sure that the name (and its property contents) didn't change while 
@@ -253,7 +252,7 @@ namespace Naming
                 error = ErrorCodeValue::NameNotFound;
             }
 
-            NamingStore::CommitReadOnly(move(txSPtr));
+            NamingStore::CommitReadOnly(std::move(txSPtr));
 
             this->TryComplete(thisSPtr, error);
             return;
@@ -265,7 +264,7 @@ namespace Naming
         // appear in the request. Processing of the batch is terminated
         // upon encountering any error.
         //
-        for (size_t i = 0; 
+        for (std::size_t i = 0;
             batchResult_.Error.IsSuccess() && i < batch_.Operations.size(); 
             ++i)
         {
@@ -345,7 +344,7 @@ namespace Naming
                 {
                     nameEnumSPtr.reset();
                     auto operation = NamingStore::BeginCommit(
-                        move(txSPtr),
+                        std::move(txSPtr),
                         this->GetRemainingTime(),
                         [this](AsyncOperationSPtr const & operation) { this->OnCommitComplete(operation, false); },
                         thisSPtr);
@@ -357,7 +356,7 @@ namespace Naming
             else
             {
                 nameEnumSPtr.reset();
-                NamingStore::CommitReadOnly(move(txSPtr));
+                NamingStore::CommitReadOnly(std::move(txSPtr));
             }
         }
         else if (NamingErrorCategories::IsRetryableAtGateway(batchResult_.Error))
@@ -367,7 +366,7 @@ namespace Naming
             //
             error = batchResult_.Error;
             nameEnumSPtr.reset();
-            NamingStore::CommitReadOnly(move(txSPtr));
+            NamingStore::CommitReadOnly(std::move(txSPtr));
         }
 
         this->FinishProcessingPropertyBatch(thisSPtr, error);
@@ -402,11 +401,11 @@ namespace Naming
     void StoreService::ProcessPropertyBatchRequestAsyncOperation::DoWriteProperty(
         TransactionSPtr const & txSPtr,
         NamePropertyOperation & operation,
-        size_t operationIndex)
+        std::size_t operationIndex)
     {
         auto propertyTypeId = operation.PropertyTypeId;
-        wstring const & propertyName = operation.PropertyName;
-        vector<byte> propertyValue(operation.TakeBytesParam());
+        std::wstring const & propertyName = operation.PropertyName;
+        std::vector<byte> propertyValue(operation.TakeBytesParam());
         auto valueSize = propertyValue.size();
         
         if (valueSize > ServiceModel::Constants::NamedPropertyMaxValueSize)
@@ -423,7 +422,7 @@ namespace Naming
             batchResult_.SetFailedOperationIndex(ErrorCodeValue::PropertyTooLarge, operationIndex);
             return;
         }
-        else if (propertyName.size() > static_cast<size_t>(ServiceModelConfig::GetConfig().MaxPropertyNameLength))
+        else if (propertyName.size() > static_cast<std::size_t>(ServiceModelConfig::GetConfig().MaxPropertyNameLength))
         {
             WriteWarning(
                 TraceComponent, 
@@ -437,8 +436,8 @@ namespace Naming
             return;
         }
 
-        wstring const & storeType = Constants::NamedPropertyType;
-        wstring storeKey = NamePropertyKey::CreateKey(this->Name, propertyName);
+        std::wstring const & storeType = Constants::NamedPropertyType;
+        std::wstring storeKey = NamePropertyKey::CreateKey(this->Name, propertyName);
 
         NamePropertyMetadata metadata(
             propertyName, propertyTypeId, static_cast<std::uint32_t>(valueSize), operation.CustomTypeId);
@@ -481,18 +480,18 @@ namespace Naming
 
         if (!error.IsSuccess())
         {
-            batchResult_.SetFailedOperationIndex(move(error), operationIndex);
+            batchResult_.SetFailedOperationIndex(std::move(error), operationIndex);
         }
     }
 
     void StoreService::ProcessPropertyBatchRequestAsyncOperation::DoDeleteProperty(
         TransactionSPtr const & txSPtr,
         NamePropertyOperation & operation,
-        size_t operationIndex)
+        std::size_t operationIndex)
     {
-        wstring const & propertyName = operation.PropertyName;
-        wstring const & storeType = Constants::NamedPropertyType;
-        wstring storeKey = NamePropertyKey::CreateKey(this->Name, propertyName);
+        std::wstring const & propertyName = operation.PropertyName;
+        std::wstring const & storeType = Constants::NamedPropertyType;
+        std::wstring storeKey = NamePropertyKey::CreateKey(this->Name, propertyName);
 
         std::int64_t currentSequenceNumber = -1;
         ErrorCode error = Store.TryGetCurrentSequenceNumber(txSPtr, storeType, storeKey, currentSequenceNumber);
@@ -521,20 +520,20 @@ namespace Naming
 
         if (!error.IsSuccess())
         {
-            batchResult_.SetFailedOperationIndex(move(error), operationIndex);
+            batchResult_.SetFailedOperationIndex(std::move(error), operationIndex);
         }
     }
 
     void StoreService::ProcessPropertyBatchRequestAsyncOperation::DoCheckPropertyExistence(
         TransactionSPtr const & txSPtr,
         NamePropertyOperation & operation,
-        size_t operationIndex)
+        std::size_t operationIndex)
     {
-        wstring const & propertyName = operation.PropertyName;
+        std::wstring const & propertyName = operation.PropertyName;
         bool expected = operation.BoolParam;
         
-        wstring const & storeType = Constants::NamedPropertyType;
-        wstring storeKey = NamePropertyKey::CreateKey(this->Name, propertyName);
+        std::wstring const & storeType = Constants::NamedPropertyType;
+        std::wstring storeKey = NamePropertyKey::CreateKey(this->Name, propertyName);
 
         std::int64_t unusedLsn;
         auto error = Store.TryGetCurrentSequenceNumber(txSPtr, storeType, storeKey, unusedLsn);
@@ -546,7 +545,7 @@ namespace Naming
                 "{0} DoCheckPropertyExistence: TryGetCurrentSequenceNumber returned error {1}",
                 this->TraceId, error);
 
-            batchResult_.SetFailedOperationIndex(move(error), operationIndex);
+            batchResult_.SetFailedOperationIndex(std::move(error), operationIndex);
             return;
         }
 
@@ -568,13 +567,13 @@ namespace Naming
     void StoreService::ProcessPropertyBatchRequestAsyncOperation::DoCheckPropertySequenceNumber(
         TransactionSPtr const & txSPtr,
         NamePropertyOperation & operation,
-        size_t operationIndex)
+        std::size_t operationIndex)
     {
-        wstring const & propertyName = operation.PropertyName;
+        std::wstring const & propertyName = operation.PropertyName;
         std::int64_t expected = operation.Int64Param;
 
-        wstring const & storeType = Constants::NamedPropertyType;
-        wstring storeKey = NamePropertyKey::CreateKey(this->Name, propertyName);
+        std::wstring const & storeType = Constants::NamedPropertyType;
+        std::wstring storeKey = NamePropertyKey::CreateKey(this->Name, propertyName);
 
         ErrorCode error = ErrorCodeValue::Success;
         std::int64_t currentSequenceNumber = Store::ILocalStore::OperationNumberUnspecified;
@@ -612,7 +611,7 @@ namespace Naming
                 "{0} DoCheckPropertyExistence: TryGetCurrentSequenceNumber returned error {1}",
                 this->TraceId, error);
 
-            batchResult_.SetFailedOperationIndex(move(error), operationIndex);
+            batchResult_.SetFailedOperationIndex(std::move(error), operationIndex);
             return;
         }
 
@@ -635,11 +634,11 @@ namespace Naming
     void StoreService::ProcessPropertyBatchRequestAsyncOperation::DoGetProperty(
         TransactionSPtr const & txSPtr,
         NamePropertyOperation & operation,
-        size_t operationIndex)
+        std::size_t operationIndex)
     {
-        wstring const & propertyName = operation.PropertyName;
-        wstring const & storeType = Constants::NamedPropertyType;
-        wstring storeKey = NamePropertyKey::CreateKey(this->Name, propertyName);
+        std::wstring const & propertyName = operation.PropertyName;
+        std::wstring const & storeType = Constants::NamedPropertyType;
+        std::wstring storeKey = NamePropertyKey::CreateKey(this->Name, propertyName);
 
         NamePropertyResult propertyResult;
         auto error = Store.ReadProperty(this->Name, txSPtr, operation.OperationType, storeType, storeKey, operationIndex, propertyResult);
@@ -651,7 +650,7 @@ namespace Naming
         }
         else if (!error.IsSuccess())
         {
-            batchResult_.SetFailedOperationIndex(move(error), operationIndex);
+            batchResult_.SetFailedOperationIndex(std::move(error), operationIndex);
             return;
         }
 
@@ -666,7 +665,7 @@ namespace Naming
             
         if (operation.BoolParam)
         {
-            batchResult_.AddProperty(move(propertyResult));
+            batchResult_.AddProperty(std::move(propertyResult));
         }
         else
         {
@@ -677,11 +676,11 @@ namespace Naming
     void StoreService::ProcessPropertyBatchRequestAsyncOperation::DoCheckPropertyValue(
         TransactionSPtr const & txSPtr,
         NamePropertyOperation & operation,
-        size_t operationIndex)
+        std::size_t operationIndex)
     {
-        wstring const & propertyName = operation.PropertyName;
-        wstring const & storeType = Constants::NamedPropertyType;
-        wstring storeKey = NamePropertyKey::CreateKey(this->Name, propertyName);
+        std::wstring const & propertyName = operation.PropertyName;
+        std::wstring const & storeType = Constants::NamedPropertyType;
+        std::wstring storeKey = NamePropertyKey::CreateKey(this->Name, propertyName);
 
         NamePropertyResult propertyResult;
         auto error = Store.ReadProperty(this->Name, txSPtr, operation.OperationType, storeType, storeKey, operationIndex, propertyResult);
@@ -692,7 +691,7 @@ namespace Naming
         }
         else if (!error.IsSuccess())
         {
-            batchResult_.SetFailedOperationIndex(move(error), operationIndex);
+            batchResult_.SetFailedOperationIndex(std::move(error), operationIndex);
             return;
         }
 
@@ -709,7 +708,7 @@ namespace Naming
             return;
         }
 
-        vector<byte> propertyValue(operation.TakeBytesParam());
+        std::vector<byte> propertyValue(operation.TakeBytesParam());
         if (propertyResult.Bytes.size() != propertyValue.size())
         {
             WriteInfo(
@@ -722,7 +721,7 @@ namespace Naming
             return;
         }
 
-        for (size_t i = 0; i < propertyResult.Bytes.size(); ++i)
+        for (std::size_t i = 0; i < propertyResult.Bytes.size(); ++i)
         {
             if (propertyValue[i] != propertyResult.Bytes[i])
             {

@@ -13,7 +13,6 @@ import opensf.common.serialization;
 import opensf.fabrictypes;
 import opensf.servicemodel.queryresults;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -212,8 +211,8 @@ void ServiceQueryResult::WriteTo(Common::TextWriter& w, Common::FormatOptions co
 
 std::wstring ServiceQueryResult::ToString() const
 {
-    wstring serviceType = L"Invalid";
-    wstring serviceString = L"";
+    std::wstring serviceType = L"Invalid";
+    std::wstring serviceString = L"";
 
     if (serviceKind_ == FABRIC_SERVICE_KIND_STATELESS)
     {

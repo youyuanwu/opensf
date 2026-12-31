@@ -11,7 +11,6 @@ import opensf.servicemodel.management;
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Client;
@@ -23,25 +22,25 @@ using namespace Management::ResourceManager;
 
 /* Resource Registration */
 
-unordered_map<wstring, ResourceManagerMessage::ResourceRegistration const> const ResourceManagerMessage::resourceRegistrationMap_{
+std::unordered_map<std::wstring, ResourceManagerMessage::ResourceRegistration const> const ResourceManagerMessage::resourceRegistrationMap_{
     // Secret from Central Secret Store
     { *ResourceTypes::Secret, ResourceRegistration(Actor::CSS, CreateSecretRequestMessage) }
 };
 
-GlobalWString ResourceManagerMessage::ClaimResourceAction = make_global<wstring>(L"ClaimResourceAction");
-GlobalWString ResourceManagerMessage::ReleaseResourceAction = make_global<wstring>(L"ReleaseResourceAction");
+GlobalWString ResourceManagerMessage::ClaimResourceAction = make_global<std::wstring>(L"ClaimResourceAction");
+GlobalWString ResourceManagerMessage::ReleaseResourceAction = make_global<std::wstring>(L"ReleaseResourceAction");
 
 ResourceManagerMessage::ResourceManagerMessage(
-    wstring const & action,
+    std::wstring const & action,
     Actor::Enum const & actor,
-    unique_ptr<ClientServerMessageBody> && body,
+    std::unique_ptr<ClientServerMessageBody> && body,
     Common::ActivityId const & activityId)
     : ClientServerRequestMessage(action, actor, std::move(body), activityId)
 {
 }
 
 ResourceManagerMessage::ResourceManagerMessage(
-    wstring const & action,
+    std::wstring const & action,
     Actor::Enum const & actor,
     Common::ActivityId const & activityId)
     : ClientServerRequestMessage(action, actor, activityId)
@@ -49,9 +48,9 @@ ResourceManagerMessage::ResourceManagerMessage(
 }
 
 ClientServerRequestMessageUPtr ResourceManagerMessage::CreateRequestMessage(
-    wstring const & action,
+    std::wstring const & action,
     ResourceIdentifier const & resourceId,
-    unique_ptr<ClientServerMessageBody> && body,
+    std::unique_ptr<ClientServerMessageBody> && body,
     Common::ActivityId const & activityId)
 {
     auto element = resourceRegistrationMap_.find(resourceId.ResourceType);
@@ -61,7 +60,7 @@ ClientServerRequestMessageUPtr ResourceManagerMessage::CreateRequestMessage(
         Assert::CodingError("Unknown resource type: {0}, ResourceIdentifier = {1}.", resourceId.ResourceType, resourceId);
     }
 
-    return element->second.MessageConstructor(action, element->second.Actor, resourceId, move(body), activityId);
+    return element->second.MessageConstructor(action, element->second.Actor, resourceId, std::move(body), activityId);
 }
 
 ResourceManagerMessage::ResourceRegistration::ResourceRegistration(
@@ -78,27 +77,27 @@ ResourceManagerMessage::ResourceRegistration::ResourceRegistration(
 
  /* Default Resource Manager Request Message Constructor */
 ClientServerRequestMessageUPtr ResourceManagerMessage::CreateDefaultRequestMessage(
-    wstring const & action,
+    std::wstring const & action,
     Actor::Enum const & actor,
     ResourceIdentifier const & resourceId,
-    unique_ptr<ClientServerMessageBody> && body,
+    std::unique_ptr<ClientServerMessageBody> && body,
     Common::ActivityId const & activityId)
 {
     static_cast<void>(resourceId);
 
-    return make_unique<ResourceManagerMessage>(action, actor, move(body), activityId);
+    return std::make_unique<ResourceManagerMessage>(action, actor, std::move(body), activityId);
 }
 
 /* Secret Store Service Request Message Constructor */
 ClientServerRequestMessageUPtr ResourceManagerMessage::CreateSecretRequestMessage(
-    wstring const & action,
+    std::wstring const & action,
     Actor::Enum const & actor,
     ResourceIdentifier const & resourceId,
-    unique_ptr<ClientServerMessageBody> && body,
+    std::unique_ptr<ClientServerMessageBody> && body,
     Common::ActivityId const & activityId)
 {
     static_cast<void>(actor);
     static_cast<void>(resourceId);
 
-    return CentralSecretServiceMessage::CreateRequestMessage(action, move(body), activityId);
+    return CentralSecretServiceMessage::CreateRequestMessage(action, std::move(body), activityId);
 }

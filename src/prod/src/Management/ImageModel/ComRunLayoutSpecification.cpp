@@ -130,7 +130,6 @@ namespace Management
     }
 }
 
-using namespace std;
 using namespace Common;
 using namespace Management;
 using namespace ImageModel;
@@ -265,7 +264,7 @@ HRESULT ComRunLayoutSpecification::GetCurrentServicePackageFile(
             runLayout_.GetCurrentServicePackageFile(
                 parsed_applicationId,
                 parsed_servicePackageName,
-                wstring()),
+                std::wstring()),
             result));
 }
 
@@ -301,7 +300,7 @@ HRESULT ComRunLayoutSpecification::GetEndpointDescriptionsFile(
             runLayout_.GetEndpointDescriptionsFile(
                 parsed_applicationId,
                 parsed_servicePackageName,
-                wstring()),
+                std::wstring()),
             result));
 }
 

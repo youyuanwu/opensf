@@ -17,7 +17,6 @@ import opensf.fabrictypes.internal;
 import opensf.servicemodel.hosting;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;

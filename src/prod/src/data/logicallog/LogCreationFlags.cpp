@@ -3,9 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <string_view>
 #include "Common/TextWriter.h"
 
+import std;
 import opensf.data.log;
 
 namespace Data

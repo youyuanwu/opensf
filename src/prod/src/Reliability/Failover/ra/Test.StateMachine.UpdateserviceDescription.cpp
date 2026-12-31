@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <iostream>
 #include "Common/ConfigEntry.h"
 #include "Common/ActivityDescription.h"
 #include "Common/EnumTrace.h"
 #include "Storage.Api.OperationType.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
@@ -24,7 +24,6 @@ using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Reliability::ReconfigurationAgentComponent::Upgrade;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -55,8 +54,8 @@ protected:
     void SetupFTForMessageRetryTest(bool isSet);
 
     void SetupFTForMessageReplyTest(bool isSet);
-    void RunMessageReplyCanProcessTest(wstring const & messageBody, bool expected, bool initialFlagState = true);
-    void RunMessageReplyRAHookupTest(wstring const & messageBody, bool expected);
+    void RunMessageReplyCanProcessTest(std::wstring const & messageBody, bool expected, bool initialFlagState = true);
+    void RunMessageReplyRAHookupTest(std::wstring const & messageBody, bool expected);
 
     void SetupFTForStalenessTest();
     void ExecuteStalenessTest(ServiceDescription const & newSD);
@@ -66,14 +65,14 @@ protected:
     void ValidateServiceDescriptionUpdated();
     void RunServiceDescriptionFlagTest(std::wstring const & initialState, bool expected);
 
-    void ValidateFlagState(bool expected, wstring const & shortName);
+    void ValidateFlagState(bool expected, std::wstring const & shortName);
     void ValidateMessageIsSent();
     void ValidateMessageIsNotSent();
 
-    void ValidateFlagStateAndVersion(bool expected, wstring const & shortName);
+    void ValidateFlagStateAndVersion(bool expected, std::wstring const & shortName);
 
     static const int UpdatedServiceDescriptionVersion;
-    wstring SuccessUpdateServiceDescriptionReply;
+    std::wstring SuccessUpdateServiceDescriptionReply;
     ScenarioTestUPtr scenarioTest_;
 };
 
@@ -158,7 +157,7 @@ void TestStateMachine_UpdateServiceDescription::SetFlag(bool isSet)
 	}
 }
 
-void TestStateMachine_UpdateServiceDescription::ValidateFlagStateAndVersion(bool expected, wstring const & shortName)
+void TestStateMachine_UpdateServiceDescription::ValidateFlagStateAndVersion(bool expected, std::wstring const & shortName)
 {
 	ValidateFlagState(expected, shortName);
 
@@ -171,7 +170,7 @@ void TestStateMachine_UpdateServiceDescription::SetupFTForMessageReplyTest(bool 
 	SetupFTForMessageRetryTest(isSet);
 }
 
-void TestStateMachine_UpdateServiceDescription::RunMessageReplyCanProcessTest(wstring const & messageBody, bool expected, bool initialFlagState)
+void TestStateMachine_UpdateServiceDescription::RunMessageReplyCanProcessTest(std::wstring const & messageBody, bool expected, bool initialFlagState)
 {
 	SetupFTForMessageRetryTest(initialFlagState);
 
@@ -188,7 +187,7 @@ void TestStateMachine_UpdateServiceDescription::RunMessageReplyCanProcessTest(ws
 	Verify::AreEqualLogOnError(expected, actual, wformatString("Failed match for {0}. Expected = {1}. Actual = {2}", messageBody, expected, actual));
 }
 
-void TestStateMachine_UpdateServiceDescription::RunMessageReplyRAHookupTest(wstring const & messageBody, bool expected)
+void TestStateMachine_UpdateServiceDescription::RunMessageReplyRAHookupTest(std::wstring const & messageBody, bool expected)
 {
 	SetupFTForMessageReplyTest(true);
 	scenarioTest_->ProcessRAPMessageAndDrain<MessageType::ProxyUpdateServiceDescriptionReply>(L"SP1.2", messageBody);
@@ -273,7 +272,7 @@ void TestStateMachine_UpdateServiceDescription::RunServiceDescriptionFlagTest(st
 	ValidateFlagState(expected, L"SP1");
 }
 
-void TestStateMachine_UpdateServiceDescription::ValidateFlagState(bool expected, wstring const & shortName)
+void TestStateMachine_UpdateServiceDescription::ValidateFlagState(bool expected, std::wstring const & shortName)
 {
 	Verify::AreEqual(expected, scenarioTest_->GetFT(shortName).LocalReplicaServiceDescriptionUpdatePending.IsSet, L"Flag state");
 }

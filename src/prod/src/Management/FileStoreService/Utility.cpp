@@ -19,7 +19,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Management::FileStoreService;
@@ -28,34 +27,34 @@ using namespace ServiceModel;
 StringLiteral const TraceComponent("Utility");
 
 
-set<wstring, IsLessCaseInsensitiveComparer<wstring>> Utility::GetAllFiles(wstring const & root)
+std::set<std::wstring, IsLessCaseInsensitiveComparer<std::wstring>> Utility::GetAllFiles(std::wstring const & root)
 {
     auto versionedFileList  =  Directory::Find(root, L"*", UINT_MAX, true);
 
-    return set<wstring, Common::IsLessCaseInsensitiveComparer<wstring>>(versionedFileList.begin(), versionedFileList.end());
+    return std::set<std::wstring, Common::IsLessCaseInsensitiveComparer<std::wstring>>(versionedFileList.begin(), versionedFileList.end());
 }
 
-wstring Utility::GetVersionedFileFullPath(std::wstring const & root, std::wstring const & relativeFilePath, StoreFileVersion const fileVersion)
+std::wstring Utility::GetVersionedFileFullPath(std::wstring const & root, std::wstring const & relativeFilePath, StoreFileVersion const fileVersion)
 {
     return GetVersionedFileFullPath(root, relativeFilePath, fileVersion.ToString());
 }
 
-wstring Utility::GetVersionedFileFullPath(std::wstring const & root, std::wstring const & relativeFilePath, wstring const & fileVersion)
+std::wstring Utility::GetVersionedFileFullPath(std::wstring const & root, std::wstring const & relativeFilePath, std::wstring const & fileVersion)
 {
     return Path::Combine(root, GetVersionedFile(relativeFilePath, fileVersion));
 }
 
-wstring Utility::GetVersionedFile(std::wstring const & relativeFilePath, std::wstring const & pattern)
+std::wstring Utility::GetVersionedFile(std::wstring const & relativeFilePath, std::wstring const & pattern)
 {
-    wstring fileName = Path::GetFileName(relativeFilePath);
-    wstring directory = Path::GetDirectoryName(relativeFilePath);
+    std::wstring fileName = Path::GetFileName(relativeFilePath);
+    std::wstring directory = Path::GetDirectoryName(relativeFilePath);
 
     return Path::Combine(directory, wformatString("{0}.{1}", pattern, fileName));
 }
 
-wstring Utility::GetSharePath(std::wstring const & ipAddressOrFQDN, wstring const & shareName, FABRIC_REPLICA_ID const replicaId)
+std::wstring Utility::GetSharePath(std::wstring const & ipAddressOrFQDN, std::wstring const & shareName, FABRIC_REPLICA_ID const replicaId)
 {
-    wstring smbServerName;
+    std::wstring smbServerName;
 
     ASSERT_IF(ipAddressOrFQDN.empty(), "IPAddressOrFQDN cannot be emtpy.");
 
@@ -71,14 +70,14 @@ wstring Utility::GetSharePath(std::wstring const & ipAddressOrFQDN, wstring cons
         smbServerName = wformatString("\\\\{0}", ipAddressOrFQDN);
     }
 
-    StringUtility::TrimTrailing<wstring>(smbServerName, L"\\");
+    StringUtility::TrimTrailing<std::wstring>(smbServerName, L"\\");
 
     return wformatString("{0}\\{1}\\{2}", smbServerName, shareName, replicaId);
 }
 
 ErrorCode Utility::DeleteVersionedStoreFile(std::wstring const & root, std::wstring const & versionedStoreRelativePath)
 {
-    wstring versionedFileFullPath = Path::Combine(root, versionedStoreRelativePath);
+    std::wstring versionedFileFullPath = Path::Combine(root, versionedStoreRelativePath);
 
     ErrorCode error(ErrorCodeValue::Success);
     if(File::Exists(versionedFileFullPath))
@@ -93,11 +92,11 @@ ErrorCode Utility::DeleteVersionedStoreFile(std::wstring const & root, std::wstr
     }
 
     // delete the directories upto the parent of the relative path
-    vector<wstring> tokens;
+    std::vector<std::wstring> tokens;
 #if !defined(PLATFORM_UNIX)
-    StringUtility::Split<wstring>(versionedStoreRelativePath, tokens, L"\\");
+    StringUtility::Split<std::wstring>(versionedStoreRelativePath, tokens, L"\\");
 #else
-    StringUtility::Split<wstring>(versionedStoreRelativePath, tokens, L"/");
+    StringUtility::Split<std::wstring>(versionedStoreRelativePath, tokens, L"/");
 #endif
     DeleteEmptyDirectory(Path::GetDirectoryName(versionedFileFullPath), static_cast<int>(tokens.size()) - 1);
 
@@ -106,12 +105,12 @@ ErrorCode Utility::DeleteVersionedStoreFile(std::wstring const & root, std::wstr
 
 ErrorCode Utility::DeleteAllVersionsOfStoreFile(std::wstring const & root, std::wstring const & storeRelativePath)
 {
-    wstring versionedFileFullPath = GetVersionedFileFullPath(root, storeRelativePath, L"*");
+    std::wstring versionedFileFullPath = GetVersionedFileFullPath(root, storeRelativePath, L"*");
 
-    wstring directoryToSearch = Path::GetDirectoryName(versionedFileFullPath);
-    wstring versionedFileName = Path::GetFileName(versionedFileFullPath);
+    std::wstring directoryToSearch = Path::GetDirectoryName(versionedFileFullPath);
+    std::wstring versionedFileName = Path::GetFileName(versionedFileFullPath);
 
-    vector<wstring> files = Directory::Find(
+    std::vector<std::wstring> files = Directory::Find(
         directoryToSearch,
         versionedFileName,
         UINT_MAX,
@@ -122,15 +121,15 @@ ErrorCode Utility::DeleteAllVersionsOfStoreFile(std::wstring const & root, std::
     {
         // Only match and delete those files with the following pattern - <StoreFileVersion>.storeRelativePath
         // skip the rest
-        wstring fileName = Path::GetFileName(file);
+        std::wstring fileName = Path::GetFileName(file);
         auto pos = fileName.find_first_of(L'.');
-        if(pos == string::npos)
+        if(pos == std::string::npos)
         {
             continue;
         }
 
-        wstring fileVersion = fileName.substr(0, pos);
-        wstring fileNameWithoutVersion = fileName.substr(pos+1, fileName.size());
+        std::wstring fileVersion = fileName.substr(0, pos);
+        std::wstring fileNameWithoutVersion = fileName.substr(pos+1, fileName.size());
 
         if(!StoreFileVersion::IsStoreFileVersion(fileVersion))
         {
@@ -158,11 +157,11 @@ ErrorCode Utility::DeleteAllVersionsOfStoreFile(std::wstring const & root, std::
     if(lastError.IsSuccess())
     {
         // delete the directories upto the parent of the relative path
-        vector<wstring> tokens;
+        std::vector<std::wstring> tokens;
 #if !defined(PLATFORM_UNIX)
-        StringUtility::Split<wstring>(storeRelativePath, tokens, L"\\");
+        StringUtility::Split<std::wstring>(storeRelativePath, tokens, L"\\");
 #else
-        StringUtility::Split<wstring>(storeRelativePath, tokens, L"/");
+        StringUtility::Split<std::wstring>(storeRelativePath, tokens, L"/");
 #endif
         DeleteEmptyDirectory(directoryToSearch, static_cast<int>(tokens.size()) - 1);
     }
@@ -170,14 +169,14 @@ ErrorCode Utility::DeleteAllVersionsOfStoreFile(std::wstring const & root, std::
     return lastError;
 }
 
-void Utility::DeleteEmptyDirectory(wstring const & directoryPath, int level)
+void Utility::DeleteEmptyDirectory(std::wstring const & directoryPath, int level)
 {
     if(level < 1)
     {
         return;
     }
 
-    vector<wstring> files = Directory::Find(
+    std::vector<std::wstring> files = Directory::Find(
         directoryPath,
         L"*",
         1, /* even if one file exists do not delete directory*/
@@ -262,7 +261,7 @@ ErrorCode Utility::GetAccessTokens(
             {
                 ASSERT_IFNOT(primaryAccessToken, "GetPrimaryAccessToken returned success, but null token");
                 newTokens.push_back(primaryAccessToken);
-                tokenMap.insert(make_pair(Constants::PrimaryFileStoreServiceUser, move(primaryAccessToken)));
+                tokenMap.insert(std::make_pair(Constants::PrimaryFileStoreServiceUser, std::move(primaryAccessToken)));
             }
         }
 
@@ -276,11 +275,11 @@ ErrorCode Utility::GetAccessTokens(
                 {
                     ASSERT_IFNOT(secondaryAccessToken, "GetSecondaryAccessToken returned success, but null token");
                     newTokens.push_back(secondaryAccessToken);
-                    tokenMap.insert(make_pair(Constants::SecondaryFileStoreServiceUser, move(secondaryAccessToken)));
+                    tokenMap.insert(std::make_pair(Constants::SecondaryFileStoreServiceUser, std::move(secondaryAccessToken)));
                 }
                 else
                 {
-                    error.Overwrite(move(tokenError));
+                    error.Overwrite(std::move(tokenError));
                 }
             }
         }
@@ -291,7 +290,7 @@ ErrorCode Utility::GetAccessTokens(
         auto tokenError = Utility::GetCommonNamesAccessTokens(tokenMap, newTokens);
         if (!tokenError.IsSuccess())
         {
-            error.Overwrite(move(tokenError));
+            error.Overwrite(std::move(tokenError));
         }
     }
 
@@ -300,9 +299,9 @@ ErrorCode Utility::GetAccessTokens(
 
 std::vector<Utility::CommonNameConfig> Utility::GetCommonNamesFromConfig()
 {
-    vector<CommonNameConfig> result;
+    std::vector<CommonNameConfig> result;
 
-    wstring cn1 = FileStoreServiceConfig::GetConfig().CommonName1Ntlmx509CommonName;
+    std::wstring cn1 = FileStoreServiceConfig::GetConfig().CommonName1Ntlmx509CommonName;
     StringUtility::TrimWhitespaces(cn1);
     if (!cn1.empty())
     {
@@ -313,7 +312,7 @@ std::vector<Utility::CommonNameConfig> Utility::GetCommonNamesFromConfig()
             FileStoreServiceConfig::GetConfig().CommonNameNtlmPasswordSecret));
     }
 
-    wstring cn2 = FileStoreServiceConfig::GetConfig().CommonName2Ntlmx509CommonName;
+    std::wstring cn2 = FileStoreServiceConfig::GetConfig().CommonName2Ntlmx509CommonName;
     StringUtility::TrimWhitespaces(cn2);
     if (!cn2.empty())
     {
@@ -338,7 +337,7 @@ ErrorCode Utility::GetCommonNamesAccessTokens(
 {
     auto error(ErrorCode::Success());
 
-    vector<CommonNameConfig> cns = Utility::GetCommonNamesFromConfig();
+    std::vector<CommonNameConfig> cns = Utility::GetCommonNamesFromConfig();
     if (cns.empty())
     {
         return error;
@@ -381,7 +380,7 @@ ErrorCode Utility::GetCommonNamesAccessTokens(
                 else
                 {
                     newTokens.push_back(accessToken);
-                    tokenMap.insert(make_pair(move(accountNamePair.first), move(accessToken)));
+                    tokenMap.insert(std::make_pair(std::move(accountNamePair.first), std::move(accessToken)));
                 }
             }
         }
@@ -428,7 +427,7 @@ ErrorCode Utility::GetPrincipalsDescriptionFromConfigByThumbprint(
         return ErrorCode::Success();
     }
 
-    wstring defaultUserParentApplicationGroupName;
+    std::wstring defaultUserParentApplicationGroupName;
     principalDescription = CreateFileStoreServicePrincipalDescription(defaultUserParentApplicationGroupName);
 
     X509StoreLocation::Enum primaryStoreLocation;
@@ -456,7 +455,7 @@ ErrorCode Utility::GetPrincipalsDescriptionFromConfigByThumbprint(
         primaryStoreLocation,
         FileStoreServiceConfig::GetConfig().PrimaryAccountNTLMX509StoreName,
         FileStoreServiceConfig::GetConfig().PrimaryAccountNTLMX509Thumbprint);
-    AddUser(principalDescription, move(primaryUserDesc), defaultUserParentApplicationGroupName);
+    AddUser(principalDescription, std::move(primaryUserDesc), defaultUserParentApplicationGroupName);
 
     if (!FileStoreServiceConfig::GetConfig().SecondaryAccountType.empty())
     {
@@ -485,7 +484,7 @@ ErrorCode Utility::GetPrincipalsDescriptionFromConfigByThumbprint(
             secondaryStoreLocation,
             FileStoreServiceConfig::GetConfig().SecondaryAccountNTLMX509StoreName,
             FileStoreServiceConfig::GetConfig().SecondaryAccountNTLMX509Thumbprint);
-        AddUser(principalDescription, move(secondaryUserDesc), defaultUserParentApplicationGroupName);
+        AddUser(principalDescription, std::move(secondaryUserDesc), defaultUserParentApplicationGroupName);
     }
 
     return ErrorCode::Success();
@@ -499,19 +498,19 @@ Common::ErrorCode Utility::GetPrincipalsDescriptionFromConfigByCommonName(
     auto error(ErrorCode::Success());
     newThumbprints.clear();
 
-    vector<CommonNameConfig> cns = Utility::GetCommonNamesFromConfig();
+    std::vector<CommonNameConfig> cns = Utility::GetCommonNamesFromConfig();
     if (cns.empty())
     {
         return error;
     }
 
-    wstring defaultUserParentApplicationGroupName;
+    std::wstring defaultUserParentApplicationGroupName;
     principalDescription = CreateFileStoreServicePrincipalDescription(defaultUserParentApplicationGroupName);
 
     for (auto const & cn : cns)
     {
         // Create one user for each certificate that matches the common name
-        map<wstring, wstring> accountNamesMap;
+        std::map<std::wstring, std::wstring> accountNamesMap;
         error = AccountHelper::GetAccountNamesWithCertificateCommonName(
             cn.CommonName,
             cn.StoreLocation,
@@ -523,7 +522,7 @@ Common::ErrorCode Utility::GetPrincipalsDescriptionFromConfigByCommonName(
         {
             for (auto && accountNamePair : accountNamesMap)
             {
-                auto it = find(currentThumbprints.begin(), currentThumbprints.end(), accountNamePair.second);
+                auto it = std::find(currentThumbprints.begin(), currentThumbprints.end(), accountNamePair.second);
                 if (it == currentThumbprints.end())
                 {
                     SecurityUserDescription user = GetNTLMSecurityUser(
@@ -533,14 +532,14 @@ Common::ErrorCode Utility::GetPrincipalsDescriptionFromConfigByCommonName(
                         cn.StoreLocation,
                         cn.StoreName,
                         accountNamePair.second);
-                    AddUser(principalDescription, move(user), defaultUserParentApplicationGroupName);
+                    AddUser(principalDescription, std::move(user), defaultUserParentApplicationGroupName);
 
                     // If both V1 and V2 user name generation algorithms are enabled,
                     // same thumbprint will be present 2 times in the map.
-                    auto itNew = find(newThumbprints.begin(), newThumbprints.end(), accountNamePair.second);
+                    auto itNew = std::find(newThumbprints.begin(), newThumbprints.end(), accountNamePair.second);
                     if (itNew == newThumbprints.end())
                     {
-                        newThumbprints.push_back(move(accountNamePair.second));
+                        newThumbprints.push_back(std::move(accountNamePair.second));
                     }
                 }
             }
@@ -568,7 +567,7 @@ PrincipalsDescriptionUPtr Utility::CreateFileStoreServicePrincipalDescription(
     fileStoreServiceGroupDescription.Name = *Constants::FileStoreServiceUserGroup;
     fileStoreServiceGroupDescription.NTLMAuthenticationPolicy.IsEnabled = true;
 
-    auto principalDescription = make_unique<PrincipalsDescription>();
+    auto principalDescription = std::make_unique<PrincipalsDescription>();
     principalDescription->Groups.push_back(fileStoreServiceGroupDescription);
 
 #if defined(PLATFORM_UNIX)
@@ -578,13 +577,13 @@ PrincipalsDescriptionUPtr Utility::CreateFileStoreServicePrincipalDescription(
     {
         ULONG uid = ((PLSID)sfuser->PSid)->SubAuthority[1];
         struct passwd *pwd = getpwuid(uid);
-        string sfuserUnameA(pwd->pw_name);
-        wstring sfuserUname;
+        std::string sfuserUnameA(pwd->pw_name);
+        std::wstring sfuserUname;
         StringUtility::Utf8ToUtf16(sfuserUnameA, sfuserUname);
         fileStoreServiceGroupDescription.DomainUserMembers.push_back(sfuserUname);
 
         struct group *grp = getgrgid(pwd->pw_gid);
-        string sfuserGroupNameA(grp->gr_name);
+        std::string sfuserGroupNameA(grp->gr_name);
         StringUtility::Utf8ToUtf16(sfuserGroupNameA, defaultUserParentApplicationGroupName);
     }
 
@@ -609,7 +608,7 @@ void Utility::AddUser(
     ASSERT_IFNOT(defaultUserParentApplicationGroupName.empty(), "AddUser: defaultUserParentApplicationGroupName is not empty");
 #endif
 
-    principalDescription->Users.push_back(move(user));
+    principalDescription->Users.push_back(std::move(user));
 }
 
 ServiceModel::SecurityUserDescription Utility::GetSecurityUser(
@@ -688,14 +687,14 @@ ServiceModel::SecurityUserDescription Utility::GetNTLMSecurityUser(
 }
 
 ErrorCode Utility::GetAccessToken(
-    wstring const & name,
-    wstring const & accountTypeString,
-    wstring const & accountName,
+    std::wstring const & name,
+    std::wstring const & accountTypeString,
+    std::wstring const & accountName,
     SecureString const & accountPassword,
     SecureString const & ntlmPasswordSecret,
-    wstring const & x509StoreLocationString,
-    wstring const & x509StoreName,
-    wstring const & x509Thumbprint,
+    std::wstring const & x509StoreLocationString,
+    std::wstring const & x509StoreName,
+    std::wstring const & x509Thumbprint,
     /* [in][out] */ Common::AccessTokenSPtr & accessToken)
 {
     ASSERT_IF(accountTypeString.empty(), "GetAccessToken: accountTypeString is empty for {0}", name);
@@ -705,7 +704,7 @@ ErrorCode Utility::GetAccessToken(
 
     if (error.IsSuccess())
     {
-        wstring userName, domainName, dlnFormatName;
+        std::wstring userName, domainName, dlnFormatName;
         if (accountType == SecurityPrincipalAccountType::ManagedServiceAccount)
         {
             error = AccountHelper::GetServiceAccountName(accountName, userName, domainName, dlnFormatName);
@@ -750,11 +749,11 @@ ErrorCode Utility::GetAccessToken(
 }
 
 ErrorCode Utility::GetNTLMLocalUserAccessToken(
-    wstring const & name,
+    std::wstring const & name,
     SecureString const & ntlmPasswordSecret,
-    wstring const & x509StoreLocationString,
-    wstring const & x509StoreName,
-    wstring const & x509Thumbprint,
+    std::wstring const & x509StoreLocationString,
+    std::wstring const & x509StoreName,
+    std::wstring const & x509Thumbprint,
     /* [in][out] */ Common::AccessTokenSPtr & accessToken)
 {
     X509StoreLocation::Enum storeLocation;
@@ -773,14 +772,14 @@ ErrorCode Utility::GetNTLMLocalUserAccessToken(
 }
 
 ErrorCode Utility::GetNTLMLocalUserAccessToken(
-    wstring const & name,
+    std::wstring const & name,
     SecureString const & ntlmPasswordSecret,
     X509StoreLocation::Enum x509StoreLocation,
-    wstring const & x509StoreName,
-    wstring const & x509Thumbprint,
+    std::wstring const & x509StoreName,
+    std::wstring const & x509Thumbprint,
     /* [in][out] */ Common::AccessTokenSPtr & accessToken)
 {
-    wstring ntlmAccountName = AccountHelper::GetAccountName(name, ApplicationIdentifier::FabricSystemAppId->ApplicationNumber, true /*canSkipAddIdentifier*/);
+    std::wstring ntlmAccountName = AccountHelper::GetAccountName(name, ApplicationIdentifier::FabricSystemAppId->ApplicationNumber, true /*canSkipAddIdentifier*/);
     ErrorCode error;
     SecureString ntlmAccountPassword;
     if(x509Thumbprint.empty())

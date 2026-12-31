@@ -10,13 +10,12 @@ import opensf.servicemodel.chaos;
 #include "api/definitions/IChaosEventsSegmentResult.h"
 #include "ChaosEventsSegmentResult.h"
 
-using namespace std;
 using namespace Management::FaultAnalysisService;
 using namespace Client;
 
 ChaosEventsSegmentResult::ChaosEventsSegmentResult(
-    shared_ptr<ChaosEventsSegment> && chaosEventsSegment)
-    : chaosEventsSegment_(move(chaosEventsSegment))
+    std::shared_ptr<ChaosEventsSegment> && chaosEventsSegment)
+    : chaosEventsSegment_(std::move(chaosEventsSegment))
 {
 }
 

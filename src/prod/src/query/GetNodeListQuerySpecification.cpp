@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/ErrorCodeValue.h"
 #include "Common/Global.h"
 #include "Common/TraceTaskCodes.h"
@@ -19,7 +18,6 @@ import opensf.query.specifications;
 
 #include "GetNodeListQuerySpecification.h"
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace ServiceModel;
@@ -29,14 +27,14 @@ using namespace Federation;
 StringLiteral const TraceType("GetNodeListQuerySpecification");
 double const GetNodeListQuerySpecification::CMGetNodeListTimeoutPercentage = 0.8;
 
-vector<QuerySpecificationSPtr> GetNodeListQuerySpecification::CreateSpecifications()
+std::vector<QuerySpecificationSPtr> GetNodeListQuerySpecification::CreateSpecifications()
 {
-    vector<QuerySpecificationSPtr> resultSPtr;
+    std::vector<QuerySpecificationSPtr> resultSPtr;
 
-    resultSPtr.push_back(make_shared<GetNodeListQuerySpecification>(false));
-    resultSPtr.push_back(make_shared<GetNodeListQuerySpecification>(true));
+    resultSPtr.push_back(std::make_shared<GetNodeListQuerySpecification>(false));
+    resultSPtr.push_back(std::make_shared<GetNodeListQuerySpecification>(true));
 
-    return move(resultSPtr);
+    return std::move(resultSPtr);
 }
 
 GetNodeListQuerySpecification::GetNodeListQuerySpecification(bool excludeFAS)
@@ -52,7 +50,7 @@ GetNodeListQuerySpecification::GetNodeListQuerySpecification(bool excludeFAS)
     querySpecificationId_ = GetInternalSpecificationId(excludeFAS);
 
     ParallelQuerySpecifications.push_back(
-        make_shared<QuerySpecification>(
+        std::make_shared<QuerySpecification>(
             QueryNames::GetNodeList,
             QueryAddresses::GetCM(),
             QueryArgument(Query::QueryResourceProperties::Node::Name, false),
@@ -63,7 +61,7 @@ GetNodeListQuerySpecification::GetNodeListQuerySpecification(bool excludeFAS)
 
 
     ParallelQuerySpecifications.push_back(
-        make_shared<QuerySpecification>(
+        std::make_shared<QuerySpecification>(
             QueryNames::GetNodeList,
             Query::QueryAddresses::GetFM(),
             QueryArgument(Query::QueryResourceProperties::Node::Name, false),
@@ -73,7 +71,7 @@ GetNodeListQuerySpecification::GetNodeListQuerySpecification(bool excludeFAS)
             QueryArgument(Query::QueryResourceProperties::QueryMetadata::MaxResults, false)));
 
     ParallelQuerySpecifications.push_back(
-        make_shared<QuerySpecification>(
+        std::make_shared<QuerySpecification>(
             QueryNames::GetAggregatedNodeHealthList,
             QueryAddresses::GetHM(),
             QueryArgument(Query::QueryResourceProperties::Node::Name, false),
@@ -85,7 +83,7 @@ GetNodeListQuerySpecification::GetNodeListQuerySpecification(bool excludeFAS)
     {
         // There is no reason to add a MaxResults option here as there is no current use case
         ParallelQuerySpecifications.push_back(
-            make_shared<QuerySpecification>(
+            std::make_shared<QuerySpecification>(
                 QueryNames::GetNodeList,
                 QueryAddresses::GetTS(),
                 QueryArgument(Query::QueryResourceProperties::Node::Name, false),
@@ -97,7 +95,7 @@ GetNodeListQuerySpecification::GetNodeListQuerySpecification(bool excludeFAS)
 
 bool GetNodeListQuerySpecification::ExcludeStoppedNodeInfo(ServiceModel::QueryArgumentMap const & queryArgs)
 {
-    wstring value;
+    std::wstring value;
     if (queryArgs.TryGetValue(QueryResourceProperties::Node::ExcludeStoppedNodeInfo, value))
     {
         if (value == L"True")
@@ -109,12 +107,12 @@ bool GetNodeListQuerySpecification::ExcludeStoppedNodeInfo(ServiceModel::QueryAr
     return false;
 }
 
-wstring GetNodeListQuerySpecification::GetSpecificationId(QueryArgumentMap const& queryArgs)
+std::wstring GetNodeListQuerySpecification::GetSpecificationId(QueryArgumentMap const& queryArgs)
 {
     return GetInternalSpecificationId(ExcludeStoppedNodeInfo(queryArgs));
 }
 
-wstring GetNodeListQuerySpecification::GetInternalSpecificationId(bool excludeFas)
+std::wstring GetNodeListQuerySpecification::GetInternalSpecificationId(bool excludeFas)
 {
     if (excludeFas)
     {
@@ -137,10 +135,10 @@ Common::ErrorCode GetNodeListQuerySpecification::OnParallelQueryExecutionComplet
     std::map<Query::QuerySpecificationSPtr, ServiceModel::QueryResult> & queryResults,
     /* [out] */ Transport::MessageUPtr & replyMessage)
 {
-    vector<NodeQueryResult> fmResultList;
-    vector<NodeQueryResult> cmResultList;
-    vector<NodeAggregatedHealthState> healthResultList;
-    vector<NodeQueryResult> fasResultList;
+    std::vector<NodeQueryResult> fmResultList;
+    std::vector<NodeQueryResult> cmResultList;
+    std::vector<NodeAggregatedHealthState> healthResultList;
+    std::vector<NodeQueryResult> fasResultList;
 
     // For all inner queries, look if there is continuation token.
     // If so, the merging will stop at the last NodeId that is contained by all queries
@@ -242,12 +240,12 @@ Common::ErrorCode GetNodeListQuerySpecification::OnParallelQueryExecutionComplet
         fasResultList.size(),
         resultsPager.ContinuationToken);
 
-    map<NodeId, NodeQueryResult> cmResultMap = CreateNodeResultMap(move(cmResultList));
-    map<NodeId, FABRIC_HEALTH_STATE> healthResultMap;
+    std::map<NodeId, NodeQueryResult> cmResultMap = CreateNodeResultMap(std::move(cmResultList));
+    std::map<NodeId, FABRIC_HEALTH_STATE> healthResultMap;
 
     for (auto itHealthResultItem = healthResultList.begin(); itHealthResultItem != healthResultList.end(); ++itHealthResultItem)
     {
-        healthResultMap.insert(make_pair(move(itHealthResultItem->NodeId), itHealthResultItem->AggregatedHealthState));
+        healthResultMap.insert(std::make_pair(std::move(itHealthResultItem->NodeId), itHealthResultItem->AggregatedHealthState));
     }
 
     // For all FM results, look for CM entries and add them to result
@@ -272,7 +270,7 @@ Common::ErrorCode GetNodeListQuerySpecification::OnParallelQueryExecutionComplet
         // If the node is marked down by FM, populate the IsStopped property.  Otherwise, do nothing.
         if (itFmResultItem.NodeStatus == FABRIC_QUERY_NODE_STATUS_DOWN)
         {
-            auto itStoppedNodeMatch = find_if(fasResultList.begin(), fasResultList.end(), [&itFmResultItem](NodeQueryResult const & n) {return itFmResultItem.NodeName == n.NodeName; });
+            auto itStoppedNodeMatch = std::find_if(fasResultList.begin(), fasResultList.end(), [&itFmResultItem](NodeQueryResult const & n) {return itFmResultItem.NodeName == n.NodeName; });
             if (itStoppedNodeMatch != fasResultList.end())
             {
                 WriteNoise(
@@ -286,7 +284,7 @@ Common::ErrorCode GetNodeListQuerySpecification::OnParallelQueryExecutionComplet
             }
         }
 
-        resultsPager.Add(itFmResultItem.NodeId, move(itFmResultItem));
+        resultsPager.Add(itFmResultItem.NodeId, std::move(itFmResultItem));
     }
 
     // Add remaining items from CM that were not found in FM
@@ -298,7 +296,7 @@ Common::ErrorCode GetNodeListQuerySpecification::OnParallelQueryExecutionComplet
             activityId,
             itCmResultItem.second.NodeName,
             itCmResultItem.first);
-        resultsPager.Add(itCmResultItem.first, move(itCmResultItem.second));
+        resultsPager.Add(itCmResultItem.first, std::move(itCmResultItem.second));
     }
 
     // Insert health data into the resultsPager.
@@ -308,16 +306,16 @@ Common::ErrorCode GetNodeListQuerySpecification::OnParallelQueryExecutionComplet
     return ErrorCode::Success();
 }
 
-map<NodeId, ServiceModel::NodeQueryResult> GetNodeListQuerySpecification::CreateNodeResultMap(
-    vector<ServiceModel::NodeQueryResult> && nodeQueryResults)
+std::map<NodeId, ServiceModel::NodeQueryResult> GetNodeListQuerySpecification::CreateNodeResultMap(
+    std::vector<ServiceModel::NodeQueryResult> && nodeQueryResults)
 {
-    map<NodeId, ServiceModel::NodeQueryResult> resultMap;
+    std::map<NodeId, ServiceModel::NodeQueryResult> resultMap;
     for (auto itResultItem = nodeQueryResults.begin(); itResultItem != nodeQueryResults.end(); ++itResultItem)
     {
-        resultMap.insert(make_pair(move(itResultItem->NodeId), move(*itResultItem)));
+        resultMap.insert(std::make_pair(std::move(itResultItem->NodeId), std::move(*itResultItem)));
     }
 
-    return move(resultMap);
+    return std::move(resultMap);
 }
 
 TimeSpan GetNodeListQuerySpecification::GetParallelQueryExecutionTimeout(QuerySpecificationSPtr const& querySpecification, TimeSpan const& totalRemainingTime)

@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <set>
 #include "Common/TimeoutHelper.h"
 #include "Common/AsyncOperation.h"
 #include "Common/ComponentRoot.h"
@@ -15,7 +14,6 @@ import opensf.common.tracing;
 import opensf.hosting.events;
 import opensf.hosting.subsystem;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -150,7 +148,7 @@ protected:
             return;
         }
 
-        vector<ServiceTypeInstanceIdentifier> serviceTypeInstanceIds;
+        std::vector<ServiceTypeInstanceIdentifier> serviceTypeInstanceIds;
         error = owner_.GetServiceTypes(packageDescription_.ManifestVersion, serviceTypeInstanceIds);
         if(!error.IsSuccess())
         {            
@@ -158,7 +156,7 @@ protected:
             return;
         }
 
-        versionedServicePackage_ = make_shared<VersionedServicePackage>(
+        versionedServicePackage_ = std::make_shared<VersionedServicePackage>(
             ServicePackage2Holder(owner_, owner_.CreateComponentRoot()), 
             packageVersionInstance_,
             packageDescription_,
@@ -469,7 +467,7 @@ private:
 
     void OpenNewVersionedServicePackage(AsyncOperationSPtr const & thisSPtr)
     {
-        vector<ServiceTypeInstanceIdentifier> serviceTypeIds;
+        std::vector<ServiceTypeInstanceIdentifier> serviceTypeIds;
         auto error = owner_.GetServiceTypes(toPackageDescription_.ManifestVersion, serviceTypeIds);
         if(!error.IsSuccess())
         {            
@@ -477,7 +475,7 @@ private:
             return;
         }
 
-        toVersionedServicePackage_ = make_shared<VersionedServicePackage>(
+        toVersionedServicePackage_ = std::make_shared<VersionedServicePackage>(
             ServicePackage2Holder(owner_, owner_.CreateComponentRoot()),
             toVersionInstance_,
             toPackageDescription_,
@@ -575,7 +573,7 @@ private:
         VersionedServicePackageSPtr versionedServicePackage;
         {
             AcquireWriteLock lock(owner_.Lock);
-            versionedServicePackage = move(owner_.versionedServicePackage__);
+            versionedServicePackage = std::move(owner_.versionedServicePackage__);
         }
 
         if (versionedServicePackage)
@@ -658,7 +656,7 @@ protected:
 
         {
             AcquireWriteLock lock(owner_.Lock);
-            versionedServicePackage_ = move(owner_.versionedServicePackage__);
+            versionedServicePackage_ = std::move(owner_.versionedServicePackage__);
             packageVersionInstance_ = owner_.currentVersionInstance__;
         }
 
@@ -770,7 +768,7 @@ ServicePackage2::ServicePackage2(
     : ComponentRoot(),
     StateMachine(Inactive),
     hostingHolder_(hostingHolder),
-    context_(move(packageInstanceContext)),
+    context_(std::move(packageInstanceContext)),
     instanceId_(hostingHolder.RootedObject.GetNextSequenceNumber()),
     currentVersionInstance__(ServicePackageVersionInstance::Invalid),
     versionedServicePackage__(),
@@ -869,7 +867,7 @@ void ServicePackage2::OnAbort()
     ServicePackageVersionInstance packageVersionInstance;
     {
         AcquireWriteLock lock(Lock);
-        versionedServicePackage = move(versionedServicePackage__);
+        versionedServicePackage = std::move(versionedServicePackage__);
         packageVersionInstance = this->currentVersionInstance__;
     }
 
@@ -891,12 +889,12 @@ void ServicePackage2::OnAbort()
         context_.ServicePackageInstanceId.ServicePackageName);
 }
 
-wstring const & ServicePackage2::get_ServicePackageName() const
+std::wstring const & ServicePackage2::get_ServicePackageName() const
 { 
     return this->context_.ServicePackageName;
 }
 
-wstring const & ServicePackage2::get_ApplicationName() const
+std::wstring const & ServicePackage2::get_ApplicationName() const
 { 
     return this->context_.ApplicationName;
 }
@@ -923,7 +921,7 @@ HostingSubsystemHolder const & ServicePackage2::get_HostingHolder() const
 
 DeployedServiceManifestQueryResult ServicePackage2::GetDeployedServiceManifestQueryResult() const
 {
-    wstring serviceManifestName, serviceManifestVersion;
+    std::wstring serviceManifestName, serviceManifestVersion;
     DeploymentStatus::Enum status;
     {
         AcquireReadLock lock(Lock);        
@@ -981,7 +979,7 @@ VersionedServicePackageSPtr ServicePackage2::GetVersionedServicePackage() const
 }
 
 void ServicePackage2::OnServiceTypesUnregistered(
-    vector<ServiceTypeInstanceIdentifier> const & serviceTypeInstanceIds)
+    std::vector<ServiceTypeInstanceIdentifier> const & serviceTypeInstanceIds)
 {
     auto versionedServicePackage = this->GetVersionedServicePackage();
     if (versionedServicePackage != nullptr)
@@ -1009,8 +1007,8 @@ std::uint32_t ServicePackage2::GetFailureCount() const
 }
 
 ErrorCode ServicePackage2::GetSharedPackageFolders(
-    wstring const & applicationTypeName,
-    vector<wstring> & sharedPackages)
+    std::wstring const & applicationTypeName,
+    std::vector<std::wstring> & sharedPackages)
 {
     for(auto iter = this->packageDescription__.DigestedCodePackages.begin(); iter != this->packageDescription__.DigestedCodePackages.end(); ++iter)
     {
@@ -1054,7 +1052,7 @@ ErrorCode ServicePackage2::GetSharedPackageFolders(
 ErrorCode ServicePackage2::AnalyzeApplicationUpgrade(
     ServicePackageVersionInstance const & newPackageVersionInstance,
     UpgradeType::Enum const upgradeType,
-    /* [out] */ set<wstring, IsLessCaseInsensitiveComparer<wstring>> & affectedRuntimeIds)
+    /* [out] */ std::set<std::wstring, IsLessCaseInsensitiveComparer<std::wstring>> & affectedRuntimeIds)
 {
     auto error = this->TransitionToAnalyzing();
     if(!error.IsSuccess())
@@ -1127,7 +1125,7 @@ ErrorCode ServicePackage2::LoadServicePackageDescription(
     ServicePackageVersion const & packageVersion,
     /* [out] */ ServicePackageDescription & packageDescription)
 {
-    wstring packageFilePath = runLayout_.GetServicePackageFile(
+    std::wstring packageFilePath = runLayout_.GetServicePackageFile(
         this->Id.ApplicationId.ToString(), 
         this->ServicePackageName, 
         packageVersion.RolloutVersionValue.ToString());
@@ -1155,7 +1153,7 @@ ErrorCode ServicePackage2::GetServiceTypes(
     // The ServiceTypeGroup information is NOT present in ServicePackage,
     // hence getting the ServiceTypeNames that are allowed to register from
     // ServiceManifest
-    wstring packageFilePath = runLayout_.GetServiceManifestFile(
+    std::wstring packageFilePath = runLayout_.GetServiceManifestFile(
         this->Id.ApplicationId.ToString(),
         this->ServicePackageName, 
         manifestVersion);
@@ -1204,8 +1202,8 @@ ErrorCode ServicePackage2::GetServiceTypes(
 
 void ServicePackage2::NotifyDcaAboutServicePackages()
 {
-    wstring applicationVersion;
-    wstring rolloutVersion;
+    std::wstring applicationVersion;
+    std::wstring rolloutVersion;
     bool notify = false;
     {
         AcquireReadLock lock(Lock);

@@ -12,6 +12,7 @@ namespace Common { class ErrorCode; }
 namespace Transport { class MessageHeaders; }
 
 export module opensf.communication.tcp.protocol;
+import std;
 
 import opensf.common.components;
 

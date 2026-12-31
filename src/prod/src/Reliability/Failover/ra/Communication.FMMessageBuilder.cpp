@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
@@ -52,7 +51,7 @@ void FMMessageBuilder::Send(
 void FMMessageBuilder::TakeEntriesInReplicaUpMessage(
     /* [out] */ Infrastructure::EntityEntryBaseSet & entries)
 {
-    entries = move(replicaUpMessageEntities_);
+    entries = std::move(replicaUpMessageEntities_);
 }
 
 void FMMessageBuilder::AddReplicaUp(
@@ -63,11 +62,11 @@ void FMMessageBuilder::AddReplicaUp(
     
     if (item.second)
     {
-        replicaUpDroppedList_.push_back(move(item.first));
+        replicaUpDroppedList_.push_back(std::move(item.first));
     }
     else
     {
-        replicaUpNormalList_.push_back(move(item.first));
+        replicaUpNormalList_.push_back(std::move(item.first));
     }
 }
 
@@ -85,7 +84,7 @@ void FMMessageBuilder::SendReplicaUp(
         return;
     }
 
-    ReplicaUpMessageBody body(move(replicaUpNormalList_), move(replicaUpDroppedList_), isLast, target_.IsFmm);
+    ReplicaUpMessageBody body(std::move(replicaUpNormalList_), std::move(replicaUpDroppedList_), isLast, target_.IsFmm);
     transport_.SendMessageToFM(target_, RSMessage::GetReplicaUp(), activityId, body);
 }
 

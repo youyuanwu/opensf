@@ -9,7 +9,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Naming;
 using namespace Reliability;
@@ -112,11 +111,11 @@ namespace Management
                 replicatorSettings);
             if (!error.IsSuccess()) { return error; }
             
-            shared_ptr<ClusterManagerReplica> cmReplicaSPtr;
+            std::shared_ptr<ClusterManagerReplica> cmReplicaSPtr;
             {
                 AcquireWriteLock lock(cmServiceLock_);
 
-                cmReplicaSPtr = make_shared<ClusterManagerReplica>(
+                cmReplicaSPtr = std::make_shared<ClusterManagerReplica>(
                     partitionId,
                     replicaId,
                     federation_, 
@@ -134,7 +133,7 @@ namespace Management
                     Constants::SharedLogFilename,
                     config,
                     partitionId,
-                    move(replicatorSettings),
+                    std::move(replicatorSettings),
                     Store::ReplicatedStoreSettings(
                         ManagementConfig::GetConfig().HealthStoreCommitBatchingPeriod,        
                         ManagementConfig::GetConfig().HealthStoreCommitBatchingSizeLimitInKB << 10,

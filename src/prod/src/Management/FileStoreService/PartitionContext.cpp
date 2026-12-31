@@ -10,7 +10,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace Reliability;
@@ -72,7 +71,7 @@ protected:
             }
             else
             {
-                refreshedEvent_ = make_shared<EventT<RefreshedStagingLocationEventArgs>>();
+                refreshedEvent_ = std::make_shared<EventT<RefreshedStagingLocationEventArgs>>();
                 owner_.refreshAsyncOperation_ = this->shared_from_this();
             }
         }
@@ -115,7 +114,7 @@ protected:
             return;
         }
 
-        wstring newStagingLocation;
+        std::wstring newStagingLocation;
         auto error = owner_.fileStoreServiceClient_->EndGetStagingLocation(operation, newStagingLocation);
         WriteTrace(        
             error.ToLogLevel(),
@@ -139,9 +138,9 @@ protected:
         this->UpdateStagingLocationAndComplete(operation->Parent, error, newStagingLocation);
     }
     
-    void UpdateStagingLocationAndComplete(AsyncOperationSPtr const & thisSPtr, ErrorCode const & error, wstring const & newStagingLocation)
+    void UpdateStagingLocationAndComplete(AsyncOperationSPtr const & thisSPtr, ErrorCode const & error, std::wstring const & newStagingLocation)
     {
-        shared_ptr<EventT<RefreshedStagingLocationEventArgs>> refreshedEvent;
+        std::shared_ptr<EventT<RefreshedStagingLocationEventArgs>> refreshedEvent;
         StagingLocationInfo refreshedInfo;
         {
             AcquireWriteLock lock(owner_.lock_);
@@ -154,13 +153,13 @@ protected:
             }
 
             owner_.refreshAsyncOperation_.reset();
-            refreshedEvent = move(refreshedEvent_);
+            refreshedEvent = std::move(refreshedEvent_);
         }
 
         RefreshedStagingLocationEventArgs eventArg(refreshedInfo, error);
         refreshedEvent->Fire(eventArg, true);
 
-        TryComplete(thisSPtr, move(error));
+        TryComplete(thisSPtr, std::move(error));
     }
 
     bool IsRetryable(ErrorCode const & error)
@@ -179,7 +178,7 @@ protected:
 private:
     std::uint64_t const currentSequenceNumber_;
     PartitionContext & owner_;
-    shared_ptr<EventT<RefreshedStagingLocationEventArgs>> refreshedEvent_;
+    std::shared_ptr<EventT<RefreshedStagingLocationEventArgs>> refreshedEvent_;
     std::uint32_t retryCount_;
 };
 

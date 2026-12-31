@@ -15,7 +15,6 @@ import opensf.common.tracing;
 
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
 static StringLiteral const TraceType("LTRecvBuf");
 
@@ -28,13 +27,13 @@ void LTReceiveBuffer::AssembleMessage(MessageUPtr & message, StopwatchTime recvT
     // have a message; construct a message around the buffers
     auto loc = msgBuffers_->begin();
     auto start = hasFrameHeader? (loc + sizeof(LTFrameHeader)) : loc;
-    auto end = loc + static_cast<size_t>(currentFrame_.FrameSize);
+    auto end = loc + static_cast<std::size_t>(currentFrame_.FrameSize);
 
     ByteBiqueRange headerRange(start, start, false);
     ByteBiqueRange bodyRange(start, end, false);
 
-    size_t bodyLength = end - start;
-    size_t bodyBufferToReserve = (bodyLength + connectionPtr_->receiveChunkSize_ - 1) / connectionPtr_->receiveChunkSize_ + 1;
+    std::size_t bodyLength = end - start;
+    std::size_t bodyBufferToReserve = (bodyLength + connectionPtr_->receiveChunkSize_ - 1) / connectionPtr_->receiveChunkSize_ + 1;
 
     // construct the message with refs to the headers and body
     message = std::make_unique<Message>(std::move(headerRange), std::move(bodyRange), recvTime, bodyBufferToReserve);
@@ -46,7 +45,7 @@ Common::SfStatus LTReceiveBuffer::GetNextMessage(MessageUPtr & message, Stopwatc
 
     for(;;)
     {
-        size_t totalBufferUsed = receiveQueue_.end() - receiveQueue_.begin();
+        std::size_t totalBufferUsed = receiveQueue_.end() - receiveQueue_.begin();
 
         TcpConnection::WriteNoise(
             TraceType, connectionPtr_->TraceId(),
@@ -102,14 +101,14 @@ Common::SfStatus LTReceiveBuffer::GetNextMessage(MessageUPtr & message, Stopwatc
             // copy frame header
             auto iter = msgBuffers_->begin();
             ::byte * dest = static_cast<::byte*>(static_cast<void*>(&currentFrame_));
-            size_t toCopy = sizeof(LTFrameHeader);
+            std::size_t toCopy = sizeof(LTFrameHeader);
             while (toCopy > 0)
             {
-                size_t copyFromCurrentFragment = (iter.fragment_size() <= toCopy) ? iter.fragment_size() : toCopy;
+                std::size_t copyFromCurrentFragment = (iter.fragment_size() <= toCopy) ? iter.fragment_size() : toCopy;
                 auto destLimit = static_cast<::byte*>(static_cast<void*>(&currentFrame_)) + sizeof(currentFrame_)-dest;
 
                 Invariant(destLimit >= 0);
-                Common::CopyBuffer(dest, static_cast<size_t>(destLimit), &(*iter),  copyFromCurrentFragment);
+                Common::CopyBuffer(dest, static_cast<std::size_t>(destLimit), &(*iter),  copyFromCurrentFragment);
 
                 dest += copyFromCurrentFragment;
                 iter += copyFromCurrentFragment;
@@ -126,7 +125,7 @@ Common::SfStatus LTReceiveBuffer::GetNextMessage(MessageUPtr & message, Stopwatc
             continue;
         }
 
-        if (totalBufferUsed < static_cast<size_t>(currentFrame_.FrameSize))
+        if (totalBufferUsed < static_cast<std::size_t>(currentFrame_.FrameSize))
         {
             currentFrameMissing_ = currentFrame_.FrameSize - static_cast<std::uint32_t>(totalBufferUsed);
             return opensf::abi::Pending; //incomplete message
@@ -143,7 +142,7 @@ Common::SfStatus LTReceiveBuffer::GetNextMessage(MessageUPtr & message, Stopwatc
 
 void LTReceiveBuffer::ConsumeCurrentMessage()
 {
-    auto end = msgBuffers_->begin() + static_cast<size_t>(currentFrame_.FrameSize);
+    auto end = msgBuffers_->begin() + static_cast<std::size_t>(currentFrame_.FrameSize);
     msgBuffers_->truncate_before(end);
 
     haveFrameHeader_ = false;

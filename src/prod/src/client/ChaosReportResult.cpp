@@ -11,17 +11,16 @@ import opensf.servicemodel.chaos;
 #include "api/definitions/IChaosReportResult.h"
 #include "ChaosReportResult.h"
 
-using namespace std;
 using namespace Management::FaultAnalysisService;
 using namespace Client;
 
 ChaosReportResult::ChaosReportResult(
-    shared_ptr<ChaosReport> && report)
-    : chaosReport_(move(report))
+    std::shared_ptr<ChaosReport> && report)
+    : chaosReport_(std::move(report))
 {
 }
 
-shared_ptr<ChaosReport> const & ChaosReportResult::GetChaosReport()
+std::shared_ptr<ChaosReport> const & ChaosReportResult::GetChaosReport()
 {
     return chaosReport_;
 }

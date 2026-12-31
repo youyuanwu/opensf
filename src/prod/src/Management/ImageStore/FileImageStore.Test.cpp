@@ -24,7 +24,6 @@ import opensf.common.tracing;
 using boost::ut::expect;
 using boost::ut::fatal;
 
-using namespace std;
 using namespace Common;
 using namespace Management;
 using namespace ServiceModel;
@@ -42,20 +41,20 @@ protected:
     ~FileImageStoreTests() { expect(TestCleanup()) << fatal; }
     bool TestCleanup();
 
-    void GenerateFile(wstring const & fileName);
-    void GenerateLargeFile(wstring const & fileName);
+    void GenerateFile(std::wstring const & fileName);
+    void GenerateLargeFile(std::wstring const & fileName);
     void InitializeTest();
 
-    void DeleteDirectory(wstring const & dirName);
-    void DeleteFile(wstring const & fileName);
+    void DeleteDirectory(std::wstring const & dirName);
+    void DeleteFile(std::wstring const & fileName);
     void CleanupFoldersAndFiles();
 
-    static wstring GetDirFile1() { return Path::Combine(*Dir1, L"file1"); }
-    static wstring GetDirFile2() { return Path::Combine(*Dir1, L"file2"); }
+    static std::wstring GetDirFile1() { return Path::Combine(*Dir1, L"file1"); }
+    static std::wstring GetDirFile2() { return Path::Combine(*Dir1, L"file2"); }
 
-    static wstring GetDir2() { return Path::Combine(*Dir1, L"dir"); }
-    static wstring GetDir2File1() { return Path::Combine(GetDir2(), L"file1"); }
-    static wstring GetDir2File2() { return Path::Combine(GetDir2(), L"file2"); }
+    static std::wstring GetDir2() { return Path::Combine(*Dir1, L"dir"); }
+    static std::wstring GetDir2File1() { return Path::Combine(GetDir2(), L"file1"); }
+    static std::wstring GetDir2File2() { return Path::Combine(GetDir2(), L"file2"); }
 
     static GlobalString Content;
     static GlobalWString ImageCacheRoot;    
@@ -67,16 +66,16 @@ protected:
     static Global<SecureString> StoreRootUri;
 };
 
-GlobalString FileImageStoreTests::Content = make_global<string>("Content");
-GlobalWString FileImageStoreTests::ImageCacheRoot = make_global<wstring>(L"ImageStoreTestImageCache");
-GlobalWString FileImageStoreTests::StoreDir = make_global<wstring>(L"ImageStoreTestStore");
-GlobalWString FileImageStoreTests::Dir1 = make_global<wstring>(L"ImageStoreTestDir");
-GlobalWString FileImageStoreTests::File1 = make_global<wstring>(L"ImageStoreTestFile1");
-GlobalWString FileImageStoreTests::File2 = make_global<wstring>(L"ImageStoreTestFile2");
+GlobalString FileImageStoreTests::Content = make_global<std::string>("Content");
+GlobalWString FileImageStoreTests::ImageCacheRoot = make_global<std::wstring>(L"ImageStoreTestImageCache");
+GlobalWString FileImageStoreTests::StoreDir = make_global<std::wstring>(L"ImageStoreTestStore");
+GlobalWString FileImageStoreTests::Dir1 = make_global<std::wstring>(L"ImageStoreTestDir");
+GlobalWString FileImageStoreTests::File1 = make_global<std::wstring>(L"ImageStoreTestFile1");
+GlobalWString FileImageStoreTests::File2 = make_global<std::wstring>(L"ImageStoreTestFile2");
 
 Global<SecureString> FileImageStoreTests::StoreRootUri = make_global<SecureString>(L"file:ImageStoreTestStore");
 
-void FileImageStoreTests::GenerateFile(wstring const & fileName)
+void FileImageStoreTests::GenerateFile(std::wstring const & fileName)
 {
     Trace.WriteInfo(TraceTag,
         L"GenerateFile",
@@ -100,7 +99,7 @@ void FileImageStoreTests::GenerateFile(wstring const & fileName)
     f.Close();
 }
 
-void FileImageStoreTests::GenerateLargeFile(wstring const & fileName)
+void FileImageStoreTests::GenerateLargeFile(std::wstring const & fileName)
 {
     int Array[1024];
     Trace.WriteInfo(TraceTag,
@@ -132,7 +131,7 @@ void FileImageStoreTests::GenerateLargeFile(wstring const & fileName)
     f.Close();
 }
 
-void FileImageStoreTests::DeleteDirectory(wstring const & dirName)
+void FileImageStoreTests::DeleteDirectory(std::wstring const & dirName)
 {
     if (!Directory::Exists(dirName))
     {
@@ -148,7 +147,7 @@ void FileImageStoreTests::DeleteDirectory(wstring const & dirName)
     expect(error.IsSuccess()) << fatal;
 }
 
-void FileImageStoreTests::DeleteFile(wstring const & fileName)
+void FileImageStoreTests::DeleteFile(std::wstring const & fileName)
 {
     if (!File::Exists(fileName))
     {
@@ -229,16 +228,16 @@ void Cases::TestRemoveRemoteContentNoCache()
     expect(imageStoreUPtr->RemoveRemoteContent(*File1).IsSuccess()) << fatal;
     expect(!(File::Exists(Path::Combine(*StoreDir, *File1)))) << fatal;
 
-    wstring dir2File1 = FileImageStoreTests::GetDir2File1();
-    wstring dir2File2 = FileImageStoreTests::GetDir2File2();
+    std::wstring dir2File1 = FileImageStoreTests::GetDir2File1();
+    std::wstring dir2File2 = FileImageStoreTests::GetDir2File2();
 
     GenerateFile(Path::Combine(*StoreDir, *File1));
     GenerateFile(Path::Combine(*StoreDir, dir2File1));
     GenerateFile(Path::Combine(*StoreDir, dir2File2));
-    vector<wstring> objects;
+    std::vector<std::wstring> objects;
     objects.push_back(*File1);
 
-    wstring dir2 = FileImageStoreTests::GetDir2();
+    std::wstring dir2 = FileImageStoreTests::GetDir2();
     objects.push_back(dir2);
 
     expect(File::Exists(Path::Combine(*StoreDir, *File1))) << fatal;
@@ -258,8 +257,8 @@ void Cases::TestRemoveRemoteContentWithCache()
         "Start Test");
     InitializeTest();
 
-    wstring dir2File1 = FileImageStoreTests::GetDir2File1();
-    wstring dir2File2 = FileImageStoreTests::GetDir2File2();
+    std::wstring dir2File1 = FileImageStoreTests::GetDir2File1();
+    std::wstring dir2File2 = FileImageStoreTests::GetDir2File2();
 
     ImageStoreUPtr imageStoreUPtr;
     ErrorCode error = ImageStoreFactory::CreateImageStore(imageStoreUPtr, StoreRootUri, 1, *ImageCacheRoot);
@@ -277,10 +276,10 @@ void Cases::TestRemoveRemoteContentWithCache()
     GenerateFile(Path::Combine(*ImageCacheRoot, *File1));
     GenerateFile(Path::Combine(*ImageCacheRoot, dir2File1));
     GenerateFile(Path::Combine(*ImageCacheRoot, dir2File2));
-    vector<wstring> objects;
+    std::vector<std::wstring> objects;
     objects.push_back(*File1);
 
-    wstring dir2 = FileImageStoreTests::GetDir2();
+    std::wstring dir2 = FileImageStoreTests::GetDir2();
     objects.push_back(dir2);
 
     expect(File::Exists(Path::Combine(*StoreDir, *File1))) << fatal;
@@ -308,16 +307,16 @@ void Cases::TestUploadContentWithCache()
     ImageStoreUPtr imageStoreUPtr;
     ErrorCode error = ImageStoreFactory::CreateImageStore(imageStoreUPtr, StoreRootUri, 1, *ImageCacheRoot);
 
-    wstring dirFile1 = FileImageStoreTests::GetDirFile1();
-    wstring dirFile2 = FileImageStoreTests::GetDirFile2();
+    std::wstring dirFile1 = FileImageStoreTests::GetDirFile1();
+    std::wstring dirFile2 = FileImageStoreTests::GetDirFile2();
 
-    wstring dir2File1 = FileImageStoreTests::GetDir2File1();
-    wstring dir2File2 = FileImageStoreTests::GetDir2File2();
+    std::wstring dir2File1 = FileImageStoreTests::GetDir2File1();
+    std::wstring dir2File2 = FileImageStoreTests::GetDir2File2();
 
     GenerateFile(dir2File1);
     GenerateFile(dir2File2);
 
-    wstring dir2 = FileImageStoreTests::GetDir2();
+    std::wstring dir2 = FileImageStoreTests::GetDir2();
 
     expect(!(File::Exists(Path::Combine(*StoreDir, dir2File1)))) << fatal;
     expect(!(File::Exists(Path::Combine(*StoreDir, dir2File2)))) << fatal;
@@ -335,7 +334,7 @@ void Cases::TestUploadContentWithCache()
 
     GenerateFile(*File1);
     GenerateFile(*File2);
-    vector<wstring> objects;
+    std::vector<std::wstring> objects;
     objects.push_back(*Dir1);
     objects.push_back(*File1);
     objects.push_back(*File2);
@@ -408,13 +407,13 @@ void Cases::TestUploadContentNoCache()
     ImageStoreUPtr imageStoreUPtr;
     ErrorCode error = ImageStoreFactory::CreateImageStore(imageStoreUPtr, StoreRootUri, 1, L"");
 
-    wstring dir2File1 = FileImageStoreTests::GetDir2File1();
-    wstring dir2File2 = FileImageStoreTests::GetDir2File2();
+    std::wstring dir2File1 = FileImageStoreTests::GetDir2File1();
+    std::wstring dir2File2 = FileImageStoreTests::GetDir2File2();
 
     GenerateFile(dir2File1);
     GenerateFile(dir2File2);
 
-    wstring dir2 = FileImageStoreTests::GetDir2();
+    std::wstring dir2 = FileImageStoreTests::GetDir2();
 
     expect(!(File::Exists(Path::Combine(*StoreDir, dir2File1)))) << fatal;
     expect(!(File::Exists(Path::Combine(*StoreDir, dir2File2)))) << fatal;
@@ -426,15 +425,15 @@ void Cases::TestUploadContentNoCache()
     GenerateFile(dir2File1);
     GenerateFile(dir2File2);
 
-    wstring dirFile1 = FileImageStoreTests::GetDirFile1();
-    wstring dirFile2 = FileImageStoreTests::GetDirFile2();
+    std::wstring dirFile1 = FileImageStoreTests::GetDirFile1();
+    std::wstring dirFile2 = FileImageStoreTests::GetDirFile2();
 
     GenerateFile(dirFile1);
     GenerateFile(dirFile2);
 
     GenerateFile(*File1);
     GenerateFile(*File2);
-    vector<wstring> objects;
+    std::vector<std::wstring> objects;
     objects.push_back(*Dir1);
     objects.push_back(*File1);
     objects.push_back(*File2);
@@ -465,13 +464,13 @@ void Cases::TestDownloadContentWithCacheEcho()
     ImageStoreUPtr imageStoreUPtr;
     ErrorCode error = ImageStoreFactory::CreateImageStore(imageStoreUPtr, StoreRootUri, 1, *ImageCacheRoot);
 
-    wstring dir2File1 = FileImageStoreTests::GetDir2File1();
-    wstring dir2File2 = FileImageStoreTests::GetDir2File2();
+    std::wstring dir2File1 = FileImageStoreTests::GetDir2File1();
+    std::wstring dir2File2 = FileImageStoreTests::GetDir2File2();
 
     GenerateFile(Path::Combine(*StoreDir, dir2File1));
     GenerateFile(Path::Combine(*StoreDir, dir2File2));
 
-    wstring dir2 = FileImageStoreTests::GetDir2();
+    std::wstring dir2 = FileImageStoreTests::GetDir2();
 
     expect(!(File::Exists(dir2File1))) << fatal;
     expect(!(File::Exists(dir2File2))) << fatal;
@@ -526,11 +525,11 @@ void Cases::TestDownloadContentWithCacheMultipleObjects()
     ImageStoreUPtr imageStoreUPtr;
     ErrorCode error = ImageStoreFactory::CreateImageStore(imageStoreUPtr, StoreRootUri, 1, *ImageCacheRoot);
     
-    wstring dirFile1 = FileImageStoreTests::GetDirFile1();
-    wstring dirFile2 = FileImageStoreTests::GetDirFile2();
+    std::wstring dirFile1 = FileImageStoreTests::GetDirFile1();
+    std::wstring dirFile2 = FileImageStoreTests::GetDirFile2();
     
-    wstring dir2File1 = FileImageStoreTests::GetDir2File1();
-    wstring dir2File2 = FileImageStoreTests::GetDir2File2();
+    std::wstring dir2File1 = FileImageStoreTests::GetDir2File1();
+    std::wstring dir2File2 = FileImageStoreTests::GetDir2File2();
 
     GenerateFile(Path::Combine(*StoreDir, dir2File1));
     GenerateFile(Path::Combine(*StoreDir, dir2File2));
@@ -538,7 +537,7 @@ void Cases::TestDownloadContentWithCacheMultipleObjects()
     GenerateFile(Path::Combine(*StoreDir, dirFile2));
     GenerateFile(Path::Combine(*StoreDir, *File1));
     GenerateFile(Path::Combine(*StoreDir, *File2));
-    vector<wstring> objects;
+    std::vector<std::wstring> objects;
     objects.push_back(*Dir1);
     objects.push_back(*File1);
     objects.push_back(*File2);
@@ -575,7 +574,7 @@ void Cases::TestDownloadContentWithCache12LeveDir()
     ImageStoreUPtr imageStoreUPtr;
     ErrorCode error = ImageStoreFactory::CreateImageStore(imageStoreUPtr, StoreRootUri, 1, *ImageCacheRoot);
 
-    wstring dir12File1 = Path::Combine(*Dir1, L"dir");
+    std::wstring dir12File1 = Path::Combine(*Dir1, L"dir");
     for (int i = 0; i < 10; ++i)
     {
         dir12File1 = Path::Combine(dir12File1, L"dir");
@@ -600,13 +599,13 @@ void Cases::TestDownloadContentWithCache()
     ImageStoreUPtr imageStoreUPtr;
     ErrorCode error = ImageStoreFactory::CreateImageStore(imageStoreUPtr, StoreRootUri, 1, *ImageCacheRoot);
 
-    wstring dir2File1 = FileImageStoreTests::GetDir2File1();
-    wstring dir2File2 = FileImageStoreTests::GetDir2File2();
+    std::wstring dir2File1 = FileImageStoreTests::GetDir2File1();
+    std::wstring dir2File2 = FileImageStoreTests::GetDir2File2();
 
     GenerateFile(Path::Combine(*StoreDir, dir2File1));
     GenerateFile(Path::Combine(*StoreDir, dir2File2));
 
-    wstring dir2 = FileImageStoreTests::GetDir2();
+    std::wstring dir2 = FileImageStoreTests::GetDir2();
 
     expect(!(File::Exists(dir2File1))) << fatal;
     expect(!(File::Exists(dir2File2))) << fatal;
@@ -628,10 +627,10 @@ void Cases::TestDownloadContentWithCache()
     expect(Directory::Create2(*StoreDir).IsSuccess()) << fatal;
     expect(Directory::Delete(*ImageCacheRoot, true).IsSuccess()) << fatal;
 
-    wstring storeDirDir2File1 = Path::Combine(*StoreDir, dir2File1);
+    std::wstring storeDirDir2File1 = Path::Combine(*StoreDir, dir2File1);
     GenerateFile(storeDirDir2File1);
     
-    wstring storeDirDir2File2 = Path::Combine(*StoreDir, dir2File2);
+    std::wstring storeDirDir2File2 = Path::Combine(*StoreDir, dir2File2);
     GenerateFile(storeDirDir2File2);
 
     expect(imageStoreUPtr->DownloadContent(dir2, dir2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess()) << fatal;
@@ -677,16 +676,16 @@ void Cases::TestDownloadContentNoCache()
     ImageStoreUPtr imageStoreUPtr;
     ErrorCode error = ImageStoreFactory::CreateImageStore(imageStoreUPtr, StoreRootUri, 1, L"");
     
-    wstring dirFile1 = Path::Combine(*Dir1, L"file1");
-    wstring dirFile2 = Path::Combine(*Dir1, L"file2");
+    std::wstring dirFile1 = Path::Combine(*Dir1, L"file1");
+    std::wstring dirFile2 = Path::Combine(*Dir1, L"file2");
 
-    wstring dir2File1 = FileImageStoreTests::GetDir2File1();
-    wstring dir2File2 = FileImageStoreTests::GetDir2File2();
+    std::wstring dir2File1 = FileImageStoreTests::GetDir2File1();
+    std::wstring dir2File2 = FileImageStoreTests::GetDir2File2();
 
     GenerateFile(Path::Combine(*StoreDir, dir2File1));
     GenerateFile(Path::Combine(*StoreDir, dir2File2));
 
-    wstring dir2 = FileImageStoreTests::GetDir2();
+    std::wstring dir2 = FileImageStoreTests::GetDir2();
 
     expect(!(File::Exists(dir2File1))) << fatal;
     expect(!(File::Exists(dir2File2))) << fatal;
@@ -701,7 +700,7 @@ void Cases::TestDownloadContentNoCache()
     GenerateFile(Path::Combine(*StoreDir, dirFile2));
     GenerateFile(Path::Combine(*StoreDir, *File1));
     GenerateFile(Path::Combine(*StoreDir, *File2));
-    vector<wstring> objects;
+    std::vector<std::wstring> objects;
     objects.push_back(*Dir1);
     objects.push_back(*File1);
     objects.push_back(*File2);
@@ -724,7 +723,7 @@ void Cases::TestDownloadContentNoCache()
 void Cases::TestEchoReDownload()
 {
     InitializeTest();
-    wstring storeFilePath = Path::Combine(*StoreDir, *File1);
+    std::wstring storeFilePath = Path::Combine(*StoreDir, *File1);
     GenerateFile(storeFilePath);
     File::SetAttributes(storeFilePath, Common::FileAttributes::ReadOnly);
     ImageStoreUPtr imageStoreUPtr;
@@ -740,7 +739,7 @@ void Cases::TestEchoReDownload()
 void Cases::TestEchoReUpload()
 {
     InitializeTest();
-    wstring storeFilePath = Path::Combine(*StoreDir, *File1);
+    std::wstring storeFilePath = Path::Combine(*StoreDir, *File1);
     GenerateFile(*File1);
     File::SetAttributes(*File1, Common::FileAttributes::ReadOnly);
     ImageStoreUPtr imageStoreUPtr;
@@ -765,7 +764,7 @@ void Cases::TestParallelUploads()
     bool thisThreadUploadSucceeded = false;
     Threadpool::Post([&eventToSet, &otherThreadUploadSucceeded]() { 
         ImageStoreUPtr imageStoreUPtr;
-        wstring storeFilePath = Path::Combine(*StoreDir, *File1);
+        std::wstring storeFilePath = Path::Combine(*StoreDir, *File1);
         ErrorCode error = ImageStoreFactory::CreateImageStore(imageStoreUPtr, StoreRootUri, 1, L"");
         otherThreadUploadSucceeded = imageStoreUPtr->UploadContent(*File1, *File1, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess();
         if (otherThreadUploadSucceeded)
@@ -774,7 +773,7 @@ void Cases::TestParallelUploads()
         }
         eventToSet.Set();
     });
-    wstring storeFilePath = Path::Combine(*StoreDir, *File1);
+    std::wstring storeFilePath = Path::Combine(*StoreDir, *File1);
     ImageStoreUPtr imageStoreUPtr;
     ErrorCode error = ImageStoreFactory::CreateImageStore(imageStoreUPtr, StoreRootUri, 1, L"");
     thisThreadUploadSucceeded = imageStoreUPtr->UploadContent(*File1, *File2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess();
@@ -810,7 +809,7 @@ void Cases::TestParallelUploadsAndDownloads()
         
         expect(imageStoreUPtr->UploadContent(*File1, *File1, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess()) << fatal;
 
-        wstring storeFilePath = Path::Combine(*StoreDir, *File1);
+        std::wstring storeFilePath = Path::Combine(*StoreDir, *File1);
         expect(File::Exists(storeFilePath)) << fatal;
 
         eventToSet.Set();
@@ -828,7 +827,7 @@ void Cases::TestParallelUploadsAndDownloads()
     expect(imageStoreUPtr->DownloadContent(*File1, *File2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess()) << fatal;
     expect(File::Exists(*File1)) << fatal;
 
-    wstring storeFilePath = Path::Combine(*StoreDir, *File1);
+    std::wstring storeFilePath = Path::Combine(*StoreDir, *File1);
 
     File::SetAttributes(*File1, Common::FileAttributes::Normal);
     File::SetAttributes(*File2, Common::FileAttributes::Normal);

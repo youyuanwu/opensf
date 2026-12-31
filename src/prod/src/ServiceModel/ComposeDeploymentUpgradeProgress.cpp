@@ -15,7 +15,6 @@ import opensf.servicemodel.upgrades;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Management::ClusterManager;
-using namespace std;
 
 ComposeDeploymentUpgradeProgress::ComposeDeploymentUpgradeProgress()
     : deploymentName_()
@@ -45,24 +44,24 @@ ComposeDeploymentUpgradeProgress::ComposeDeploymentUpgradeProgress()
 }
 
 ComposeDeploymentUpgradeProgress::ComposeDeploymentUpgradeProgress(
-    wstring deploymentName,
+    std::wstring deploymentName,
     NamingUri && applicationName,
     RollingUpgradeMode::Enum rollingUpgradeMode,
     std::uint32_t replicaSetCheckTimeoutInSeconds,
     RollingUpgradeMonitoringPolicy const & monitoringPolicy,
-    shared_ptr<ApplicationHealthPolicy> healthPolicy,
-    wstring const & targetAppTypeVersion,
+    std::shared_ptr<ApplicationHealthPolicy> healthPolicy,
+    std::wstring const & targetAppTypeVersion,
     ComposeDeploymentUpgradeState::Enum upgradeState,
-    wstring && statusDetails)
+    std::wstring && statusDetails)
     : deploymentName_(deploymentName)
-    , applicationName_(move(applicationName))
+    , applicationName_(std::move(applicationName))
     , upgradeType_(UpgradeType::Enum::Invalid)
     , rollingUpgradeMode_(rollingUpgradeMode)
     , forceRestart_(false)
     , replicaSetCheckTimeoutInSeconds_(replicaSetCheckTimeoutInSeconds)
-    , monitoringPolicy_(move(monitoringPolicy))
+    , monitoringPolicy_(std::move(monitoringPolicy))
     , healthPolicy_(healthPolicy)
-    , targetAppTypeVersion_(move(targetAppTypeVersion))
+    , targetAppTypeVersion_(std::move(targetAppTypeVersion))
     , composeDeploymentUpgradeState_(upgradeState)
     , inProgressUpgradeDomain_()
     , nextUpgradeDomain_()
@@ -73,7 +72,7 @@ ComposeDeploymentUpgradeProgress::ComposeDeploymentUpgradeProgress(
     , currentUpgradeDomainDuration_()
     , unhealthyEvaluations_()
     , currentUpgradeDomainProgress_()
-    , statusDetails_(move(statusDetails))
+    , statusDetails_(std::move(statusDetails))
     , commonUpgradeContextData_()
 {
     publicUpgradeState_ = this->ToPublicUpgradeState();
@@ -83,45 +82,45 @@ ComposeDeploymentUpgradeProgress::ComposeDeploymentUpgradeProgress(
 }
 
 ComposeDeploymentUpgradeProgress::ComposeDeploymentUpgradeProgress(
-    wstring const & deploymentName,
+    std::wstring const & deploymentName,
     NamingUri && applicationName,
     UpgradeType::Enum const upgradeType,
     RollingUpgradeMode::Enum const rollingUpgradeMode,
     std::uint32_t const replicaSetCheckTimeoutInSeconds,
     RollingUpgradeMonitoringPolicy const & monitoringPolicy,
-    shared_ptr<ApplicationHealthPolicy> healthPolicy,
-    wstring const & targetAppTypeVersion,
+    std::shared_ptr<ApplicationHealthPolicy> healthPolicy,
+    std::wstring const & targetAppTypeVersion,
     ComposeDeploymentUpgradeState::Enum const upgradeState,
-    wstring && inProgressUpgradeDomain,
-    vector<wstring> completedUpgradeDomains,
-    vector<wstring> pendingUpgradeDomains,
+    std::wstring && inProgressUpgradeDomain,
+    std::vector<std::wstring> completedUpgradeDomains,
+    std::vector<std::wstring> pendingUpgradeDomains,
     std::uint64_t upgradeInstance,
     TimeSpan upgradeDuration,
     TimeSpan currentUpgradeDomainDuration,
-    vector<HealthEvaluation> && unhealthyEvaluations,
+    std::vector<HealthEvaluation> && unhealthyEvaluations,
     Reliability::UpgradeDomainProgress && currentUpgradeDomainProgress,
-    wstring && statusDetails,
+    std::wstring && statusDetails,
     CommonUpgradeContextData && commonUpgradeContextData)
     : deploymentName_(deploymentName)
-    , applicationName_(move(applicationName))
+    , applicationName_(std::move(applicationName))
     , upgradeType_(upgradeType)
     , rollingUpgradeMode_(rollingUpgradeMode)
     , replicaSetCheckTimeoutInSeconds_(replicaSetCheckTimeoutInSeconds)
-    , monitoringPolicy_(move(monitoringPolicy))
+    , monitoringPolicy_(std::move(monitoringPolicy))
     , healthPolicy_(healthPolicy)
-    , targetAppTypeVersion_(move(targetAppTypeVersion))
+    , targetAppTypeVersion_(std::move(targetAppTypeVersion))
     , composeDeploymentUpgradeState_(upgradeState)
-    , inProgressUpgradeDomain_(move(inProgressUpgradeDomain))
+    , inProgressUpgradeDomain_(std::move(inProgressUpgradeDomain))
     , nextUpgradeDomain_(pendingUpgradeDomains.empty() ? L"" : pendingUpgradeDomains.front())
-    , completedUpgradeDomains_(move(completedUpgradeDomains))
-    , pendingUpgradeDomains_(move(pendingUpgradeDomains))
+    , completedUpgradeDomains_(std::move(completedUpgradeDomains))
+    , pendingUpgradeDomains_(std::move(pendingUpgradeDomains))
     , upgradeInstance_(upgradeInstance)
     , upgradeDuration_(upgradeDuration)
     , currentUpgradeDomainDuration_(currentUpgradeDomainDuration)
-    , unhealthyEvaluations_(move(unhealthyEvaluations))
-    , currentUpgradeDomainProgress_(move(currentUpgradeDomainProgress))
-    , statusDetails_(move(statusDetails))
-    , commonUpgradeContextData_(move(commonUpgradeContextData))
+    , unhealthyEvaluations_(std::move(unhealthyEvaluations))
+    , currentUpgradeDomainProgress_(std::move(currentUpgradeDomainProgress))
+    , statusDetails_(std::move(statusDetails))
+    , commonUpgradeContextData_(std::move(commonUpgradeContextData))
 {
     publicUpgradeState_ = this->ToPublicUpgradeState();
     forceRestart_ = (upgradeType == UpgradeType::Rolling_ForceRestart ? true: false);

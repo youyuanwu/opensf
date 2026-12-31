@@ -11,15 +11,14 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
 
 std::string AutoScaleStatisticsEntry::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    string format = "PartitionCount={0}";
-    size_t index = 0;
+    std::string format = "PartitionCount={0}";
+    std::size_t index = 0;
 
     traceEvent.AddEventField<int>(format, name + ".partitionCount", index);
 
@@ -42,7 +41,7 @@ void AutoScaleStatistics::AddService(ServiceDescription const& serviceDescriptio
     {
         if (serviceDescription.AutoScalingPolicy.Trigger->Kind == ScalingTriggerKind::AveragePartitionLoad)
         {
-            AveragePartitionLoadScalingTriggerSPtr trigger = static_pointer_cast<AveragePartitionLoadScalingTrigger>(serviceDescription.AutoScalingPolicy.Trigger);
+            AveragePartitionLoadScalingTriggerSPtr trigger = std::static_pointer_cast<AveragePartitionLoadScalingTrigger>(serviceDescription.AutoScalingPolicy.Trigger);
 
             if (trigger->MetricName == *ServiceModel::Constants::SystemMetricNameCpuCores)
             {
@@ -66,7 +65,7 @@ void AutoScaleStatistics::DeleteService(ServiceDescription const& serviceDescrip
     {
         if (serviceDescription.AutoScalingPolicy.Trigger->Kind == ScalingTriggerKind::AveragePartitionLoad)
         {
-            AveragePartitionLoadScalingTriggerSPtr trigger = static_pointer_cast<AveragePartitionLoadScalingTrigger>(serviceDescription.AutoScalingPolicy.Trigger);
+            AveragePartitionLoadScalingTriggerSPtr trigger = std::static_pointer_cast<AveragePartitionLoadScalingTrigger>(serviceDescription.AutoScalingPolicy.Trigger);
 
             if (trigger->MetricName == *ServiceModel::Constants::SystemMetricNameCpuCores)
             {
@@ -90,10 +89,10 @@ void AutoScaleStatistics::UpdateService(ServiceDescription const & service1, Ser
     AddService(service2);
 }
 
-string AutoScaleStatistics::AddField(Common::TraceEvent & traceEvent, string const & name)
+std::string AutoScaleStatistics::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    string format = "CpuCores=({0})\r\nMemoryInMB=({1})\r\nCustomMetric=({2})";
-    size_t index = 0;
+    std::string format = "CpuCores=({0})\r\nMemoryInMB=({1})\r\nCustomMetric=({2})";
+    std::size_t index = 0;
 
     traceEvent.AddEventField<AutoScaleStatisticsEntry>(format, name + ".cpuCores", index);
     traceEvent.AddEventField<AutoScaleStatisticsEntry>(format, name + ".memoryInMB", index);

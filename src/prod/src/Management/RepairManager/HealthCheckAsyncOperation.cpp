@@ -12,7 +12,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace ClientServerTransport;
 using namespace Common;
 using namespace Federation;
@@ -55,7 +54,7 @@ void HealthCheckAsyncOperation::OnStart(AsyncOperationSPtr const & thisSPtr)
 
 bool HealthCheckAsyncOperation::IsHealthCheckNeeded()
 {
-    wstring message;
+    std::wstring message;
 
     bool needed = false;
 
@@ -161,7 +160,7 @@ void HealthCheckAsyncOperation::UpdateStore(/* [in] */ AsyncOperationSPtr const 
     }
 
     auto operation = StoreTransaction::BeginCommit(
-        move(storeTx),
+        std::move(storeTx),
         TimeSpan::MaxValue,
         [this](AsyncOperationSPtr const & operation) { this->OnCommitComplete(operation, false); },
         thisSPtr);

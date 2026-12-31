@@ -13,7 +13,6 @@ import opensf.common.strings;
 import opensf.common.formatting;
 
 using namespace Common;
-using namespace std;
 
 FabricNodeConfig::NodeFaultDomainIdCollection FabricNodeConfig::NodeFaultDomainIdCollection::Parse(StringMap const & entries)
 {

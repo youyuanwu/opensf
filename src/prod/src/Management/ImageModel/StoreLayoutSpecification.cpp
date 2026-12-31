@@ -11,28 +11,27 @@ import std;
 import opensf.imagemodel;
 import opensf.imagemodel.names;
 
-using namespace std;
 using namespace Common;
 using namespace Management;
 using namespace ImageModel;
 
-GlobalWString StoreLayoutSpecification::Store = make_global<wstring>(L"Store");
+GlobalWString StoreLayoutSpecification::Store = make_global<std::wstring>(L"Store");
 
 StoreLayoutSpecification::StoreLayoutSpecification()
 	: storeRoot_(Store)
 {
 }
 
-StoreLayoutSpecification::StoreLayoutSpecification(wstring const & storeRoot)
+StoreLayoutSpecification::StoreLayoutSpecification(std::wstring const & storeRoot)
 	: storeRoot_(Path::Combine(storeRoot, *Store))
 {
 }
 
-wstring StoreLayoutSpecification::GetApplicationManifestFile(
-    wstring const & applicationTypeName,
-    wstring const & applicationTypeVersion) const
+std::wstring StoreLayoutSpecification::GetApplicationManifestFile(
+    std::wstring const & applicationTypeName,
+    std::wstring const & applicationTypeVersion) const
 {
-    wstring applicationManifestFileName(L"ApplicationManifest.");
+    std::wstring applicationManifestFileName(L"ApplicationManifest.");
     applicationManifestFileName.append(applicationTypeVersion);
     applicationManifestFileName.append(L".xml");
 
@@ -41,12 +40,12 @@ wstring StoreLayoutSpecification::GetApplicationManifestFile(
         applicationManifestFileName);
 }
 
-wstring StoreLayoutSpecification::GetApplicationInstanceFile(
-    wstring const & applicationTypeName,
-    wstring const & applicationId,
-    wstring const & applicationInstanceVersion) const
+std::wstring StoreLayoutSpecification::GetApplicationInstanceFile(
+    std::wstring const & applicationTypeName,
+    std::wstring const & applicationId,
+    std::wstring const & applicationInstanceVersion) const
 {
-    wstring applicationInstanceFileName(L"ApplicationInstance.");
+    std::wstring applicationInstanceFileName(L"ApplicationInstance.");
     applicationInstanceFileName.append(applicationInstanceVersion);
     applicationInstanceFileName.append(L".xml");
 
@@ -55,12 +54,12 @@ wstring StoreLayoutSpecification::GetApplicationInstanceFile(
         applicationInstanceFileName);
 }
 
-wstring StoreLayoutSpecification::GetApplicationPackageFile(
-    wstring const & applicationTypeName,
-    wstring const & applicationId,
-    wstring const & applicationRolloutVersion) const
+std::wstring StoreLayoutSpecification::GetApplicationPackageFile(
+    std::wstring const & applicationTypeName,
+    std::wstring const & applicationId,
+    std::wstring const & applicationRolloutVersion) const
 {
-    wstring applicationInstanceFileName(L"ApplicationPackage.");
+    std::wstring applicationInstanceFileName(L"ApplicationPackage.");
     applicationInstanceFileName.append(applicationRolloutVersion);
     applicationInstanceFileName.append(L".xml");
 
@@ -69,31 +68,31 @@ wstring StoreLayoutSpecification::GetApplicationPackageFile(
         applicationInstanceFileName);
 }
 
-wstring StoreLayoutSpecification::GetServicePackageFile(
-    wstring const & applicationTypeName,
-    wstring const & applicationId,
-    wstring const & servicePackageName,
-    wstring const & servicePackageRolloutVersion) const
+std::wstring StoreLayoutSpecification::GetServicePackageFile(
+    std::wstring const & applicationTypeName,
+    std::wstring const & applicationId,
+    std::wstring const & servicePackageName,
+    std::wstring const & servicePackageRolloutVersion) const
 {
     return Path::Combine(
         GetApplicationInstanceFolder(applicationTypeName, applicationId),
         FileNamePattern::GetServicePackageFileName(servicePackageName, servicePackageRolloutVersion));
 }
 
-wstring StoreLayoutSpecification::GetServiceManifestFile(
-    wstring const & applicationTypeName,
-    wstring const & serviceManifestName,
-    wstring const & serviceManifestVersion) const
+std::wstring StoreLayoutSpecification::GetServiceManifestFile(
+    std::wstring const & applicationTypeName,
+    std::wstring const & serviceManifestName,
+    std::wstring const & serviceManifestVersion) const
 {
     return Path::Combine(
         GetApplicationTypeFolder(applicationTypeName),
         FileNamePattern::GetServiceManifestFileName(serviceManifestName, serviceManifestVersion));
 }
 
-wstring StoreLayoutSpecification::GetServiceManifestChecksumFile(
-    wstring const & applicationTypeName,
-    wstring const & serviceManifestName,
-    wstring const & serviceManifestVersion) const
+std::wstring StoreLayoutSpecification::GetServiceManifestChecksumFile(
+    std::wstring const & applicationTypeName,
+    std::wstring const & serviceManifestName,
+    std::wstring const & serviceManifestVersion) const
 {
     return FileNamePattern::GetChecksumFileName(GetServiceManifestFile(
         applicationTypeName,
@@ -101,11 +100,11 @@ wstring StoreLayoutSpecification::GetServiceManifestChecksumFile(
         serviceManifestVersion));
 }
 
-wstring StoreLayoutSpecification::GetCodePackageFolder(
-    wstring const & applicationTypeName,
-    wstring const & serviceManifestName,
-    wstring const & codePackageName,
-    wstring const & codePackageVersion) const
+std::wstring StoreLayoutSpecification::GetCodePackageFolder(
+    std::wstring const & applicationTypeName,
+    std::wstring const & serviceManifestName,
+    std::wstring const & codePackageName,
+    std::wstring const & codePackageVersion) const
 {
     return Path::Combine(
         GetApplicationTypeFolder(applicationTypeName),
@@ -115,11 +114,11 @@ wstring StoreLayoutSpecification::GetCodePackageFolder(
             codePackageVersion));
 }
 
-wstring StoreLayoutSpecification::GetCodePackageChecksumFile(
-    wstring const & applicationTypeName,
-    wstring const & serviceManifestName,
-    wstring const & codePackageName,
-    wstring const & codePackageVersion) const
+std::wstring StoreLayoutSpecification::GetCodePackageChecksumFile(
+    std::wstring const & applicationTypeName,
+    std::wstring const & serviceManifestName,
+    std::wstring const & codePackageName,
+    std::wstring const & codePackageVersion) const
 {
     return FileNamePattern::GetChecksumFileName(GetCodePackageFolder(
         applicationTypeName,
@@ -128,11 +127,11 @@ wstring StoreLayoutSpecification::GetCodePackageChecksumFile(
         codePackageVersion));
 }
 
-wstring StoreLayoutSpecification::GetConfigPackageFolder(
-    wstring const & applicationTypeName,
-    wstring const & serviceManifestName,
-    wstring const & configPackageName,
-    wstring const & configPackageVersion) const
+std::wstring StoreLayoutSpecification::GetConfigPackageFolder(
+    std::wstring const & applicationTypeName,
+    std::wstring const & serviceManifestName,
+    std::wstring const & configPackageName,
+    std::wstring const & configPackageVersion) const
 {
     return Path::Combine(
         GetApplicationTypeFolder(applicationTypeName),
@@ -142,11 +141,11 @@ wstring StoreLayoutSpecification::GetConfigPackageFolder(
             configPackageVersion));
 }
 
-wstring StoreLayoutSpecification::GetConfigPackageChecksumFile(
-    wstring const & applicationTypeName,
-    wstring const & serviceManifestName,
-    wstring const & configPackageName,
-    wstring const & configPackageVersion) const
+std::wstring StoreLayoutSpecification::GetConfigPackageChecksumFile(
+    std::wstring const & applicationTypeName,
+    std::wstring const & serviceManifestName,
+    std::wstring const & configPackageName,
+    std::wstring const & configPackageVersion) const
 {
     return FileNamePattern::GetChecksumFileName(GetConfigPackageFolder(
         applicationTypeName,
@@ -155,11 +154,11 @@ wstring StoreLayoutSpecification::GetConfigPackageChecksumFile(
         configPackageVersion));
 }
 
-wstring StoreLayoutSpecification::GetDataPackageFolder(
-    wstring const & applicationTypeName,
-    wstring const & serviceManifestName,
-    wstring const & dataPackageName,
-    wstring const & dataPackageVersion) const
+std::wstring StoreLayoutSpecification::GetDataPackageFolder(
+    std::wstring const & applicationTypeName,
+    std::wstring const & serviceManifestName,
+    std::wstring const & dataPackageName,
+    std::wstring const & dataPackageVersion) const
 {
     return Path::Combine(
         GetApplicationTypeFolder(applicationTypeName),
@@ -169,11 +168,11 @@ wstring StoreLayoutSpecification::GetDataPackageFolder(
             dataPackageVersion));
 }
 
-wstring StoreLayoutSpecification::GetDataPackageChecksumFile(
-    wstring const & applicationTypeName,
-    wstring const & serviceManifestName,
-    wstring const & dataPackageName,
-    wstring const & dataPackageVersion) const
+std::wstring StoreLayoutSpecification::GetDataPackageChecksumFile(
+    std::wstring const & applicationTypeName,
+    std::wstring const & serviceManifestName,
+    std::wstring const & dataPackageName,
+    std::wstring const & dataPackageVersion) const
 {
     return FileNamePattern::GetChecksumFileName(GetDataPackageFolder(
         applicationTypeName,
@@ -182,34 +181,34 @@ wstring StoreLayoutSpecification::GetDataPackageChecksumFile(
         dataPackageVersion));
 }
 
-wstring StoreLayoutSpecification::GetSettingsFile(
-    wstring const & configPackageFolder) const
+std::wstring StoreLayoutSpecification::GetSettingsFile(
+    std::wstring const & configPackageFolder) const
 {
     return Path::Combine(configPackageFolder, *(FileNamePattern::SettingsFileName));
 }
 
-wstring StoreLayoutSpecification::GetApplicationTypeFolder(
-    wstring const & applicationTypeName) const
+std::wstring StoreLayoutSpecification::GetApplicationTypeFolder(
+    std::wstring const & applicationTypeName) const
 {
     return Path::Combine(storeRoot_, applicationTypeName);
 }
 
-wstring StoreLayoutSpecification::GetApplicationInstanceFolder(
-    wstring const & applicationTypeName, 
-    wstring const & applicationId) const
+std::wstring StoreLayoutSpecification::GetApplicationInstanceFolder(
+    std::wstring const & applicationTypeName,
+    std::wstring const & applicationId) const
 {
-    wstring applicationFolder = Path::Combine(GetApplicationTypeFolder(applicationTypeName), L"apps");
+    std::wstring applicationFolder = Path::Combine(GetApplicationTypeFolder(applicationTypeName), L"apps");
     return Path::Combine(applicationFolder, applicationId);
 }
 
-wstring StoreLayoutSpecification::GetSubPackageArchiveFile(
-    wstring const & packageFolder) const
+std::wstring StoreLayoutSpecification::GetSubPackageArchiveFile(
+    std::wstring const & packageFolder) const
 {
     return ImageModelUtility::GetSubPackageArchiveFileName(packageFolder);
 }
 
-wstring StoreLayoutSpecification::GetSubPackageExtractedFolder(
-    wstring const & archiveFile) const
+std::wstring StoreLayoutSpecification::GetSubPackageExtractedFolder(
+    std::wstring const & archiveFile) const
 {
     return ImageModelUtility::GetSubPackageExtractedFolderName(archiveFile);
 }

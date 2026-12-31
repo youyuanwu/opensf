@@ -7,7 +7,6 @@ import std;
 import opensf.common.formatting;
 import opensf.hosting.ipc;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -17,7 +16,7 @@ DisableNodeRequest::DisableNodeRequest()
 }
 
 DisableNodeRequest::DisableNodeRequest(
-    wstring const & reason)
+    std::wstring const & reason)
     : disableReason_(reason)
 {
 }

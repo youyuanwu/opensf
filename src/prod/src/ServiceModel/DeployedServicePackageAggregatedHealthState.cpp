@@ -15,7 +15,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -137,9 +136,9 @@ std::wstring DeployedServicePackageAggregatedHealthState::CreateContinuationToke
 	return CreateContinuationString(serviceManifestName_, servicePackageActivationId_);
 }
 
-wstring DeployedServicePackageAggregatedHealthState::CreateContinuationString(
-	wstring const & serviceManifestName,
-	wstring const & servicePackageActivationId)
+std::wstring DeployedServicePackageAggregatedHealthState::CreateContinuationString(
+	std::wstring const & serviceManifestName,
+	std::wstring const & servicePackageActivationId)
 {
 	if (!servicePackageActivationId.empty())
 	{

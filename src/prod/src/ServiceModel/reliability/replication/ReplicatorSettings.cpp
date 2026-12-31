@@ -26,7 +26,6 @@ namespace ReplicatorSettingsParameterNames
     std::wstring const EndpointType = L"Internal";
 }
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::ReplicationComponent;
 using namespace ServiceModel;
@@ -177,12 +176,12 @@ ErrorCode ReplicatorSettings::FromSecuritySettings(
     /* [in] */ Transport::SecuritySettings const& securitySettings,
     /* [out] */ ReplicatorSettingsUPtr & output)
 {
-    auto created = unique_ptr<ReplicatorSettings>(new ReplicatorSettings());
+    auto created = std::unique_ptr<ReplicatorSettings>(new ReplicatorSettings());
 
     created->SetSecuritySettings(securitySettings);
     
     return MoveIfValid(
-        move(created),
+        std::move(created),
         output);
 }
 
@@ -190,7 +189,7 @@ ErrorCode ReplicatorSettings::FromPublicApi(
     /* [in] */ FABRIC_REPLICATOR_SETTINGS const& replicatorSettings,
     /* [out] */ ReplicatorSettingsUPtr & output)
 {
-    auto created = unique_ptr<ReplicatorSettings>(new ReplicatorSettings());
+    auto created = std::unique_ptr<ReplicatorSettings>(new ReplicatorSettings());
 
     ReferencePointer<FABRIC_REPLICATOR_SETTINGS_EX1> ex1Settings;
     ReferencePointer<FABRIC_REPLICATOR_SETTINGS_EX2> ex2Settings;
@@ -435,7 +434,7 @@ ErrorCode ReplicatorSettings::FromPublicApi(
     }
 
     return MoveIfValid(
-        move(created),
+        std::move(created),
         output);
 }
 
@@ -447,7 +446,7 @@ ErrorCode ReplicatorSettings::FromConfig(
     /* [in] */ Transport::SecuritySettings const& securitySettings,
     /* [out] */ ReplicatorSettingsUPtr & output)
 { 
-    auto created = unique_ptr<ReplicatorSettings>(new ReplicatorSettings());
+    auto created = std::unique_ptr<ReplicatorSettings>(new ReplicatorSettings());
 
     REConfigValues config;
 
@@ -526,7 +525,7 @@ ErrorCode ReplicatorSettings::FromConfig(
     created->flags_ |= FABRIC_REPLICATOR_PRIMARY_WAIT_FOR_PENDING_QUORUMS_TIMEOUT;
 
     return MoveIfValid(
-        move(created),
+        std::move(created),
         output);
 }
 
@@ -714,15 +713,15 @@ void ReplicatorSettings::ToPublicApi(
 ErrorCode ReplicatorSettings::ReadFromConfigurationPackage(
     /* [in] */ IFabricCodePackageActivationContextCPtr codePackageActivationContextCPtr,
     /* [in] */ IFabricConfigurationPackageCPtr configPackageCPtr,
-    /* [in] */ wstring const & sectionName,
-    /* [in] */ wstring const & hostName,
-    /* [in] */ wstring const & publishHostName,
+    /* [in] */ std::wstring const & sectionName,
+    /* [in] */ std::wstring const & hostName,
+    /* [in] */ std::wstring const & publishHostName,
     /* [out] */ ReplicatorSettingsUPtr & output)
 {
     ASSERT_IF(codePackageActivationContextCPtr.GetRawPointer() == nullptr, "activationContext is null");
     ASSERT_IF(configPackageCPtr.GetRawPointer() == nullptr, "configPackageCPtr is null");
 
-    auto created = unique_ptr<ReplicatorSettings>(new ReplicatorSettings());
+    auto created = std::unique_ptr<ReplicatorSettings>(new ReplicatorSettings());
     bool hasValue = false;
 
     REConfigValues configNames; // Dummy object used mainly for retreiving key names of settings
@@ -738,13 +737,13 @@ ErrorCode ReplicatorSettings::ReadFromConfigurationPackage(
     {
         // If not, look for a setting called - "ReplicatorEndpoint", which contains the endpoint name from the
         // service manifest
-        wstring endpointName;
+        std::wstring endpointName;
         error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, ReplicatorSettingsParameterNames::ReplicatorEndpoint, endpointName, hasValue);
         if (!error.IsSuccess()) { return error; }
         if (hasValue)
         {
             // todo: use certificate name to initialize findValue_
-            wstring certificateName;
+            std::wstring certificateName;
             error = ReadSettingsFromEndpoint(codePackageActivationContextCPtr, endpointName, hostName, created->replicatorAddress_, certificateName);
             if (!error.IsSuccess()) { return error; }
             created->flags_ |= FABRIC_REPLICATOR_ADDRESS;
@@ -762,13 +761,13 @@ ErrorCode ReplicatorSettings::ReadFromConfigurationPackage(
     {
         // If not, look for a setting called - "ReplicatorEndpoint", which contains the endpoint name from the
         // service manifest
-        wstring endpointName;
+        std::wstring endpointName;
         error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, ReplicatorSettingsParameterNames::ReplicatorEndpoint, endpointName, hasValue);
         if (!error.IsSuccess()) { return error; }
         if (hasValue)
         {
             // todo: use certificate name to initialize findValue_
-            wstring certificateName;
+            std::wstring certificateName;
             error = ReadSettingsFromEndpoint(codePackageActivationContextCPtr, endpointName, hostName, created->replicatorListenAddress_, certificateName);
             if (!error.IsSuccess()) { return error; }
             created->flags_ |= FABRIC_REPLICATOR_LISTEN_ADDRESS;
@@ -786,13 +785,13 @@ ErrorCode ReplicatorSettings::ReadFromConfigurationPackage(
     {
         // If not, look for a setting called - "ReplicatorEndpoint", which contains the endpoint name from the
         // service manifest
-        wstring endpointName;
+        std::wstring endpointName;
         error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, ReplicatorSettingsParameterNames::ReplicatorEndpoint, endpointName, hasValue);
         if (!error.IsSuccess()) { return error; }
         if (hasValue)
         {
             // todo: use certificate name to initialize findValue_
-            wstring certificateName;
+            std::wstring certificateName;
             error = ReadSettingsFromEndpoint(codePackageActivationContextCPtr, endpointName, publishHostName, created->replicatorPublishAddress_, certificateName);
             if (!error.IsSuccess()) { return error; }
             created->flags_ |= FABRIC_REPLICATOR_PUBLISH_ADDRESS;
@@ -908,7 +907,7 @@ ErrorCode ReplicatorSettings::ReadFromConfigurationPackage(
     if (hasValue) { created->flags_ |= FABRIC_REPLICATOR_PRIMARY_WAIT_FOR_PENDING_QUORUMS_TIMEOUT; }
 
     return MoveIfValid(
-        move(created),
+        std::move(created),
         output);
 }
 
@@ -916,8 +915,8 @@ ErrorCode ReplicatorSettings::ReadSettingsFromEndpoint(
     /* [in] */ IFabricCodePackageActivationContextCPtr codePackageActivationContextCPtr,
     /* [in] */ std::wstring & endpointName,
     /* [in] */ std::wstring const & hostName,
-    /* [out] */ wstring & endpointAddress,
-    /* [out] */ wstring & certificateName)
+    /* [out] */ std::wstring & endpointAddress,
+    /* [out] */ std::wstring & certificateName)
 {
     ASSERT_IF(codePackageActivationContextCPtr.GetRawPointer() == nullptr, "activationContext is null");
 
@@ -926,7 +925,7 @@ ErrorCode ReplicatorSettings::ReadSettingsFromEndpoint(
     ErrorCode error = GetEndpointResourceFromManifest(codePackageActivationContextCPtr, endpointName, port, certificateName);
     if (!error.IsSuccess()) { return error; }
 
-    wstring hostAndPort;
+    std::wstring hostAndPort;
     StringWriter(hostAndPort).Write("{0}:{1}", hostName, port);
 
     endpointAddress = hostAndPort;
@@ -952,12 +951,12 @@ ErrorCode ReplicatorSettings::GetEndpointResourceFromManifest(
         return ErrorCode(ErrorCodeValue::InvalidConfiguration);
     }
 
-    wstring text;
+    std::wstring text;
 
     // find endpoint by name
     for (std::uint32_t i = 0; i < endpoints->Count; ++i)
     {
-        wstring endpointinfo;
+        std::wstring endpointinfo;
         StringWriter writer(endpointinfo);
 
         const auto & endpoint = endpoints->Items[i];
@@ -995,14 +994,14 @@ ErrorCode ReplicatorSettings::GetEndpointResourceFromManifest(
 
             if (endpoint.CertificateName != nullptr)
             {
-                certificateName = std::move(wstring(endpoint.CertificateName));
+                certificateName = std::move(std::wstring(endpoint.CertificateName));
             }
 
             return ErrorCode::Success();
         }
     }
 
-    wstring errorMessage;
+    std::wstring errorMessage;
     StringWriter messageWriter(errorMessage);
 
     messageWriter.Write("No matching Endpoint Resources found in service manifest. Endpoint found are: {0}", text);
@@ -1013,10 +1012,10 @@ ErrorCode ReplicatorSettings::GetEndpointResourceFromManifest(
 
 Common::SfResult ReplicatorSettings::FromConfig(
     /* [in] */ IFabricCodePackageActivationContextCPtr codePackageActivationContextCPtr,
-    /* [in] */ wstring const & configurationPackageName,
-    /* [in] */ wstring const & sectionName,
-    /* [in] */ wstring const & hostName,
-    /* [in] */ wstring const & publishHostName,
+    /* [in] */ std::wstring const & configurationPackageName,
+    /* [in] */ std::wstring const & sectionName,
+    /* [in] */ std::wstring const & hostName,
+    /* [in] */ std::wstring const & publishHostName,
     /* [out] */ IFabricReplicatorSettingsResult ** replicatorSettings)
 {
     // Validate code package activation context is not null
@@ -1033,7 +1032,7 @@ Common::SfResult ReplicatorSettings::FromConfig(
     if (hr != Common::HResultValues::Success ||
         configPackageCPtr.GetRawPointer() == nullptr)
     {
-        wstring errorMessage;
+        std::wstring errorMessage;
         StringWriter messageWriter(errorMessage);
 
         messageWriter.Write("Failed to load configuration package - {0}, HRESULT = {1}", configurationPackageName, hr);
@@ -1053,7 +1052,7 @@ Common::SfResult ReplicatorSettings::FromConfig(
     if (hr == Common::HResultValues::Success)
     {
         ASSERT_IFNOT(settings, "Replicator Settings cannot be null if validation succeeded");
-        return ComReplicatorSettingsResult::ReturnReplicatorSettingsResult(move(settings), replicatorSettings);
+        return ComReplicatorSettingsResult::ReturnReplicatorSettingsResult(std::move(settings), replicatorSettings);
     }
     else
     {
@@ -1096,16 +1095,16 @@ bool ReplicatorSettings::IsReplicatorEx4FlagsUsed(Common::Win32ULong const & fla
 
 ReplicatorSettingsUPtr ReplicatorSettings::Clone() const
 {
-    auto cloned = unique_ptr<ReplicatorSettings>(new ReplicatorSettings());
+    auto cloned = std::unique_ptr<ReplicatorSettings>(new ReplicatorSettings());
     *cloned = *this;
-    return move(cloned);
+    return std::move(cloned);
 }
 
 ErrorCode ReplicatorSettings::MoveIfValid(
     /* [in] */ ReplicatorSettingsUPtr && toBeValidated,
     /* [out] */ ReplicatorSettingsUPtr & output)
 {
-    wstring errorMessage;
+    std::wstring errorMessage;
     StringWriter messageWriter(errorMessage);
 
     if (toBeValidated->flags_ & FABRIC_REPLICATOR_ADDRESS)
@@ -1389,7 +1388,7 @@ ErrorCode ReplicatorSettings::MoveIfValid(
         }
     }
 
-    output = move(toBeValidated);
+    output = std::move(toBeValidated);
 
     return ErrorCode();
 }

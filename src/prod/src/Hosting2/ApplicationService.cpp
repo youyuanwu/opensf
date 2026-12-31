@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/TimeoutHelper.h"
 #include "Common/AsyncOperation.h"
 #include "Common/Atomics.h"
@@ -20,7 +19,6 @@ import opensf.hosting.config;
 import opensf.hosting.events;
 import opensf.hosting.process;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -56,7 +54,7 @@ public:
         auto thisPtr = AsyncOperation::End<MeasureResourceUsageAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
         {
-            resourceMeasurement = move(thisPtr->resourceMeasurement_);
+            resourceMeasurement = std::move(thisPtr->resourceMeasurement_);
         }
         return thisPtr->Error;
     }
@@ -114,7 +112,7 @@ protected:
     ErrorCode MeasureProcessCpuUsage()
     {
 #if !defined(PLATFORM_UNIX)
-        auto activationContext = static_pointer_cast<ProcessActivationContext>(owner_.activationContext_);
+        auto activationContext = std::static_pointer_cast<ProcessActivationContext>(owner_.activationContext_);
 
         JOBOBJECT_BASIC_ACCOUNTING_INFORMATION info = { 0 };
         bool success = QueryInformationJobObject(
@@ -141,7 +139,7 @@ protected:
     ErrorCode MeasureProcessMemoryUsage()
     {
 #if !defined(PLATFORM_UNIX)
-        auto activationContext = static_pointer_cast<ProcessActivationContext>(owner_.activationContext_);
+        auto activationContext = std::static_pointer_cast<ProcessActivationContext>(owner_.activationContext_);
 
         PROCESS_MEMORY_COUNTERS memoryCounters = { 0 };
         if (GetProcessMemoryInfo(activationContext->ProcessHandle->Value, &memoryCounters, sizeof(memoryCounters)) != 0)
@@ -747,9 +745,9 @@ protected:
     ProcessWait::WaitCallback GetProcessTerminationHandler(DateTime startTime)
     {
         ProcessActivationManager & controller  = owner_.ActivationManager;
-        wstring serviceId  = owner_.ApplicationServiceId;
-        wstring parentId = owner_.ParentId;
-        wstring exePath = owner_.processDescription_.ExePath;
+        std::wstring serviceId  = owner_.ApplicationServiceId;
+        std::wstring parentId = owner_.ParentId;
+        std::wstring exePath = owner_.processDescription_.ExePath;
         DateTime exeStartTime = startTime;
         auto root = owner_.ActivationManager.Root.CreateComponentRoot();
 
@@ -887,7 +885,7 @@ private:
             networkNameList);
 
         ContainerDescription localContainerDesc = owner_.containerDescription_;
-        wstring containerId = owner_.containerId_;
+        std::wstring containerId = owner_.containerId_;
 
         auto operation = owner_.ActivationManager.ContainerActivatorObj->BeginDetachContainerFromNetwork(
             localContainerDesc.NetworkConfig.NodeId,
@@ -913,7 +911,7 @@ private:
             owner_.processDescription_.ExePath,
             owner_.containerId_);
 
-        auto activationContext = static_pointer_cast<ProcessActivationContext>(owner_.activationContext_);
+        auto activationContext = std::static_pointer_cast<ProcessActivationContext>(owner_.activationContext_);
         if (activationContext != nullptr &&
             activationContext->ProcessMonitor != nullptr)
         {
@@ -1160,10 +1158,10 @@ private:
 
 ApplicationService::ApplicationService(
     ProcessActivationManagerHolder const & activatorHolder,
-    wstring const & parentId,
+    std::wstring const & parentId,
     std::wstring const & appServiceId,
     ProcessDescription const & processDescription,
-    wstring const & fabricBinFolder,
+    std::wstring const & fabricBinFolder,
     SecurityUserSPtr const & runAs,
     std::int32_t isContainerHost,
     ContainerDescription const & containerDescription)
@@ -1281,7 +1279,7 @@ void ApplicationService::OnAbort()
             AcquireWriteLock(this->Lock);
             if (this->activationContext_)
             {
-                activationContext = move(this->activationContext_);
+                activationContext = std::move(this->activationContext_);
             }
         }
 
@@ -1310,7 +1308,7 @@ void ApplicationService::OnAbort()
 void ApplicationService::CleanupContainerNetworks()
 {
     auto localContainerDesc = containerDescription_;
-    wstring containerId = containerId_;
+    std::wstring containerId = containerId_;
 
 #if defined(PLATFORM_UNIX)
     if (localContainerDesc.IsContainerRoot && localContainerDesc.PodDescription.IsolationMode == ContainerIsolationMode::hyperv)
@@ -1332,7 +1330,7 @@ void ApplicationService::CleanupContainerNetworks()
                 containerId,
                 networkNameList);
 
-            AsyncOperationWaiterSPtr cleanupWaiter = make_shared<AsyncOperationWaiter>();
+            AsyncOperationWaiterSPtr cleanupWaiter = std::make_shared<AsyncOperationWaiter>();
             TimeSpan timeout = HostingConfig::GetConfig().ActivationTimeout;
 
             auto clearOperation = ActivationManager.ContainerActivatorObj->BeginClearContainerNetworkParamsForLinuxIsolation(
@@ -1375,7 +1373,7 @@ void ApplicationService::CleanupContainerNetworks()
     {
         std::vector<std::wstring> networkTypesToFilter = { NetworkType::IsolatedStr };
         std::vector<std::wstring> networkNames;
-        wstring networkNameList;
+        std::wstring networkNameList;
         localContainerDesc.NetworkConfig.GetNetworkNames(networkTypesToFilter, networkNames, networkNameList);
 
         WriteInfo(
@@ -1388,7 +1386,7 @@ void ApplicationService::CleanupContainerNetworks()
             containerId,
             networkNameList);
 
-        AsyncOperationWaiterSPtr cleanupWaiter = make_shared<AsyncOperationWaiter>();
+        AsyncOperationWaiterSPtr cleanupWaiter = std::make_shared<AsyncOperationWaiter>();
         TimeSpan timeout = HostingConfig::GetConfig().ActivationTimeout;
 
         auto operation = this->ActivationManager.ContainerActivatorObj->BeginDetachContainerFromNetwork(
@@ -1489,7 +1487,7 @@ bool ApplicationService::Test_VerifyLimitsEnforced(std::vector<double> & cpuLimi
     if (isContainerHost_)
     {
         ContainerInspectResponse containerInspect;
-        AsyncOperationWaiterSPtr operationWaiter = make_shared<AsyncOperationWaiter>();
+        AsyncOperationWaiterSPtr operationWaiter = std::make_shared<AsyncOperationWaiter>();
         this->activatorHolder_.RootedObject.ContainerActivatorObj->BeginQuery(
             containerDescription_,
             HostingConfig::GetConfig().ActivationTimeout,
@@ -1674,7 +1672,7 @@ bool ApplicationService::Test_VerifyLimitsEnforced(std::vector<double> & cpuLimi
 bool ApplicationService::Test_VerifyContainerGroupSettings()
 {
     ContainerInspectResponse containerInspect;
-    AsyncOperationWaiterSPtr operationWaiter = make_shared<AsyncOperationWaiter>();
+    AsyncOperationWaiterSPtr operationWaiter = std::make_shared<AsyncOperationWaiter>();
     this->activatorHolder_.RootedObject.ContainerActivatorObj->BeginQuery(
         containerDescription_,
         HostingConfig::GetConfig().ActivationTimeout,

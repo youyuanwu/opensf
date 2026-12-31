@@ -18,18 +18,17 @@ import opensf.common.tracing;
 
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
 static const StringLiteral TraceType("SecurityUtil");
 
 ErrorCode SecurityUtil::GetX509SvrCredThumbprint(
     X509StoreLocation::Enum certStoreLocation,
-    wstring const & certStoreName,
-    shared_ptr<Common::X509FindValue> const & findValue,
+    std::wstring const & certStoreName,
+    std::shared_ptr<Common::X509FindValue> const & findValue,
     Thumbprint const * loadedCredThumbprint,
     Thumbprint & thumbprint)
 {
-    vector<SecurityCredentialsSPtr> svrCred;
+    std::vector<SecurityCredentialsSPtr> svrCred;
     auto error = SecurityCredentials::AcquireSsl(
         certStoreLocation,
         certStoreName,
@@ -54,11 +53,11 @@ ErrorCode SecurityUtil::GetX509SvrCredThumbprint(
 
 ErrorCode SecurityUtil::GetX509SvrCredExpiration(
     X509StoreLocation::Enum certStoreLocation,
-    wstring const & certStoreName,
-    shared_ptr<Common::X509FindValue> const & findValue,
+    std::wstring const & certStoreName,
+    std::shared_ptr<Common::X509FindValue> const & findValue,
     DateTime & expiration)
 {
-    vector<SecurityCredentialsSPtr> svrCred;
+    std::vector<SecurityCredentialsSPtr> svrCred;
     auto error = SecurityCredentials::AcquireSsl(
         certStoreLocation,
         certStoreName,
@@ -78,12 +77,12 @@ ErrorCode SecurityUtil::GetX509SvrCredExpiration(
 
 ErrorCode SecurityUtil::GetX509CltCredAttr(
     X509StoreLocation::Enum certStoreLocation,
-    wstring const & certStoreName,
-    shared_ptr<Common::X509FindValue> const & findValue,
+    std::wstring const & certStoreName,
+    std::shared_ptr<Common::X509FindValue> const & findValue,
     Thumbprint & thumbprint,
     DateTime & expiration)
 {
-    vector<SecurityCredentialsSPtr> cred;
+    std::vector<SecurityCredentialsSPtr> cred;
     auto error = SecurityCredentials::AcquireSsl(
         certStoreLocation,
         certStoreName,
@@ -105,12 +104,12 @@ ErrorCode SecurityUtil::GetX509CltCredAttr(
 
 ErrorCode SecurityUtil::GetX509SvrCredAttr(
     Common::X509StoreLocation::Enum certStoreLocation,
-    wstring const & certStoreName,
-    shared_ptr<Common::X509FindValue> const & findValue,
+    std::wstring const & certStoreName,
+    std::shared_ptr<Common::X509FindValue> const & findValue,
     Thumbprint & thumbprint,
     DateTime & expiration)
 {
-    vector<SecurityCredentialsSPtr> svrCred;
+    std::vector<SecurityCredentialsSPtr> svrCred;
     auto error = SecurityCredentials::AcquireSsl(
         certStoreLocation,
         certStoreName,
@@ -133,7 +132,7 @@ ErrorCode SecurityUtil::GetX509SvrCredAttr(
 ErrorCode SecurityUtil::AllowDefaultClientsIfNeeded(
     SecuritySettings & serverSecuritySettings,
     FabricNodeConfig const & nodeConfig,
-    wstring const& traceId)
+    std::wstring const& traceId)
 {
     ErrorCode error;
 
@@ -221,7 +220,7 @@ ErrorCode SecurityUtil::AllowDefaultClientsIfNeeded(
 ErrorCode SecurityUtil::EnableClientRoleIfNeeded(
     SecuritySettings & serverSecuritySettings,
     FabricNodeConfig const & nodeConfig,
-    wstring const& traceId)
+    std::wstring const& traceId)
 {
     ErrorCode error;
     SecurityConfig & securityConfig = SecurityConfig::GetConfig();
@@ -305,8 +304,8 @@ ErrorCode SecurityUtil::EnableClientRoleIfNeeded(
 
 ErrorCode SecurityUtil::GetX509CltCredExpiration(
     Common::X509StoreLocation::Enum certStoreLocation,
-    wstring const & certStoreName,
-    shared_ptr<Common::X509FindValue> const & findValue,
+    std::wstring const & certStoreName,
+    std::shared_ptr<Common::X509FindValue> const & findValue,
     DateTime & expiration)
 {
     Assert::CodingError("Not implemented");
@@ -336,11 +335,11 @@ SecurityStatus SecurityUtil::VerifyCertificate(
 
 _Use_decl_annotations_  ErrorCode SecurityUtil::GetX509CltCredExpiration(
     Common::X509StoreLocation::Enum certStoreLocation,
-    wstring const & certStoreName,
-    shared_ptr<Common::X509FindValue> const & findValue,
+    std::wstring const & certStoreName,
+    std::shared_ptr<Common::X509FindValue> const & findValue,
     DateTime & expiration)
 {
-    vector<SecurityCredentialsSPtr> cred;
+    std::vector<SecurityCredentialsSPtr> cred;
     auto error = SecurityCredentials::AcquireSsl(
         certStoreLocation,
         certStoreName,

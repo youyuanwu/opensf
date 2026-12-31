@@ -13,13 +13,12 @@ import opensf.common.tracing;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.management;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
 StringLiteral const FabricClientSettingsTrace("FabricClientSettings");
 
-const size_t FabricClientSettings::MaxClientFriendlyNameLength = 256;
+const std::size_t FabricClientSettings::MaxClientFriendlyNameLength = 256;
 const std::uint32_t FabricClientSettings::DefaultPartitionLocationCacheBucketCount = 1024;
 const std::uint32_t FabricClientSettings::DefaultNotificationGatewayConnectionTimeoutInSeconds = 30;
 const std::uint32_t FabricClientSettings::DefaultNotificationCacheUpdateTimeoutInSeconds = 30;
@@ -67,7 +66,7 @@ FabricClientSettings::FabricClientSettings(
 }
 
 FabricClientSettings::FabricClientSettings(
-    wstring const & clientFriendlyName,
+    std::wstring const & clientFriendlyName,
     std::uint32_t partitionLocationCacheLimit,
     std::uint32_t keepAliveIntervalInSeconds,
     std::uint32_t serviceChangePollIntervalInSeconds,

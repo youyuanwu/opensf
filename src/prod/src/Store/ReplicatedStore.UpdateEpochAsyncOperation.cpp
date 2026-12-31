@@ -18,7 +18,6 @@ import opensf.store.config;
 #include "DataSerializer.h"
 
 using namespace Common;
-using namespace std;
 
 namespace Store
 {
@@ -144,7 +143,7 @@ namespace Store
 
             progressVector.push_back(ProgressVectorEntry(oldEpoch_, previousEpochLastSequenceNumber_));
 
-            if (progressVector.size() > static_cast<size_t>(StoreConfig::GetConfig().MaxEpochHistoryCount))
+            if (progressVector.size() > static_cast<std::size_t>(StoreConfig::GetConfig().MaxEpochHistoryCount))
             {
                 progressVector.erase(progressVector.begin());
             }

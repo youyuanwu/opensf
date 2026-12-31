@@ -5,6 +5,7 @@ module;
 #include "Common/Path.h"
 
 export module opensf.data.paths;
+import std;
 import opensf.win32.errors;
 import opensf.win32.records;
 

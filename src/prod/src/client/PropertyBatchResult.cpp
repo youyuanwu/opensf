@@ -13,7 +13,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 using namespace Naming;
@@ -21,7 +20,7 @@ using namespace Client;
 
 PropertyBatchResult::PropertyBatchResult(NamePropertyOperationBatchResult &&result)
     : properties_()
-    , propertiesNotFound_(move(result.TakePropertiesNotFound()))
+    , propertiesNotFound_(std::move(result.TakePropertiesNotFound()))
     , failedOperationIndex_(result.FailedOperationIndex)
     , error_(result.Error)
 {
@@ -38,7 +37,7 @@ PropertyBatchResult::PropertyBatchResult(NamePropertyOperationBatchResult &&resu
             propertyResult.Metadata.PropertyName,
             index);
 
-        properties_[index] = move(propertyResult);
+        properties_[index] = std::move(propertyResult);
     }
 
     // Add entries for all existing metadata
@@ -55,7 +54,7 @@ PropertyBatchResult::PropertyBatchResult(NamePropertyOperationBatchResult &&resu
             propertyMetadata.PropertyName,
             index);
 
-        properties_[index] = move(NamePropertyResult(move(propertyMetadata), move(bytes)));
+        properties_[index] = std::move(NamePropertyResult(std::move(propertyMetadata), std::move(bytes)));
     }    
 }
 

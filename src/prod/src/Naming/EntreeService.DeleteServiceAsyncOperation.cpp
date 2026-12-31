@@ -13,7 +13,6 @@ import opensf.naming.gateway;
 
 namespace Naming
 {    
-    using namespace std;
     using namespace Common;
     using namespace Transport;
 
@@ -72,7 +71,7 @@ namespace Naming
             message = NamingMessage::GetServiceOperationReply();
         }
 
-        this->SetReplyAndComplete(thisSPtr, move(message), ErrorCodeValue::Success);
+        this->SetReplyAndComplete(thisSPtr, std::move(message), ErrorCodeValue::Success);
     }
 
     MessageUPtr EntreeService::DeleteServiceAsyncOperation::CreateMessageForStoreService()

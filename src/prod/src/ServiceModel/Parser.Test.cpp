@@ -14,6 +14,7 @@
 #include "ServiceModel/DeploymentTypes.h"
 #include "ServiceModel/Parser.h"
 
+import std;
 import boost.ut;
 import opensf.fabrictypes;
 import opensf.common.tracing;
@@ -24,7 +25,6 @@ using boost::ut::fatal;
 
 namespace ServiceModelTests
 {
-    using namespace std;
     using namespace Common;
     using namespace ServiceModel;
     using namespace Reliability;
@@ -34,11 +34,11 @@ namespace ServiceModelTests
     class ServiceModelParserTest
     {
     protected:
-        static wstring GetTestFilePath(wstring const & testFileName);
-        static void ParseConfigSettings(wstring const & testFileName);
-        static void ParseAndValidateTargetInformationFile(wstring const & fileName, bool expectValidCurrentInstallation, bool expectValidTargetInstallation);
-        void ApplicationHealthPolicyTestInternal(wstring const & testFileName, ApplicationHealthPolicy const & expectedPolicy);
-        void ApplicationPoliciesTestInternal(wstring const & testFileName, ApplicationPoliciesDescription const & appPoliciesDescription);
+        static std::wstring GetTestFilePath(std::wstring const & testFileName);
+        static void ParseConfigSettings(std::wstring const & testFileName);
+        static void ParseAndValidateTargetInformationFile(std::wstring const & fileName, bool expectValidCurrentInstallation, bool expectValidTargetInstallation);
+        void ApplicationHealthPolicyTestInternal(std::wstring const & testFileName, ApplicationHealthPolicy const & expectedPolicy);
+        void ApplicationPoliciesTestInternal(std::wstring const & testFileName, ApplicationPoliciesDescription const & appPoliciesDescription);
     };
 
     namespace ServiceModelParserTestSuite
@@ -109,7 +109,7 @@ namespace ServiceModelTests
             expectedPolicy.ConsiderWarningAsError = true;
             expectedPolicy.MaxPercentUnhealthyDeployedApplications = 20;
             expectedPolicy.ServiceTypeHealthPolicies.insert(
-                make_pair(L"HealthPolicyServiceTypeName", ServiceTypeHealthPolicy()));
+                std::make_pair(L"HealthPolicyServiceTypeName", ServiceTypeHealthPolicy()));
 
             this->ApplicationHealthPolicyTestInternal(
                 GetTestFilePath(L"ApplicationPackage-HealthPolicy-5.1.0.xml"),
@@ -127,9 +127,9 @@ namespace ServiceModelTests
             expectedPolicy.DefaultServiceTypeHealthPolicy.MaxPercentUnhealthyReplicasPerPartition = 0;
 
             expectedPolicy.ServiceTypeHealthPolicies.insert(
-                make_pair(L"HealthPolicyServiceTypeName1", ServiceTypeHealthPolicy(30, 40, 50)));
+                std::make_pair(L"HealthPolicyServiceTypeName1", ServiceTypeHealthPolicy(30, 40, 50)));
             expectedPolicy.ServiceTypeHealthPolicies.insert(
-                make_pair(L"HealthPolicyServiceTypeName2", ServiceTypeHealthPolicy(0, 10, 20)));
+                std::make_pair(L"HealthPolicyServiceTypeName2", ServiceTypeHealthPolicy(0, 10, 20)));
 
             this->ApplicationHealthPolicyTestInternal(
                 GetTestFilePath(L"ApplicationPackage-HealthPolicy-6.1.0.xml"),
@@ -220,13 +220,13 @@ namespace ServiceModelTests
         Trace.WriteNoise(TestSource, "ParseServiceManifest={0}", error);
         expect(error.IsSuccess()) << "ParseServiceManifest.IsSuccess" << fatal;
 
-        wstring fileName(L"CalculatorSample.Manifest.Endpoints");
+        std::wstring fileName(L"CalculatorSample.Manifest.Endpoints");
         expect(EndpointDescription::WriteToFile(fileName, serviceManifest.Resources.Endpoints)) << fatal;
 
-        vector<EndpointDescription> endpointDescriptions;
+        std::vector<EndpointDescription> endpointDescriptions;
         expect(EndpointDescription::ReadFromFile(fileName, endpointDescriptions)) << fatal;
         expect(endpointDescriptions.size() == serviceManifest.Resources.Endpoints.size()) << fatal;
-        for(size_t i = 0; i < endpointDescriptions.size(); ++i)
+        for(std::size_t i = 0; i < endpointDescriptions.size(); ++i)
         {
             expect(endpointDescriptions[i] == serviceManifest.Resources.Endpoints[i]) << fatal;
         }
@@ -569,11 +569,11 @@ namespace ServiceModelTests
         settings.ToPublicApi(heap, result);
         expect(result.Sections && result.Sections->Count == 2 && result.Sections->Items) << fatal;
         auto const & section = result.Sections->Items[0];
-        expect(wstring(section.Name) == L"Section1");
+        expect(std::wstring(section.Name) == L"Section1");
         expect(section.Parameters && section.Parameters->Count == 2 && section.Parameters->Items) << fatal;
         auto const & parameters = section.Parameters->Items;
-        expect(wstring(parameters[0].Value) == L"Value1");
-        expect(wstring(parameters[1].Name) == L"Param2" && parameters[1].MustOverride);
+        expect(std::wstring(parameters[0].Value) == L"Value1");
+        expect(std::wstring(parameters[1].Name) == L"Param2" && parameters[1].MustOverride);
     }
 
 
@@ -625,7 +625,7 @@ namespace ServiceModelTests
     };
     }
 
-    void ServiceModelParserTest::ApplicationHealthPolicyTestInternal(wstring const & testFileName, ApplicationHealthPolicy const & expectedPolicy)
+    void ServiceModelParserTest::ApplicationHealthPolicyTestInternal(std::wstring const & testFileName, ApplicationHealthPolicy const & expectedPolicy)
     {
         Trace.WriteNoise(TestSource, "ApplicationHealthPolicyTest(TestFileName={0}, ExpectedHPolicy={1}", testFileName, expectedPolicy);
 
@@ -639,7 +639,7 @@ namespace ServiceModelTests
         expect(expectedPolicy == appPackage.DigestedEnvironment.Policies.HealthPolicy) << "Parsed Policy == Expected Policy" << fatal;
     }
 
-    void ServiceModelParserTest::ApplicationPoliciesTestInternal(wstring const & testFileName, ApplicationPoliciesDescription const & expectedPolicy)
+    void ServiceModelParserTest::ApplicationPoliciesTestInternal(std::wstring const & testFileName, ApplicationPoliciesDescription const & expectedPolicy)
     {
         Trace.WriteNoise(TestSource, "ApplicationPoliciesTest(TestFileName={0}, ExpectedPoliciesDescription={1}", testFileName, expectedPolicy);
 
@@ -653,14 +653,14 @@ namespace ServiceModelTests
         expect(expectedPolicy == appPackage.DigestedEnvironment.Policies) << "Parsed Policy == Expected Policy" << fatal;
     }
 
-    wstring ServiceModelParserTest::GetTestFilePath(wstring const & testFileName)
+    std::wstring ServiceModelParserTest::GetTestFilePath(std::wstring const & testFileName)
     {
-        wstring folder = Directory::GetCurrentDirectoryW();
-        wstring filePath = Path::Combine(folder, testFileName);
+        std::wstring folder = Directory::GetCurrentDirectoryW();
+        std::wstring filePath = Path::Combine(folder, testFileName);
 
         if (!File::Exists(filePath))
         {
-            wstring unitTestsFolder;
+            std::wstring unitTestsFolder;
 #if !defined(PLATFORM_UNIX)
             expect(Environment::ExpandEnvironmentStringsW(L"%_NTTREE%\\FabricUnitTests", unitTestsFolder)) << "ExpandEnvironmentStringsW" << fatal;
 #else
@@ -675,7 +675,7 @@ namespace ServiceModelTests
         }
     }
 
-    void ServiceModelParserTest::ParseConfigSettings(wstring const & testFileName)
+    void ServiceModelParserTest::ParseConfigSettings(std::wstring const & testFileName)
     {
         Trace.WriteInfo(TestSource, "Parsing Config Settings from {0}", testFileName);
 
@@ -686,7 +686,7 @@ namespace ServiceModelTests
     }
 
 
-    void ServiceModelParserTest::ParseAndValidateTargetInformationFile(wstring const & fileName, bool expectValidCurrentInstallation, bool expectValidTargetInstallation)
+    void ServiceModelParserTest::ParseAndValidateTargetInformationFile(std::wstring const & fileName, bool expectValidCurrentInstallation, bool expectValidTargetInstallation)
     {
         Trace.WriteInfo(TestSource, "Parsing target information file {0}", fileName);
 

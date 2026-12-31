@@ -16,6 +16,8 @@
 #include <ktl.h>
 #include <ktrace.h>
 
+import std;
+
 ktl::StatusCode
 KXmlParser::Create(/* [out] */ KXmlParser::SPtr& Result, /* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t AllocationTag)
 {

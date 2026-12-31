@@ -10,14 +10,13 @@ import std;
 import opensf.common.formatting;
 import opensf.failover.fm.state;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
 
-size_t FailoverUnitConfiguration::get_UpCount() const
+std::size_t FailoverUnitConfiguration::get_UpCount() const
 {
-    size_t result = 0;
+    std::size_t result = 0;
 
     for (ReplicaConstIterator it : replicas_)
     {
@@ -30,9 +29,9 @@ size_t FailoverUnitConfiguration::get_UpCount() const
     return result;
 }
 
-size_t FailoverUnitConfiguration::get_OfflineCount() const
+std::size_t FailoverUnitConfiguration::get_OfflineCount() const
 {
-    size_t result = 0;
+    std::size_t result = 0;
 
     for (ReplicaConstIterator it : replicas_)
     {
@@ -45,9 +44,9 @@ size_t FailoverUnitConfiguration::get_OfflineCount() const
     return result;
 }
 
-size_t FailoverUnitConfiguration::get_AvailableCount() const
+std::size_t FailoverUnitConfiguration::get_AvailableCount() const
 {
-    size_t result = 0;
+    std::size_t result = 0;
 
     for (ReplicaConstIterator it : replicas_)
     {
@@ -61,9 +60,9 @@ size_t FailoverUnitConfiguration::get_AvailableCount() const
 }
 
 // Get the number of Replicas that are Down.
-size_t FailoverUnitConfiguration::get_DownSecondaryCount() const
+std::size_t FailoverUnitConfiguration::get_DownSecondaryCount() const
 {
-    size_t result = 0;
+    std::size_t result = 0;
 
     for (ReplicaConstIterator it : replicas_)
     {
@@ -76,9 +75,9 @@ size_t FailoverUnitConfiguration::get_DownSecondaryCount() const
     return result;
 }
 
-size_t FailoverUnitConfiguration::get_DroppedCount() const
+std::size_t FailoverUnitConfiguration::get_DroppedCount() const
 {
-    size_t result = 0;
+    std::size_t result = 0;
 
     for (ReplicaConstIterator it : replicas_)
     {
@@ -91,9 +90,9 @@ size_t FailoverUnitConfiguration::get_DroppedCount() const
     return result;
 }
 
-size_t FailoverUnitConfiguration::get_DeletedCount() const
+std::size_t FailoverUnitConfiguration::get_DeletedCount() const
 {
-    size_t result = 0;
+    std::size_t result = 0;
 
     for (ReplicaConstIterator it : replicas_)
     {
@@ -106,9 +105,9 @@ size_t FailoverUnitConfiguration::get_DeletedCount() const
     return result;
 }
 
-size_t FailoverUnitConfiguration::get_StableReplicaCount() const
+std::size_t FailoverUnitConfiguration::get_StableReplicaCount() const
 {
-    size_t result = 0;
+    std::size_t result = 0;
 
     for (ReplicaConstIterator it : replicas_)
     {
@@ -121,9 +120,9 @@ size_t FailoverUnitConfiguration::get_StableReplicaCount() const
     return result;
 }
 
-size_t FailoverUnitConfiguration::get_StandByReplicaCount() const
+std::size_t FailoverUnitConfiguration::get_StandByReplicaCount() const
 {
-	size_t result = 0;
+	std::size_t result = 0;
 
 	for (ReplicaConstIterator it : replicas_)
 	{

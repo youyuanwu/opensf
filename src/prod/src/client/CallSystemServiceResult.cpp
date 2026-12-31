@@ -11,16 +11,15 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Client;
 
 CallSystemServiceResult::CallSystemServiceResult(
-    wstring && result)
-    : result_(move(result))
+    std::wstring && result)
+    : result_(std::move(result))
 {
 }
 
-wstring const & CallSystemServiceResult::GetResult()
+std::wstring const & CallSystemServiceResult::GetResult()
 {
     return result_;
 }

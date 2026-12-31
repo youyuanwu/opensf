@@ -9,12 +9,11 @@ import std;
 import opensf.common.formatting;
 import opensf.loadbalancing.metrics;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
 Metric::Metric(
-    wstring && name,
+    std::wstring && name,
     double weight,
     double balancingThreshold,
     DynamicBitSet && blockList,
@@ -24,7 +23,7 @@ Metric::Metric(
     std::int64_t clusterLoad,
     bool isDefrag,
     std::int32_t defragEmptyNodeCount,
-    size_t defragEmptyNodeLoadThreshold,
+    std::size_t defragEmptyNodeLoadThreshold,
     std::int64_t reservationLoad,
     DefragDistributionType defragEmptyNodesDistribution,
     double placementHeuristicIncomingLoadFactor,
@@ -34,10 +33,10 @@ Metric::Metric(
     double defragmentationEmptyNodeWeight,
     double defragmentationNonEmptyNodeWeight,
     bool balancingByPercentage)
-    : name_(move(name)),
+    : name_(std::move(name)),
     weight_(weight),
     balancingThreshold_(balancingThreshold),
-    blockList_(move(blockList)),
+    blockList_(std::move(blockList)),
     isBalanced_(false),
     activityThreshold_(activityThreshold),
     clusterTotalCapacity_(clusterTotalCapacity),
@@ -90,10 +89,10 @@ Metric::Metric(Metric const & other)
 }
 
 Metric::Metric(Metric && other)
-    : name_(move(other.name_)),
+    : name_(std::move(other.name_)),
     weight_(other.weight_),
     balancingThreshold_(other.balancingThreshold_),
-    blockList_(move(other.blockList_)),
+    blockList_(std::move(other.blockList_)),
     isBalanced_(other.isBalanced_),
     activityThreshold_(other.activityThreshold_),
     clusterTotalCapacity_(other.clusterTotalCapacity_),
@@ -121,10 +120,10 @@ Metric & Metric::operator = (Metric && other)
 {
     if (this != &other)
     {
-        name_ = move(other.name_);
+        name_ = std::move(other.name_);
         weight_ = other.weight_;
         balancingThreshold_ = other.balancingThreshold_;
-        blockList_ = move(other.blockList_);
+        blockList_ = std::move(other.blockList_);
         isBalanced_ = other.isBalanced_;
         activityThreshold_ = other.activityThreshold_;
         clusterTotalCapacity_ = other.clusterTotalCapacity_;

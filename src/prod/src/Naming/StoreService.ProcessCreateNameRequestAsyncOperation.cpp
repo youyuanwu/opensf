@@ -15,7 +15,6 @@ namespace Naming
     using namespace Transport;
     using namespace Federation;
     using namespace Reliability;
-    using namespace std;
     using namespace Store;
 
     StringLiteral const TraceComponent("ProcessCreateName");
@@ -69,7 +68,7 @@ namespace Naming
     {
         if (this->TryGetNameFromRequest(request))
         {
-            this->ProcessRecoveryHeader(move(request));
+            this->ProcessRecoveryHeader(std::move(request));
             return ErrorCodeValue::Success;
         }
         else
@@ -115,7 +114,7 @@ namespace Naming
         ErrorCode error = this->Store.EndAcquireNamedLock(this->Name, this->TraceId, operation);
         if (!error.IsSuccess())
         {
-            this->TryComplete(thisSPtr, move(error));
+            this->TryComplete(thisSPtr, std::move(error));
         }
         else
         {
@@ -165,12 +164,12 @@ namespace Naming
         }
         else if (tentativeNames_.IsCurrentNameCompletePending || this->IsLocalRetryable(error))
         {
-            this->CompleteOrScheduleRetry(thisSPtr, move(error), 
+            this->CompleteOrScheduleRetry(thisSPtr, std::move(error),
                 [this](AsyncOperationSPtr const & thisSPtr) { this->StartCreateName(thisSPtr); });
         }
         else
         {
-            this->CompleteOrRecoverPrimary(thisSPtr, move(error), 
+            this->CompleteOrRecoverPrimary(thisSPtr, std::move(error),
                 [this](AsyncOperationSPtr const & thisSPtr) { this->StartCreateName(thisSPtr); });
         }
     }
@@ -190,7 +189,7 @@ namespace Naming
         else if (error.IsSuccess())
         {
             auto inner = NamingStore::BeginCommit(
-                move(txSPtr),
+                std::move(txSPtr),
                 this->GetRemainingTime(),
                 [this](AsyncOperationSPtr const & operation) { this->OnStoreCommitComplete(operation, false); },
                 thisSPtr);
@@ -217,7 +216,7 @@ namespace Naming
             }
 
             txSPtr.reset();
-            this->OnWriteNameAtAuthorityOwnerDone(thisSPtr, move(error));
+            this->OnWriteNameAtAuthorityOwnerDone(thisSPtr, std::move(error));
         }
     }
       
@@ -232,7 +231,7 @@ namespace Naming
 
         ErrorCode error = NamingStore::EndCommit(operation);
 
-        this->OnWriteNameAtAuthorityOwnerDone(thisSPtr, move(error));
+        this->OnWriteNameAtAuthorityOwnerDone(thisSPtr, std::move(error));
     }
 
     void StoreService::ProcessCreateNameRequestAsyncOperation::OnWriteNameAtAuthorityOwnerDone(
@@ -282,7 +281,7 @@ namespace Naming
                 // Must continue trying to achieve consistency as long as tentative data was written
                 // or the local error does not guarantee that the data will not be written
                 //
-                this->CompleteOrScheduleRetry(thisSPtr, move(error), 
+                this->CompleteOrScheduleRetry(thisSPtr, std::move(error),
                     [this](AsyncOperationSPtr const & thisSPtr) { this->StartCreateName(thisSPtr); });
             }
             else 
@@ -291,7 +290,7 @@ namespace Naming
                 // primary recovery since releasing the lock will allow user requests to
                 // act on this inconsistent name.
                 //
-                this->CompleteOrRecoverPrimary(thisSPtr, move(error), 
+                this->CompleteOrRecoverPrimary(thisSPtr, std::move(error),
                     [this](AsyncOperationSPtr const & thisSPtr) { this->StartCreateName(thisSPtr); });
             }
         }
@@ -321,7 +320,7 @@ namespace Naming
         
         if (!error.IsSuccess())
         {
-            this->CompleteOrScheduleRetry(thisSPtr, move(error), 
+            this->CompleteOrScheduleRetry(thisSPtr, std::move(error),
                 [this](AsyncOperationSPtr const & thisSPtr) { this->StartResolveNameOwner(thisSPtr); });
         }
         else
@@ -394,7 +393,7 @@ namespace Naming
         else
         {
             this->CompleteOrScheduleRetry(thisSPtr, 
-                move(error), 
+                std::move(error),
                 [this](AsyncOperationSPtr const & thisSPtr) { this->StartResolveNameOwner(thisSPtr); });
         }
     }
@@ -457,9 +456,9 @@ namespace Naming
             return error;
         }
 
-        wstring const & dataType = Constants::HierarchyNameEntryType;
-        wstring const & nameString = tentativeNames_.CurrentNameString;
-        wstring const & parentNameString = tentativeNames_.CurrentParentNameString;
+        std::wstring const & dataType = Constants::HierarchyNameEntryType;
+        std::wstring const & nameString = tentativeNames_.CurrentNameString;
+        std::wstring const & parentNameString = tentativeNames_.CurrentParentNameString;
 
         HierarchyNameData parentNameData;
         std::int64_t parentNameSequenceNumber = -1;
@@ -601,7 +600,7 @@ namespace Naming
 
             // If there are any children that triggered put on the parent, write the first one in this transaction
             // with tentative state
-            wstring childNameString;
+            std::wstring childNameString;
             if (tentativeNames_.TryGetCurrentChildNameString(childNameString))
             {
                 HierarchyNameData childNameData(
@@ -621,7 +620,7 @@ namespace Naming
 
         if (error.IsSuccess())
         {
-            outTxSPtr = move(txSPtr);
+            outTxSPtr = std::move(txSPtr);
         }
 
         return error;

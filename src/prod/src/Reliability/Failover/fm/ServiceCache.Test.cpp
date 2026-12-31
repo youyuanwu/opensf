@@ -16,6 +16,7 @@
 #include "Reliability/Failover/common/ServiceTypeNotificationReplyMessageBody.h"
 #include "EventSource.Message.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -26,7 +27,6 @@ namespace FailoverManagerUnitTest
 {
     using namespace Common;
     using namespace Client;
-    using namespace std;
     using namespace Reliability;
     using namespace Reliability::FailoverManagerComponent;
     using namespace Federation;
@@ -60,7 +60,7 @@ namespace FailoverManagerUnitTest
         ServiceModel::ApplicationIdentifier appId;
         ServiceModel::ApplicationIdentifier::FromString(L"TestApp_App0", appId);
 
-        wstring serviceTypeName = L"TestServiceType";
+        std::wstring serviceTypeName = L"TestServiceType";
         ServiceModel::ServiceTypeIdentifier typeId(ServiceModel::ServicePackageIdentifier(appId, L"TestPackage"), serviceTypeName);
 
         AutoResetEvent wait(false);
@@ -80,7 +80,7 @@ namespace FailoverManagerUnitTest
                 {
                     auto const number = ++currentServiceCount;
                     if (number > maxServiceCount) { break; }
-                    wstring serviceName = L"CreateServiceTest" + StringUtility::ToWString<std::int64_t>(number);
+                    std::wstring serviceName = L"CreateServiceTest" + StringUtility::ToWString<std::int64_t>(number);
 
                     ServiceDescription serviceDescription(
                         serviceName,
@@ -95,20 +95,20 @@ namespace FailoverManagerUnitTest
                         TimeSpan::MaxValue, // QuorumLossWaitDuration
                         TimeSpan::FromSeconds(300.0), // StandByReplicaKeepDuration
                         typeId, // ServiceTypeId
-                        vector<ServiceCorrelationDescription>(),
-                        wstring(), // PlacementConstraints
+                        std::vector<ServiceCorrelationDescription>(),
+                        std::wstring(), // PlacementConstraints
                         0, // ScaleoutCount
-                        vector<ServiceLoadMetricDescription>(),
+                        std::vector<ServiceLoadMetricDescription>(),
                         0, // DefaultMoveCost
-                        vector<::byte>());
+                        std::vector<::byte>());
 
-                    vector<ConsistencyUnitDescription> consistencyUnitDescriptions;
+                    std::vector<ConsistencyUnitDescription> consistencyUnitDescriptions;
                     consistencyUnitDescriptions.push_back(ConsistencyUnitDescription(Guid::NewGuid()));
 
                     ActivityId activityId(Guid::NewGuid());
                     fm.MessageEvents.CreateServiceRequest(activityId, serviceDescription.Name, serviceDescription.Instance);
 
-                    ErrorCode error = fm.ServiceCacheObj.CreateService(move(serviceDescription), move(consistencyUnitDescriptions), false /* IsCreateFromRebuild */);
+                    ErrorCode error = fm.ServiceCacheObj.CreateService(std::move(serviceDescription), std::move(consistencyUnitDescriptions), false /* IsCreateFromRebuild */);
 
                     fm.MessageEvents.CreateServiceReply(activityId, error);
                 }
@@ -130,7 +130,7 @@ namespace FailoverManagerUnitTest
         ServiceModel::ApplicationIdentifier appId;
         ServiceModel::ApplicationIdentifier::FromString(L"TestApp_App0", appId);
 
-        wstring serviceTypeName = L"TestServiceType";
+        std::wstring serviceTypeName = L"TestServiceType";
         ServiceModel::ServiceTypeIdentifier typeId(ServiceModel::ServicePackageIdentifier(appId, L"TestPackage"), serviceTypeName);
 
         std::int64_t maxServiceCount = 1000;
@@ -152,7 +152,7 @@ namespace FailoverManagerUnitTest
                 {
                     auto const number = ++currentServiceCount;
                     if (number > maxServiceCount) { break; }
-                    wstring serviceName = L"CreateServiceAsyncTest" + StringUtility::ToWString<std::int64_t>(number);
+                    std::wstring serviceName = L"CreateServiceAsyncTest" + StringUtility::ToWString<std::int64_t>(number);
 
                     ServiceDescription serviceDescription(
                         serviceName,
@@ -167,22 +167,22 @@ namespace FailoverManagerUnitTest
                         TimeSpan::MaxValue, // QuorumLossWaitDuration
                         TimeSpan::FromSeconds(300.0), // StandByReplicaKeepDuration
                         typeId, // ServiceTypeId
-                        vector<ServiceCorrelationDescription>(),
-                        wstring(), // PlacementConstraints
+                        std::vector<ServiceCorrelationDescription>(),
+                        std::wstring(), // PlacementConstraints
                         0, // ScaleoutCount
-                        vector<ServiceLoadMetricDescription>(),
+                        std::vector<ServiceLoadMetricDescription>(),
                         0, // DefaultMoveCost
-                        vector<::byte>());
+                        std::vector<::byte>());
 
-                    vector<ConsistencyUnitDescription> consistencyUnitDescriptions;
+                    std::vector<ConsistencyUnitDescription> consistencyUnitDescriptions;
                     consistencyUnitDescriptions.push_back(ConsistencyUnitDescription(Guid::NewGuid()));
 
                     ActivityId activityId(Guid::NewGuid());
                     fm.MessageEvents.CreateServiceRequest(activityId, serviceDescription.Name, serviceDescription.Instance);
 
                     fm.ServiceCacheObj.BeginCreateService(
-                        move(serviceDescription),
-                        move(consistencyUnitDescriptions),
+                        std::move(serviceDescription),
+                        std::move(consistencyUnitDescriptions),
                         false, /* IsCreateFromRebuild */
                         false, /* IsServiceUpdateNeeded */
                         [&fm, &activityId, &maxServiceCount, &createdServiceCount, &serviceWait, root](AsyncOperationSPtr const& operation)
@@ -226,7 +226,7 @@ namespace FailoverManagerUnitTest
         config.IsTestMode = true;
         config.DummyPLBEnabled = true;
 
-        root_ = make_shared<ComponentRoot>();
+        root_ = std::make_shared<ComponentRoot>();
         fm_ = TestHelper::CreateFauxFM(*root_);
 
         return true;

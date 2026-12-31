@@ -6,14 +6,13 @@
 #include "Common/StackTrace.h"
 #include "Common/DbgHelper.h"
 
+import std;
 import boost.ut;
 import opensf.common.strings;
 import opensf.common.tracing;
 
 using boost::ut::expect;
 using boost::ut::fatal;
-
-using namespace std;
 
 namespace Common
 {
@@ -25,15 +24,15 @@ namespace Common
     {
         StackTrace stackTrace;
         stackTrace.CaptureCurrentPosition();
-        wstring result = stackTrace.ToString();
+        std::wstring result = stackTrace.ToString();
         Trace.WriteInfo(TraceType, "{0}", result);
         for(int i = 0; i < result.length(); i++)
         {
-            cout << (char) result[i];
+            std::cout << (char) result[i];
         }
-        cout << "\n";
+        std::cout << "\n";
 
-        expect(result.find(L"DirectStackTraceTest") != wstring::npos) << fatal;
+        expect(result.find(L"DirectStackTraceTest") != std::wstring::npos) << fatal;
     }
 
 #if defined(PLATFORM_UNIX) && DBG
@@ -112,19 +111,19 @@ namespace Common
         callerRanking.ResolveSymbols();
 
         Trace.WriteInfo(TraceType, "{0}", callerRanking);
-        wstring ranking = wformatString("{0}", callerRanking);
-        string rankingA;
+        std::wstring ranking = wformatString("{0}", callerRanking);
+        std::string rankingA;
         StringUtility::Utf16ToUtf8(ranking, rankingA);
-        cout << rankingA << endl;
+        std::cout << rankingA << std::endl;
 
         auto results = callerRanking.Callstacks();
         int count = 1;
         for(auto const & r : results)
         {
             auto callstack = formatString("{0}", r.first);
-            cout << "callstack: " << callstack << endl;
+            std::cout << "callstack: " << callstack << std::endl;
             auto expectedFunc = formatString("Caller{0}", r.second);
-            cout << "expectedFunc: " << expectedFunc << endl;
+            std::cout << "expectedFunc: " << expectedFunc << std::endl;
             expect(StringUtility::Contains(callstack, expectedFunc)) << fatal;
             ++count;
         }

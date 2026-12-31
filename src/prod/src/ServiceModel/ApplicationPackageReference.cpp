@@ -11,7 +11,6 @@ import opensf.common.formatting;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -26,7 +25,7 @@ ApplicationPackageReference::ApplicationPackageReference(ApplicationPackageRefer
 }
 
 ApplicationPackageReference::ApplicationPackageReference(ApplicationPackageReference && other)
-    : RolloutVersionValue(move(other.RolloutVersionValue))
+    : RolloutVersionValue(std::move(other.RolloutVersionValue))
 {
 }
 
@@ -44,7 +43,7 @@ ApplicationPackageReference const & ApplicationPackageReference::operator = (App
 {
     if (this != &other)
     {        
-        this->RolloutVersionValue = move(other.RolloutVersionValue);
+        this->RolloutVersionValue = std::move(other.RolloutVersionValue);
     }
 
     return *this;
@@ -80,7 +79,7 @@ void ApplicationPackageReference::ReadFromXml(
         *SchemaNames::Element_ApplicationPackageRef,
         *SchemaNames::Namespace);    
 
-    wstring rolloutVersionString = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_RolloutVersion);
+    std::wstring rolloutVersionString = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_RolloutVersion);
     if(!RolloutVersion::FromString(rolloutVersionString, this->RolloutVersionValue).IsSuccess())
     {
         Assert::CodingError("The format of RolloutVersion is invalid: {0}", rolloutVersionString);

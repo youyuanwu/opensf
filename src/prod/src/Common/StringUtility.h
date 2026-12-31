@@ -80,13 +80,13 @@ namespace Common
 #define TRY_PARSE_PUBLIC_STRING_ALLOW_NULL( InputPtr, OutputVar ) TRY_PARSE_PUBLIC_STRING_OUT( InputPtr, OutputVar, true )
 
 #define TRY_PARSE_PUBLIC_STRING_ALLOW_NULL2( InputPtr, OutputVar ) \
-    wstring OutputVar; \
+    std::wstring OutputVar; \
     TRY_PARSE_PUBLIC_STRING_OUT( InputPtr, OutputVar, true ) \
 
 #define TRY_PARSE_PUBLIC_STRING( InputPtr, OutputVar ) TRY_PARSE_PUBLIC_STRING_OUT( InputPtr, OutputVar, false )
 
 #define TRY_PARSE_PUBLIC_STRING2( InputPtr, OutputVar ) \
-    wstring OutputVar; \
+    std::wstring OutputVar; \
     TRY_PARSE_PUBLIC_STRING_OUT( InputPtr, OutputVar, false ) \
 
 #define TRY_PARSE_PUBLIC_STRING_OUT( InputPtr, OutputVar, AllowNull ) \

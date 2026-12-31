@@ -10,7 +10,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Store;
 using namespace Naming;
@@ -28,22 +27,22 @@ RequestHandler<TReceiverContext> CreateHandler()
 
 template<typename TReceiverContext>
 void AddHandler(
-    unordered_map<wstring, RequestHandler<TReceiverContext>> & map,
-    wstring const & action,
+    std::unordered_map<std::wstring, RequestHandler<TReceiverContext>> & map,
+    std::wstring const & action,
     RequestHandler<TReceiverContext> const & handler)
 {
-    map.insert(make_pair(action, handler));
+    map.insert(std::make_pair(action, handler));
 }
 
 template<typename TReceiverContext>
-shared_ptr<ResourceManagerService<TReceiverContext>> ResourceManagerService<TReceiverContext>::Create(
+std::shared_ptr<ResourceManagerService<TReceiverContext>> ResourceManagerService<TReceiverContext>::Create(
     Store::PartitionedReplicaId const & partitionedReplicaId,
     IReplicatedStore * replicatedStore,
-    wstring const & resourceTypeName,
+    std::wstring const & resourceTypeName,
     QueryMetadataFunction const & queryResourceMetadataFunction,
     TimeSpan const & maxRetryDelay)
 {
-    return make_shared<ResourceManagerService<TReceiverContext>>(
+    return std::make_shared<ResourceManagerService<TReceiverContext>>(
         partitionedReplicaId,
         replicatedStore,
         resourceTypeName,
@@ -55,7 +54,7 @@ template<typename TReceiverContext>
 ResourceManagerService<TReceiverContext>::ResourceManagerService(
     Store::PartitionedReplicaId const & partitionedReplicaId,
     IReplicatedStore * replicatedStore,
-    wstring const & resourceTypeName,
+    std::wstring const & resourceTypeName,
     QueryMetadataFunction const & queryResourceMetadataFunction,
     TimeSpan const & maxRetryDelay)
     : ComponentRoot(StoreConfig::GetConfig().EnableReferenceTracking)
@@ -76,7 +75,7 @@ ResourceManagerService<TReceiverContext>::ResourceManagerService(
 template<typename TReceiverContext>
 void ResourceManagerService<TReceiverContext>::InitializeRequestHandlers()
 {
-    unordered_map<wstring, RequestHandler<TReceiverContext>> handlerMap;
+    std::unordered_map<std::wstring, RequestHandler<TReceiverContext>> handlerMap;
 
     AddHandler<TReceiverContext>(handlerMap, ResourceManagerMessage::ClaimResourceAction, CreateHandler<TReceiverContext, ClaimResourceAsyncOperation<TReceiverContext>>());
     AddHandler<TReceiverContext>(handlerMap, ResourceManagerMessage::ReleaseResourceAction, CreateHandler<TReceiverContext, ReleaseResourceAsyncOperation<TReceiverContext>>());
@@ -87,7 +86,7 @@ void ResourceManagerService<TReceiverContext>::InitializeRequestHandlers()
 template<typename TReceiverContext>
 AsyncOperationSPtr ResourceManagerService<TReceiverContext>::Handle(
     /* [in] */ MessageUPtr request,
-    /* [in] */ unique_ptr<TReceiverContext> requestContext,
+    /* [in] */ std::unique_ptr<TReceiverContext> requestContext,
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -109,29 +108,29 @@ AsyncOperationSPtr ResourceManagerService<TReceiverContext>::Handle(
 
     return (handlerRecord->second)(
         this->context_,
-        move(request),
-        move(requestContext),
+        std::move(request),
+        std::move(requestContext),
         timeout,
         callback,
         parent);
 }
 
 template<typename TReceiverContext>
-void ResourceManagerService<TReceiverContext>::GetSupportedActions(vector<wstring> & actions)
+void ResourceManagerService<TReceiverContext>::GetSupportedActions(std::vector<std::wstring> & actions)
 {
-    transform(
+    std::transform(
         this->requestHandlerMap_.begin(),
         this->requestHandlerMap_.end(),
-        back_inserter(actions),
-        [](pair<wstring, RequestHandler<TReceiverContext>> const & pair)->wstring
+        std::back_inserter(actions),
+        [](std::pair<std::wstring, RequestHandler<TReceiverContext>> const & pair)->std::wstring
         {
-            return wstring(pair.first);
+            return std::wstring(pair.first);
         });
 }
 
 template<typename TReceiverContext>
 AsyncOperationSPtr ResourceManagerService<TReceiverContext>::RegisterResource(
-    /* [in] */ wstring const & resourceName,
+    /* [in] */ std::wstring const & resourceName,
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent,
@@ -142,7 +141,7 @@ AsyncOperationSPtr ResourceManagerService<TReceiverContext>::RegisterResource(
 
 template<typename TReceiverContext>
 AsyncOperationSPtr ResourceManagerService<TReceiverContext>::RegisterResources(
-    /* [in] */ vector<wstring> const & resourceNames,
+    /* [in] */ std::vector<std::wstring> const & resourceNames,
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent,
@@ -154,7 +153,7 @@ AsyncOperationSPtr ResourceManagerService<TReceiverContext>::RegisterResources(
 
 template<typename TReceiverContext>
 AsyncOperationSPtr ResourceManagerService<TReceiverContext>::UnregisterResource(
-    /* [in] */ wstring const & resourceName,
+    /* [in] */ std::wstring const & resourceName,
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent,
@@ -165,7 +164,7 @@ AsyncOperationSPtr ResourceManagerService<TReceiverContext>::UnregisterResource(
 
 template<typename TReceiverContext>
 AsyncOperationSPtr ResourceManagerService<TReceiverContext>::UnregisterResources(
-    /* [in] */ vector<wstring> const & resourceNames,
+    /* [in] */ std::vector<std::wstring> const & resourceNames,
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent,

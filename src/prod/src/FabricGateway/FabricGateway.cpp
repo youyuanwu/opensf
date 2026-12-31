@@ -37,7 +37,6 @@ import std;
 import opensf.fabricclient;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace FabricGateway;
 using namespace Common;
 using namespace Naming;
@@ -57,7 +56,7 @@ class Gateway::CreateAndOpenAsyncOperation
 public:
 
     CreateAndOpenAsyncOperation(
-        wstring const &ipcAddress,
+        std::wstring const &ipcAddress,
         Common::FabricNodeConfigSPtr && config,
         FailedEvent::EventHandler const & failedEventHandler,
         Common::AsyncCallback const & callback)
@@ -128,7 +127,7 @@ private:
 
     Common::FabricNodeConfigSPtr config_;
     GatewaySPtr server_;
-    wstring ipcAddress_;
+    std::wstring ipcAddress_;
     FailedEvent::EventHandler failedEventHandler_;
 };
 
@@ -240,7 +239,7 @@ private:
         {
             ComponentRootWPtr thisWPtr = owner_.shared_from_this();
             CrlOfflineErrCache::GetDefault().SetHealthReportCallback(
-                [thisWPtr] (size_t errCount, wstring const & report)
+                [thisWPtr] (std::size_t errCount, std::wstring const & report)
                 {
                     if (auto thisSPtr = thisWPtr.lock())
                     {
@@ -249,7 +248,7 @@ private:
                 });
         }
 
-        owner_.entreeServiceProxy_ = make_unique<EntreeServiceProxy>(
+        owner_.entreeServiceProxy_ = std::make_unique<EntreeServiceProxy>(
             owner_,
             owner_.config_->ClientConnectionAddress,
             *(owner_.proxyIpcClient_),
@@ -268,7 +267,7 @@ private:
             return;
         }
 
-        owner_.healthClient_ = make_shared<HealthReportingComponent>(*owner_.entreeServiceProxy_, owner_.TraceId, false);
+        owner_.healthClient_ = std::make_shared<HealthReportingComponent>(*owner_.entreeServiceProxy_, owner_.TraceId, false);
         error = owner_.healthClient_->Open();
         if (!error.IsSuccess())
         {
@@ -498,10 +497,10 @@ Gateway::Gateway(FabricNodeConfigSPtr const &config)
 
 Gateway::~Gateway() = default;
 
-ErrorCode Gateway::Create(FabricNodeConfigSPtr const &config, wstring const &address, /* [out] */ GatewaySPtr &gatewaySPtr)
+ErrorCode Gateway::Create(FabricNodeConfigSPtr const &config, std::wstring const &address, /* [out] */ GatewaySPtr &gatewaySPtr)
 {
     gatewaySPtr = GatewaySPtr(new Gateway(config));
-    gatewaySPtr->proxyIpcClient_ = make_unique<ProxyToEntreeServiceIpcChannel>(
+    gatewaySPtr->proxyIpcClient_ = std::make_unique<ProxyToEntreeServiceIpcChannel>(
             *gatewaySPtr,
             Guid::NewGuid().ToString(),
             address);
@@ -510,19 +509,19 @@ ErrorCode Gateway::Create(FabricNodeConfigSPtr const &config, wstring const &add
 }
 
 AsyncOperationSPtr Gateway::BeginCreateAndOpen(
-    wstring const &address,
+    std::wstring const &address,
     FabricNodeConfigSPtr && nodeConfig,
     /* [in] */ AsyncCallback const& callback)
 {
-    return AsyncOperation::CreateAndStart<CreateAndOpenAsyncOperation>(address, move(nodeConfig), nullptr, callback);
+    return AsyncOperation::CreateAndStart<CreateAndOpenAsyncOperation>(address, std::move(nodeConfig), nullptr, callback);
 }
 
 AsyncOperationSPtr Gateway::BeginCreateAndOpen(
-    wstring const &address,
+    std::wstring const &address,
     FailedEvent::EventHandler const & failedEventHandler,
     /* [in] */ AsyncCallback const& callback)
 {
-    return AsyncOperation::CreateAndStart<CreateAndOpenAsyncOperation>(address, make_shared<FabricNodeConfig>(), failedEventHandler, callback);
+    return AsyncOperation::CreateAndStart<CreateAndOpenAsyncOperation>(address, std::make_shared<FabricNodeConfig>(), failedEventHandler, callback);
 }
 
 ErrorCode Gateway::EndCreateAndOpen(
@@ -684,8 +683,8 @@ ErrorCode Gateway::CreateSecuritySettings(SecuritySettings &serverSecuritySettin
 
 void Gateway::EnableTransportHealthReporting()
 {
-    weak_ptr<ComponentRoot> rootWPtr = shared_from_this();
-    IDatagramTransport::SetHealthReportingCallback([rootWPtr](SystemHealthReportCode::Enum reportCode, wstring const & dynamicProperty, wstring const & description, TimeSpan ttl)
+    std::weak_ptr<ComponentRoot> rootWPtr = shared_from_this();
+    IDatagramTransport::SetHealthReportingCallback([rootWPtr](SystemHealthReportCode::Enum reportCode, std::wstring const & dynamicProperty, std::wstring const & description, TimeSpan ttl)
     {
         if (auto thisSPtr = rootWPtr.lock())
         {
@@ -699,7 +698,7 @@ void Gateway::RegisterForConfigUpdates()
     WriteInfo(Lifecycle, TraceId, "Registering for config updates");
     AcquireWriteLock grab(*configInitLock_);
 
-    weak_ptr<ComponentRoot> rootWPtr = this->shared_from_this();
+    std::weak_ptr<ComponentRoot> rootWPtr = this->shared_from_this();
     SecurityConfig & securityConfig = SecurityConfig::GetConfig();
 
     // X509: server side settings
@@ -764,7 +763,7 @@ void Gateway::RegisterForConfigUpdates()
         [this, rootWPtr](EventArgs const&) { SecuritySettingUpdateHandler(rootWPtr); });
 }
 
-void Gateway::SecuritySettingUpdateHandler(weak_ptr<ComponentRoot> const & rootWPtr)
+void Gateway::SecuritySettingUpdateHandler(std::weak_ptr<ComponentRoot> const & rootWPtr)
 {
     auto rootSPtr = rootWPtr.lock();
     if (rootSPtr)
@@ -811,7 +810,7 @@ ErrorCode Gateway::OnSecuritySettingsUpdated()
     return error;
 }
 
-void Gateway::ReportCrlHealth(size_t errCount, wstring const & description)
+void Gateway::ReportCrlHealth(std::size_t errCount, std::wstring const & description)
 {
     auto nodeInfo = ServiceModel::EntityHealthInformation::CreateNodeEntityHealthInformation(
         proxyIpcClient_->Instance.Id.IdValue,
@@ -821,7 +820,7 @@ void Gateway::ReportCrlHealth(size_t errCount, wstring const & description)
     ServiceModel::AttributeList attributes;
     attributes.AddAttribute(*ServiceModel::HealthAttributeNames::NodeName, config_->InstanceName);
 
-    const wstring dynamicProperty(L"FabricGateway");
+    const std::wstring dynamicProperty(L"FabricGateway");
     WriteInfo("Security", TraceId, "ReportCrlHealth: errCount = {0}, '{1}'", errCount, description);
 
     ErrorCode error;
@@ -833,11 +832,11 @@ void Gateway::ReportCrlHealth(size_t errCount, wstring const & description)
         error = healthClient_->AddHealthReport(
             ServiceModel::HealthReport::CreateSystemHealthReport(
                 reportCode,
-                move(nodeInfo),
+                std::move(nodeInfo),
                 dynamicProperty,
                 description,
                 SecurityConfig::GetConfig().CrlOfflineHealthReportTtl,
-                move(attributes)));
+                std::move(attributes)));
     }
     else
     {
@@ -845,7 +844,7 @@ void Gateway::ReportCrlHealth(size_t errCount, wstring const & description)
         error = healthClient_->AddHealthReport(
             ServiceModel::HealthReport::CreateSystemRemoveHealthReport(
                 reportCode,
-                move(nodeInfo),
+                std::move(nodeInfo),
                 dynamicProperty));
     }
 
@@ -855,7 +854,7 @@ void Gateway::ReportCrlHealth(size_t errCount, wstring const & description)
     }
 }
 
-void Gateway::ReportTransportHealth(SystemHealthReportCode::Enum reportCode, wstring const & dynamicProperty, wstring const & description, TimeSpan ttl)
+void Gateway::ReportTransportHealth(SystemHealthReportCode::Enum reportCode, std::wstring const & dynamicProperty, std::wstring const & description, TimeSpan ttl)
 {
     WriteInfo(
         TraceHealth, TraceId,
@@ -873,11 +872,11 @@ void Gateway::ReportTransportHealth(SystemHealthReportCode::Enum reportCode, wst
     healthClient_->AddHealthReport(
         ServiceModel::HealthReport::CreateSystemHealthReport(
             reportCode,
-            move(nodeInfo),
+            std::move(nodeInfo),
             dynamicProperty,
             description,
             ttl,
-            move(attributes)));
+            std::move(attributes)));
 }
 
 Gateway::FailedEvent::HHandler Gateway::RegisterFailedEvent(Gateway::FailedEvent::EventHandler const & handler)

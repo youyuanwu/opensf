@@ -43,7 +43,6 @@ using namespace Common;
 using namespace Client;
 using namespace Reliability;
 using namespace Federation;
-using namespace std;
 using namespace Hosting2;
 using namespace ReconfigurationAgentComponent;
 using namespace Store;
@@ -57,7 +56,7 @@ namespace
 
 IReliabilitySubsystemUPtr Reliability::ReliabilitySubsystemFactory(ReliabilitySubsystemConstructorParameters & parameters)
 {
-    return make_unique<ReliabilitySubsystem>(parameters);
+    return std::make_unique<ReliabilitySubsystem>(parameters);
 }
 
 ReliabilitySubsystem::ReliabilitySubsystem(ReliabilitySubsystemConstructorParameters & parameters)
@@ -90,7 +89,7 @@ ReliabilitySubsystem::ReliabilitySubsystem(ReliabilitySubsystemConstructorParame
     PopulateMetricsAdjustRG(nodeCapacityRatioMap_, parameters.NodeCapacityMap);
     PopulateMetricsAdjustRG(nodeCapacityMap_, parameters.NodeConfig->NodeCapacities);
 
-    auto reliabilityWrapper = make_shared<ReliabilitySubsystemWrapper>(this);
+    auto reliabilityWrapper = std::make_shared<ReliabilitySubsystemWrapper>(this);
 
     ReconfigurationAgentConstructorParameters raParameters = {0};
     raParameters.Root = &Root;
@@ -136,7 +135,7 @@ ErrorCode ReliabilitySubsystem::OnOpen()
         return error;
     }
 
-    nodeUpOperationFactory_ = make_unique<const NodeUpOperationFactory>(move(factory));
+    nodeUpOperationFactory_ = std::make_unique<const NodeUpOperationFactory>(std::move(factory));
 
     // register ra message handlers only after ra is open
     RegisterRAMessageHandlers();
@@ -151,7 +150,7 @@ ErrorCode ReliabilitySubsystem::OnOpen()
         return ErrorCodeValue::ObjectClosed;
     }
 
-    serviceFactorySPtr_ = make_shared<FailoverManagerComponent::FailoverManagerServiceFactory>(
+    serviceFactorySPtr_ = std::make_shared<FailoverManagerComponent::FailoverManagerServiceFactory>(
         *this,
         [this, root] (EventArgs const &)
         {
@@ -299,7 +298,7 @@ void ReliabilitySubsystem::RegisterRAMessageHandlers()
         RSMessage::RaActor,
         [this, root] (Transport::MessageUPtr & message, OneWayReceiverContextUPtr & oneWayReceiverContext)
         { 
-            this->ra_->ProcessTransportRequest(message, move(oneWayReceiverContext));            
+            this->ra_->ProcessTransportRequest(message, std::move(oneWayReceiverContext));
         },
         [this, root] (Transport::MessageUPtr & message, RequestReceiverContextUPtr & requestReceiverContext)
         { 
@@ -358,8 +357,8 @@ void ReliabilitySubsystem::RaRequestMessageHandler(Transport::MessageUPtr & mess
         // TODO: Refactor this so that it is a little cleaner
         WriteInfo(TraceMessageName, traceId_, "Received GenerationProposal {0}", messagePtr->MessageId);
 
-        Common::MoveUPtr<Transport::Message> messageMover(move(messagePtr->Clone()));
-        Common::MoveUPtr<RequestReceiverContext> contextMover(move(requestReceiverContextPtr));
+        Common::MoveUPtr<Transport::Message> messageMover(std::move(messagePtr->Clone()));
+        Common::MoveUPtr<RequestReceiverContext> contextMover(std::move(requestReceiverContextPtr));
 
         // Move to threadpool
         Threadpool::Post([this, messageMover, contextMover] () mutable
@@ -373,7 +372,7 @@ void ReliabilitySubsystem::RaRequestMessageHandler(Transport::MessageUPtr & mess
     {
         // Forward all other messages directly to the RA and let it handle them like the one way messages
         // The RA will enqueue them onto it's message queue and do appropriate processing
-        ra_->ProcessTransportRequestResponseRequest(messagePtr, move(requestReceiverContextPtr));
+        ra_->ProcessTransportRequestResponseRequest(messagePtr, std::move(requestReceiverContextPtr));
     }
 }
 
@@ -416,7 +415,7 @@ void ReliabilitySubsystem::RaRequestMessageHandler_Threadpool(Transport::Message
         reply = RSMessage::GetGenerationProposalReply().CreateMessage(generationProposalReply);
     }
 
-    requestReceiverContext.Reply(move(reply));
+    requestReceiverContext.Reply(std::move(reply));
 }
 
 void ReliabilitySubsystem::LookupTableUpdateRequestMessageHandler(Message & message)
@@ -571,8 +570,8 @@ void ReliabilitySubsystem::SendAvailableContainerImagesHandler(SendAvailableCont
         eventArgs.NodeId,
         eventArgs.AvailableImages);
 
-    Transport::MessageUPtr msg = RSMessage::GetAvailableContainerImages().CreateMessage<AvailableContainerImagesMessageBody>(move(msgBody));
-    this->federationWrapper_.SendToFM(move(msg));
+    Transport::MessageUPtr msg = RSMessage::GetAvailableContainerImages().CreateMessage<AvailableContainerImagesMessageBody>(std::move(msgBody));
+    this->federationWrapper_.SendToFM(std::move(msg));
 }
 
 void ReliabilitySubsystem::ProcessRGMetrics(std::wstring const& resourceName, std::uint64_t resourceCapacity)
@@ -582,7 +581,7 @@ void ReliabilitySubsystem::ProcessRGMetrics(std::wstring const& resourceName, st
     {
         // if user didn't specify capacities in the cluster manifest
         // read real capacities from LRM and insert into the map
-        nodeCapacityMap_.insert(make_pair(resourceName, static_cast<unsigned int>(resourceCapacity)));
+        nodeCapacityMap_.insert(std::make_pair(resourceName, static_cast<unsigned int>(resourceCapacity)));
         WriteInfo(TraceLifeCycle,
             "Refreshed node capacities - inserted metric {0} -  capacity : {1}",
             resourceName, 
@@ -631,25 +630,25 @@ void ReliabilitySubsystem::SendNodeUpToFMM()
 
 void ReliabilitySubsystem::UploadLFUM(
     GenerationNumber const & generation,
-    vector<FailoverUnitInfo> && failoverUnitInfos,
+    std::vector<FailoverUnitInfo> && failoverUnitInfos,
     bool anyReplicaFound)
 {
-    UploadLFUMHelper(generation, move(failoverUnitInfos), false, anyReplicaFound);
+    UploadLFUMHelper(generation, std::move(failoverUnitInfos), false, anyReplicaFound);
 }
 
 void ReliabilitySubsystem::UploadLFUMForFMReplicaSet(
     GenerationNumber const & generation,
-    vector<FailoverUnitInfo> && failoverUnitInfos,
+    std::vector<FailoverUnitInfo> && failoverUnitInfos,
     bool anyReplicaFound)
 {
     ASSERT_IF(failoverUnitInfos.size() > 1, "Should either be empty or only contain FM Replica");
     ASSERT_IF(!failoverUnitInfos.empty() && failoverUnitInfos[0].FailoverUnitId.Guid != Constants::FMServiceGuid, "Should contain only FM service guid");
-    UploadLFUMHelper(generation, move(failoverUnitInfos), true, anyReplicaFound);
+    UploadLFUMHelper(generation, std::move(failoverUnitInfos), true, anyReplicaFound);
 }
 
 void ReliabilitySubsystem::UploadLFUMHelper(
     GenerationNumber const & generation,
-    vector<FailoverUnitInfo> && failoverUnitInfos,
+    std::vector<FailoverUnitInfo> && failoverUnitInfos,
     bool isToFMM,
     bool anyReplicaFound)
 {
@@ -666,11 +665,11 @@ void ReliabilitySubsystem::UploadLFUMHelper(
         TcpTransportUtility::ParsePortString(NodeConfig->NodeAddress),
         NodeConfig->HttpGatewayPort());
 
-    LFUMUploadOperationSPtr operation = make_shared<LFUMUploadOperation>(
+    LFUMUploadOperationSPtr operation = std::make_shared<LFUMUploadOperation>(
         *this,
         generation,
-        move(node),
-        move(failoverUnitInfos),
+        std::move(node),
+        std::move(failoverUnitInfos),
         isToFMM,
         anyReplicaFound);
 
@@ -803,7 +802,7 @@ NodeDescription ReliabilitySubsystem::GetNodeDescription() const
 
 void ReliabilitySubsystem::ProcessNodeUpAck(Transport::MessageUPtr && nodeUpReply, bool isFromFMM)
 {
-    ra_->ProcessNodeUpAck(move(nodeUpReply), isFromFMM);
+    ra_->ProcessNodeUpAck(std::move(nodeUpReply), isFromFMM);
 }
 
 void ReliabilitySubsystem::ProcessLFUMUploadReply(Reliability::GenerationHeader const & generationHeader)

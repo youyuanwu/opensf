@@ -13,7 +13,6 @@ import opensf.common.serialization;
 import opensf.common.formatting;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 

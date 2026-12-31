@@ -8,6 +8,7 @@
 #include "Test.Infrastructure.TestEntity.h"
 #include "Test.Infrastructure.Utility.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -20,17 +21,16 @@ using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Common;
-using namespace std;
 using namespace Reliability::ReconfigurationAgentComponent::Infrastructure::ReliabilityUnitTest;
 
 using Diagnostics::ScheduleEntityPerformanceData;
 
 namespace
 {
-    const wstring Id1(L"id1");
-    const wstring Id2(L"id2");
-    const wstring Id3(L"id3");
-    const wstring Id4(L"id4");
+    const std::wstring Id1(L"id1");
+    const std::wstring Id2(L"id2");
+    const std::wstring Id3(L"id3");
+    const std::wstring Id4(L"id4");
     const int TraceThreshold(40);
 }
 
@@ -60,7 +60,7 @@ protected:
             JobItemCheck::Default,
             *JobItemDescription::MessageProcessing);
 
-        return make_shared<TestJobItem>(move(parameters));
+        return std::make_shared<TestJobItem>(std::move(parameters));
     }
 
     EntitySchedulerType & GetScheduler()
@@ -125,14 +125,14 @@ protected:
 
     void EndAndVerify(AsyncOperationSPtr const & op, TestJobItemSPtr const & ji)
     {
-        vector<EntityJobItemBaseSPtr> v;
+        std::vector<EntityJobItemBaseSPtr> v;
         v.push_back(ji);
         EndAndVerify(op, v);
     }
 
     void EndAndVerify(AsyncOperationSPtr const & op, TestJobItemSPtr const & ji1, TestJobItemSPtr const & ji2)
     {
-        vector<EntityJobItemBaseSPtr> v;
+        std::vector<EntityJobItemBaseSPtr> v;
         v.push_back(ji1);
         v.push_back(ji2);
         EndAndVerify(op, v);
@@ -171,8 +171,8 @@ bool TestFailoverUnitScheduler::TestSetup()
 {
     testContext_ = InfrastructureTestUtility::CreateUnitTestContextWithTestEntityMap();
     testContext_->Clock.SetManualMode();
-    utility_ = make_unique<InfrastructureTestUtility>(*testContext_); 
-    entry_ = dynamic_pointer_cast<TestEntityEntry>(utility_->SetupCreated());
+    utility_ = std::make_unique<InfrastructureTestUtility>(*testContext_);
+    entry_ = std::dynamic_pointer_cast<TestEntityEntry>(utility_->SetupCreated());
 	return true;
 }
 

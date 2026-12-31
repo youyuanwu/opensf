@@ -3,13 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 import std;
 import opensf.common.formatting;
 import opensf.client.protocol;
 
 using namespace Common;
-using namespace std;
 using namespace Naming;
 
 FileUploadCreateRequestHeader::FileUploadCreateRequestHeader(std::wstring const & serviceName, std::wstring const & storeRelativePath, bool const shouldOverwrite, std::uint64_t fileSize)

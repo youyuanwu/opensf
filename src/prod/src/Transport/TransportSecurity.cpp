@@ -23,10 +23,9 @@ import opensf.win32.records;
 
 using namespace Common;
 using namespace Transport;
-using namespace std;
 
 static const StringLiteral TraceType("Security");
-static const Common::Global<wstring> HostSpnPrefix = Common::make_global<wstring>(WINDOWS_FABRIC_SPN_PREFIX);
+static const Common::Global<std::wstring> HostSpnPrefix = Common::make_global<std::wstring>(WINDOWS_FABRIC_SPN_PREFIX);
 
 bool TransportSecurity::AssignAdminRoleToLocalUser = true;
 std::uint32_t TransportSecurity::credentialRefreshCount_ = 0;
@@ -294,7 +293,7 @@ void TransportSecurity::SetClaimsRetrievalMetadata(ClaimsRetrievalMetadata && me
 {
     AcquireWriteLock lockInScope(claimsHandlerLock_);
     WriteInfo(TraceType, "SetClaimsRetrievalMetadata({0})", metadata);
-    claimsRetrievalMetadata_ = make_shared<ClaimsRetrievalMetadata>(move(metadata));
+    claimsRetrievalMetadata_ = std::make_shared<ClaimsRetrievalMetadata>(std::move(metadata));
 }
 
 void TransportSecurity::SetClaimsRetrievalHandler(ClaimsRetrievalHandler const & handler)
@@ -345,7 +344,7 @@ bool TransportSecurity::UsingWindowsCredential() const
     return SecurityProvider::IsWindowsProvider(this->SecurityProvider);
 }
 
-wstring TransportSecurity::GetServerIdentity(wstring const & address) const
+std::wstring TransportSecurity::GetServerIdentity(std::wstring const & address) const
 {
     if (!UsingWindowsCredential())
     {
@@ -359,12 +358,12 @@ wstring TransportSecurity::GetServerIdentity(wstring const & address) const
         return securitySettings_.RemoteSpn();
     }
 
-    wstring spn = AddressToSpn(address);
+    std::wstring spn = AddressToSpn(address);
     WriteInfo(TraceType, "server identity = {0}, generated from address {1}", spn, address);
     return spn;
 }
 
-wstring TransportSecurity::GetPeerIdentity(wstring const & address) const
+std::wstring TransportSecurity::GetPeerIdentity(std::wstring const & address) const
 {
     if (!UsingWindowsCredential())
     {
@@ -380,7 +379,7 @@ wstring TransportSecurity::GetPeerIdentity(wstring const & address) const
 
     if (runningAsMachineAccount_)
     {
-        wstring spn = AddressToSpn(address);
+        std::wstring spn = AddressToSpn(address);
         WriteInfo(TraceType, "peer identity = {0}, generated from address {1}", spn, address);
         return spn;
     }
@@ -394,18 +393,18 @@ wstring TransportSecurity::GetPeerIdentity(wstring const & address) const
     return localWindowsIdentity_;
 }
 
-wstring TransportSecurity::AddressToSpn(std::wstring const & address)
+std::wstring TransportSecurity::AddressToSpn(std::wstring const & address)
 {
     if (TcpTransportUtility::IsLoopbackAddress(address))
     {
-        wstring host;
+        std::wstring host;
         auto error = TcpTransportUtility::GetLocalFqdn(host);
         ASSERT_IFNOT(error.IsSuccess(), "GetLocalFqdn failed: {0}", error);
         return *HostSpnPrefix + host;
     }
 
-    size_t hostLength = address.rfind(L":");
-    ASSERT_IF(hostLength == wstring::npos, "Invalid address: {0}", address);
+    std::size_t hostLength = address.rfind(L":");
+    ASSERT_IF(hostLength == std::wstring::npos, "Invalid address: {0}", address);
     return *HostSpnPrefix + address.substr(0, hostLength);
 }
 
@@ -485,8 +484,8 @@ SecurityCredentialsSPtr TransportSecurity::Credentails() const
 }
 
 void TransportSecurity::GetCredentials(
-    vector<SecurityCredentialsSPtr> & credentials,
-    vector<SecurityCredentialsSPtr> & svrCredentials)
+    std::vector<SecurityCredentialsSPtr> & credentials,
+    std::vector<SecurityCredentialsSPtr> & svrCredentials)
 {
     AcquireReadLock grab(credentialLock_);
     credentials = credentials_;
@@ -498,7 +497,7 @@ void TransportSecurity::RefreshX509CredentialsIfNeeded()
     if (securitySettings_.SecurityProvider() != SecurityProvider::Ssl) return;
 
     ErrorCode error;
-    vector<SecurityCredentialsSPtr> credentials, svrCredentials;
+    std::vector<SecurityCredentialsSPtr> credentials, svrCredentials;
     if (securitySettings_.IsSelfGeneratedCert())
     {
         error = SecurityCredentials::AcquireSsl(
@@ -538,10 +537,10 @@ void TransportSecurity::RefreshX509CredentialsIfNeeded()
         "certificate credential refresh with self generatd cert: refresh count = {0}",
         credentialRefreshCount_);
 
-    credentials_ = move(credentials);
+    credentials_ = std::move(credentials);
     if (!isClientOnly_)
     {
-        svrCredentials_ = move(svrCredentials);
+        svrCredentials_ = std::move(svrCredentials);
     }
 
     ReportCertHealthIfNeeded_LockHeld(true);
@@ -594,7 +593,7 @@ void TransportSecurity::ReportCertHealthIfNeeded_LockHeld(bool newCredentialLoad
 
 #ifdef PLATFORM_UNIX
 
-wstring const & TransportSecurity::LocalWindowsIdentity()
+std::wstring const & TransportSecurity::LocalWindowsIdentity()
 {
     ASSERT_IFNOT(this->SecurityProvider == SecurityProvider::None, "Not implemented");
     return L"";
@@ -606,9 +605,9 @@ bool TransportSecurity::RunningAsMachineAccount()
     return true;
 }
 
-wstring TransportSecurity::ToString() const
+std::wstring TransportSecurity::ToString() const
 {
-    wstring result;
+    std::wstring result;
     StringWriter w(result);
     w.Write(securitySettings_);
 
@@ -625,9 +624,9 @@ bool TransportSecurity::RunningAsMachineAccount()
     return runningAsMachineAccount_;
 }
 
-wstring TransportSecurity::ToString() const
+std::wstring TransportSecurity::ToString() const
 {
-    wstring result;
+    std::wstring result;
     StringWriter w(result);
     w.Write(securitySettings_);
 
@@ -653,7 +652,7 @@ ErrorCode TransportSecurity::CreateSecurityDescriptorFromAllowedList(
 {
     securityDescriptor = nullptr;
 
-    vector<SidSPtr> allowedSidList;
+    std::vector<SidSPtr> allowedSidList;
     allowedSidList.reserve(allowedList.size());
 
     for (auto iter = allowedList.begin(); iter != allowedList.end(); ++ iter)
@@ -665,7 +664,7 @@ ErrorCode TransportSecurity::CreateSecurityDescriptorFromAllowedList(
             if (error.IsError(ErrorCodeValue::NotFound))
             {
                 WriteWarning(TraceType, "CreateSecurityDescriptor: failed to convert {0} to SID: {1}, will retry as machine account by appending $", *iter, error);
-                wstring machineAccountName = *iter + L"$";
+                std::wstring machineAccountName = *iter + L"$";
                 error = BufferedSid::CreateSPtr(machineAccountName, remoteSid);
             }
 
@@ -675,7 +674,7 @@ ErrorCode TransportSecurity::CreateSecurityDescriptorFromAllowedList(
                 return error;
             }
 
-            wstring sidString;
+            std::wstring sidString;
             error = remoteSid->ToString(sidString);
             ASSERT_IFNOT(error.IsSuccess(), "CreateSecurityDescriptor: failed to convert sid to string: {0}", error);
             WriteInfo(TraceType, "CreateSecurityDescriptor: {0} converted to sid: {1}", *iter, sidString);
@@ -745,7 +744,7 @@ ErrorCode TransportSecurity::InitializeLocalWindowsIdentityIfNeeded()
     }
 
     TOKEN_USER & tokenUser = reinterpret_cast<TOKEN_USER&>(localUserToken_.front());
-    wstring localSidString;
+    std::wstring localSidString;
     error = Sid::ToString(tokenUser.User.Sid, localSidString);
     ASSERT_IFNOT(error.IsSuccess(), "Failed to convert local sid to string: {0}", error);
     WriteInfo(TraceType, "local sid = {0}", localSidString);
@@ -798,7 +797,7 @@ void TransportSecurity::Test_SetBodyProtectionLevel(ProtectionLevel::Enum value)
     this->messageBodyProtectionLevel_ = value;
 }
 
-wstring const & TransportSecurity::LocalWindowsIdentity()
+std::wstring const & TransportSecurity::LocalWindowsIdentity()
 {
     auto error = InitializeLocalWindowsIdentityIfNeeded();
     ASSERT_IFNOT(error.IsSuccess(), "InitializeLocalWindowsIdentity failed: {0}", error);
@@ -824,17 +823,17 @@ ErrorCode TransportSecurity::GetDomainNameDns(std::wstring & domain)
         return ErrorCodeValue::NotFound;
     }
 
-    domain = wstring(domainInfo->DomainNameDns);
+    domain = std::wstring(domainInfo->DomainNameDns);
     Invariant(!domain.empty());
     return ErrorCodeValue::Success;
 }
 
 _Use_decl_annotations_
-ErrorCode TransportSecurity::GetMachineAccount(wstring & machineAccount)
+ErrorCode TransportSecurity::GetMachineAccount(std::wstring & machineAccount)
 {
     machineAccount.clear();
 
-    wstring domain;
+    std::wstring domain;
     ErrorCode error = GetDomainNameDns(domain);
     if (!error.IsSuccess())
     {
@@ -851,7 +850,7 @@ ErrorCode TransportSecurity::GetMachineAccount(wstring & machineAccount)
         }
     }
 
-    vector<WCHAR> nameBuffer(nameLength, 0);
+    std::vector<WCHAR> nameBuffer(nameLength, 0);
     if (!GetComputerNameEx(ComputerNameNetBIOS, nameBuffer.data(), &nameLength))
     {
         return ErrorCode::FromWin32Error();
@@ -868,7 +867,7 @@ ErrorCode TransportSecurity::GetMachineAccount(wstring & machineAccount)
 
 ErrorCode TransportSecurity::UpdateWindowsFabricSpn(DS_SPN_WRITE_OP operation)
 {
-    wstring domain;
+    std::wstring domain;
     ErrorCode error = GetDomainNameDns(domain);
     if (!error.IsSuccess())
     {
@@ -891,7 +890,7 @@ ErrorCode TransportSecurity::UpdateWindowsFabricSpn(DS_SPN_WRITE_OP operation)
 
     ULONG length = 0;
     GetComputerObjectName(NameFullyQualifiedDN, nullptr, &length);
-    vector<WCHAR> machineNameBuffer(length);
+    std::vector<WCHAR> machineNameBuffer(length);
     LPWSTR machineNameDn = machineNameBuffer.data();
     retval = GetComputerObjectName(NameFullyQualifiedDN, machineNameDn, &length);
     if (retval == 0)
@@ -901,14 +900,14 @@ ErrorCode TransportSecurity::UpdateWindowsFabricSpn(DS_SPN_WRITE_OP operation)
         return error;
     }
 
-    wstring localFqdn;
+    std::wstring localFqdn;
     error = TcpTransportUtility::GetLocalFqdn(localFqdn);
     if (!error.IsSuccess())
     {
         return error;
     }
 
-    wstring spnToRegister = WINDOWS_FABRIC_SPN_PREFIX + localFqdn;
+    std::wstring spnToRegister = WINDOWS_FABRIC_SPN_PREFIX + localFqdn;
     LPCWSTR spn = spnToRegister.c_str();
     retval = DsWriteAccountSpn(dsHandle, operation, machineNameDn, 1, &spn);
     if (retval != ERROR_SUCCESS)

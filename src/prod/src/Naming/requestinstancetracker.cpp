@@ -15,20 +15,19 @@ import opensf.common.tracing;
 namespace Naming
 {
     using namespace Common;
-    using namespace std;
     using namespace Transport;
     using namespace ServiceModel;
 	
-	template class Hasher<wstring>;
+	template class Hasher<std::wstring>;
     template class Hasher<NamingUri>;
     template class Hasher<NamePropertyKey>;
 
     template<>
-    size_t Hasher<wstring>::operator() (wstring const & key) const { return NamingUtility::GetHash(key); }
+    std::size_t Hasher<std::wstring>::operator() (std::wstring const & key) const { return NamingUtility::GetHash(key); }
     template<>
-    size_t Hasher<NamingUri>::operator() (NamingUri const & name) const { return name.GetHash(); }
+    std::size_t Hasher<NamingUri>::operator() (NamingUri const & name) const { return name.GetHash(); }
     template<>
-    size_t Hasher<NamePropertyKey>::operator() (NamePropertyKey const & property) const { return NamingUtility::GetHash(property.Key); }
+    std::size_t Hasher<NamePropertyKey>::operator() (NamePropertyKey const & property) const { return NamingUtility::GetHash(property.Key); }
 
     StringLiteral const TraceComponent("RequestInstanceTracker");
 
@@ -69,7 +68,7 @@ namespace Naming
         if (findIter == instanceMap_.end())
         {
             InstanceEntry entry = { requestInstance, receiveTimestamp };
-            instanceMap_.insert(MapPair(key, move(entry)));
+            instanceMap_.insert(MapPair(key, std::move(entry)));
         }
         else
         {
@@ -154,8 +153,8 @@ namespace Naming
     {
         auto expirationInterval = this->GetExpirationInterval();
         auto now = DateTime::Now();
-        size_t prePruneCount = 0;
-        size_t postPruneCount = 0;
+        std::size_t prePruneCount = 0;
+        std::size_t postPruneCount = 0;
 
         WriteInfo(
             TraceComponent,
@@ -176,7 +175,7 @@ namespace Naming
             {
                 if (iter->second.ReceiveTimestamp.AddWithMaxValueCheck(expirationInterval) > now)
                 {
-                    prunedMap.insert(move(*iter));
+                    prunedMap.insert(std::move(*iter));
                 }
             }
 
@@ -230,7 +229,7 @@ namespace Naming
         }
     }
     
-    template class RequestInstanceTracker<wstring>;
+    template class RequestInstanceTracker<std::wstring>;
     template class RequestInstanceTracker<NamingUri>;
     template class RequestInstanceTracker<NamePropertyKey>;
 }

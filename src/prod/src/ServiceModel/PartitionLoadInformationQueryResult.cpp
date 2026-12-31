@@ -13,7 +13,6 @@ import opensf.common.json;
 import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -26,8 +25,8 @@ PartitionLoadInformationQueryResult::PartitionLoadInformationQueryResult(
     std::vector<ServiceModel::LoadMetricReport> && primaryLoadMetricReports,
     std::vector<ServiceModel::LoadMetricReport> && secondaryLoadMetricReports)
     : partitionId_(partitionId)
-    , primaryLoadMetricReports_(move(primaryLoadMetricReports))
-    , secondaryLoadMetricReports_(move(secondaryLoadMetricReports))
+    , primaryLoadMetricReports_(std::move(primaryLoadMetricReports))
+    , secondaryLoadMetricReports_(std::move(secondaryLoadMetricReports))
 {
 }
 
@@ -39,9 +38,9 @@ PartitionLoadInformationQueryResult::PartitionLoadInformationQueryResult(Partiti
 }
 
 PartitionLoadInformationQueryResult::PartitionLoadInformationQueryResult(PartitionLoadInformationQueryResult && other) :
-    partitionId_(move(other.partitionId_)),
-    primaryLoadMetricReports_(move(other.primaryLoadMetricReports_)),
-    secondaryLoadMetricReports_(move(other.secondaryLoadMetricReports_))
+    partitionId_(std::move(other.partitionId_)),
+    primaryLoadMetricReports_(std::move(other.primaryLoadMetricReports_)),
+    secondaryLoadMetricReports_(std::move(other.secondaryLoadMetricReports_))
 {
 }
 
@@ -61,9 +60,9 @@ PartitionLoadInformationQueryResult const & PartitionLoadInformationQueryResult:
 {
     if (&other != this)
     {
-        partitionId_ = move(other.partitionId_);
-        primaryLoadMetricReports_ = move(other.primaryLoadMetricReports_);
-        secondaryLoadMetricReports_ = move(other.secondaryLoadMetricReports_);
+        partitionId_ = std::move(other.partitionId_);
+        primaryLoadMetricReports_ = std::move(other.primaryLoadMetricReports_);
+        secondaryLoadMetricReports_ = std::move(other.secondaryLoadMetricReports_);
     }
 
     return *this;
@@ -122,11 +121,11 @@ void PartitionLoadInformationQueryResult::WriteTo(Common::TextWriter& w, Common:
 
 std::wstring PartitionLoadInformationQueryResult::ToString() const
 {
-    wstring objectString;
+    std::wstring objectString;
     auto error = opensf::serialize_json(const_cast<PartitionLoadInformationQueryResult&>(*this), objectString);
     if (!error.IsSuccess())
     {
-        return wstring();
+        return std::wstring();
     }
 
     return objectString;

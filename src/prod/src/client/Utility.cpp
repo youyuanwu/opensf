@@ -12,25 +12,24 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace ServiceModel;
 
 namespace Client
 {
-    size_t Utility::GetMessageContentThreshold()
+    std::size_t Utility::GetMessageContentThreshold()
     {
-        return static_cast<size_t>(
+        return static_cast<std::size_t>(
             static_cast<double>(ServiceModelConfig::GetConfig().MaxMessageSize) * ServiceModelConfig::GetConfig().MessageContentBufferRatio);
     }
 
-    ErrorCode Utility::CheckEstimatedSize(size_t estimatedSize)
+    ErrorCode Utility::CheckEstimatedSize(std::size_t estimatedSize)
     {
         return CheckEstimatedSize(estimatedSize, GetMessageContentThreshold());
     }
 
     ErrorCode Utility::CheckEstimatedSize(
-        size_t estimatedSize,
-        size_t maxAllowedSize)
+        std::size_t estimatedSize,
+        std::size_t maxAllowedSize)
     {
         // The entry must be less than the max allowed size.
         if (estimatedSize >= maxAllowedSize)

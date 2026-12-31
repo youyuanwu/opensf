@@ -8,6 +8,8 @@
 #include "Common/TimeSpan.h"
 #include "WorkerPool.h"
 
+import std;
+
 using namespace Common;
 
 std::atomic<int> Threadpool::activeCallbackCount_{0};

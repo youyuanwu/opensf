@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Store;
 using namespace Management::CentralSecretService;
@@ -16,7 +15,7 @@ using namespace Management::CentralSecretService;
 SecretManager::RemoveSecretsAsyncOperation::RemoveSecretsAsyncOperation(
     IReplicatedStore * replicatedStore,
     Store::PartitionedReplicaId const & partitionedReplicaId,
-    vector<SecretReference> const & secretReferences,
+    std::vector<SecretReference> const & secretReferences,
     TimeSpan const & timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent,
@@ -60,11 +59,11 @@ void SecretManager::RemoveSecretsAsyncOperation::OnStart(AsyncOperationSPtr cons
     }
 
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId, this->ActivityId);
-    vector<Secret> readSecrets;
+    std::vector<Secret> readSecrets;
 
     for (SecretReference const & secretRef : this->secretReferences_)
     {
-        vector<SecretDataItem> secretDataItems;
+        std::vector<SecretDataItem> secretDataItems;
 
         // Read all versions.
         if (secretRef.Version.empty())
@@ -137,7 +136,7 @@ void SecretManager::RemoveSecretsAsyncOperation::OnStart(AsyncOperationSPtr cons
     }
 
     auto storeOperationSPtr = StoreTransaction::BeginCommit(
-        move(storeTx),
+        std::move(storeTx),
         this->RemainingTime,
         [this](AsyncOperationSPtr const & operationSPtr)
         {
@@ -161,7 +160,7 @@ void SecretManager::RemoveSecretsAsyncOperation::CompleteStoreOperation(
 
 ErrorCode SecretManager::RemoveSecretsAsyncOperation::End(
     AsyncOperationSPtr const & operationSPtr,
-    /* [out] */ vector<SecretReference> & secretReferences)
+    /* [out] */ std::vector<SecretReference> & secretReferences)
 {
     auto removalOperationSPtr = AsyncOperation::End<SecretManager::RemoveSecretsAsyncOperation>(operationSPtr);
 

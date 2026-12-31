@@ -15,7 +15,6 @@ import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace Common;
-using namespace std;
 using namespace ServiceModel;
 using namespace Management::HealthManager;
 
@@ -59,9 +58,9 @@ HealthStateCount & HealthStateCount::operator = (HealthStateCount const & other)
 }
 
 HealthStateCount::HealthStateCount(HealthStateCount && other)
-    : okCount_(move(other.okCount_))
-    , warningCount_(move(other.warningCount_))
-    , errorCount_(move(other.errorCount_))
+    : okCount_(std::move(other.okCount_))
+    , warningCount_(std::move(other.warningCount_))
+    , errorCount_(std::move(other.errorCount_))
 {
 }
             
@@ -69,9 +68,9 @@ HealthStateCount & HealthStateCount::operator = (HealthStateCount && other)
 {
     if (this != &other)
     {
-        okCount_ = move(other.okCount_);
-        warningCount_ = move(other.warningCount_);
-        errorCount_ = move(other.errorCount_);
+        okCount_ = std::move(other.okCount_);
+        warningCount_ = std::move(other.warningCount_);
+        errorCount_ = std::move(other.errorCount_);
     }
 
     return *this;

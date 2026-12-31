@@ -11,14 +11,13 @@ import opensf.servicemodel.query;
 
 #include "api/wrappers/ComGetNetworkNodeListResult.h"
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
 namespace Api
 {
     ComGetNetworkNodeListResult::ComGetNetworkNodeListResult(
-        vector<NetworkNodeQueryResult> && networkNodeList,
+        std::vector<NetworkNodeQueryResult> && networkNodeList,
         PagingStatusUPtr && pagingStatus)
         : networkNodeList_()
         , pagingStatus_()
@@ -30,7 +29,7 @@ namespace Api
             FABRIC_NETWORK_NODE_QUERY_RESULT_ITEM,
             FABRIC_NETWORK_NODE_QUERY_RESULT_LIST>(
                 heap_, 
-                move(networkNodeList),
+                std::move(networkNodeList),
                 *networkNodeList_);
 
         if (pagingStatus)

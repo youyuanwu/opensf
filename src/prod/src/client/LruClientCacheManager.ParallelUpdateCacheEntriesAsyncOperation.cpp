@@ -13,20 +13,19 @@ using namespace Common;
 using namespace Client;
 using namespace Transport;
 using namespace Reliability;
-using namespace std;
 using namespace Naming;
 
 StringLiteral const TraceComponent("CacheManager.ParallelUpdateCacheEntriesAsyncOperation");
 
 LruClientCacheManager::ParallelUpdateCacheEntriesAsyncOperation::ParallelUpdateCacheEntriesAsyncOperation(
     /* [in] */ LruClientCacheManager & owner,
-    multimap<NamingUri, ResolvedServicePartitionSPtr> && rsps,
+    std::multimap<NamingUri, ResolvedServicePartitionSPtr> && rsps,
     Common::ActivityId const & activityId,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
   : CacheAsyncOperationBase(owner, NamingUri(), FabricActivityHeader(activityId), timeout, callback, parent)
-  , rsps_(move(rsps))
+  , rsps_(std::move(rsps))
   , pendingCount_(0)
   , successRsps_()
   , successRspsLock_()
@@ -35,7 +34,7 @@ LruClientCacheManager::ParallelUpdateCacheEntriesAsyncOperation::ParallelUpdateC
 
 ErrorCode LruClientCacheManager::ParallelUpdateCacheEntriesAsyncOperation::End(
     AsyncOperationSPtr const & operation,
-    /* [out] */ vector<ResolvedServicePartitionSPtr> & result)
+    /* [out] */ std::vector<ResolvedServicePartitionSPtr> & result)
 {
     auto casted = AsyncOperation::End<ParallelUpdateCacheEntriesAsyncOperation>(operation);
 
@@ -43,7 +42,7 @@ ErrorCode LruClientCacheManager::ParallelUpdateCacheEntriesAsyncOperation::End(
     {
         AcquireExclusiveLock lock(casted->successRspsLock_);
 
-        result = move(casted->successRsps_);
+        result = std::move(casted->successRsps_);
     }
 
     return casted->Error;

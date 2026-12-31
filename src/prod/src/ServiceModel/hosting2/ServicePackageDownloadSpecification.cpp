@@ -7,7 +7,6 @@ import std;
 import opensf.common.formatting;
 import opensf.servicemodel.hosting;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -19,7 +18,7 @@ ServicePackageDownloadSpecification::ServicePackageDownloadSpecification()
 }
 
 ServicePackageDownloadSpecification::ServicePackageDownloadSpecification(
-    wstring const & packageName, 
+    std::wstring const & packageName,
     RolloutVersion const & packageRolloutVersion)
     : packageName_(packageName),
     packageRolloutVersion_(packageRolloutVersion)
@@ -33,8 +32,8 @@ ServicePackageDownloadSpecification::ServicePackageDownloadSpecification(Service
 }
 
 ServicePackageDownloadSpecification::ServicePackageDownloadSpecification(ServicePackageDownloadSpecification && other)
-    : packageName_(move(other.packageName_)),
-    packageRolloutVersion_(move(other.packageRolloutVersion_))
+    : packageName_(std::move(other.packageName_)),
+    packageRolloutVersion_(std::move(other.packageRolloutVersion_))
 {
 }
 
@@ -53,8 +52,8 @@ ServicePackageDownloadSpecification const & ServicePackageDownloadSpecification:
 {
     if (this != &other)
     {
-        this->packageName_ = move(other.packageName_);
-        this->packageRolloutVersion_ = move(other.packageRolloutVersion_);
+        this->packageName_ = std::move(other.packageName_);
+        this->packageRolloutVersion_ = std::move(other.packageRolloutVersion_);
     }
 
     return *this;

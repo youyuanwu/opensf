@@ -3,12 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
-
 import std;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -16,14 +13,14 @@ ContainerInfoArgMap::ContainerInfoArgMap(){ }
 
 ContainerInfoArgMap::~ContainerInfoArgMap(){ }
 
-void ContainerInfoArgMap::Insert(wstring const & key, wstring const & value)
+void ContainerInfoArgMap::Insert(std::wstring const & key, std::wstring const & value)
 {
-    containerInfoArgMap_.insert(make_pair(key, value));
+    containerInfoArgMap_.insert(std::make_pair(key, value));
 }
 
 std::wstring ContainerInfoArgMap::GetValue(std::wstring const & key)
 {
-    wstring value;
+    std::wstring value;
     auto entry = containerInfoArgMap_.find(key);
     if (entry != containerInfoArgMap_.end())
     {
@@ -33,12 +30,12 @@ std::wstring ContainerInfoArgMap::GetValue(std::wstring const & key)
     return value;
 }
 
-bool ContainerInfoArgMap::ContainsKey(wstring const & key)
+bool ContainerInfoArgMap::ContainsKey(std::wstring const & key)
 {
     return containerInfoArgMap_.find(key) != containerInfoArgMap_.end();
 }
 
-void ContainerInfoArgMap::Erase(wstring const & key)
+void ContainerInfoArgMap::Erase(std::wstring const & key)
 {
     containerInfoArgMap_.erase(key);
 }

@@ -11,7 +11,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 using namespace ClientServerTransport;
@@ -101,7 +100,7 @@ private:
         //
         auto request = owner_.CreateInitializationRequest(timeoutHelper_.GetRemainingTime());
         auto operation = owner_.BeginRequest(
-            move(request),
+            std::move(request),
             TransportPriority::High,
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & operation){ OnGetInitializationDataComplete(operation, false); },
@@ -205,8 +204,8 @@ private:
 
 ProxyToEntreeServiceIpcChannel::ProxyToEntreeServiceIpcChannel(
     ComponentRoot const &root,
-    wstring const &traceId,
-    wstring const &ipcServerListenAddress,
+    std::wstring const &traceId,
+    std::wstring const &ipcServerListenAddress,
     bool useUnreliable)
     : EntreeServiceIpcChannelBase(root)
     , IpcClient(
@@ -268,7 +267,7 @@ AsyncOperationSPtr ProxyToEntreeServiceIpcChannel::BeginSendToEntreeService(
     AsyncOperationSPtr const &parent)
 {
     return BeginRequest(
-        move(message),
+        std::move(message),
         TransportPriority::Normal,
         timeout,
         callback,
@@ -297,7 +296,7 @@ bool ProxyToEntreeServiceIpcChannel::RegisterNotificationsHandler(
         actor,
         [this, root] (MessageUPtr & message, IpcReceiverContextUPtr & receiverContext)
         {
-            this->ProcessIpcRequest(move(message), move(receiverContext));
+            this->ProcessIpcRequest(std::move(message), std::move(receiverContext));
         },
         false);
 
@@ -314,7 +313,7 @@ bool ProxyToEntreeServiceIpcChannel::UnregisterNotificationsHandler(Actor::Enum 
 void ProxyToEntreeServiceIpcChannel::OnIpcFailure(ErrorCode const &error, ReceiverContext const &receiverContext)
 {
     auto reply = NamingMessage::GetIpcOperationFailure(error);
-    this->SendIpcReply(move(reply), receiverContext);
+    this->SendIpcReply(std::move(reply), receiverContext);
 }
 
 bool ProxyToEntreeServiceIpcChannel::IsValidIpcRequest(MessageUPtr &message)
@@ -346,8 +345,8 @@ void ProxyToEntreeServiceIpcChannel::ProcessIpcRequest(MessageUPtr &&message, Ip
     auto timeoutHeader = TimeoutHeader::FromMessage(*message);
     auto inner = AsyncOperation::CreateAndStart<ProcessIpcRequestAsyncOperation<IpcReceiverContext>>(
         *this,
-        move(message),
-        move(context),
+        std::move(message),
+        std::move(context),
         timeoutHeader.Timeout,
         [this](AsyncOperationSPtr const &operation)
         {
@@ -366,7 +365,7 @@ AsyncOperationSPtr ProxyToEntreeServiceIpcChannel::BeginRequest(
     AsyncOperationSPtr const & parent)
 {
     return IpcClient::BeginRequest(
-        move(request),
+        std::move(request),
         priority,
         timeout,
         callback,
@@ -410,7 +409,7 @@ ErrorCode ProxyToEntreeServiceIpcChannel::EndRequest(
     return error;
 }
 
-void ProxyToEntreeServiceIpcChannel::UpdateTraceId(wstring const &newId)
+void ProxyToEntreeServiceIpcChannel::UpdateTraceId(std::wstring const &newId)
 {
     WriteInfo(
         TraceType,
@@ -429,7 +428,7 @@ MessageUPtr ProxyToEntreeServiceIpcChannel::CreateInitializationRequest(TimeSpan
     request->Headers.Replace(FabricActivityHeader(Guid::NewGuid()));
     request->Headers.Replace(IpcHeader(ClientId, ProcessId));
 
-    return move(request);
+    return std::move(request);
 }
 
 void ProxyToEntreeServiceIpcChannel::Reconnect()
@@ -440,5 +439,5 @@ void ProxyToEntreeServiceIpcChannel::Reconnect()
         "OnDisconect, Reconnecting to node {0}",
         NodeName);
 
-    auto op = IpcClient::SendOneWay(move(CreateInitializationRequest(TimeSpan::MaxValue)), TimeSpan::MaxValue, TransportPriority::High);
+    auto op = IpcClient::SendOneWay(std::move(CreateInitializationRequest(TimeSpan::MaxValue)), TimeSpan::MaxValue, TransportPriority::High);
 }

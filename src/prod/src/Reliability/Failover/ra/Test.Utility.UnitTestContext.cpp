@@ -20,7 +20,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace Reliability;
@@ -88,12 +87,12 @@ private:
 };
 
 UnitTestContext::UnitTestContext(Option options) :
-    root_(make_shared<TestComponentRoot>(*this)),
+    root_(std::make_shared<TestComponentRoot>(*this)),
     options_(options),
-    clock_(make_shared<TestClock>()),
+    clock_(std::make_shared<TestClock>()),
     threadpoolStub_(nullptr),
     isOpen_(false),
-    lfumStoreState_(make_shared<Storage::InMemoryKeyValueStoreState>())
+    lfumStoreState_(std::make_shared<Storage::InMemoryKeyValueStoreState>())
 {
 }
 
@@ -104,25 +103,25 @@ bool UnitTestContext::Setup()
 
     InitializeNodeConfig();
 
-    configContainer_ = make_unique<FailoverConfigContainer>();
+    configContainer_ = std::make_unique<FailoverConfigContainer>();
     configContainer_->Config.GracefulReplicaShutdownMaxDurationEntry.Test_SetValue(TimeSpan::Zero); // in general tests do not need to wait here
 
     // Assert config needs to be initialized once again after all other config has been initialized
     // Otherwise other config init resets assert config
     InitializeAssertConfig();
 
-    federationWrapper_ = make_unique<FederationWrapperStub>(StateManagement::Default::GetInstance().NodeInstance);
+    federationWrapper_ = std::make_unique<FederationWrapperStub>(StateManagement::Default::GetInstance().NodeInstance);
     
     reliability_ = new ReliabilitySubsystemStub(nodeConfig_, options_.WorkingDirectory);
     IReliabilitySubsystemWrapperSPtr reliability(dynamic_cast<IReliabilitySubsystemWrapper*>(reliability_));
 
     if (options_.UseHostingPerfTestStub)
     {
-        hostingStub_ = make_unique<PerfTestHostingStub>();
+        hostingStub_ = std::make_unique<PerfTestHostingStub>();
     }
     else
     {
-        hostingStub_ = make_unique<HostingStub>();
+        hostingStub_ = std::make_unique<HostingStub>();
     }
 
     rapTransport_ = new RaToRapTransportStub(!options_.UseIpcPerfTestStub);
@@ -132,11 +131,11 @@ bool UnitTestContext::Setup()
     Health::HealthSubsystemWrapperUPtr healthUPtr;
     if (options_.UseHealthPerfTestStub)
     {
-        healthUPtr = make_unique<PerfTestHealthSubsystemWrapperStub>();
+        healthUPtr = std::make_unique<PerfTestHealthSubsystemWrapperStub>();
     }
     else
     {
-        healthUPtr = make_unique<HealthSubsystemWrapperStub>();
+        healthUPtr = std::make_unique<HealthSubsystemWrapperStub>();
     }
     
     /*
@@ -165,24 +164,24 @@ bool UnitTestContext::Setup()
     params.Clock = clock_;
     params.ProcessTerminationService = processTerminationServiceStub_.ProcessTerminationServiceObj;
 
-    unique_ptr<IEventWriter> eventWriterUPtr = make_unique<EventWriterStub>();
+    std::unique_ptr<IEventWriter> eventWriterUPtr = std::make_unique<EventWriterStub>();
 
-    ra_ = make_unique<ReconfigurationAgent>(
+    ra_ = std::make_unique<ReconfigurationAgent>(
         params,
-        move(rapTransportUPtr),
+        std::move(rapTransportUPtr),
         CreateStoreFactoryParameters(),
-        move(healthUPtr),
+        std::move(healthUPtr),
         configContainer_->Config,
-        make_shared<FailoverUnitPreCommitValidator>(),
+        std::make_shared<FailoverUnitPreCommitValidator>(),
         options_.UseStubJobQueueManager ? &InitializationThreadpool::Factory : &Infrastructure::Threadpool::Factory,
-        move(eventWriterUPtr));
+        std::move(eventWriterUPtr));
 
     OpenRA();
 
     return true;
 }
 
-shared_ptr<NodeUpOperationFactory> UnitTestContext::RestartRA()
+std::shared_ptr<NodeUpOperationFactory> UnitTestContext::RestartRA()
 {
     Close();
 
@@ -191,9 +190,9 @@ shared_ptr<NodeUpOperationFactory> UnitTestContext::RestartRA()
     return OpenRA();
 }
 
-shared_ptr<NodeUpOperationFactory> UnitTestContext::OpenRA()
+std::shared_ptr<NodeUpOperationFactory> UnitTestContext::OpenRA()
 {
-    shared_ptr<NodeUpOperationFactory> rv = make_shared<NodeUpOperationFactory>();
+    std::shared_ptr<NodeUpOperationFactory> rv = std::make_shared<NodeUpOperationFactory>();
     ErrorCode error = ra_->Open(*rv);
 
     Verify::IsTrueLogOnError(error.IsSuccess(), wformatString("Failed to open ra {0}", error));
@@ -203,7 +202,7 @@ shared_ptr<NodeUpOperationFactory> UnitTestContext::OpenRA()
     {
         threadpoolStub_ = new ThreadpoolStub(*ra_, true);
         Infrastructure::IThreadpoolUPtr ptr(threadpoolStub_);
-        ra_->Test_SetThreadpool(move(ptr));
+        ra_->Test_SetThreadpool(std::move(ptr));
     }
 
     return rv;
@@ -214,7 +213,7 @@ void UnitTestContext::UpdateThreadpool(Infrastructure::IThreadpoolUPtr && newThr
     ASSERT_IF(!HasStubJobQueueManager, "Must hae stub jqm");
     threadpoolStub_ = dynamic_cast<ThreadpoolStub*>(newThreadpool.get());
     ASSERT_IF(threadpoolStub_ == nullptr, "Can't be null");
-    ra_->Test_SetThreadpool(move(newThreadpool));
+    ra_->Test_SetThreadpool(std::move(newThreadpool));
 }
 
 bool UnitTestContext::Cleanup()
@@ -246,18 +245,18 @@ void UnitTestContext::Close()
 namespace
 {
     template<typename T>
-    shared_ptr<T> CreateConfiguration(std::wstring const & string)
+    std::shared_ptr<T> CreateConfiguration(std::wstring const & string)
     {
-        auto store = make_shared<FileConfigStore>(string, true);
-        return make_shared<T>(store);
+        auto store = std::make_shared<FileConfigStore>(string, true);
+        return std::make_shared<T>(store);
     }
 }
 
 void UnitTestContext::InitializeNodeConfig()
 {
-    wstring nodeConfig = wformatString("[FabricNode]\r\nNodeVersion={0}\r\n", Default::GetInstance().NodeVersionInstance);
-    nodeConfigStore_ = make_shared<FileConfigStore>(nodeConfig, true);
-    nodeConfig_ = make_shared<FabricNodeConfig>(nodeConfigStore_);
+    std::wstring nodeConfig = wformatString("[FabricNode]\r\nNodeVersion={0}\r\n", Default::GetInstance().NodeVersionInstance);
+    nodeConfigStore_ = std::make_shared<FileConfigStore>(nodeConfig, true);
+    nodeConfig_ = std::make_shared<FabricNodeConfig>(nodeConfigStore_);
 }
 
 void UnitTestContext::InitializeTraceConfig()
@@ -278,9 +277,9 @@ Storage::KeyValueStoreFactory::Parameters UnitTestContext::CreateStoreFactoryPar
 
     if (options_.UseRealEse)
     {
-        parameters.StoreFactory = make_shared<Store::StoreFactory>();
+        parameters.StoreFactory = std::make_shared<Store::StoreFactory>();
 
-        wstring eseFolder(L"RAStoreTest");
+        std::wstring eseFolder(L"RAStoreTest");
         bool exists = Directory::Exists(eseFolder);
         TestLog::WriteInfo(wformatString("Path {0}. Exists {1}", eseFolder, exists));
 

@@ -25,7 +25,6 @@ import opensf.common.strings;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 
 GlobalWString TestPortHelper::EnvVarName_WinFabTestPorts = make_global<std::wstring>(L"WinFabTestPorts");
 std::uint16_t const TestPortHelper::DefaultStartPort = 22000;
@@ -82,7 +81,7 @@ void TestPortHelper::GetPorts(std::uint16_t numberOfPorts, std::uint16_t & start
             {
                 Trace.WriteWarning(
                     TraceComponent,
-                    wstring(TraceTypeGetPorts.begin()),
+                    std::wstring(TraceTypeGetPorts.begin()),
                     "Invalid environment {0}. Reverting to default",
                     ports);
                 startPort_ = TestPortHelper::DefaultStartPort;
@@ -94,7 +93,7 @@ void TestPortHelper::GetPorts(std::uint16_t numberOfPorts, std::uint16_t & start
         {
             Trace.WriteNoise(
                 TraceComponent,
-                wstring(TraceTypeGetPorts.begin()),
+                std::wstring(TraceTypeGetPorts.begin()),
                 "Env {0} not set. Reverting to default",
                 TestPortHelper::EnvVarName_WinFabTestPorts);
             startPort_ = TestPortHelper::DefaultStartPort;
@@ -111,7 +110,7 @@ void TestPortHelper::GetPorts(std::uint16_t numberOfPorts, std::uint16_t & start
     {
         Trace.WriteInfo(
             TraceComponent,
-            wstring(TraceTypeGetPorts.begin()),
+            std::wstring(TraceTypeGetPorts.begin()),
             "Allocating test ports from [{0}, {1}]: start = {2} count = {3}",
             startPort_,
             endPort_,
@@ -125,7 +124,7 @@ void TestPortHelper::GetPorts(std::uint16_t numberOfPorts, std::uint16_t & start
     {
         Trace.WriteInfo(
             TraceComponent,
-            wstring(TraceTypeGetPorts.begin()),
+            std::wstring(TraceTypeGetPorts.begin()),
             "Allocating overflow test ports from [{0}, {1}]: count = {2}",
             startPort_,
             endPort_,
@@ -141,7 +140,7 @@ template <typename TTcpTable, typename TTcpRow>
 ErrorCode GetTcpPortOwnerInfoImpl(
     ULONG (*TcpTableFunc) (TTcpTable* tcpTable, PULONG sizePointer, BOOL order),
     std::uint16_t port,
-    wstring _Out_ & ownerInfo)
+    std::wstring _Out_ & ownerInfo)
 {
     ownerInfo.clear();
 
@@ -158,7 +157,7 @@ ErrorCode GetTcpPortOwnerInfoImpl(
         return ErrorCode::FromWin32Error(getSizeErr);
     }
 
-    vector<byte> buffer;
+    std::vector<byte> buffer;
     for(int i = 0; ; ++i)
     {
         buffer.resize(buffSize);
@@ -186,7 +185,7 @@ ErrorCode GetTcpPortOwnerInfoImpl(
             ownerInfo = wformatString("process {0}", tcpRow.dwOwningPid);
             if (tcpRow.dwOwningPid != 0) // 0 means socket is in wait states
             {
-                wstring processImageName;
+                std::wstring processImageName;
                 if (ProcessUtility::GetProcessImageName(tcpRow.dwOwningPid, processImageName).IsSuccess())
                 {
                     ownerInfo += L' ';
@@ -243,7 +242,7 @@ TestPortHelper::PortMap GetPortsInUseImpl(ULONG(*TcpTableFunc) (TTcpTable* tcpTa
     {
         TTcpRow const & tcpRow = socketTable.table[ix];
         std::uint16_t localPort = ntohs(static_cast<std::uint16_t>(tcpRow.dwLocalPort));
-        portsInUse.insert(make_pair(localPort, tcpRow.dwOwningPid));
+        portsInUse.insert(std::make_pair(localPort, tcpRow.dwOwningPid));
     }
 
     return portsInUse;
@@ -315,13 +314,13 @@ typedef struct _MIB_TCP6TABLE2 {
 
 // } iphlpapi.h
 
-static vector<string> ReadProcLines(string const & path)
+static std::vector<std::string> ReadProcLines(std::string const & path)
 {
-    ifstream procFile(path, ifstream::in);
-    vector<string> lines;
+    std::ifstream procFile(path, std::ifstream::in);
+    std::vector<std::string> lines;
 
     // ignore the header line
-    string line;
+    std::string line;
     if (!std::getline(procFile, line))
     {
         return lines;
@@ -332,7 +331,7 @@ static vector<string> ReadProcLines(string const & path)
         StringUtility::TrimWhitespaces(line);
         if (line.empty()) continue;
 
-        lines.emplace_back(move(line));
+        lines.emplace_back(std::move(line));
     }
 
     return lines;
@@ -340,7 +339,7 @@ static vector<string> ReadProcLines(string const & path)
 
 template <typename TTcpTable, typename TTcpRow>
 ULONG GetTcpTableImpl(
-    /* [in] */ string const & procFile,
+    /* [in] */ std::string const & procFile,
     /* [out] */ TTcpTable * TcpTable,
     /* [in][out] */ PULONG SizePointer,
     /* [in] */ BOOL Order)
@@ -370,12 +369,12 @@ ULONG GetTcpTableImpl(
     *SizePointer = sizeof(TTcpTable) - sizeof(TTcpRow);
     for(auto const & line : lines)
     {
-        vector<string> tokens;
-        StringUtility::Split<string>(line, tokens, " :");
+        std::vector<std::string> tokens;
+        StringUtility::Split<std::string>(line, tokens, " :");
         if (tokens.size() < 3) continue;
 
         std::uint16_t port = 0;
-        stringstream(tokens[2]) >> hex >> port; 
+        std::stringstream(tokens[2]) >> std::hex >> port;
         TcpTable->table[TcpTable->dwNumEntries] = { .dwLocalPort = htons(port) };
         ++ TcpTable->dwNumEntries;
         *SizePointer += sizeof(TTcpRow);
@@ -394,32 +393,32 @@ ULONG GetTcp6Table2(/* [out] */ PMIB_TCP6TABLE2 TcpTable, /* [in][out] */ PULONG
     return GetTcpTableImpl<MIB_TCP6TABLE2, MIB_TCP6ROW2>("/proc/net/tcp6", TcpTable, SizePointer, Order);
 }
 
-string TestPortHelper::GetNetStatTcp()
+std::string TestPortHelper::GetNetStatTcp()
 {
-    string output;
+    std::string output;
     ProcessUtility::GetStatusOutput("netstat -a -t -p", output);
     return output;
 }
 
-string TestPortHelper::GetTcpPortOwnerInfo(std::uint16_t port)
+std::string TestPortHelper::GetTcpPortOwnerInfo(std::uint16_t port)
 {
-    string owner;
+    std::string owner;
     GetTcpPortOwnerInfo(port, owner);
     return owner;
 }
 
-ErrorCode TestPortHelper::GetTcpPortOwnerInfo(std::uint16_t port, string & ownerInfo)
+ErrorCode TestPortHelper::GetTcpPortOwnerInfo(std::uint16_t port, std::string & ownerInfo)
 {
     ownerInfo.clear();
 
-    vector<string> lines;
-    string cmd = formatString("netstat -t -l -p | grep :{0}", port);
+    std::vector<std::string> lines;
+    std::string cmd = formatString("netstat -t -l -p | grep :{0}", port);
     auto error = ProcessUtility::GetStatusOutput(cmd, lines);
 
     for(auto const & line : lines)
     {
-        vector<string> tokens;
-        StringUtility::Split<string>(line, tokens, " \n");
+        std::vector<std::string> tokens;
+        StringUtility::Split<std::string>(line, tokens, " \n");
 
         if (tokens.size() <= 2) continue;
         if (!StringUtility::AreEqualCaseInsensitive(tokens[tokens.size() - 2], "LISTEN")) continue;
@@ -433,12 +432,12 @@ ErrorCode TestPortHelper::GetTcpPortOwnerInfo(std::uint16_t port, string & owner
 
 #else
 
-ErrorCode TestPortHelper::GetTcpPortOwnerInfo(std::uint16_t port, wstring & ownerInfo)
+ErrorCode TestPortHelper::GetTcpPortOwnerInfo(std::uint16_t port, std::wstring & ownerInfo)
 {
     return GetTcpPortOwnerInfoImpl<MIB_TCPTABLE2, MIB_TCPROW2>(::GetTcpTable2, port, ownerInfo);
 }
 
-ErrorCode TestPortHelper::GetTcp6PortOwnerInfo(std::uint16_t port, wstring & ownerInfo)
+ErrorCode TestPortHelper::GetTcp6PortOwnerInfo(std::uint16_t port, std::wstring & ownerInfo)
 {
     return GetTcpPortOwnerInfoImpl<MIB_TCP6TABLE2, MIB_TCP6ROW2>(::GetTcp6Table2, port, ownerInfo);
 }

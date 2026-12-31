@@ -16,7 +16,6 @@ namespace Naming
     using namespace Common;
     using namespace Transport;
     using namespace Federation;
-    using namespace std;
 
     StringLiteral const TraceComponent("RecoverPrimaryAsyncOperation");
 
@@ -150,7 +149,7 @@ namespace Naming
         if (error.IsSuccess())
         {
             auto operation = store_.BeginCommit(
-                move(txSPtr),
+                std::move(txSPtr),
                 TimeSpan::MaxValue,
                 [this](AsyncOperationSPtr const & operation) { this->OnCommitComplete(operation, false); },
                 thisSPtr);
@@ -199,7 +198,7 @@ namespace Naming
             error = this->LoadAuthorityOwnerRecoveryOperations(txSPtr);
         }
 
-        NamingStore::CommitReadOnly(move(txSPtr));
+        NamingStore::CommitReadOnly(std::move(txSPtr));
 
         if (error.IsSuccess())
         {
@@ -236,7 +235,7 @@ namespace Naming
                 break;
             }
 
-            wstring nameString;
+            std::wstring nameString;
             error = enumSPtr->CurrentKey(nameString);
 
             if (!error.IsSuccess())
@@ -341,7 +340,7 @@ namespace Naming
                     recoveryRequest->Action);
 
                 recoveryRequest->Headers.Replace(PrimaryRecoveryHeader());
-                pendingRecoveryRequests_.push_back(move(recoveryRequest));
+                pendingRecoveryRequests_.push_back(std::move(recoveryRequest));
             }
         } // end while hierarchy names
 
@@ -390,7 +389,7 @@ namespace Naming
                 {
                     psd.Version = lsn;
 
-                    auto cacheEntry = make_shared<StoreServicePsdCacheEntry>(move(psd));
+                    auto cacheEntry = std::make_shared<StoreServicePsdCacheEntry>(std::move(psd));
                     psdCache.UpdateCacheEntry(cacheEntry);
                 }
             }
@@ -425,7 +424,7 @@ namespace Naming
             MessageUPtr & recoveryRequest = *iter;
 
             auto operation = replica_.BeginProcessRequest(
-                move(recoveryRequest),
+                std::move(recoveryRequest),
                 NamingConfig::GetConfig().RepairOperationTimeout,
                 [this] (AsyncOperationSPtr const & operation) { this->OnProcessingComplete(operation, false); },
                 thisSPtr);

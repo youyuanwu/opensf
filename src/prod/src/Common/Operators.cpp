@@ -14,10 +14,9 @@ import std;
 import opensf.common.strings;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 
-bool Operator::Match(std::wstring const& expression, size_t & start)
+bool Operator::Match(std::wstring const& expression, std::size_t & start)
 {
     if (Op.compare(L"Dummy") == 0)
     {
@@ -29,7 +28,7 @@ bool Operator::Match(std::wstring const& expression, size_t & start)
         return false;
     }
 
-    for (size_t i = 0; i < Op.size(); i++)
+    for (std::size_t i = 0; i < Op.size(); i++)
     {
         if (Op[i] != expression[start + i])
         {
@@ -41,12 +40,12 @@ bool Operator::Match(std::wstring const& expression, size_t & start)
     return true;
 }
 
-OperationResult LiteralOperator::Evaluate(map<wstring, wstring> & /*params*/, ExpressionSPtr /*arg1*/, ExpressionSPtr /*arg2*/, bool /*arg3*/)
+OperationResult LiteralOperator::Evaluate(std::map<std::wstring, std::wstring> & /*params*/, ExpressionSPtr /*arg1*/, ExpressionSPtr /*arg2*/, bool /*arg3*/)
 {
     return OperationResult(value_,false);
 }
 
-OperationResult ComparisonOperator::Evaluate(map<wstring, wstring> & params, ExpressionSPtr arg1, ExpressionSPtr arg2, bool forPrimary)
+OperationResult ComparisonOperator::Evaluate(std::map<std::wstring, std::wstring> & params, ExpressionSPtr arg1, ExpressionSPtr arg2, bool forPrimary)
 {
     OperationResult result1 = arg1->Evaluate(params, forPrimary);
     OperationResult result2 = arg2->Evaluate(params, forPrimary);
@@ -78,8 +77,8 @@ OperationResult ComparisonOperator::Evaluate(map<wstring, wstring> & params, Exp
         return true;
     }
 
-    wstring prop = result1.Literal;
-    wstring value = result2.Literal;
+    std::wstring prop = result1.Literal;
+    std::wstring value = result2.Literal;
 
     auto iter = params.find(prop);
     if (iter != params.end())
@@ -112,7 +111,7 @@ OperationResult ComparisonOperator::Evaluate(map<wstring, wstring> & params, Exp
         }
     }
 
-    wstring tempOp = Op;
+    std::wstring tempOp = Op;
     if (this->ForPrimary)
     {
         tempOp.pop_back();
@@ -204,7 +203,7 @@ OperationResult ComparisonOperator::Evaluate(map<wstring, wstring> & params, Exp
     }
 }
 
-OperationResult BooleanOperator::Evaluate(map<wstring, wstring> & params, ExpressionSPtr arg1, ExpressionSPtr arg2, bool forPrimary)
+OperationResult BooleanOperator::Evaluate(std::map<std::wstring, std::wstring> & params, ExpressionSPtr arg1, ExpressionSPtr arg2, bool forPrimary)
 {
     if (Op.compare(L"!") != 0)
     {

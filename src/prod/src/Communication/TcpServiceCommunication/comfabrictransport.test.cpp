@@ -18,6 +18,7 @@
 #include "api/wrappers/ComFabricTransportMessage.h"
 #include "api/wrappers/ComProxyFabricTransportMessageHandler.h"
 
+import std;
 import boost.ut;
 import opensf.api.communication;
 import opensf.common.tracing;
@@ -53,7 +54,6 @@ namespace Communication
         };
         using namespace Common;
         using namespace Transport;
-        using namespace std;
         using namespace Api;
         using ::byte;
         const StringLiteral ComTestSource("ComFabricTransportTest.Test");
@@ -239,7 +239,7 @@ namespace Communication
             FABRIC_X509_CREDENTIALS CreateSecurityCredential(LPCWSTR *);
             void CreateServiceCommunicationListener(FABRIC_TRANSPORT_SETTINGS const & settings,
                 /* [out] */ IServiceCommunicationListenerPtr & result);
-            ComPointer<IFabricTransportClient> CreateClient(wstring serverAddress,
+            ComPointer<IFabricTransportClient> CreateClient(std::wstring serverAddress,
                 bool secure,
                 IFabricTransportCallbackMessageHandler * notificationHandler,
                 IFabricTransportClientEventHandler *connectionEventHandler,
@@ -258,7 +258,7 @@ namespace Communication
                 LPCWSTR ipAddress,
                 int port);
             ComPointer<IFabricTransportMessage> CreateSendMessage(int bodySize);
-            ComPointer<IFabricTransportMessage> CreateReplyMessage(size_t & msgSize,ULONG headerSize=5);
+            ComPointer<IFabricTransportMessage> CreateReplyMessage(std::size_t & msgSize,ULONG headerSize=5);
 
 
         };
@@ -288,14 +288,14 @@ namespace Communication
             unsigned char first[] = {1, 2};
             unsigned char second[] = {3, 4, 5, 6};
             unsigned char third[] = {7, 8};
-            vector<const_buffer> buffers{{first, sizeof(first)}, {second, sizeof(second)}, {third, sizeof(third)}};
+            std::vector<const_buffer> buffers{{first, sizeof(first)}, {second, sizeof(second)}, {third, sizeof(third)}};
             int released = 0;
             int disposed = 0;
             auto source = std::make_unique<Message>(
-                buffers, [&released](vector<const_buffer> const &, void *) { ++released; }, nullptr);
+                buffers, [&released](std::vector<const_buffer> const &, void *) { ++released; }, nullptr);
             source->Headers.Add(FabricTransportMessageHeader{4});
             ComPointer<IFabricTransportMessage> wrapper;
-            expect(ComFabricTransportMessage::Create(move(source), wrapper.InitializationAddress()) == S_OK) << fatal;
+            expect(ComFabricTransportMessage::Create(std::move(source), wrapper.InitializationAddress()) == S_OK) << fatal;
             auto original = wrapper.GetRawPointer();
 
             MessageUPtr native;
@@ -312,7 +312,7 @@ namespace Communication
             expect(disposed == 0);
 
             ComPointer<IFabricTransportMessage> reply;
-            expect(ComFabricTransportMessage::Create(move(clone), reply.InitializationAddress()) == S_OK) << fatal;
+            expect(ComFabricTransportMessage::Create(std::move(clone), reply.InitializationAddress()) == S_OK) << fatal;
             FABRIC_TRANSPORT_MESSAGE_BUFFER const * header = nullptr;
             FABRIC_TRANSPORT_MESSAGE_BUFFER const * body = nullptr;
             ULONG count = 0;
@@ -338,7 +338,7 @@ namespace Communication
             auto partitionId = Guid::NewGuid();
             ComPointer<IFabricAsyncOperationContext> context;
             //Reply Message
-            size_t replyMsgSize;
+            std::size_t replyMsgSize;
             ComPointer<IFabricTransportMessage>  replymessage = CreateReplyMessage(replyMsgSize);
             // Dummy Service
             ComPointer<ComFabricTransportDummyHandler> dummyservice = make_com<ComFabricTransportDummyHandler>(replymessage);
@@ -356,7 +356,7 @@ namespace Communication
             ComPointer<ComCallbackWaiter> waiter = make_com<ComCallbackWaiter>();
 
             ComPointer<IFabricTransportMessage>  reply;
-            wstring address = serverAddress->get_String();
+            std::wstring address = serverAddress->get_String();
             auto client = CreateClient(address,
                 false,
                 nullptr,
@@ -398,7 +398,7 @@ namespace Communication
             auto partitionId = Guid::NewGuid();
             ComPointer<IFabricAsyncOperationContext> context;
             //Reply Message
-            size_t replyMsgSize;
+            std::size_t replyMsgSize;
             ComPointer<IFabricTransportMessage>  replymessage = CreateReplyMessage(replyMsgSize, 2 * 1000);
             // Dummy Service
             ComPointer<ComFabricTransportDummyHandler> dummyservice = make_com<ComFabricTransportDummyHandler>(replymessage);
@@ -416,7 +416,7 @@ namespace Communication
             ComPointer<ComCallbackWaiter> waiter = make_com<ComCallbackWaiter>();
 
             ComPointer<IFabricTransportMessage>  reply;
-            wstring address = serverAddress->get_String();
+            std::wstring address = serverAddress->get_String();
             auto client = CreateClient(address,
                 false,
                 nullptr,
@@ -457,7 +457,7 @@ namespace Communication
             auto partitionId = Guid::NewGuid();
             ComPointer<IFabricAsyncOperationContext> context;
             //Reply Message
-            size_t replyMsgSize;
+            std::size_t replyMsgSize;
             ComPointer<IFabricTransportMessage>  replymessage = CreateReplyMessage(replyMsgSize, 67 * 1024);
             // Dummy Service
             ComPointer<ComFabricTransportDummyHandler> dummyservice = make_com<ComFabricTransportDummyHandler>(replymessage);
@@ -475,7 +475,7 @@ namespace Communication
             ComPointer<ComCallbackWaiter> waiter = make_com<ComCallbackWaiter>();
 
             ComPointer<IFabricTransportMessage>  reply;
-            wstring address = serverAddress->get_String();
+            std::wstring address = serverAddress->get_String();
             auto client = CreateClient(address,
                 false,
                 nullptr,
@@ -518,7 +518,7 @@ namespace Communication
             auto partitionId = Guid::NewGuid();
             ComPointer<IFabricAsyncOperationContext> context;
             //Reply Message
-            size_t replyMsgSize;
+            std::size_t replyMsgSize;
             ComPointer<IFabricTransportMessage>  replymessage = CreateReplyMessage(replyMsgSize);
             // Dummy Service
             ComPointer<ComFabricTransportDummyHandler> dummyservice = make_com<ComFabricTransportDummyHandler>(replymessage);
@@ -541,7 +541,7 @@ namespace Communication
             //ConnectionEvent handler
             ComPointer<ComDumyFabricConnectionEventHandler> clientEventhandler = make_com<ComDumyFabricConnectionEventHandler>();
 
-            wstring address = serverAddress->get_String();
+            std::wstring address = serverAddress->get_String();
             auto client = CreateClient(address,
                 true,
                 callbackHandler.GetRawPointer(),
@@ -596,7 +596,7 @@ namespace Communication
             auto partitionId = Guid::NewGuid();
             ComPointer<IFabricAsyncOperationContext> context;
             //Reply Message
-            size_t replyMsgSize;
+            std::size_t replyMsgSize;
             ComPointer<IFabricTransportMessage>  replymessage = CreateReplyMessage(replyMsgSize);
             // Dummy Service
             ComPointer<ComFabricTransportDummyHandler> dummyservice = make_com<ComFabricTransportDummyHandler>(replymessage);
@@ -618,7 +618,7 @@ namespace Communication
             ComPointer<ComCallbackWaiter> waiter = make_com<ComCallbackWaiter>();
 
             ComPointer<IFabricTransportMessage>  reply;
-            wstring address = serverAddress->get_String();
+            std::wstring address = serverAddress->get_String();
             auto client = CreateClient(address,
                 true,
                 callbackHandler.GetRawPointer(),
@@ -651,14 +651,14 @@ namespace Communication
         {
             Trace.WriteInfo(ComTestSource, "Entering {0}", __FUNCTION__);
 
-            wstring pathWithDelimiter = Common::wformatString("{0}{1}{2}{3}", L"3298479847", Constants::ListenAddressPathDelimiter, "454546", Constants::ListenAddressPathDelimiter);
+            std::wstring pathWithDelimiter = Common::wformatString("{0}{1}{2}{3}", L"3298479847", Constants::ListenAddressPathDelimiter, "454546", Constants::ListenAddressPathDelimiter);
             std::uint16_t port;
             TestPortHelper::GetPorts(1, port);
 
             //Message to be send
             ComPointer<IFabricAsyncOperationContext> context;
             //Reply Message
-            size_t replyMsgSize;
+            std::size_t replyMsgSize;
             ComPointer<IFabricTransportMessage>  replymessage = CreateReplyMessage(replyMsgSize);
             // Dummy Service
             ComPointer<ComFabricTransportDummyHandler> dummyservice = make_com<ComFabricTransportDummyHandler>(replymessage);
@@ -671,8 +671,8 @@ namespace Communication
                 false,
                 dummyservice, nullptr, listener);
 
-            wstring address = serverAddress->get_String();
-            wstring shouldbeAddress = Common::wformatString("127.0.0.1:{0}+{1}", port, pathWithDelimiter);
+            std::wstring address = serverAddress->get_String();
+            std::wstring shouldbeAddress = Common::wformatString("127.0.0.1:{0}+{1}", port, pathWithDelimiter);
             expect(StringUtility::AreEqualCaseInsensitive(address, shouldbeAddress)) << fatal;
             listener->Abort();
             Trace.WriteInfo(ComTestSource, "Leaving {0}", __FUNCTION__);
@@ -684,12 +684,12 @@ namespace Communication
         {
             Trace.WriteInfo(ComTestSource, "Entering {0}", __FUNCTION__);
 
-            wstring pathWithDelimiter = Common::wformatString("{0}{1}{2}{3}", L"3298479847", Constants::ListenAddressPathDelimiter, "454546", Constants::ListenAddressPathDelimiter);
+            std::wstring pathWithDelimiter = Common::wformatString("{0}{1}{2}{3}", L"3298479847", Constants::ListenAddressPathDelimiter, "454546", Constants::ListenAddressPathDelimiter);
 
             //Message to be send
             ComPointer<IFabricAsyncOperationContext> context;
             //Reply Message
-            size_t replyMsgSize;
+            std::size_t replyMsgSize;
             Endpoint endpoint;
             auto error = TcpTransportUtility::GetFirstLocalAddress(endpoint, ResolveOptions::Enum::IPv6);
             ComPointer<IFabricTransportMessage>  replymessage = CreateReplyMessage(replyMsgSize);
@@ -707,7 +707,7 @@ namespace Communication
             ComPointer<ComCallbackWaiter> waiter = make_com<ComCallbackWaiter>();
 
             ComPointer<IFabricTransportMessage>  reply;
-            wstring address = serverAddress->get_String();
+            std::wstring address = serverAddress->get_String();
             auto client = CreateClient(address,
                 true,
                 nullptr,
@@ -749,12 +749,12 @@ namespace Communication
         {
             Trace.WriteInfo(ComTestSource, "Entering {0}", __FUNCTION__);
 
-            wstring pathWithDelimiter = Common::wformatString("{0}{1}{2}{3}", L"3298479847", Constants::ListenAddressPathDelimiter, "454546", Constants::ListenAddressPathDelimiter);
+            std::wstring pathWithDelimiter = Common::wformatString("{0}{1}{2}{3}", L"3298479847", Constants::ListenAddressPathDelimiter, "454546", Constants::ListenAddressPathDelimiter);
 
             //Message to be send
             ComPointer<IFabricAsyncOperationContext> context;
             //Reply Message
-            size_t replyMsgSize;
+            std::size_t replyMsgSize;
             Endpoint endpoint;
             auto error = TcpTransportUtility::GetFirstLocalAddress(endpoint, ResolveOptions::Enum::IPv6);
             ComPointer<IFabricTransportMessage>  replymessage = CreateReplyMessage(replyMsgSize);
@@ -772,7 +772,7 @@ namespace Communication
             ComPointer<ComCallbackWaiter> waiter = make_com<ComCallbackWaiter>();
 
             ComPointer<IFabricTransportMessage>  reply;
-            wstring address = serverAddress->get_String();
+            std::wstring address = serverAddress->get_String();
             auto client = CreateClient(address,
                 true,
                 nullptr,
@@ -842,12 +842,12 @@ namespace Communication
         {
             Trace.WriteInfo(ComTestSource, "Entering {0}", __FUNCTION__);
 
-            wstring pathWithDelimiter = Common::wformatString("{0}{1}{2}{3}", L"3298479847", Constants::ListenAddressPathDelimiter, "454546", Constants::ListenAddressPathDelimiter);
+            std::wstring pathWithDelimiter = Common::wformatString("{0}{1}{2}{3}", L"3298479847", Constants::ListenAddressPathDelimiter, "454546", Constants::ListenAddressPathDelimiter);
 
             //Message to be send
             ComPointer<IFabricAsyncOperationContext> context;
             //Reply Message
-            size_t replyMsgSize;
+            std::size_t replyMsgSize;
             Endpoint endpoint;
             auto error = TcpTransportUtility::GetFirstLocalAddress(endpoint, ResolveOptions::Enum::IPv6);
             ComPointer<IFabricTransportMessage>  replymessage = CreateReplyMessage(replyMsgSize);
@@ -866,7 +866,7 @@ namespace Communication
             ComPointer<ComCallbackWaiter> waiter = make_com<ComCallbackWaiter>();
 
             ComPointer<IFabricTransportMessage>  reply;
-            wstring address = serverAddress->get_String();
+            std::wstring address = serverAddress->get_String();
             auto client = CreateClient(address,
                 true,
                 nullptr,
@@ -975,7 +975,7 @@ namespace Communication
             auto partitionId = Guid::NewGuid();
             ComPointer<IFabricAsyncOperationContext> context;
             //Reply Message
-            size_t replyMsgSize;
+            std::size_t replyMsgSize;
             ComPointer<IFabricTransportMessage>  replymessage = CreateReplyMessage(replyMsgSize);
             // Dummy Service
             ComPointer<ComFabricTransportDummyHandler> dummyservice = make_com<ComFabricTransportDummyHandler>(replymessage);
@@ -994,7 +994,7 @@ namespace Communication
             ComPointer<ComCallbackWaiter> waiter = make_com<ComCallbackWaiter>();
 
             ComPointer<IFabricTransportMessage>  reply;
-            wstring address = serverAddress->get_String();
+            std::wstring address = serverAddress->get_String();
             auto client = CreateClient(address,
                 true,
                 nullptr,
@@ -1049,19 +1049,19 @@ namespace Communication
             byte * headerByteBlock = new byte[10];
             const_buffer bodyBuffer(bodyByteBlock, bodySize);
             FabricTransportMessageHeader headers{ 10 };
-            vector<Common::const_buffer> buffers;
+            std::vector<Common::const_buffer> buffers;
             const_buffer headerBuffer(headerByteBlock, 10);
             buffers.push_back(headerBuffer);
             buffers.push_back(bodyBuffer);
             auto sendmessgae = std::make_unique<Message>(
-                buffers, [](vector<Common::const_buffer> const &, void *) {}, state);
+                buffers, [](std::vector<Common::const_buffer> const &, void *) {}, state);
             sendmessgae->Headers.Add(headers);
             ComPointer<IFabricTransportMessage> message;
-            expect(ComFabricTransportMessage::Create(move(sendmessgae), message.InitializationAddress()) == S_OK) << fatal;
+            expect(ComFabricTransportMessage::Create(std::move(sendmessgae), message.InitializationAddress()) == S_OK) << fatal;
             return message;
         }
 
-        ComPointer<IFabricTransportMessage> ComFabricTransportTest::CreateReplyMessage(size_t & replyMsgSize,
+        ComPointer<IFabricTransportMessage> ComFabricTransportTest::CreateReplyMessage(std::size_t & replyMsgSize,
             ULONG headerSize)
         {
             byte * replybodyByteBlock1 = new byte[2];
@@ -1073,16 +1073,16 @@ namespace Communication
             const_buffer bodyBuffer1(replybodyByteBlock1, 2);
             const_buffer bodyBuffer2(replybodyByteBlock2, 9);
             replyMsgSize = bodyBuffer1.size() + bodyBuffer2.size();
-            vector<Common::const_buffer> replybuffers;
+            std::vector<Common::const_buffer> replybuffers;
             replybuffers.push_back(headerBuffer1);
             replybuffers.push_back(bodyBuffer1);
             replybuffers.push_back(bodyBuffer2);
             auto replymsg = std::make_unique<Message>(
-                replybuffers, [](vector<Common::const_buffer> const &, void *) {}, nullptr);
+                replybuffers, [](std::vector<Common::const_buffer> const &, void *) {}, nullptr);
             replymsg->Headers.Add(replyheaders);
 
             ComPointer<IFabricTransportMessage> replymessage;
-            expect(ComFabricTransportMessage::Create(move(replymsg), replymessage.InitializationAddress()) == S_OK) << fatal;
+            expect(ComFabricTransportMessage::Create(std::move(replymsg), replymessage.InitializationAddress()) == S_OK) << fatal;
             return replymessage;
         }
 
@@ -1125,14 +1125,14 @@ namespace Communication
         }
 
 
-        ComPointer<IFabricTransportClient>  ComFabricTransportTest::CreateClient(wstring serverAddress,
+        ComPointer<IFabricTransportClient>  ComFabricTransportTest::CreateClient(std::wstring serverAddress,
             bool secure,
             IFabricTransportCallbackMessageHandler * notificationHandler,
             IFabricTransportClientEventHandler *connectionEventHandler,
             bool explicitConnect)
 
         {
-            wstring const remoteName0 = L"WinFabric-Test-SAN1-Alice";
+            std::wstring const remoteName0 = L"WinFabric-Test-SAN1-Alice";
             FABRIC_TRANSPORT_SETTINGS setting;
             FABRIC_X509_CREDENTIALS x509Credentials;
             FABRIC_SECURITY_CREDENTIALS securityCredential;
@@ -1197,7 +1197,7 @@ namespace Communication
         {
 
             auto &ListenerFactory = Communication::TcpServiceCommunication::ServiceCommunicationListenerFactory::GetServiceCommunicationListenerFactory();
-            wstring const remoteName0 = L"WinFabric-Test-SAN1-Alice";
+            std::wstring const remoteName0 = L"WinFabric-Test-SAN1-Alice";
             ComPointer<ComCallbackWaiter> waiter = make_com<ComCallbackWaiter>();
             FABRIC_X509_CREDENTIALS x509Credentials;
             FABRIC_SECURITY_CREDENTIALS securityCredential;

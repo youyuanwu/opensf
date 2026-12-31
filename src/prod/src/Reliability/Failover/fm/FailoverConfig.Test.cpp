@@ -6,6 +6,7 @@
 #include "Common/Config.h"
 #include "Common/FileConfigStore.h"
 
+import std;
 import boost.ut;
 import opensf.common.formatting;
 import opensf.failover.config;

@@ -155,11 +155,11 @@ TransactionalReplicator::SPtr TransactionalReplicator::Create(
         partition, 
         stateReplicator,
         stateProviderFactory,
-        move(transactionalReplicatorConfig),
-        move(ktlLoggerSharedLogConfig),
+        std::move(transactionalReplicatorConfig),
+        std::move(ktlLoggerSharedLogConfig),
         logManager,
         dataLossHandler,
-        move(healthClient),
+        std::move(healthClient),
         hasPersistedState);
 
     THROW_ON_ALLOCATION_FAILURE(result);

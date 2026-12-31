@@ -12,7 +12,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Reliability;
@@ -27,7 +26,7 @@ ServiceCache::ProcessUpgradeAsyncOperation::ProcessUpgradeAsyncOperation(
     , serviceCache_(serviceCache)
     , applicationId_(requestBody.Specification.ApplicationId)
     , instanceId_(requestBody.Specification.InstanceId)
-    , requestBody_(move(requestBody))
+    , requestBody_(std::move(requestBody))
 {
 }
 
@@ -40,7 +39,7 @@ ErrorCode ServiceCache::ProcessUpgradeAsyncOperation::End(
     /* [out] */ UpgradeApplicationReplyMessageBody & replyBody)
 {
     auto thisPtr = AsyncOperation::End<ProcessUpgradeAsyncOperation>(operation);
-    replyBody = move(thisPtr->replyBody_);
+    replyBody = std::move(thisPtr->replyBody_);
     return thisPtr->Error;
 }
 
@@ -70,26 +69,26 @@ void ServiceCache::ProcessUpgradeAsyncOperation::OnStart(AsyncOperationSPtr cons
 
         if (instanceId_ == appInstanceId)
         {
-            ApplicationUpgradeUPtr newUpgrade = make_unique<ApplicationUpgrade>(*lockedAppInfo->Upgrade);
+            ApplicationUpgradeUPtr newUpgrade = std::make_unique<ApplicationUpgrade>(*lockedAppInfo->Upgrade);
             ApplicationUpgradeUPtr newRollback =
-                (lockedAppInfo->Rollback ? make_unique<ApplicationUpgrade>(*lockedAppInfo->Rollback) : nullptr);
+                (lockedAppInfo->Rollback ? std::make_unique<ApplicationUpgrade>(*lockedAppInfo->Rollback) : nullptr);
 
             bool result = newUpgrade->UpdateUpgrade(
                 serviceCache_.fm_,
-                move(UpgradeDescription(move(const_cast<ServiceModel::ApplicationUpgradeSpecification &>(requestBody_.Specification)))),
+                std::move(UpgradeDescription(std::move(const_cast<ServiceModel::ApplicationUpgradeSpecification &>(requestBody_.Specification)))),
                 requestBody_.UpgradeReplicaSetCheckTimeout,
-                move(const_cast<vector<wstring> &>(requestBody_.VerifiedUpgradeDomains)),
+                std::move(const_cast<std::vector<std::wstring> &>(requestBody_.VerifiedUpgradeDomains)),
                 requestBody_.SequenceNumber);
 
             if (result)
             {
-                ApplicationInfoSPtr newAppInfo = make_shared<ApplicationInfo>(*lockedAppInfo, move(newUpgrade), move(newRollback));
+                ApplicationInfoSPtr newAppInfo = std::make_shared<ApplicationInfo>(*lockedAppInfo, std::move(newUpgrade), std::move(newRollback));
 
                 newAppInfo->Upgrade->GetProgress(replyBody_);
 
                 serviceCache_.BeginUpdateApplication(
-                    move(lockedAppInfo),
-                    move(newAppInfo),
+                    std::move(lockedAppInfo),
+                    std::move(newAppInfo),
                     true, // IsPlbUpdateNeeded
                     [this](AsyncOperationSPtr const& operation)
                     {
@@ -121,9 +120,9 @@ void ServiceCache::ProcessUpgradeAsyncOperation::OnStart(AsyncOperationSPtr cons
         //if some RG settings are changing we need plb safety checks
         bool isPLBSafetyCheckNeeded = lockedAppInfo->IsPLBSafetyCheckNeeded(requestBody_.Specification.UpgradedRGSettings);
 
-        UpgradeDescription description(move(const_cast<ServiceModel::ApplicationUpgradeSpecification &>(requestBody_.Specification)));
-        ApplicationUpgradeUPtr newUpgrade = make_unique<ApplicationUpgrade>(
-            move(description),
+        UpgradeDescription description(std::move(const_cast<ServiceModel::ApplicationUpgradeSpecification &>(requestBody_.Specification)));
+        ApplicationUpgradeUPtr newUpgrade = std::make_unique<ApplicationUpgrade>(
+            std::move(description),
             requestBody_.UpgradeReplicaSetCheckTimeout,
             upgradeDomains,
             requestBody_.SequenceNumber,
@@ -132,9 +131,9 @@ void ServiceCache::ProcessUpgradeAsyncOperation::OnStart(AsyncOperationSPtr cons
             FailoverConfig::GetConfig().PlbSafetyCheckTimeLimit);
 
         ApplicationUpgradeUPtr newRollback =
-            ((requestBody_.IsRollback && lockedAppInfo->Upgrade) ? make_unique<ApplicationUpgrade>(*lockedAppInfo->Upgrade) : nullptr);
+            ((requestBody_.IsRollback && lockedAppInfo->Upgrade) ? std::make_unique<ApplicationUpgrade>(*lockedAppInfo->Upgrade) : nullptr);
 
-        newAppInfo = make_shared<ApplicationInfo>(*lockedAppInfo, move(newUpgrade), move(newRollback));
+        newAppInfo = std::make_shared<ApplicationInfo>(*lockedAppInfo, std::move(newUpgrade), std::move(newRollback));
 
         newAppInfo->Upgrade->GetProgress(replyBody_);
 
@@ -165,8 +164,8 @@ void ServiceCache::ProcessUpgradeAsyncOperation::OnStart(AsyncOperationSPtr cons
         }
 
         serviceCache_.BeginUpdateApplication(
-            move(lockedAppInfo),
-            move(newAppInfo),
+            std::move(lockedAppInfo),
+            std::move(newAppInfo),
             true, // IsPlbUpdateNeeded
             [this, isNewUpgrade](AsyncOperationSPtr const& operation)
             {
@@ -176,8 +175,8 @@ void ServiceCache::ProcessUpgradeAsyncOperation::OnStart(AsyncOperationSPtr cons
     }
     else
     {
-        vector<wstring> uds = upgradeDomains->UDs;
-        replyBody_.SetCompletedUpgradeDomains(move(uds));
+        std::vector<std::wstring> uds = upgradeDomains->UDs;
+        replyBody_.SetCompletedUpgradeDomains(std::move(uds));
         serviceCache_.fm_.WriteInfo(
             FailoverManager::TraceApplicationUpgrade, lockedAppInfo->IdString,
             "Upgrade request already completed: {0}", requestBody_);

@@ -24,13 +24,12 @@ import opensf.common.tracing;
 
 using namespace Common;
 using namespace Query;
-using namespace std;
 using namespace ServiceModel;
 using namespace Testability;
 using namespace Transport;
 
 StringLiteral const TraceType("UnreliableTransport");
-wstring const TransportBehaviorWarning = L"UnreliableTransportHelper Warning:";
+std::wstring const TransportBehaviorWarning = L"UnreliableTransportHelper Warning:";
 
 UnreliableTransportHelper::UnreliableTransportHelper(
     /* [in] */ FabricNodeConfigSPtr nodeConfig) :
@@ -47,13 +46,13 @@ UnreliableTransportHelper::~UnreliableTransportHelper()
 UnreliableTransportHelperSPtr UnreliableTransportHelper::CreateSPtr(
     /* [in] */ FabricNodeConfigSPtr nodeConfig)
 {
-    return make_shared<UnreliableTransportHelper>(nodeConfig);
+    return std::make_shared<UnreliableTransportHelper>(nodeConfig);
 }
 
 UnreliableTransportHelperUPtr UnreliableTransportHelper::CreateUPtr(
     /* [in] */ FabricNodeConfigSPtr nodeConfig)
 {
-    return make_unique<UnreliableTransportHelper>(nodeConfig);
+    return std::make_unique<UnreliableTransportHelper>(nodeConfig);
 }
 
 void UnreliableTransportHelper::InitializeHealthReportingComponent(
@@ -71,7 +70,7 @@ void UnreliableTransportHelper::InitializeHealthReportingComponent(
 
 ErrorCode UnreliableTransportHelper::Open()
 {
-    vector<pair<wstring, wstring>> transportBehaviors;
+    std::vector<std::pair<std::wstring, std::wstring>> transportBehaviors;
     auto error = GetTransportBehaviors(transportBehaviors);
     if (!error.IsSuccess()) { return error; }
     for (auto& behavior : transportBehaviors)
@@ -101,14 +100,14 @@ ErrorCode UnreliableTransportHelper::AddUnreliableTransportBehavior(
         activityId,
         queryArgument);
 
-    wstring name;
+    std::wstring name;
     if (!queryArgument.TryGetValue(QueryResourceProperties::UnreliableTransportBehavior::Name, name) ||
         name.empty())
     {
         return ErrorCodeValue::InvalidArgument;
     }
 
-    wstring behavior;
+    std::wstring behavior;
     if (!queryArgument.TryGetValue(QueryResourceProperties::UnreliableTransportBehavior::Behavior, behavior) ||
         behavior.empty())
     {
@@ -116,8 +115,8 @@ ErrorCode UnreliableTransportHelper::AddUnreliableTransportBehavior(
     }
 
     behavior.append(L" ");
-    wstring workingDir = nodeConfig_->WorkingDir;
-    wstring absolutePathToUnreliableTransportSettingsFile = Path::Combine(workingDir, UnreliableTransportConfig::SettingsFileName);
+    std::wstring workingDir = nodeConfig_->WorkingDir;
+    std::wstring absolutePathToUnreliableTransportSettingsFile = Path::Combine(workingDir, UnreliableTransportConfig::SettingsFileName);
 
     // acquiring file lock
     FileWriterLock fileLock(absolutePathToUnreliableTransportSettingsFile);
@@ -133,7 +132,7 @@ ErrorCode UnreliableTransportHelper::AddUnreliableTransportBehavior(
     }
 
     // reading existing parameters to avoid collisions of names		
-    vector <pair<wstring, wstring>> parameters;
+    std::vector <std::pair<std::wstring, std::wstring>> parameters;
     auto errorCode = UnreliableTransportConfig::ReadFromINI(absolutePathToUnreliableTransportSettingsFile, parameters, false);
     if (!errorCode.IsSuccess())
     {
@@ -145,7 +144,7 @@ ErrorCode UnreliableTransportHelper::AddUnreliableTransportBehavior(
        return errorCode;
     }
 
-    std::pair<wstring, wstring> name_behavior = make_pair(name, behavior);
+    std::pair<std::wstring, std::wstring> name_behavior = std::make_pair(name, behavior);
     bool found = false;
 
     // checking for conflict with existing name
@@ -201,22 +200,22 @@ ErrorCode UnreliableTransportHelper::RemoveUnreliableTransportBehavior(
         activityId,
         queryArgument);
 
-    wstring nodeName;
+    std::wstring nodeName;
     if (!queryArgument.TryGetValue(QueryResourceProperties::Node::Name, nodeName) ||
         nodeName.empty())
     {
         return ErrorCodeValue::InvalidArgument;
     }
 
-    wstring name;
+    std::wstring name;
     if (!queryArgument.TryGetValue(QueryResourceProperties::UnreliableTransportBehavior::Name, name) ||
         name.empty())
     {
         return ErrorCodeValue::InvalidArgument;
     }
 
-    wstring workingDir = nodeConfig_->WorkingDir;
-    wstring absolutePathToUnreliableTransportSettingsFile = Path::Combine(workingDir, UnreliableTransportConfig::SettingsFileName);
+    std::wstring workingDir = nodeConfig_->WorkingDir;
+    std::wstring absolutePathToUnreliableTransportSettingsFile = Path::Combine(workingDir, UnreliableTransportConfig::SettingsFileName);
 
     // acquiring file lock
     FileWriterLock fileLock(absolutePathToUnreliableTransportSettingsFile);
@@ -232,7 +231,7 @@ ErrorCode UnreliableTransportHelper::RemoveUnreliableTransportBehavior(
     }
 
     // reading existing parameters to a vector
-    vector <pair<wstring, wstring>> parameters;
+    std::vector <std::pair<std::wstring, std::wstring>> parameters;
     auto errorCode = UnreliableTransportConfig::ReadFromINI(absolutePathToUnreliableTransportSettingsFile, parameters, false /*it is already locked */);
     if (!errorCode.IsSuccess())
     {
@@ -296,9 +295,9 @@ ErrorCode UnreliableTransportHelper::RemoveUnreliableTransportBehavior(
 }
 
 ErrorCode UnreliableTransportHelper::GetTransportBehaviors(
-    std::vector<pair<wstring, wstring>>& transportBehaviors)
+    std::vector<std::pair<std::wstring, std::wstring>>& transportBehaviors)
 {
-    wstring absolutePathToUnreliableTransportSettingsFile = Path::Combine(nodeConfig_->WorkingDir, UnreliableTransportConfig::SettingsFileName);
+    std::wstring absolutePathToUnreliableTransportSettingsFile = Path::Combine(nodeConfig_->WorkingDir, UnreliableTransportConfig::SettingsFileName);
 
     // acquiring file lock
     FileWriterLock fileLock(absolutePathToUnreliableTransportSettingsFile);
@@ -321,25 +320,25 @@ ErrorCode UnreliableTransportHelper::GetTransportBehaviors(
     ActivityId const &,
     /* [out] */ QueryResult & queryResult)
 {
-    vector <pair<wstring, wstring>> parameters;
+    std::vector <std::pair<std::wstring, std::wstring>> parameters;
     ErrorCode errorCode = GetTransportBehaviors(parameters);
     if (errorCode.IsSuccess())
     {
-        vector<wstring> tranportBehaviors;
+        std::vector<std::wstring> tranportBehaviors;
         tranportBehaviors.reserve(parameters.size());
         for (auto& behavior : parameters)
         {
             tranportBehaviors.emplace_back(behavior.first + L"=" + behavior.second);
         }
-        queryResult = QueryResult(move(tranportBehaviors));
+        queryResult = QueryResult(std::move(tranportBehaviors));
     }
     return errorCode;
 }
 
 void UnreliableTransportHelper::StartTimer()
 {
-    weak_ptr<ComponentRoot> rootWPtr = this->shared_from_this();
-    wstring nodeName = nodeConfig_->InstanceName;
+    std::weak_ptr<ComponentRoot> rootWPtr = this->shared_from_this();
+    std::wstring nodeName = nodeConfig_->InstanceName;
 
     unrelibleTxTimer_ = Timer::Create(TimerTagDefault, [rootWPtr, nodeName](TimerSPtr const& timer) {
         timer->Cancel();
@@ -359,8 +358,8 @@ void UnreliableTransportHelper::StopTimer()
 }
 
 void UnreliableTransportHelper::UnreliableTransportTimerCallback(
-    weak_ptr<ComponentRoot> const & rootWPtr,
-    wstring behaviorName)
+    std::weak_ptr<ComponentRoot> const & rootWPtr,
+    std::wstring behaviorName)
 {
     auto thisSPtr = rootWPtr.lock();
     if (!thisSPtr)
@@ -381,7 +380,7 @@ void UnreliableTransportHelper::HandleUnreliableTransportTimerCallback(const std
     // check if any of the unreliable behaviors are still active.
     if (transportBehaviors_.size() > 0)
     {
-        wstring warnings;
+        std::wstring warnings;
         for (auto& transportBehavior : transportBehaviors_)
         {
             std::int64_t elapsedTime = -transportBehavior.initedTime_.UnSafeRemainingDuration().get_Ticks(); // DateTime::UnSafeRemainingDuration is prevTime - Now
@@ -393,7 +392,7 @@ void UnreliableTransportHelper::HandleUnreliableTransportTimerCallback(const std
         }
         if (warnings.length() > 0)
         {
-            wstring sourceName = wformatString("{0}{1}", TransportBehaviorWarning, nodeConfig_->InstanceName);
+            std::wstring sourceName = wformatString("{0}{1}", TransportBehaviorWarning, nodeConfig_->InstanceName);
             nodeHealthReportManager_->ReportHealthWithTTL(
                 sourceName,
                 SystemHealthReportCode::Testability_UnreliableTransportBehaviorTimeOut,

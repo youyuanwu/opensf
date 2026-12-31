@@ -12,7 +12,6 @@ import opensf.clustermanager.requests;
 
 using namespace Common;
 using namespace Transport;
-using namespace std;
 using namespace ClientServerTransport;
 using namespace Management::ClusterManager;
 
@@ -25,12 +24,12 @@ AsyncOperationSPtr CreateComposeDeploymentAsyncOperation::BeginAcceptRequest(
     AsyncOperationSPtr const & root)
 {
     CreateComposeDeploymentRequestHeader requestHeader;
-    vector<const_buffer> body;
+    std::vector<const_buffer> body;
     if (!this->Request.Headers.TryGetAndRemoveHeader(requestHeader) ||
         !this->Request.GetBody(body))
     {
         return this->Replica.RejectInvalidMessage(
-            move(clientRequest),
+            std::move(clientRequest),
             callback,
             root);
     }
@@ -49,14 +48,14 @@ AsyncOperationSPtr CreateComposeDeploymentAsyncOperation::BeginAcceptRequest(
            requestHeader.ApplicationName);
     }
 
-    vector<ByteBuffer> composeFiles;
-    vector<ByteBuffer> sfSettingsFiles;
+    std::vector<ByteBuffer> composeFiles;
+    std::vector<ByteBuffer> sfSettingsFiles;
     composeFiles.reserve(requestHeader.ComposeFileSizes.size());
     for (int i = 0; i < requestHeader.ComposeFileSizes.size(); ++i)
     {
         ByteBuffer temp;
         temp.reserve(requestHeader.ComposeFileSizes[i]);
-        composeFiles.push_back(move(temp));
+        composeFiles.push_back(std::move(temp));
     }
 
     auto composeFileLength = requestHeader.ComposeFileSizes[0];
@@ -80,12 +79,12 @@ AsyncOperationSPtr CreateComposeDeploymentAsyncOperation::BeginAcceptRequest(
     return this->Replica.BeginAcceptCreateComposeDeployment(
         requestHeader.DeploymentName,
         requestHeader.ApplicationName,
-        move(composeFiles),
-        move(sfSettingsFiles),
+        std::move(composeFiles),
+        std::move(sfSettingsFiles),
         requestHeader.RepositoryUserName,
         requestHeader.RepositoryPassword,
         requestHeader.IsPasswordEncrypted,
-        move(clientRequest),
+        std::move(clientRequest),
         timeout,
         callback,
         root);

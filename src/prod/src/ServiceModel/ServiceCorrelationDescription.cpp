@@ -10,7 +10,6 @@ import opensf.common.strings;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -27,8 +26,8 @@ ServiceCorrelationDescription::ServiceCorrelationDescription(ServiceCorrelationD
 }
 
 ServiceCorrelationDescription::ServiceCorrelationDescription(ServiceCorrelationDescription && other)
-    : ServiceName(move(other.ServiceName)),
-    Scheme(move(other.Scheme))
+    : ServiceName(std::move(other.ServiceName)),
+    Scheme(std::move(other.Scheme))
 {
 }
 
@@ -47,8 +46,8 @@ ServiceCorrelationDescription const & ServiceCorrelationDescription::operator = 
 {
     if (this != &other)
     {
-        this->ServiceName = move(other.ServiceName);
-        this->Scheme = move(other.Scheme);
+        this->ServiceName = std::move(other.ServiceName);
+        this->Scheme = std::move(other.Scheme);
     }
 
     return *this;
@@ -97,7 +96,7 @@ void ServiceCorrelationDescription::ReadFromXml(
     xmlReader->ReadElement();
 }
 
-wstring ServiceCorrelationDescription::EnumToString()
+std::wstring ServiceCorrelationDescription::EnumToString()
 {
 	if (this->Scheme == ServiceCorrelationScheme::Affinity)
 	{

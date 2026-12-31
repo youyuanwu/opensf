@@ -7,7 +7,6 @@
 #include <cstdint>
 #include <fcntl.h>
 #include <stddef.h>
-#include <system_error>
 #include <sys/types.h>
 #include <unistd.h>
 #include "Common/ErrorCode.h"
@@ -15,6 +14,7 @@
 #include "Common/RealConsole.Linux.h"
 #include <sys/stat.h>
 
+import std;
 import boost.ut;
 import opensf.win32.errors;
 import opensf.common.strings;
@@ -25,9 +25,8 @@ using boost::ut::fatal;
 
 namespace Common
 {
-    using namespace std;
 
-    static wstring const fprefix = L"FileTest-";
+    static std::wstring const fprefix = L"FileTest-";
 
     class FileTests
     {
@@ -90,12 +89,12 @@ namespace Common
 
     void Cases::CreateHardLink()
     {
-            wstring fname = fprefix + Guid::NewGuid().ToString();
+            std::wstring fname = fprefix + Guid::NewGuid().ToString();
             File linkFrom;
             auto err = linkFrom.TryOpen(fname, FileMode::CreateNew);
             expect(err.ReadValue() == ErrorCodeValue::Success) << fatal;
 
-            wstring linkName = fprefix + Guid::NewGuid().ToString();
+            std::wstring linkName = fprefix + Guid::NewGuid().ToString();
             auto linked = File::CreateHardLink(linkName, fname);
             expect(linked) << fatal;
 
@@ -122,10 +121,10 @@ namespace Common
 
     void Cases::FileChmod()
     {
-        wstring wfname = fprefix + Guid::NewGuid().ToString();
+        std::wstring wfname = fprefix + Guid::NewGuid().ToString();
 
         char c = 'a';
-        size_t dataSize = sizeof(c);
+        std::size_t dataSize = sizeof(c);
         {
             File file;
             auto error = file.TryOpen(wfname, FileMode::OpenOrCreate, FileAccess::Write);
@@ -136,7 +135,7 @@ namespace Common
         }
 
         // change permissions so only user can read and write
-        string fname = StringUtility::Utf16ToUtf8(wfname);
+        std::string fname = StringUtility::Utf16ToUtf8(wfname);
         int err = chmod(fname.c_str(), S_IRUSR | S_IWUSR);
         expect(err == 0) << fatal;
 
@@ -171,8 +170,8 @@ namespace Common
 
     void Cases::FileOpenWithPermissions()
     {
-        wstring wfname = fprefix + Guid::NewGuid().ToString();
-        string fname = StringUtility::Utf16ToUtf8(wfname);
+        std::wstring wfname = fprefix + Guid::NewGuid().ToString();
+        std::string fname = StringUtility::Utf16ToUtf8(wfname);
 
         int fd = open(fname.c_str(), O_WRONLY | O_CREAT | O_TRUNC, S_IRUSR | S_IWUSR);
         expect(fd != -1) << "Unable to open file." << fatal;
@@ -200,8 +199,8 @@ namespace Common
 
     void Cases::ReplaceFileNoBackup()
     {
-        wstring guid = Guid::NewGuid().ToString();
-        wstring original = fprefix + L"-original-" + guid;
+        std::wstring guid = Guid::NewGuid().ToString();
+        std::wstring original = fprefix + L"-original-" + guid;
         {
             File originalFile;
             auto err = originalFile.TryOpen(original, FileMode::CreateNew);
@@ -209,9 +208,9 @@ namespace Common
             expect(originalFile.size() == (std::int64_t)0) << fatal;
         }
 
-        wstring replacement = fprefix + L"-replacement-" + guid;
+        std::wstring replacement = fprefix + L"-replacement-" + guid;
         char c = 'a';
-        size_t dataSize = sizeof(c);
+        std::size_t dataSize = sizeof(c);
         {
             File replacementFile;
             auto err = replacementFile.TryOpen(replacement, FileMode::CreateNew, FileAccess::Write);
@@ -236,8 +235,8 @@ namespace Common
 
     void Cases::ReplaceFileWithBackup()
     {
-        wstring guid = Guid::NewGuid().ToString();
-        wstring original = fprefix + L"-original-" + guid;
+        std::wstring guid = Guid::NewGuid().ToString();
+        std::wstring original = fprefix + L"-original-" + guid;
         std::int64_t originalFileSize = 0;
         {
             File originalFile;
@@ -246,9 +245,9 @@ namespace Common
             expect(originalFile.size() == originalFileSize) << fatal;
         }
 
-        wstring replacement = fprefix + L"-replacement-" + guid;
+        std::wstring replacement = fprefix + L"-replacement-" + guid;
         char c = 'a';
-        size_t dataSize = sizeof(c);
+        std::size_t dataSize = sizeof(c);
         {
             File replacementFile;
             auto err = replacementFile.TryOpen(replacement, FileMode::CreateNew, FileAccess::Write);
@@ -258,7 +257,7 @@ namespace Common
             expect(replacementFile.size() == (std::int64_t)dataSize) << fatal;
         }
 
-        wstring backup = fprefix + L"-backup-" + guid;
+        std::wstring backup = fprefix + L"-backup-" + guid;
         auto err = File::Replace(original, replacement, backup, true);
         expect(err.ReadValue() == ErrorCodeValue::Success) << fatal;
 
@@ -283,7 +282,7 @@ namespace Common
     {
         // Find valid system drive
         WCHAR drive = NULL;
-        wstring rootPath(L"");
+        std::wstring rootPath(L"");
         for (WCHAR testDrive = L'a'; testDrive <= L'z'; testDrive++)
         {
             rootPath = testDrive;

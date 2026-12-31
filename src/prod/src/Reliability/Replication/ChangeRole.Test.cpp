@@ -16,6 +16,7 @@
 #include "ComTestOperation.h"
 #include "TestChangeRole.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -102,7 +103,7 @@ namespace ReplicationUnitTest
         Replicator & s1 = *(secondary1.get());
 
         // Create config: P, I1, I2 by building Idle replicas
-        vector<ReplicaInformation> replicas;
+        std::vector<ReplicaInformation> replicas;
         AddReplicaInfo(
             s0Id, s0.ReplicationEndpoint, FABRIC_REPLICA_ROLE_IDLE_SECONDARY, replicas);
         AddReplicaInfo(
@@ -117,12 +118,12 @@ namespace ReplicationUnitTest
         // Update config: 
         // - previous {s0}, but writeQuorum too big so there are not enough replicas for quorum
         // - current {s0, s1}, default quorum
-        vector<ReplicaInformation> previousReplicas;
+        std::vector<ReplicaInformation> previousReplicas;
         AddReplicaInfo(
             s0Id, s0.ReplicationEndpoint, FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY, previousReplicas);
         ULONG previousQuorum = 5;
 
-        vector<ReplicaInformation> currentReplicas;
+        std::vector<ReplicaInformation> currentReplicas;
         AddReplicaInfo(
             s0Id, s0.ReplicationEndpoint, FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY, currentReplicas);
         AddReplicaInfo(
@@ -140,7 +141,7 @@ namespace ReplicationUnitTest
         StartReplicate(p, replicateDoneEvent, replicateDoneTime, 1);
         Catchup(p);
         DateTime beforeConfigCompletedTime = DateTime::Now();
-        vector<ReplicaInformation> emptyReplicas;
+        std::vector<ReplicaInformation> emptyReplicas;
         error = p.UpdateCatchUpReplicaSetConfiguration(
             emptyReplicas, 0 /*previousQuorum*/, currentReplicas, currentQuorum);
         expect(error.IsSuccess()) << Common::formatString("UpdateCatchUpReplicaSetConfiguration - done reconfig completed with {0}", error) << fatal;
@@ -154,7 +155,7 @@ namespace ReplicationUnitTest
         // and only s1 in current config
         Close(s0);
 
-        vector<ReplicaInformation> newCurrentReplicas;
+        std::vector<ReplicaInformation> newCurrentReplicas;
         AddReplicaInfo(
             s1Id, s1.ReplicationEndpoint, FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY, newCurrentReplicas);
         previousQuorum = static_cast<ULONG>((previousReplicas.size() + 1) / 2 + 1);
@@ -266,7 +267,7 @@ namespace ReplicationUnitTest
         Replicator & s2 = *(secondary2.get());
 
         // Create config: P, I1, I2, I3 by building Idle replicas
-        vector<ReplicaInformation> replicas;
+        std::vector<ReplicaInformation> replicas;
         AddReplicaInfo(
             s0Id, s0.ReplicationEndpoint, FABRIC_REPLICA_ROLE_IDLE_SECONDARY, replicas);
         AddReplicaInfo(
@@ -285,7 +286,7 @@ namespace ReplicationUnitTest
         // Change role I1 -> S1, I2 -> S2
         ChangeRole(s0, epoch, FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY);
         ChangeRole(s1, epoch, FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY);
-        vector<ReplicaInformation> replicas2;
+        std::vector<ReplicaInformation> replicas2;
         AddReplicaInfo(
             s0Id, s0.ReplicationEndpoint, FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY, replicas2);
         AddReplicaInfo(
@@ -312,7 +313,7 @@ namespace ReplicationUnitTest
         StartCopyOperationPump(p);
         
         ChangeRole(s0, epoch, FABRIC_REPLICA_ROLE_PRIMARY);
-        vector<ReplicaInformation> replicas3;
+        std::vector<ReplicaInformation> replicas3;
         AddReplicaInfo(
             pId, p.ReplicationEndpoint, FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY, replicas3);
         AddReplicaInfo(
@@ -331,7 +332,7 @@ namespace ReplicationUnitTest
         UpdateCatchUpReplicaSetConfiguration(s0, replicas3);
         
         // Remove old primary
-        vector<ReplicaInformation> replicas4;
+        std::vector<ReplicaInformation> replicas4;
         AddReplicaInfo(
             s1Id, s1.ReplicationEndpoint, FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY, replicas4);
         AddReplicaInfo(
@@ -396,7 +397,7 @@ namespace ReplicationUnitTest
         Replicator & s1 = *(secondary1.get());
 
         // Create config: P, I1, I2 by building Idle replicas
-        vector<ReplicaInformation> replicas;
+        std::vector<ReplicaInformation> replicas;
         AddReplicaInfo(
             s0Id, s0.ReplicationEndpoint, FABRIC_REPLICA_ROLE_IDLE_SECONDARY, replicas);
         AddReplicaInfo(
@@ -407,7 +408,7 @@ namespace ReplicationUnitTest
         ++epoch.ConfigurationNumber;
         ChangeRole(s0, epoch, FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY);
         ChangeRole(s1, epoch, FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY);
-        vector<ReplicaInformation> replicas2;
+        std::vector<ReplicaInformation> replicas2;
         AddReplicaInfo(
             s0Id, s0.ReplicationEndpoint, FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY, replicas2);
         AddReplicaInfo(
@@ -418,7 +419,7 @@ namespace ReplicationUnitTest
 
         // Remove the last replica, so the primary can't send it data
         ++epoch.ConfigurationNumber;
-        vector<ReplicaInformation> replicas3;
+        std::vector<ReplicaInformation> replicas3;
         AddReplicaInfo(
             s0Id, s0.ReplicationEndpoint, FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY, replicas3);
         UpdateCatchUpReplicaSetConfiguration(p, replicas3);
@@ -437,7 +438,7 @@ namespace ReplicationUnitTest
         expect(s1.GetCurrentProgress(last).IsSuccess()) << "GetCurrentProgress succeeds" << fatal;
         expect(last == 1) << "s1 last progress is correct" << fatal;
 
-        vector<ReplicaInformation> replicas4;
+        std::vector<ReplicaInformation> replicas4;
         AddReplicaInfo(
             s1Id, s1.ReplicationEndpoint, FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY, replicas4, last);
         UpdateCatchUpReplicaSetConfiguration(s0, replicas4);
@@ -484,16 +485,16 @@ namespace ReplicationUnitTest
         auto transportCopy = transport;
         stateProvider.SetAndAddRef(static_cast<ComTestStateProvider*>(sp.InnerStateProvider));
         IReplicatorHealthClientSPtr temp;
-        replicator = make_shared<Replicator>(
+        replicator = std::make_shared<Replicator>(
                 REInternalSettings::Create(nullptr, config), 
                 replicaId,
                 partitionId,
                 hasPersistedState,
-                move(ra), 
-                move(sp),
+                std::move(ra),
+                std::move(sp),
                 Replicator::V1,
-                move(transportCopy),
-                move(temp));
+                std::move(transportCopy),
+                std::move(temp));
         
         Replicator & repl = *(replicator.get());
         Open(repl);
@@ -504,9 +505,9 @@ namespace ReplicationUnitTest
 
     void TestChangeRole::AddReplicaInfo(
         FABRIC_REPLICA_ID replicaId,
-        wstring const & endpoint,
+        std::wstring const & endpoint,
         FABRIC_REPLICA_ROLE role,
-        /* [in] */ vector<ReplicaInformation> & replicas,
+        /* [in] */ std::vector<ReplicaInformation> & replicas,
         FABRIC_SEQUENCE_NUMBER progressLSN)
     {
         replicas.push_back(
@@ -521,12 +522,12 @@ namespace ReplicationUnitTest
 
     void TestChangeRole::Copy(
         /* [in] */ Replicator & repl,
-        vector<ReplicaInformation> const & replicas)
+        std::vector<ReplicaInformation> const & replicas)
     {
         ManualResetEvent copyDoneEvent;
-        std::atomic<size_t> count = replicas.size();
+        std::atomic<std::size_t> count = replicas.size();
 
-        for(size_t i = 0; i < replicas.size(); ++i)
+        for(std::size_t i = 0; i < replicas.size(); ++i)
         {
             FABRIC_REPLICA_ID replicaId = replicas[i].Id;
             repl.BeginBuildReplica(replicas[i],
@@ -686,7 +687,7 @@ namespace ReplicationUnitTest
         repl.BeginOpen(
             [&repl, &openCompleteEvent](AsyncOperationSPtr const& operation) -> void
             {
-                wstring endpoint;
+                std::wstring endpoint;
                 ErrorCode error = repl.EndOpen(operation, endpoint);
                 if (error.IsSuccess())
                 {
@@ -727,7 +728,7 @@ namespace ReplicationUnitTest
         auto operation = make_com<ComTestOperation,IFabricOperationData>(L"ReplicatorChangeRole - test replicate operation");
         FABRIC_SEQUENCE_NUMBER sequenceNumber;
         repl.BeginReplicate(
-            move(operation), 
+            std::move(operation),
             sequenceNumber,
             [&repl, &replicateDoneEvent](AsyncOperationSPtr const& operation) -> void
             {
@@ -753,7 +754,7 @@ namespace ReplicationUnitTest
         auto operation = make_com<ComTestOperation, IFabricOperationData>(L"ReplicatorChangeRole - test replicate operation");
         FABRIC_SEQUENCE_NUMBER sequenceNumber;
         auto ptr = repl.BeginReplicate(
-            move(operation),
+            std::move(operation),
             sequenceNumber,
             [&repl](AsyncOperationSPtr const&) -> void
         {
@@ -775,7 +776,7 @@ namespace ReplicationUnitTest
         auto operation = make_com<ComTestOperation,IFabricOperationData>(L"ReplicatorChangeRole - test replicate operation");
         FABRIC_SEQUENCE_NUMBER sequenceNumber;
         repl.BeginReplicate(
-            move(operation), 
+            std::move(operation),
             sequenceNumber,
             [&repl, &replicateDoneEvent, &replicateDoneTime](AsyncOperationSPtr const& operation) -> void
             {
@@ -806,11 +807,11 @@ namespace ReplicationUnitTest
 
     void TestChangeRole::UpdateCatchUpReplicaSetConfiguration(
         /* [in] */ Replicator & repl,
-        vector<ReplicaInformation> const & replicas)
+        std::vector<ReplicaInformation> const & replicas)
     {
         ULONG quorum = static_cast<ULONG>((replicas.size() + 1) / 2 + 1);
         ULONG previousQuorum = 0;
-        vector<ReplicaInformation> previousReplicas;
+        std::vector<ReplicaInformation> previousReplicas;
         ErrorCode error = repl.UpdateCatchUpReplicaSetConfiguration(previousReplicas, previousQuorum, replicas, quorum);
         if (!error.IsSuccess())
         {
@@ -825,9 +826,9 @@ namespace ReplicationUnitTest
 
     void TestChangeRole::CheckProgressVector(
         /* [in] */ ComPointer<ComTestStateProvider> & sp,
-        wstring const & expectedProgressVector)
+        std::wstring const & expectedProgressVector)
     {
-        wstring progressVector = sp->GetProgressVectorString();
+        std::wstring progressVector = sp->GetProgressVectorString();
         Trace.WriteInfo(ChangeRoleTestSource, "Expected progress vector: \"{0}\", received: \"{1}\"", expectedProgressVector, progressVector);
         expect(expectedProgressVector == progressVector) << fatal;
     }

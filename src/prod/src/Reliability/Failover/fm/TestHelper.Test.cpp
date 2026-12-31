@@ -15,6 +15,7 @@
 #include "FauxLocalStore.h"
 #include "client/TestClientFactory.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -27,15 +28,14 @@ using namespace FailoverManagerUnitTest;
 using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
-using namespace std;
 
 
-template void TestHelper::AssertEqual(int const& expected, int const& actual, wstring const& testName);
-template void TestHelper::AssertEqual(wstring const& expected, wstring const& actual, wstring const& testName);
-template void TestHelper::AssertEqual(vector<wstring> const& expected, vector<wstring> const& actual, wstring const& testName);
+template void TestHelper::AssertEqual(int const& expected, int const& actual, std::wstring const& testName);
+template void TestHelper::AssertEqual(std::wstring const& expected, std::wstring const& actual, std::wstring const& testName);
+template void TestHelper::AssertEqual(std::vector<std::wstring> const& expected, std::vector<std::wstring> const& actual, std::wstring const& testName);
 
 template <class T>
-void TestHelper::AssertEqual(T const& expected, T const& actual, wstring const& testName)
+void TestHelper::AssertEqual(T const& expected, T const& actual, std::wstring const& testName)
 {
     if (expected != actual)
     {
@@ -53,11 +53,11 @@ void TestHelper::VerifyStringContains(std::wstring const & bigStr, std::wstring 
     expect(Common::StringUtility::Contains(bigStr, smallStr)) << fatal;
 }
 
-void TestHelper::TrimExtraSpaces(wstring & s)
+void TestHelper::TrimExtraSpaces(std::wstring & s)
 {
-    while (s.find(L"  ") != wstring::npos)
+    while (s.find(L"  ") != std::wstring::npos)
     {
-        StringUtility::Replace<wstring>(s, L"  ", L" ");
+        StringUtility::Replace<std::wstring>(s, L"  ", L" ");
     }
 }
 
@@ -73,10 +73,10 @@ NodeInstance TestHelper::CreateNodeInstance(int id, std::uint64_t instance)
 
 NodeInfoSPtr TestHelper::CreateNodeInfo(NodeInstance nodeInstance)
 {
-    return make_shared<NodeInfo>(nodeInstance, NodeDescription(), nodeInstance.InstanceId >= 1, true, false, DateTime::Now());
+    return std::make_shared<NodeInfo>(nodeInstance, NodeDescription(), nodeInstance.InstanceId >= 1, true, false, DateTime::Now());
 }
 
-ReplicaStates::Enum TestHelper::ReplicaStateFromString(wstring const& value)
+ReplicaStates::Enum TestHelper::ReplicaStateFromString(std::wstring const& value)
 {
     if (value == L"RD")
     {
@@ -100,7 +100,7 @@ ReplicaStates::Enum TestHelper::ReplicaStateFromString(wstring const& value)
     }
 }
 
-ReplicaFlags::Enum TestHelper::ReplicaFlagsFromString(wstring const& value)
+ReplicaFlags::Enum TestHelper::ReplicaFlagsFromString(std::wstring const& value)
 {
     // D = ToBeDroppedByFM
     // R = ToBeDroppedByPLB
@@ -113,8 +113,8 @@ ReplicaFlags::Enum TestHelper::ReplicaFlagsFromString(wstring const& value)
     ReplicaFlags::Enum flags = ReplicaFlags::None;
     if (value != L"-")
     {
-        set<wchar_t> charSet;
-        for (size_t i = 0; i < value.size(); i++)
+        std::set<wchar_t> charSet;
+        for (std::size_t i = 0; i < value.size(); i++)
         {
             charSet.insert(value[i]);
         }
@@ -159,7 +159,7 @@ ReplicaFlags::Enum TestHelper::ReplicaFlagsFromString(wstring const& value)
     return flags;
 }
 
-Reliability::ReplicaRole::Enum TestHelper::ReplicaRoleFromString(wstring const& value)
+Reliability::ReplicaRole::Enum TestHelper::ReplicaRoleFromString(std::wstring const& value)
 {
     if (value == L"N")
     {
@@ -183,7 +183,7 @@ Reliability::ReplicaRole::Enum TestHelper::ReplicaRoleFromString(wstring const& 
     }
 }
 
-wstring TestHelper::ReplicaRoleToString(Reliability::ReplicaRole::Enum replicaRole)
+std::wstring TestHelper::ReplicaRoleToString(Reliability::ReplicaRole::Enum replicaRole)
 {
     switch (replicaRole)
     {
@@ -201,18 +201,18 @@ wstring TestHelper::ReplicaRoleToString(Reliability::ReplicaRole::Enum replicaRo
 }
 
 
-ReplicaInfo TestHelper::ReplicaInfoFromString(wstring const& replicaInfoStr, /* [out] */ ReplicaFlags::Enum & flags, /* [out] */ bool & isCreating)
+ReplicaInfo TestHelper::ReplicaInfoFromString(std::wstring const& replicaInfoStr, /* [out] */ ReplicaFlags::Enum & flags, /* [out] */ bool & isCreating)
 {
-    vector<wstring> tempStrings;
-    StringUtility::Split<wstring>(replicaInfoStr, tempStrings, L" ");
+    std::vector<std::wstring> tempStrings;
+    StringUtility::Split<std::wstring>(replicaInfoStr, tempStrings, L" ");
 
     int replicaNodeId;
     std::uint64_t replicaNodeInstance = 1;
     std::int64_t replicaInstanceId = 1;
-    if (tempStrings[0].find(L':') != wstring::npos)
+    if (tempStrings[0].find(L':') != std::wstring::npos)
     {
-        vector<wstring> temp;
-        StringUtility::Split<wstring>(tempStrings[0], temp, L":");
+        std::vector<std::wstring> temp;
+        StringUtility::Split<std::wstring>(tempStrings[0], temp, L":");
 
         replicaNodeId = Int32_Parse(temp[0]);
         replicaNodeInstance = static_cast<std::uint64_t>(Int32_Parse(temp[1]));
@@ -226,8 +226,8 @@ ReplicaInfo TestHelper::ReplicaInfoFromString(wstring const& replicaInfoStr, /* 
         replicaNodeId = Int32_Parse(tempStrings[0]);
     }
 
-    vector<wstring> roles;
-    StringUtility::Split<wstring>(tempStrings[1], roles, L"/");
+    std::vector<std::wstring> roles;
+    StringUtility::Split<std::wstring>(tempStrings[1], roles, L"/");
 
     ReplicaRole::Enum pcRole, icRole, ccRole;
     if (roles.size() == 3)
@@ -252,7 +252,7 @@ ReplicaInfo TestHelper::ReplicaInfoFromString(wstring const& replicaInfoStr, /* 
     auto state = ReplicaStateFromString(tempStrings[2]);
     flags = ReplicaFlagsFromString(tempStrings[3]);
 
-    isCreating = tempStrings[3].find('C') != wstring::npos;
+    isCreating = tempStrings[3].find('C') != std::wstring::npos;
 
     bool isReplicaUp = (tempStrings[4] == L"Up");
 
@@ -276,9 +276,9 @@ ReplicaInfo TestHelper::ReplicaInfoFromString(wstring const& replicaInfoStr, /* 
         icRole);
 }
 
-Reliability::Epoch TestHelper::EpochFromString(wstring const& value)
+Reliability::Epoch TestHelper::EpochFromString(std::wstring const& value)
 {
-    size_t len = value.size();
+    std::size_t len = value.size();
     std::int64_t v0 = (len >= 1 ? value[len - 1] - L'0' : 0);
     std::int64_t v1 = (len >= 2 ? value[len - 2] - L'0' : 0);
     std::int64_t v2 = (len >= 3 ? value[len - 3] - L'0' : 0);
@@ -286,9 +286,9 @@ Reliability::Epoch TestHelper::EpochFromString(wstring const& value)
     return Reliability::Epoch(v2, (v1 << 32) + v0);
 }
 
-wstring TestHelper::EpochToString(Reliability::Epoch const& epoch)
+std::wstring TestHelper::EpochToString(Reliability::Epoch const& epoch)
 {
-    wstring result;
+    std::wstring result;
     result.push_back(static_cast<wchar_t>(L'0' + epoch.DataLossVersion));
     result.push_back(static_cast<wchar_t>(L'0' + (epoch.ConfigurationVersion >> 32)));
     result.push_back(static_cast<wchar_t>(L'0' + (epoch.ConfigurationVersion & 0xffffffff)));
@@ -296,7 +296,7 @@ wstring TestHelper::EpochToString(Reliability::Epoch const& epoch)
     return result;
 }
 
-FailoverUnitFlags::Flags TestHelper::FailoverUnitFlagsFromString(wstring const& value)
+FailoverUnitFlags::Flags TestHelper::FailoverUnitFlagsFromString(std::wstring const& value)
 {
     // S:IsStateful, P:HasPersistedState, E:IsNoData, D:IsToBeDeleted
     bool isStateful = false;
@@ -307,8 +307,8 @@ FailoverUnitFlags::Flags TestHelper::FailoverUnitFlagsFromString(wstring const& 
 
     if (value != L"-")
     {
-        set<wchar_t> charSet;
-        for (size_t i = 0; i < value.size(); i++)
+        std::set<wchar_t> charSet;
+        for (std::size_t i = 0; i < value.size(); i++)
         {
             charSet.insert(value[i]);
         }
@@ -380,37 +380,37 @@ LoadBalancingComponent::FailoverUnitMovementType::Enum TestHelper::PlbMovementAc
     }
 }
 
-FailoverUnitUPtr TestHelper::FailoverUnitFromString(wstring const& failoverUnitStr, vector<Reliability::ServiceScalingPolicyDescription> scalingPolicies)
+FailoverUnitUPtr TestHelper::FailoverUnitFromString(std::wstring const& failoverUnitStr, std::vector<Reliability::ServiceScalingPolicyDescription> scalingPolicies)
 {
-    vector<wstring> tokens;
-    StringUtility::Split<wstring>(failoverUnitStr, tokens, L" ");
+    std::vector<std::wstring> tokens;
+    StringUtility::Split<std::wstring>(failoverUnitStr, tokens, L" ");
 
-    wstring const serviceName = L"TestService";
+    std::wstring const serviceName = L"TestService";
     int targetReplicaSetSize = Int32_Parse(tokens[0]);
     int minReplicaSetSize = Int32_Parse(tokens[1]);
     FailoverUnitFlags::Flags flags = FailoverUnitFlagsFromString(tokens[2]);
 
-    vector<wstring> versions;
-    StringUtility::Split<wstring>(tokens[3], versions, L"/");
+    std::vector<std::wstring> versions;
+    StringUtility::Split<std::wstring>(tokens[3], versions, L"/");
 
     Reliability::Epoch pcEpoch = EpochFromString(versions[0]);
     Reliability::Epoch ccEpoch = EpochFromString(versions[1]);
 
     ServiceModel::ApplicationIdentifier appId;
     ServiceModel::ApplicationIdentifier::FromString(L"TestApp_App0", appId);
-    ApplicationInfoSPtr applicationInfo = make_shared<ApplicationInfo>(appId, NamingUri(L"fabric:/TestApp"), 1);
-    ApplicationEntrySPtr applicationEntry = make_shared<CacheEntry<ApplicationInfo>>(move(applicationInfo));
-    wstring serviceTypeName = L"TestServiceType";
+    ApplicationInfoSPtr applicationInfo = std::make_shared<ApplicationInfo>(appId, NamingUri(L"fabric:/TestApp"), 1);
+    ApplicationEntrySPtr applicationEntry = std::make_shared<CacheEntry<ApplicationInfo>>(std::move(applicationInfo));
+    std::wstring serviceTypeName = L"TestServiceType";
     ServiceModel::ServiceTypeIdentifier typeId(ServiceModel::ServicePackageIdentifier(appId, L"TestPackage"), serviceTypeName);
-    wstring placementConstraints = L"";
+    std::wstring placementConstraints = L"";
     int scaleoutCount = 0;
-    auto serviceType = make_shared<ServiceType>(typeId, applicationEntry);
-    auto serviceInfo = make_shared<ServiceInfo>(
+    auto serviceType = std::make_shared<ServiceType>(typeId, applicationEntry);
+    auto serviceInfo = std::make_shared<ServiceInfo>(
         ServiceDescription(serviceName, 0, 0, 1, targetReplicaSetSize, minReplicaSetSize, flags.IsStateful(), 
             flags.HasPersistedState(), TimeSpan::FromSeconds(60.0), TimeSpan::MaxValue, TimeSpan::FromSeconds(300.0), typeId,
-            vector<ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, vector<ServiceLoadMetricDescription>(), 
-            0, vector<::byte>(), L"", std::vector<ServiceModel::ServicePlacementPolicyDescription>(), ServiceModel::ServicePackageActivationMode::SharedProcess,
-            L"", vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicies)),
+            std::vector<ServiceCorrelationDescription>(), placementConstraints, scaleoutCount, std::vector<ServiceLoadMetricDescription>(),
+            0, std::vector<::byte>(), L"", std::vector<ServiceModel::ServicePlacementPolicyDescription>(), ServiceModel::ServicePackageActivationMode::SharedProcess,
+            L"", std::vector<Reliability::ServiceScalingPolicyDescription>(scalingPolicies)),
         serviceType,
         FABRIC_INVALID_SEQUENCE_NUMBER,
         false);
@@ -433,12 +433,12 @@ FailoverUnitUPtr TestHelper::FailoverUnitFromString(wstring const& failoverUnitS
     if (tokens.size() > 4)
     {
         tokens.clear();
-        StringUtility::Split<wstring>(failoverUnitStr, tokens, L"[");
+        StringUtility::Split<std::wstring>(failoverUnitStr, tokens, L"[");
 
-        for (size_t i = 1; i < tokens.size(); i++)
+        for (std::size_t i = 1; i < tokens.size(); i++)
         {
             StringUtility::TrimSpaces(tokens[i]);
-            StringUtility::Trim<wstring>(tokens[i], L"]");
+            StringUtility::Trim<std::wstring>(tokens[i], L"]");
 
             bool isCreating = false;
             ReplicaFlags::Enum flags1;
@@ -449,7 +449,7 @@ FailoverUnitUPtr TestHelper::FailoverUnitFromString(wstring const& failoverUnitS
             NodeInfoSPtr nodeInfo = TestHelper::CreateNodeInfo(nodeInstance);
 
             auto fmReplica = failoverUnit->AddReplica(
-                move(nodeInfo),
+                std::move(nodeInfo),
                 replica.ReplicaId,
                 replica.InstanceId,
                 replica.State,
@@ -478,7 +478,7 @@ FailoverUnitUPtr TestHelper::FailoverUnitFromString(wstring const& failoverUnitS
     return failoverUnit;
 }
 
-wstring TestHelper::FailoverUnitToString(FailoverUnitUPtr const& failoverUnit, ServiceDescription const& serviceDescription)
+std::wstring TestHelper::FailoverUnitToString(FailoverUnitUPtr const& failoverUnit, ServiceDescription const& serviceDescription)
 {
     std::wstring result;
     StringWriter s(result);
@@ -492,7 +492,7 @@ wstring TestHelper::FailoverUnitToString(FailoverUnitUPtr const& failoverUnit, S
 
     for (auto it = failoverUnit->BeginIterator; it != failoverUnit->EndIterator; it++)
     {
-        wstring flags = wformatString(it->Flags);
+        std::wstring flags = wformatString(it->Flags);
         if (it->IsCreating)
         {
             if (it->Flags == ReplicaFlags::None)
@@ -521,35 +521,35 @@ wstring TestHelper::FailoverUnitToString(FailoverUnitUPtr const& failoverUnit, S
     return result;
 }
 
-vector<wstring> TestHelper::ActionsToString(vector<StateMachineActionUPtr> const& actions)
+std::vector<std::wstring> TestHelper::ActionsToString(std::vector<StateMachineActionUPtr> const& actions)
 {
-    vector<wstring> result;
+    std::vector<std::wstring> result;
 
     for (StateMachineActionUPtr const& action : actions)
     {
-        wstring actionStr;
+        std::wstring actionStr;
         StringWriter writer(actionStr);
         writer.Write("{0:s}", *action);
         result.push_back(actionStr);
     }
 
-    sort(result.begin(), result.end());
+    std::sort(result.begin(), result.end());
 
     return result;
 }
 
-NodeInstance TestHelper::FailoverUnitInfoFromString(wstring const& report, /* [out] */ unique_ptr<FailoverUnitInfo> & failoverUnitInfo)
+NodeInstance TestHelper::FailoverUnitInfoFromString(std::wstring const& report, /* [out] */ std::unique_ptr<FailoverUnitInfo> & failoverUnitInfo)
 {
-    vector<wstring> temp;
-    StringUtility::Split<wstring>(report, temp, L"|");
+    std::vector<std::wstring> temp;
+    StringUtility::Split<std::wstring>(report, temp, L"|");
 
     int nodeId;
     std::int64_t nodeInstanceId;
 
-    if (temp[0].find(L':') != wstring::npos)
+    if (temp[0].find(L':') != std::wstring::npos)
     {
-        vector<wstring> tempStrings;
-        StringUtility::Split<wstring>(temp[0], tempStrings, L":");
+        std::vector<std::wstring> tempStrings;
+        StringUtility::Split<std::wstring>(temp[0], tempStrings, L":");
 
         nodeId = Int32_Parse(tempStrings[0]);
         nodeInstanceId = Int64_Parse(tempStrings[1]);
@@ -564,16 +564,16 @@ NodeInstance TestHelper::FailoverUnitInfoFromString(wstring const& report, /* [o
 
     if (temp.size() > 1)
     {
-        vector<wstring> tokens;
-        StringUtility::Split<wstring>(temp[1], tokens, L" ");
+        std::vector<std::wstring> tokens;
+        StringUtility::Split<std::wstring>(temp[1], tokens, L" ");
 
-        wstring const serviceName = L"TestService";
+        std::wstring const serviceName = L"TestService";
         int targetReplicaSetSize = Int32_Parse(tokens[0]);
         int minReplicaSetSize = Int32_Parse(tokens[1]);
         FailoverUnitFlags::Flags flags = FailoverUnitFlagsFromString(tokens[2]);
 
-        vector<wstring> versions;
-        StringUtility::Split<wstring>(tokens[3], versions, L"/");
+        std::vector<std::wstring> versions;
+        StringUtility::Split<std::wstring>(tokens[3], versions, L"/");
 
         Reliability::Epoch pcEpoch, icEpoch, ccEpoch;
         if (versions.size() == 3)
@@ -597,9 +597,9 @@ NodeInstance TestHelper::FailoverUnitInfoFromString(wstring const& report, /* [o
 
         bool isReportFromPrimary = tokens[4] == L"T" ? true : false;
 
-        wstring serviceTypeName = L"TestServiceType";
+        std::wstring serviceTypeName = L"TestServiceType";
         ServiceModel::ServiceTypeIdentifier typeId(ServiceModel::ServicePackageIdentifier(L"TestApp_App0", L"TestPackage"), serviceTypeName);
-        wstring placementConstraints = L"";
+        std::wstring placementConstraints = L"";
         int scaleoutCount = 0;
         ServiceDescription serviceDescription(
             serviceName,
@@ -614,23 +614,23 @@ NodeInstance TestHelper::FailoverUnitInfoFromString(wstring const& report, /* [o
             TimeSpan::MaxValue,
             TimeSpan::FromSeconds(300.0),
             typeId,
-            vector<ServiceCorrelationDescription>(),
+            std::vector<ServiceCorrelationDescription>(),
             placementConstraints,
             scaleoutCount,
-            vector<ServiceLoadMetricDescription>(),
+            std::vector<ServiceLoadMetricDescription>(),
             0,
-            vector<::byte>());
+            std::vector<::byte>());
 
-        vector<ReplicaInfo> replicas;
+        std::vector<ReplicaInfo> replicas;
         if (tokens.size() > 5)
         {
             tokens.clear();
-            StringUtility::Split<wstring>(temp[1], tokens, L"[");
+            StringUtility::Split<std::wstring>(temp[1], tokens, L"[");
 
-            for (size_t i = 1; i < tokens.size(); i++)
+            for (std::size_t i = 1; i < tokens.size(); i++)
             {
                 StringUtility::TrimSpaces(tokens[i]);
-                StringUtility::Trim<wstring>(tokens[i], L"]");
+                StringUtility::Trim<std::wstring>(tokens[i], L"]");
 
                 bool isCreating = false;
                 ReplicaFlags::Enum flags1;
@@ -644,13 +644,13 @@ NodeInstance TestHelper::FailoverUnitInfoFromString(wstring const& report, /* [o
             ccEpoch,
             pcEpoch);
 
-        failoverUnitInfo = make_unique<FailoverUnitInfo>(
-            move(serviceDescription),
-            move(failoverUnitDescription),
+        failoverUnitInfo = std::make_unique<FailoverUnitInfo>(
+            std::move(serviceDescription),
+            std::move(failoverUnitDescription),
             icEpoch,
             isReportFromPrimary,
             false, // local replica deleted
-            move(replicas));
+            std::move(replicas));
     }
 
     return orign;
@@ -661,24 +661,24 @@ FailoverManagerSPtr TestHelper::CreateFauxFM(ComponentRoot const& root, bool use
     FailoverManagerSPtr fm;
 
     // HealthReportingComponent borrows the transport for the lifetime of the FM.
-    auto healthTransport = make_shared<TestHelper::DummyHealthReportingTransport>(root);
-    shared_ptr<HealthReportingComponent> healthClient(
+    auto healthTransport = std::make_shared<TestHelper::DummyHealthReportingTransport>(root);
+    std::shared_ptr<HealthReportingComponent> healthClient(
         new HealthReportingComponent(*healthTransport, L"Dummy", false),
         [healthTransport](HealthReportingComponent * client) { delete client; });
 
     Federation::NodeConfig nodeConfig(Federation::NodeId(), L"TestAddress", L"TestAddress", L"");
     Transport::SecuritySettings defaultSettings;
-    auto fs = make_shared<FederationSubsystem>(nodeConfig, FabricCodeVersion(), nullptr, Common::Uri(), defaultSettings, root);
+    auto fs = std::make_shared<FederationSubsystem>(nodeConfig, FabricCodeVersion(), nullptr, Common::Uri(), defaultSettings, root);
 
-    unique_ptr<Store::IReplicatedStore> replicatedStore;
+    std::unique_ptr<Store::IReplicatedStore> replicatedStore;
     if (useFauxStore)
     {
-        replicatedStore = make_unique<FauxLocalStore>();
+        replicatedStore = std::make_unique<FauxLocalStore>();
     }
     else
     {
-        wstring const & directory = FailoverConfig::GetConfig().FMStoreDirectory;
-        wstring const & fileName = FailoverConfig::GetConfig().FMStoreFilename;
+        std::wstring const & directory = FailoverConfig::GetConfig().FMStoreDirectory;
+        std::wstring const & fileName = FailoverConfig::GetConfig().FMStoreFilename;
 
         replicatedStore = Store::KeyValueStoreReplica::CreateForUnitTests(
             Guid::NewGuid(),
@@ -692,10 +692,10 @@ FailoverManagerSPtr TestHelper::CreateFauxFM(ComponentRoot const& root, bool use
         }
     }
 
-    auto fmStore = make_unique<FailoverManagerStore>(move(replicatedStore));
+    auto fmStore = std::make_unique<FailoverManagerStore>(std::move(replicatedStore));
     ComPointer<IFabricStatefulServicePartition> servicePartition;
 
-    auto fabricNodeConfig = make_shared<FabricNodeConfig>();
+    auto fabricNodeConfig = std::make_shared<FabricNodeConfig>();
     Api::IClientFactoryPtr clientFactoryPtr;
     auto error = ClientTest::TestClientFactory::CreateLocalClientFactory(fabricNodeConfig, clientFactoryPtr);
     if (!error.IsSuccess())
@@ -709,12 +709,12 @@ FailoverManagerSPtr TestHelper::CreateFauxFM(ComponentRoot const& root, bool use
         Api::IServiceManagementClientPtr(),
         clientFactoryPtr,
         fabricNodeConfig,
-        move(fmStore),
+        std::move(fmStore),
         servicePartition,
         Guid(),
         0);
 
-    auto wait = make_shared<AutoResetEvent>(false);
+    auto wait = std::make_shared<AutoResetEvent>(false);
     auto handler = fm->RegisterFailoverManagerReadyEvent([wait](EventArgs const &) { wait->Set(); });
 
     fm->Open(EventHandler(), EventHandler());
@@ -740,7 +740,7 @@ AsyncOperationSPtr TestHelper::DummyHealthReportingTransport::BeginReport(
     (void)message;
     (void)timeout;
 
-    return make_shared<CompletedAsyncOperation>(ErrorCodeValue::OperationCanceled, callback, parent);
+    return std::make_shared<CompletedAsyncOperation>(ErrorCodeValue::OperationCanceled, callback, parent);
 }
 
 ErrorCode TestHelper::DummyHealthReportingTransport::EndReport(

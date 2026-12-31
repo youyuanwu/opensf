@@ -17,7 +17,6 @@ import opensf.servicemodel.management;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
 using namespace Management::CentralSecretService;
 
@@ -249,13 +248,13 @@ void Secret::WriteTo(/* [in] */ TextWriter & writer, FormatOptions const & optio
     writer.Write("Secret:{0}#{1}#", this->Name, this->Version);
 }
 
-wstring Secret::ToResourceName() const
+std::wstring Secret::ToResourceName() const
 {
     return wformatString(ServiceModelConstants::SecretResourceNameFormat, this->Name, this->Version);
 }
 
-bool Secret::ValidateCharacters(wstring const & secretName)
+bool Secret::ValidateCharacters(std::wstring const & secretName)
 {
     return !secretName.empty() &&
-        secretName.find_first_not_of(L"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_") == wstring::npos;
+        secretName.find_first_not_of(L"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_") == std::wstring::npos;
 }

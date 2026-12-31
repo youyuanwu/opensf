@@ -19,7 +19,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -48,19 +47,19 @@ DeployedServicePackageHealthStateFilter::~DeployedServicePackageHealthStateFilte
 {
 }
 
-wstring DeployedServicePackageHealthStateFilter::ToJsonString() const
+std::wstring DeployedServicePackageHealthStateFilter::ToJsonString() const
 {
-    wstring objectString;
+    std::wstring objectString;
     auto error = opensf::serialize_json(const_cast<DeployedServicePackageHealthStateFilter&>(*this), objectString);
     if (!error.IsSuccess())
     {
-         return wstring();
+         return std::wstring();
     }
 
     return objectString;
 }
 
-ErrorCode DeployedServicePackageHealthStateFilter::FromJsonString(wstring const & str, /* [in][out] */ DeployedServicePackageHealthStateFilter & filter)
+ErrorCode DeployedServicePackageHealthStateFilter::FromJsonString(std::wstring const & str, /* [in][out] */ DeployedServicePackageHealthStateFilter & filter)
 {
     return opensf::deserialize_json(filter, str);
 }
@@ -103,7 +102,7 @@ ErrorCode DeployedServicePackageHealthStateFilter::FromPublicApi(FABRIC_DEPLOYED
     {
 		if (ex1->ServicePackageActivationIdFilter != nullptr)
 		{
-			wstring servicePackageActivationIdFilter;
+			std::wstring servicePackageActivationIdFilter;
 			auto error = StringUtility::LpcwstrToWstring2(ex1->ServicePackageActivationIdFilter, true, servicePackageActivationIdFilter);
 			if (!error.IsSuccess())
 			{
@@ -111,7 +110,7 @@ ErrorCode DeployedServicePackageHealthStateFilter::FromPublicApi(FABRIC_DEPLOYED
 				return error;
 			}
 
-			servicePackageActivationIdFilterSPtr_ = std::make_shared<wstring>(std::move(servicePackageActivationIdFilter));
+			servicePackageActivationIdFilterSPtr_ = std::make_shared<std::wstring>(std::move(servicePackageActivationIdFilter));
 		}
     }
 

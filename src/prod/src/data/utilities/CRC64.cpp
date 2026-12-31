@@ -7,6 +7,8 @@
 #include "OperationData.h"
 #include "CRC64.h"
 
+import std;
+
 using namespace Data::Utilities;
 
 static const std::uint64_t Crc64Table[] = {

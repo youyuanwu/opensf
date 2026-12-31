@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <string>
 #if !defined(PLATFORM_UNIX)
 #include <objidl.h>
 #include <windows.h>
@@ -12,6 +11,7 @@
 #include "Common/ErrorCodeValue.h"
 #include "Common/StringLiteral.h"
 
+import std;
 import opensf.common.com;
 import opensf.common.tracing;
 import opensf.fabriccommon.internal;

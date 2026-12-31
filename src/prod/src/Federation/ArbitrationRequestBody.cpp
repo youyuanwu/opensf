@@ -9,6 +9,7 @@ import opensf.node.services;
 #include "Federation/ArbitrationType.h"
 #include "Federation/ArbitrationRequestBody.h"
 
+import std;
 import opensf.common.formatting;
 
 using namespace Common;

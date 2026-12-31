@@ -17,7 +17,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.hosting.subsystem;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 using namespace ServiceModel;
@@ -45,8 +44,8 @@ public:
     ActivateAsyncOperation(
         Kind kind,
         /* [in] */ Activator & owner,
-        wstring const & applicationName,
-        wstring const & activationId,
+        std::wstring const & applicationName,
+        std::wstring const & activationId,
         std::uint32_t maxFailureCount,
         bool onlyIfUsed,
         bool ensureLatestVersion,
@@ -91,7 +90,7 @@ protected:
     virtual void OnUnregisterComponent() = 0;
 
     // report health on the entity
-    virtual void OnReportHealth(SystemHealthReportCode::Enum reportCode, wstring const & description, FABRIC_SEQUENCE_NUMBER sequenceNumber) = 0;
+    virtual void OnReportHealth(SystemHealthReportCode::Enum reportCode, std::wstring const & description, FABRIC_SEQUENCE_NUMBER sequenceNumber) = 0;
 
 private:
     static bool ShouldReplace(AsyncOperationSPtr const & existingItem, AsyncOperationSPtr const & withThisItem)
@@ -256,7 +255,7 @@ private:
         this->OnUnregisterComponent();
     }
 
-    void ReportHealth(SystemHealthReportCode::Enum reportCode, wstring const & description, FABRIC_SEQUENCE_NUMBER sequenceNumber)
+    void ReportHealth(SystemHealthReportCode::Enum reportCode, std::wstring const & description, FABRIC_SEQUENCE_NUMBER sequenceNumber)
     {
         if(applicationName_.empty())
         {
@@ -352,7 +351,7 @@ private:
     {
         bool shouldReport = false;
         FABRIC_SEQUENCE_NUMBER healthSequence = 0;
-        wstring healthDescription = L"";
+        std::wstring healthDescription = L"";
         {
             AcquireWriteLock lock(lock_);
             if(status_.State == OperationState::Completed) { return; }
@@ -417,9 +416,9 @@ private:
         }
     }
 
-    static wstring ToWString(vector<wstring> const & paths)
+    static std::wstring ToWString(std::vector<std::wstring> const & paths)
     {
-        wstring retval(L"");
+        std::wstring retval(L"");
         for(auto iter = paths.begin(); iter != paths.end(); ++iter)
         {
             retval.append(*iter);
@@ -431,7 +430,7 @@ private:
 
     static TimeSpan GetRetryDueTime(std::int32_t retryCount, TimeSpan const retryBackoffInterval, TimeSpan const maxRetryInterval)
     {
-        std::int64_t retryTicks = max(
+        std::int64_t retryTicks = std::max(
             retryCount * retryBackoffInterval.Ticks,
             retryBackoffInterval.Ticks);
 
@@ -448,10 +447,10 @@ public:
 
 protected:
     Activator & owner_;
-    wstring const activationId_;
+    std::wstring const activationId_;
     std::uint64_t const activationInstanceId_;
     OperationStatus status_;
-    wstring const applicationName_;
+    std::wstring const applicationName_;
     bool ensureLatestVersion_;
 
 private:
@@ -476,7 +475,7 @@ public:
         /* [in] */ Activator & owner,
         ApplicationIdentifier const & applicationId,
         ApplicationVersion const & applicationVersion,
-        wstring const & applicationName,
+        std::wstring const & applicationName,
         std::uint32_t maxFailureCount,
         bool onlyIfUsed,
         bool ensureLatestVersion,
@@ -521,7 +520,7 @@ public:
         return thisPtr->Error;
     }
 
-    void GetApplicationInfo(/* [out] */ wstring & applicationName, /* [out] */ ApplicationIdentifier & applicationId)
+    void GetApplicationInfo(/* [out] */ std::wstring & applicationName, /* [out] */ ApplicationIdentifier & applicationId)
     {
         applicationName = applicationName_;
         applicationId = applicationId_;
@@ -551,7 +550,7 @@ protected:
 
         if (error.IsError(ErrorCodeValue::ApplicationManagerApplicationNotFound))
         {
-            application_ = make_shared<Application2>(
+            application_ = std::make_shared<Application2>(
                 HostingSubsystemHolder(
                 owner_.applicationManager_.hosting_,
                 owner_.applicationManager_.hosting_.Root.CreateComponentRoot()),
@@ -674,7 +673,7 @@ private:
     ApplicationIdentifier const applicationId_;
     ApplicationVersion const applicationVersion_;
     Application2SPtr application_;
-    wstring const healthPropertyId_;
+    std::wstring const healthPropertyId_;
 };
 
 
@@ -693,7 +692,7 @@ public:
         Application2SPtr const & application,
         ServicePackageInstanceIdentifier const & servicePackageInstanceId,
         ServicePackageVersionInstance const & servicePackageVersionInstance,
-        shared_ptr<ServicePackageDescription> const & servicePackageDescriptionPtr,
+        std::shared_ptr<ServicePackageDescription> const & servicePackageDescriptionPtr,
         std::uint32_t maxFailureCount,
         bool onlyIfUsed,
         bool ensureLatestVersion,
@@ -732,10 +731,10 @@ public:
     }
 
     void GetServicePackageInstanceInfo(
-        /* [out] */ wstring & applicationName,
-        /* [out] */ wstring & serviceManifestName,
-        wstring servicePackagePublicActivationId,
-        /* [out] */ wstring & serviceManifestVersion)
+        /* [out] */ std::wstring & applicationName,
+        /* [out] */ std::wstring & serviceManifestName,
+        std::wstring servicePackagePublicActivationId,
+        /* [out] */ std::wstring & serviceManifestVersion)
     {
         applicationName = applicationName_;
         serviceManifestName = servicePackageInstanceId_.ServicePackageName;
@@ -758,7 +757,7 @@ protected:
 
     virtual void OnActivateEntity(AsyncOperationSPtr const & thisSPtr)
     {
-        shared_ptr<ServicePackageDescription> servicePackageDescriptionPtr = nullptr;
+        std::shared_ptr<ServicePackageDescription> servicePackageDescriptionPtr = nullptr;
         {
             AcquireReadLock lock(descriptionLock_);
             servicePackageDescriptionPtr = servicePackageDescriptionPtr__;
@@ -766,7 +765,7 @@ protected:
 
         if (servicePackageDescriptionPtr == nullptr)
         {
-            servicePackageDescriptionPtr = make_shared<ServicePackageDescription>();
+            servicePackageDescriptionPtr = std::make_shared<ServicePackageDescription>();
             auto error = owner_.applicationManager_.LoadServicePackageDescription(
                 servicePackageInstanceId_.ApplicationId,
                 servicePackageInstanceId_.ServicePackageName,
@@ -788,7 +787,7 @@ protected:
             }
         }
 
-        vector<ServicePackageInstanceOperation> packageActivations;
+        std::vector<ServicePackageInstanceOperation> packageActivations;
         packageActivations.push_back(
             ServicePackageInstanceOperation(
             servicePackageInstanceId_.ServicePackageName,
@@ -806,7 +805,7 @@ protected:
         auto activationTimeout = isFSSPackage ? HostingConfig::GetConfig().FSSActivationTimeout : HostingConfig::GetConfig().ActivationTimeout;
 
         auto operation = application_->BeginActivateServicePackageInstances(
-            move(packageActivations),
+            std::move(packageActivations),
             ensureLatestVersion_,
             activationTimeout,
             [this](AsyncOperationSPtr const & operation){ this->FinishActivateServicePackage(operation, false); },
@@ -889,12 +888,12 @@ private:
     }
 
 private:
-    shared_ptr<ServicePackageDescription> servicePackageDescriptionPtr__;
+    std::shared_ptr<ServicePackageDescription> servicePackageDescriptionPtr__;
     RwLock descriptionLock_;
     ServicePackageInstanceIdentifier const servicePackageInstanceId_;
     ServicePackageVersionInstance const servicePackageVersionInstance_;
     Application2SPtr const application_;
-    wstring const healthPropertyId_;
+    std::wstring const healthPropertyId_;
 };
 
 
@@ -955,7 +954,7 @@ private:
                 appUpgradeSpecification_.ApplicationId,
                 appUpgradeSpecification_.AppVersion,
                 appUpgradeSpecification_.AppName,
-                numeric_limits<std::uint32_t>::max(), /* give up when not used or higher or same version is already running */
+                std::numeric_limits<std::uint32_t>::max(), /* give up when not used or higher or same version is already running */
                 true,     /* only if used */
                 true,     /* ensure latest version */
                 [this](AsyncOperationSPtr const & operation)
@@ -997,8 +996,8 @@ private:
     void EnsureServicePackagesActivation(AsyncOperationSPtr const & thisSPtr)
     {
         // Find all instances of ServicePackageInctance(s) from deactivator.
-        size_t svcPkgInstanceCount = 0;
-        vector<pair<ServicePackageVersionInstance, vector<ServicePackageInstanceIdentifier>>> packageInstancesInfo;
+        std::size_t svcPkgInstanceCount = 0;
+        std::vector<std::pair<ServicePackageVersionInstance, std::vector<ServicePackageInstanceIdentifier>>> packageInstancesInfo;
 
         for (auto const & packageUpgrade : appUpgradeSpecification_.PackageUpgrades)
         {
@@ -1008,7 +1007,7 @@ private:
                 ServicePackageVersion(appUpgradeSpecification_.AppVersion, packageUpgrade.RolloutVersionValue),
                 appUpgradeSpecification_.InstanceId);
 
-            vector<ServicePackageInstanceIdentifier> servicePackageInstances;
+            std::vector<ServicePackageInstanceIdentifier> servicePackageInstances;
             owner_.applicationManager_.DeactivatorObj->GetServicePackageInstanceEntries(servicePackageId, servicePackageInstances);
 
             if (servicePackageInstances.empty())
@@ -1032,7 +1031,7 @@ private:
                 servicePackageInstances.size());
 
             svcPkgInstanceCount += servicePackageInstances.size();
-            packageInstancesInfo.push_back(make_pair(move(svcPkgVerInstance), move(servicePackageInstances)));
+            packageInstancesInfo.push_back(std::make_pair(std::move(svcPkgVerInstance), std::move(servicePackageInstances)));
         }
 
         WriteNoise(
@@ -1072,7 +1071,7 @@ private:
             servicePackageInstanceId,
             servicePackageVersionInstance,
             nullptr,
-            numeric_limits<std::uint32_t>::max(), /* give up only if latest version is used or package is not needed */
+            std::numeric_limits<std::uint32_t>::max(), /* give up only if latest version is used or package is not needed */
             true,       /* onlyIfUsed */
             true,       /* ensureLatestVersion */
             [servicePackageInstanceId, servicePackageVersionInstance, this](AsyncOperationSPtr const & operation)
@@ -1158,8 +1157,8 @@ Activator::Activator(
     pendingActivations_(),
     activationInstanceId_(0)
 {
-    auto pendingActivations = make_unique<PendingOperationMap>();
-    pendingActivations_ = move(pendingActivations);
+    auto pendingActivations = std::make_unique<PendingOperationMap>();
+    pendingActivations_ = std::move(pendingActivations);
 }
 
 Activator::~Activator()
@@ -1169,7 +1168,7 @@ Activator::~Activator()
 AsyncOperationSPtr Activator::BeginActivateApplication(
     ApplicationIdentifier const & applicationId,
     ApplicationVersion const & applicationVersion,
-    wstring const & applicationName,
+    std::wstring const & applicationName,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
@@ -1187,7 +1186,7 @@ AsyncOperationSPtr Activator::BeginActivateApplication(
 AsyncOperationSPtr Activator::BeginActivateApplication(
     ApplicationIdentifier const & applicationId,
     ApplicationVersion const & applicationVersion,
-    wstring const & applicationName,
+    std::wstring const & applicationName,
     std::uint32_t maxFailureCount,
     bool onlyIfUsed,
     bool ensureLatestVersion,
@@ -1239,7 +1238,7 @@ AsyncOperationSPtr Activator::BeginActivateServicePackageInstance(
     Application2SPtr const & application,
     ServicePackageInstanceIdentifier const & servicePackageId,
     ServicePackageVersionInstance const & servicePackageVersionInstance,
-    shared_ptr<ServicePackageDescription> const & packageDescriptionPtr,
+    std::shared_ptr<ServicePackageDescription> const & packageDescriptionPtr,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
@@ -1260,7 +1259,7 @@ AsyncOperationSPtr Activator::BeginActivateServicePackageInstance(
     Application2SPtr const & application,
     ServicePackageInstanceIdentifier const & servicePackageId,
     ServicePackageVersionInstance const & servicePackageVersionInstance,
-    shared_ptr<ServicePackageDescription> const & packageDescriptionPtr,
+    std::shared_ptr<ServicePackageDescription> const & packageDescriptionPtr,
     std::uint32_t maxFailureCount,
     bool onlyIfUsed,
     bool ensureLatestVersion,
@@ -1312,19 +1311,19 @@ void Activator::ClosePendingActivations()
     }
 }
 
-wstring Activator::GetOperationId(ApplicationIdentifier const & applicationId, ApplicationVersion const & applicationVersion)
+std::wstring Activator::GetOperationId(ApplicationIdentifier const & applicationId, ApplicationVersion const & applicationVersion)
 {
     return wformatString("Activate:{0}:{1}", applicationId, applicationVersion);
 }
 
-wstring Activator::GetOperationId(ServicePackageInstanceIdentifier const & servicePackageInstanceId, ServicePackageVersionInstance const & servicePackageVersionInstance)
+std::wstring Activator::GetOperationId(ServicePackageInstanceIdentifier const & servicePackageInstanceId, ServicePackageVersionInstance const & servicePackageVersionInstance)
 {
     return wformatString("Activate:{0}:{1}", servicePackageInstanceId, servicePackageVersionInstance);
 }
 
-ErrorCode Activator::GetApplicationsQueryResult(std::wstring const & filterApplicationName, /* [out] */ vector<DeployedApplicationQueryResult> & deployedApplications, std::wstring const & continuationToken)
+ErrorCode Activator::GetApplicationsQueryResult(std::wstring const & filterApplicationName, /* [out] */ std::vector<DeployedApplicationQueryResult> & deployedApplications, std::wstring const & continuationToken)
 {
-    vector<AsyncOperationSPtr> pendingAsyncOperations;
+    std::vector<AsyncOperationSPtr> pendingAsyncOperations;
     auto error = pendingActivations_->GetPendingAsyncOperations(pendingAsyncOperations);
     if(!error.IsSuccess())
     {
@@ -1336,7 +1335,7 @@ ErrorCode Activator::GetApplicationsQueryResult(std::wstring const & filterAppli
         auto activateAsyncOperation = AsyncOperation::Get<ActivateAsyncOperation>(*iter);
         if (activateAsyncOperation->kind_ == ActivateAsyncOperation::Kind::ActivateApplicationAsyncOperation)
         {
-            wstring applicationName;
+            std::wstring applicationName;
             ApplicationIdentifier applicationId;
             auto activateApplicationAsyncOperation = AsyncOperation::Get<ActivateApplicationAsyncOperation>(*iter);
             activateApplicationAsyncOperation->GetApplicationInfo(applicationName, applicationId);
@@ -1354,11 +1353,11 @@ ErrorCode Activator::GetApplicationsQueryResult(std::wstring const & filterAppli
 
             if (filterApplicationName.empty())
             {
-                deployedApplications.push_back(move(queryResult));
+                deployedApplications.push_back(std::move(queryResult));
             }
             else if (filterApplicationName == applicationName)
             {
-                deployedApplications.push_back(move(queryResult));
+                deployedApplications.push_back(std::move(queryResult));
                 return ErrorCodeValue::Success;
             }
         }
@@ -1367,11 +1366,11 @@ ErrorCode Activator::GetApplicationsQueryResult(std::wstring const & filterAppli
     return ErrorCodeValue::Success;
 }
 
-ErrorCode Activator::GetServiceManifestQueryResult(std::wstring const & filterApplicationName, std::wstring const & filterServiceManifestName, vector<DeployedServiceManifestQueryResult> & deployedServiceManifests)
+ErrorCode Activator::GetServiceManifestQueryResult(std::wstring const & filterApplicationName, std::wstring const & filterServiceManifestName, std::vector<DeployedServiceManifestQueryResult> & deployedServiceManifests)
 {
     ASSERT_IF(filterApplicationName.empty(), "filterApplicationName should not be empty");
 
-    vector<AsyncOperationSPtr> pendingAsyncOperations;
+    std::vector<AsyncOperationSPtr> pendingAsyncOperations;
     auto error = pendingActivations_->GetPendingAsyncOperations(pendingAsyncOperations);
     if(!error.IsSuccess())
     {
@@ -1383,7 +1382,7 @@ ErrorCode Activator::GetServiceManifestQueryResult(std::wstring const & filterAp
         auto activateAsyncOperation = AsyncOperation::Get<ActivateAsyncOperation>(*iter);
         if (activateAsyncOperation->kind_ == ActivateAsyncOperation::Kind::ActivateServicePackageInstanceAsyncOperation)
         {
-            wstring applicationName, serviceManifestName, serviceManifestVersion, servicePackagePublicActivationId;
+            std::wstring applicationName, serviceManifestName, serviceManifestVersion, servicePackagePublicActivationId;
 
             auto activateServicePackageInstanceAsyncOperation = AsyncOperation::Get<ActivateServicePackageInstanceAsyncOperation>(*iter);
             activateServicePackageInstanceAsyncOperation->GetServicePackageInstanceInfo(
@@ -1402,11 +1401,11 @@ ErrorCode Activator::GetServiceManifestQueryResult(std::wstring const & filterAp
 
             if (filterServiceManifestName.empty())
             {
-                deployedServiceManifests.push_back(move(queryResult));
+                deployedServiceManifests.push_back(std::move(queryResult));
             }
             else if (StringUtility::AreEqualCaseInsensitive(filterServiceManifestName, serviceManifestName))
             {
-                deployedServiceManifests.push_back(move(queryResult));
+                deployedServiceManifests.push_back(std::move(queryResult));
                 return ErrorCodeValue::Success;
             }
         }

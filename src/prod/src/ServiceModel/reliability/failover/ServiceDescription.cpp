@@ -21,7 +21,6 @@ import opensf.servicemodel.events;
 import opensf.servicemodel.failover;
 import opensf.servicemodel.naming;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability;
 
@@ -96,7 +95,7 @@ ServiceDescription::ServiceDescription(
 ServiceDescription::ServiceDescription(
     ServiceDescription const & other,
     std::vector<byte> && initializationDataOverride)
-  : initializationData_(move(initializationDataOverride)),
+  : initializationData_(std::move(initializationDataOverride)),
     name_(other.name_),
     instance_(other.instance_),
     updateVersion_(other.updateVersion_),
@@ -131,11 +130,11 @@ ServiceDescription::ServiceDescription(
     std::vector<byte> && initializationDataOverride,
     std::vector<ServiceLoadMetricDescription> && loadMetricOverride,
     unsigned int defaultMoveCostOverride)
-  : initializationData_(move(initializationDataOverride)),
-    name_(move(nameOverride)),
+  : initializationData_(std::move(initializationDataOverride)),
+    name_(std::move(nameOverride)),
     instance_(other.instance_),
     updateVersion_(other.updateVersion_),
-    type_(move(typeOverride)),
+    type_(std::move(typeOverride)),
     applicationName_(other.applicationName_),
     packageVersionInstance_(other.packageVersionInstance_),
     partitionCount_(other.partitionCount_),
@@ -150,7 +149,7 @@ ServiceDescription::ServiceDescription(
     serviceCorrelations_(other.serviceCorrelations_),
     placementConstraints_(other.placementConstraints_),
     scaleoutCount_(other.scaleoutCount_),
-    metrics_(move(loadMetricOverride)),
+    metrics_(std::move(loadMetricOverride)),
     placementPolicies_(other.placementPolicies_),
     defaultMoveCost_(defaultMoveCostOverride),
     servicePackageActivationMode_(other.servicePackageActivationMode_),
@@ -203,14 +202,14 @@ ServiceDescription::ServiceDescription(
     TimeSpan quorumLossWaitDuration,
     TimeSpan standByReplicaKeepDuration,
     ServiceModel::ServiceTypeIdentifier const& type,
-    vector<ServiceCorrelationDescription> const& serviceCorrelations,
-    wstring const& placementConstraints,
+    std::vector<ServiceCorrelationDescription> const& serviceCorrelations,
+    std::wstring const& placementConstraints,
     int scaleoutCount,
-    vector<ServiceLoadMetricDescription> const& metrics,
+    std::vector<ServiceLoadMetricDescription> const& metrics,
     unsigned int defaultMoveCost,
-    vector<byte> const & initializationData,
+    std::vector<byte> const & initializationData,
     std::wstring const & applicationName,
-    vector<ServiceModel::ServicePlacementPolicyDescription> const& placementPolicies,
+    std::vector<ServiceModel::ServicePlacementPolicyDescription> const& placementPolicies,
     ServiceModel::ServicePackageActivationMode::Enum servicePackageActivationMode,
     std::wstring const & serviceDnsName,
     std::vector<Reliability::ServiceScalingPolicyDescription> const & scalingPolicies) :
@@ -480,7 +479,7 @@ Common::ErrorCode ServiceDescription::Equals(ServiceDescription const& other) co
                 GET_FM_RC(ServiceDescription_InitializationData_Size_Changed), initializationData_.size(), other.initializationData_.size()));
     }
 
-    for (size_t ix = 0; ix < initializationData_.size(); ++ix)
+    for (std::size_t ix = 0; ix < initializationData_.size(); ++ix)
     {
         if (initializationData_[ix] != other.initializationData_[ix])
         {
@@ -501,7 +500,7 @@ Common::ErrorCode ServiceDescription::Equals(ServiceDescription const& other) co
 
     for (auto iter = metrics_.begin(); iter != metrics_.end(); ++iter)
     {
-        auto findIter = find(other.metrics_.begin(), other.metrics_.end(), *iter);
+        auto findIter = std::find(other.metrics_.begin(), other.metrics_.end(), *iter);
         if (findIter == other.metrics_.end())
         {
             return ErrorCode(
@@ -513,7 +512,7 @@ Common::ErrorCode ServiceDescription::Equals(ServiceDescription const& other) co
 
     for (auto iter = other.metrics_.begin(); iter != other.metrics_.end(); ++iter)
     {
-        auto findIter = find(metrics_.begin(), metrics_.end(), *iter);
+        auto findIter = std::find(metrics_.begin(), metrics_.end(), *iter);
         if (findIter == metrics_.end())
         {
             return ErrorCode(
@@ -531,7 +530,7 @@ Common::ErrorCode ServiceDescription::Equals(ServiceDescription const& other) co
                 GET_FM_RC(ServiceDescription_ScalingPolicies_Size_Changed), scalingPolicies_.size(), other.scalingPolicies_.size()));
     }
 
-    for (size_t index = 0; index < scalingPolicies_.size(); ++index)
+    for (std::size_t index = 0; index < scalingPolicies_.size(); ++index)
     {
         auto error = scalingPolicies_[index].Equals(other.scalingPolicies_[index], true);
         if (!error.IsSuccess())
@@ -652,7 +651,7 @@ Common::ErrorCode ServiceDescription::Equals(ServiceDescription const& other) co
                 GET_FM_RC(ServiceDescription_PlacementPolicy_Count_Changed), placementPolicies_.size(), other.placementPolicies_.size()));
     }
 
-    for (size_t ix = 0; ix < placementPolicies_.size(); ++ix)
+    for (std::size_t ix = 0; ix < placementPolicies_.size(); ++ix)
     {
         auto error = placementPolicies_[ix].Equals(other.placementPolicies_[ix]);
  

@@ -10,13 +10,12 @@ import opensf.common.formatting;
 import opensf.imagemodel;
 import opensf.imagemodel.names;
 
-using namespace std;
 using namespace Common;
 using namespace Management;
 using namespace ImageModel;
 
-vector<wstring> ImageModelUtility::GetArchiveFiles(
-    wstring const & folder,
+std::vector<std::wstring> ImageModelUtility::GetArchiveFiles(
+    std::wstring const & folder,
     bool fullPath,
     bool topDirOnly)
 {
@@ -28,19 +27,19 @@ vector<wstring> ImageModelUtility::GetArchiveFiles(
 }
 
 bool ImageModelUtility::IsArchiveFile(
-    wstring const & fileName)
+    std::wstring const & fileName)
 {
     return FileNamePattern::IsArchiveFile(fileName);
 }
 
-wstring ImageModelUtility::GetSubPackageArchiveFileName(
-    wstring const & packageFolderName)
+std::wstring ImageModelUtility::GetSubPackageArchiveFileName(
+    std::wstring const & packageFolderName)
 {
     return FileNamePattern::GetSubPackageArchiveFileName(packageFolderName);
 }
 
-wstring ImageModelUtility::GetSubPackageExtractedFolderName(
-    wstring const & archiveFileName)
+std::wstring ImageModelUtility::GetSubPackageExtractedFolderName(
+    std::wstring const & archiveFileName)
 {
     return FileNamePattern::GetSubPackageExtractedFolderName(archiveFileName);
 }

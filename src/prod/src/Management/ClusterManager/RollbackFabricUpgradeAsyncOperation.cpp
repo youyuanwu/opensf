@@ -11,7 +11,6 @@ import opensf.clustermanager.requests;
 #include "RollbackFabricUpgradeAsyncOperation.h"
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::ClusterManager;
 
@@ -23,7 +22,7 @@ AsyncOperationSPtr RollbackFabricUpgradeAsyncOperation::BeginAcceptRequest(
     AsyncOperationSPtr const & root)
 {
     return this->Replica.BeginAcceptRollbackFabricUpgrade(
-        move(clientRequest),
+        std::move(clientRequest),
         timeout,
         callback,
         root);

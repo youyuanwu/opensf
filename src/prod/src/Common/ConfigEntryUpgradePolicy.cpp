@@ -11,7 +11,6 @@ import std;
 import opensf.common.formatting;
 import opensf.common.strings;
 
-using namespace std;
 using namespace Common;
 
 void ConfigEntryUpgradePolicy::WriteToTextWriter(TextWriter & w, Enum const & val)
@@ -35,14 +34,14 @@ void ConfigEntryUpgradePolicy::WriteToTextWriter(TextWriter & w, Enum const & va
     }
 }
 
-wstring ConfigEntryUpgradePolicy::ToString(ConfigEntryUpgradePolicy::Enum const & val)
+std::wstring ConfigEntryUpgradePolicy::ToString(ConfigEntryUpgradePolicy::Enum const & val)
 {
-    wstring upgradePolicy;
+    std::wstring upgradePolicy;
     StringWriter(upgradePolicy).Write(val);
     return upgradePolicy;
 }
 
-ConfigEntryUpgradePolicy::Enum ConfigEntryUpgradePolicy::FromString(wstring const & val)
+ConfigEntryUpgradePolicy::Enum ConfigEntryUpgradePolicy::FromString(std::wstring const & val)
 {
     if(StringUtility::AreEqualCaseInsensitive(val, L"Dynamic"))
     {

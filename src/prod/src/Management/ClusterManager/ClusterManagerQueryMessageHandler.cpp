@@ -12,7 +12,6 @@ using namespace Common;
 using namespace Federation;
 using namespace Transport;
 using namespace Query;
-using namespace std;
 
 using namespace Management::ClusterManager;
 
@@ -26,8 +25,8 @@ ClusterManagerQueryMessageHandler::ClusterManagerQueryMessageHandler(
     AsyncOperationSPtr const & root)
     : ClientRequestAsyncOperation(
         owner,                            
-        move(request),
-        move(requestContext),
+        std::move(request),
+        std::move(requestContext),
         timeout,
         callback,
         root)
@@ -52,7 +51,7 @@ ErrorCode ClusterManagerQueryMessageHandler::EndAcceptRequest(Common::AsyncOpera
     ErrorCode error = queryMessageHandler_->EndProcessQueryMessage(operation, reply);
     if (error.IsSuccess())
     {
-        SetReply(move(reply));        
+        SetReply(std::move(reply));
     }
    
     CompleteRequest(error);

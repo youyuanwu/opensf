@@ -14,6 +14,7 @@
 #include "TestCommon.h"
 #include <stdint.h>
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -23,7 +24,6 @@ using boost::ut::fatal;
 namespace Transport
 {
     using namespace Common;
-    using namespace std;
 
     Common::StringLiteral const TraceType("MessageTests");
     namespace MessageTests
@@ -93,14 +93,14 @@ namespace Transport
     {
     public:
         MessageBodyExample() {}
-        MessageBodyExample(wstring&& key, wstring&& value) : key_(std::move(key)), value_(std::move(value)) {}
+        MessageBodyExample(std::wstring&& key, std::wstring&& value) : key_(std::move(key)), value_(std::move(value)) {}
         std::wstring const & Key() const { return key_; }
         std::wstring const & Value() const { return value_; }
         FABRIC_FIELDS_02(key_, value_);
 
     private:
-        wstring key_;
-        wstring value_;
+        std::wstring key_;
+        std::wstring value_;
     };
 
     class MessagePropertyUserDefined
@@ -137,11 +137,11 @@ namespace Transport
 
     struct MessageHeadersDeserializationResult
     {
-        size_t headerNumber = 0;
-        size_t exampleHeaderNumber = 0;
-        size_t example2HeaderNumber = 0;
-        size_t example3HeaderNumber = 0;
-        size_t bytesDeserialized = 0;
+        std::size_t headerNumber = 0;
+        std::size_t exampleHeaderNumber = 0;
+        std::size_t example2HeaderNumber = 0;
+        std::size_t example3HeaderNumber = 0;
+        std::size_t bytesDeserialized = 0;
     };
 
     void AddMessageHeaders(MessageHeaders& messageHeaders, int number)
@@ -195,7 +195,7 @@ namespace Transport
         biqueStream << headerSize;
         ByteBiqueIterator headerSizeCursor = biqueStream.GetCursor() - sizeof(MessageHeaderSize);
 
-        size_t beforeSize = biqueStream.Size();
+        std::size_t beforeSize = biqueStream.Size();
 
         std::vector<::byte> bytes;
 
@@ -204,7 +204,7 @@ namespace Transport
         expect(FabricSerializer::Serialize(serializable, bytes).IsSuccess()) << fatal;
         biqueStream.WriteBytes(bytes.data(), bytes.size());
 
-        size_t afterSize = biqueStream.Size();
+        std::size_t afterSize = biqueStream.Size();
 
         CODING_ERROR_ASSERT((afterSize - beforeSize) <= std::numeric_limits<MessageHeaderSize>::max());
         headerSize = (MessageHeaderSize)(afterSize - beforeSize);
@@ -451,7 +451,7 @@ namespace Transport
         // create a stream object to add all shared headers
         auto sharedStream = KtlFabricSerializer::CreateSerializableStream();
 
-        wstring testAction = L"SerializeOnce";
+        std::wstring testAction = L"SerializeOnce";
         auto status = MessageHeaders::Serialize(*sharedStream, ActionHeader(testAction));
         expect(status >= 0) << fatal;
 
@@ -472,7 +472,7 @@ namespace Transport
 
         // add shared headers to messages
         MessageId relatesTo1;
-        auto msg1 = make_unique<Message>();
+        auto msg1 = std::make_unique<Message>();
         msg1->Headers.Add(MessageIdHeader()); // non-shared
         msg1->Headers.Add(*sharedStream, true); // shared
         msg1->Headers.Add(RelatesToHeader(relatesTo1)); // no-shared
@@ -481,7 +481,7 @@ namespace Transport
         expect(msg1->Action == testAction) << fatal;
         expect(msg1->RelatesTo == relatesTo1) << fatal;
 
-        auto msg2 = make_unique<Message>();
+        auto msg2 = std::make_unique<Message>();
         msg2->Headers.Add(MessageIdHeader()); // non-shared
         msg2->Headers.Add(*sharedStream, true);
         MessageId relatesTo2;
@@ -523,7 +523,7 @@ namespace Transport
 
     static void SerializeOnce_MultiThread() // Serialize headers once, copy to messages without buffer merging
     {
-        auto testAction = wstring(L"SerializeOnce");
+        auto testAction = std::wstring(L"SerializeOnce");
         auto testActor = Actor::GenericTestActor;
         ExampleHeader2 eh2(Guid::NewGuid().ToString(), Guid::NewGuid().ToString(), 101);
         ExampleHeader3 eh3(
@@ -548,19 +548,19 @@ namespace Transport
         }
 
         // add shared headers to many messages
-        auto completeCount = make_shared<atomic_uint64>(0);
-        auto allCompleted = make_shared<AutoResetEvent>(false);
-        const size_t threadCount = 12;
+        auto completeCount = std::make_shared<atomic_uint64>(0);
+        auto allCompleted = std::make_shared<AutoResetEvent>(false);
+        const std::size_t threadCount = 12;
 
-        auto messageIdSet = make_shared<set<MessageId>>();
-        auto lock = make_shared<RwLock>();
+        auto messageIdSet = std::make_shared<std::set<MessageId>>();
+        auto lock = std::make_shared<RwLock>();
 
         for (int i = 0; i < threadCount; ++i)
         {
             Threadpool::Post([=, &sharedStream]
             {
                 MessageId relatesTo1;
-                auto msg1 = make_unique<Message>();
+                auto msg1 = std::make_unique<Message>();
                 msg1->Headers.Add(MessageIdHeader()); // non-shared
                 msg1->Headers.Add(*sharedStream, true); // shared
                 msg1->Headers.Add(RelatesToHeader(relatesTo1)); // no-shared
@@ -569,7 +569,7 @@ namespace Transport
                 expect(msg1->Action == testAction) << fatal;
                 expect(msg1->RelatesTo == relatesTo1) << fatal;
 
-                auto msg2 = make_unique<Message>();
+                auto msg2 = std::make_unique<Message>();
                 msg2->Headers.Add(MessageIdHeader()); // non-shared
                 msg2->Headers.Add(*sharedStream, true);
                 MessageId relatesTo2;
@@ -626,7 +626,7 @@ namespace Transport
 
     static void SerializeOnceWithBufferMerging_SingleThread() // Serialize headers once, merge into a single buffer before copying to many messages
     {
-        auto testAction = wstring(L"SerializeOnce");
+        auto testAction = std::wstring(L"SerializeOnce");
         auto testActor = Actor::GenericTestActor;
         ExampleHeader2 eh2(Guid::NewGuid().ToString(), Guid::NewGuid().ToString(), 101);
         ExampleHeader3 eh3(
@@ -658,11 +658,11 @@ namespace Transport
         }
 
         // add shared headers to many messages
-        set<MessageId> messageIdSet;
+        std::set<MessageId> messageIdSet;
         for (int i = 0; i < 64; ++i)
         {
             MessageId relatesTo;
-            auto msg = make_unique<Message>();
+            auto msg = std::make_unique<Message>();
             msg->Headers.Add(MessageIdHeader()); // non-shared
             msg->Headers.Add(*sharedHeaders, true); // shared
             msg->Headers.Add(RelatesToHeader(relatesTo)); // no-shared
@@ -692,7 +692,7 @@ namespace Transport
 
     static void SerializeOnceWithBufferMerging_MultiThread() // Serialize headers once, merge into a single buffer before copying to many messages
     {
-        auto testAction = wstring(L"SerializeOnce");
+        auto testAction = std::wstring(L"SerializeOnce");
         auto testActor = Actor::GenericTestActor;
         ExampleHeader2 eh2(Guid::NewGuid().ToString(), Guid::NewGuid().ToString(), 101);
         ExampleHeader3 eh3(
@@ -724,19 +724,19 @@ namespace Transport
         }
 
         // add shared headers to many messages
-        auto completeCount = make_shared<atomic_uint64>(0);
-        auto allCompleted = make_shared<AutoResetEvent>(false);
-        const size_t threadCount = 64;
+        auto completeCount = std::make_shared<atomic_uint64>(0);
+        auto allCompleted = std::make_shared<AutoResetEvent>(false);
+        const std::size_t threadCount = 64;
 
-        auto messageIdSet = make_shared<set<MessageId>>();
-        auto lock = make_shared<RwLock>();
+        auto messageIdSet = std::make_shared<std::set<MessageId>>();
+        auto lock = std::make_shared<RwLock>();
 
         for (int i = 0; i < threadCount; ++i)
         {
             Threadpool::Post([=]
             {
                 MessageId relatesTo1;
-                auto msg1 = make_unique<Message>();
+                auto msg1 = std::make_unique<Message>();
                 msg1->Headers.Add(MessageIdHeader()); // non-shared
                 msg1->Headers.Add(*sharedHeaders, true); // shared
                 msg1->Headers.Add(RelatesToHeader(relatesTo1)); // no-shared
@@ -745,7 +745,7 @@ namespace Transport
                 expect(msg1->Action == testAction) << fatal;
                 expect(msg1->RelatesTo == relatesTo1) << fatal;
 
-                auto msg2 = make_unique<Message>();
+                auto msg2 = std::make_unique<Message>();
                 msg2->Headers.Add(MessageIdHeader()); // non-shared
                 msg2->Headers.Add(*sharedHeaders, true);
                 MessageId relatesTo2;
@@ -802,11 +802,11 @@ namespace Transport
 
     static void SerializeOnce_NoCopy_SingleThread() // Serialize headers once, no memory copy for sharing headers
     {
-        MessageBodyExample messageBody(wstring(L"example message body key"), wstring(L"example message body value"));
-        auto msg1 = make_unique<Message>(messageBody);
-        auto msg2 = make_unique<Message>(messageBody);
+        MessageBodyExample messageBody(std::wstring(L"example message body key"), std::wstring(L"example message body value"));
+        auto msg1 = std::make_unique<Message>(messageBody);
+        auto msg2 = std::make_unique<Message>(messageBody);
 
-        auto testAction = wstring(L"SerializeOnce_NoCopy");
+        auto testAction = std::wstring(L"SerializeOnce_NoCopy");
         auto testActor = Actor::GenericTestActor;
         MessageId relatesTo1;
         MessageId relatesTo2;
@@ -859,17 +859,17 @@ namespace Transport
 
     static void SerializeOnce_NoCopy_MultipleThread() // Serialize headers once, no memory copy for sharing headers
     {
-        auto testAction = wstring(L"SerializeOnce_NoCopy");
+        auto testAction = std::wstring(L"SerializeOnce_NoCopy");
         auto testActor = Actor::GenericTestActor;
 
-        auto completeCount = make_shared<atomic_uint64>(0);
-        auto allCompleted = make_shared<AutoResetEvent>(false);
-        const size_t threadCount = 64;
+        auto completeCount = std::make_shared<atomic_uint64>(0);
+        auto allCompleted = std::make_shared<AutoResetEvent>(false);
+        const std::size_t threadCount = 64;
 
-        auto messageIdSet = make_shared<set<MessageId>>();
-        auto lock = make_shared<RwLock>();
+        auto messageIdSet = std::make_shared<std::set<MessageId>>();
+        auto lock = std::make_shared<RwLock>();
 
-        auto msg = make_unique<Message>();
+        auto msg = std::make_unique<Message>();
 
         {
             // scope the following to show that the lifetime of "sharedBuffers"
@@ -895,15 +895,15 @@ namespace Transport
             {
                 Threadpool::Post([=, &sharedBuffers]
                 {
-                    MessageBodyExample messageBody(wstring(L"example message body key"), wstring(L"example message body value"));
+                    MessageBodyExample messageBody(std::wstring(L"example message body key"), std::wstring(L"example message body value"));
 
-                    auto msg1 = make_unique<Message>(messageBody);
+                    auto msg1 = std::make_unique<Message>(messageBody);
                     msg1->Headers.Add(MessageIdHeader()); // non-shared
                     msg1->Headers.SetShared(sharedBuffers, true); //shared
                     MessageId relatesTo1;
                     msg1->Headers.Add(RelatesToHeader(relatesTo1)); // no-shared
 
-                    auto msg2 = make_unique<Message>(messageBody);
+                    auto msg2 = std::make_unique<Message>(messageBody);
                     msg2->Headers.Add(MessageIdHeader()); // non-shared
                     msg2->Headers.SetShared(sharedBuffers, true); // shared
                     MessageId relatesTo2;
@@ -977,7 +977,7 @@ namespace Transport
 
         expect(headerCount == 0) << fatal;
 
-        expect(messageHeaders.Action == wstring()) << fatal;
+        expect(messageHeaders.Action == std::wstring()) << fatal;
         expect(messageHeaders.Actor == Actor::Enum::Empty) << fatal;
         expect(messageHeaders.MessageId == MessageId(Common::Guid::Empty(), 0)) << fatal;
         expect(messageHeaders.RelatesTo == MessageId(Common::Guid::Empty(), 0)) << fatal;
@@ -1097,7 +1097,7 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        wstring action(L"MyAction");
+        std::wstring action(L"MyAction");
         Actor::Enum actor = Actor::Enum::GenericTestActor;
         MessageId messageId(Common::Guid::NewGuid(), 5);
         Message message;
@@ -1308,7 +1308,7 @@ namespace Transport
         //
         {
             // test outgoing message
-            MessageBodyExample messageBodyExample(wstring(L"example message body key"), wstring(L"example message body value"));
+            MessageBodyExample messageBodyExample(std::wstring(L"example message body key"), std::wstring(L"example message body value"));
             Message message(messageBodyExample);
             expect(message.SerializedHeaderSize() == 0) << fatal;
             expect(message.SerializedBodySize() == 116) << fatal;
@@ -1350,20 +1350,20 @@ namespace Transport
         BiqueWriteStream headerStream(headerBytes);
         AddMessageHeaders(headerStream, 2);
 
-        MessageBodyExample msgBody(wstring(L"example message body key"), wstring(L"example message body value"));
+        MessageBodyExample msgBody(std::wstring(L"example message body key"), std::wstring(L"example message body value"));
         ByteBique bodyBytes;
         BiqueWriteStream bodyStream(bodyBytes);
 
-        vector<::byte> messageBytes;
+        std::vector<::byte> messageBytes;
         expect(FabricSerializer::Serialize(&msgBody, messageBytes).IsSuccess()) << fatal;
         bodyStream.WriteBytes(messageBytes.data(), messageBytes.size());
 
-        auto msg = make_unique<Message>(msgBody);
+        auto msg = std::make_unique<Message>(msgBody);
 
         MessageId msgId;
         msg->Headers.Add(MessageIdHeader(msgId));
 
-        wstring action = Guid::NewGuid().ToString();
+        std::wstring action = Guid::NewGuid().ToString();
         msg->Headers.Add(ActionHeader(action));
 
         Message deepCopy = *msg;
@@ -1382,13 +1382,13 @@ namespace Transport
 
     static void DeepCopyOutgoingMessage()
     {
-        MessageBodyExample msgBody(wstring(L"example message body key"), wstring(L"example message body value"));
-        auto msg = make_unique<Message>(msgBody);
+        MessageBodyExample msgBody(std::wstring(L"example message body key"), std::wstring(L"example message body value"));
+        auto msg = std::make_unique<Message>(msgBody);
 
         MessageId msgId;
         msg->Headers.Add(MessageIdHeader(msgId));
 
-        wstring action = Guid::NewGuid().ToString();
+        std::wstring action = Guid::NewGuid().ToString();
         msg->Headers.Add(ActionHeader(action));
 
         Message deepCopy(*msg);
@@ -1422,16 +1422,16 @@ namespace Transport
         expect(found) << fatal;
     }
 
-    void TestBiqueChunIterator(size_t size1, size_t size2)
+    void TestBiqueChunIterator(std::size_t size1, std::size_t size2)
     {
         ByteBique b1;
-        for (size_t i = 0; i < size1; ++ i)
+        for (std::size_t i = 0; i < size1; ++ i)
         {
             b1.push_back('0');
         }
 
         ByteBique b2;
-        for (size_t i = 0; i < size2; ++ i)
+        for (std::size_t i = 0; i < size2; ++ i)
         {
             b2.push_back('0');
         }
@@ -1440,7 +1440,7 @@ namespace Transport
         ByteBiqueRange br2(std::move(b2));
 
         auto end = BiqueChunkIterator::End(br1, br2);
-        size_t total = 0;
+        std::size_t total = 0;
         for(auto iter = BiqueChunkIterator(br1, br2); iter != end; ++ iter)
         {
             total += iter->size();
@@ -1490,7 +1490,7 @@ namespace Transport
 
     static void CloneTest_SharedHeaderNoCopy()
     {
-        auto msg = make_unique<Message>();
+        auto msg = std::make_unique<Message>();
         msg->Headers.Add(ActionHeader(L"TestAction"));
 
         // Enables sharing of ActionHeader added above, without CheckPoint(), copy will happen
@@ -1516,7 +1516,7 @@ namespace Transport
         BiqueWriteStream headerStream(headerBytes);
         AddMessageHeaders(headerStream, 5);
 
-        MessageBodyExample messageBodyExample(wstring(L"example message body key"), wstring(L"example message body value"));
+        MessageBodyExample messageBodyExample(std::wstring(L"example message body key"), std::wstring(L"example message body value"));
         ByteBique bodyBytes;
         BiqueWriteStream bodyStream(bodyBytes);
 
@@ -1558,7 +1558,7 @@ namespace Transport
         BiqueWriteStream headerStream(headerBytes);
         AddMessageHeaders(headerStream, 5);
 
-        MessageBodyExample messageBodyExample(wstring(L"example message body key"), wstring(L"example message body value"));
+        MessageBodyExample messageBodyExample(std::wstring(L"example message body key"), std::wstring(L"example message body value"));
         ByteBique bodyBytes;
         BiqueWriteStream bodyStream(bodyBytes);
 
@@ -1600,7 +1600,7 @@ namespace Transport
     // was in bique.h
     static void MultipleCloneTest()
     {
-        auto m0 = make_unique<Message>();
+        auto m0 = std::make_unique<Message>();
 
         m0->Headers.Add(MessageIdHeader());
 
@@ -1622,25 +1622,25 @@ namespace Transport
 
     static void UserBufferTest()
     {
-        wstring state(L"STATE");
-        wstring body(L"body");
+        std::wstring state(L"STATE");
+        std::wstring body(L"body");
 
         MessageUPtr clone;
         Common::atomic_long count(0);
 
-        vector<const_buffer> buffers;
+        std::vector<const_buffer> buffers;
         const_buffer buffer(body.c_str(), body.size() * 2 + 2);
         buffers.push_back(buffer);
 
         {
-            auto message = make_unique<Message>(buffers,
-                [&count](vector<const_buffer> const & buffers, void * state)
+            auto message = std::make_unique<Message>(buffers,
+                [&count](std::vector<const_buffer> const & buffers, void * state)
                 {
                     auto * myBody = reinterpret_cast<wchar_t const*>(buffers[0].data());
-                    auto * stringState = static_cast<wstring*>(state);
+                    auto * stringState = static_cast<std::wstring*>(state);
                     expect(*stringState == L"STATE") << fatal;
 
-                    expect(wstring(myBody) == L"body") << fatal;
+                    expect(std::wstring(myBody) == L"body") << fatal;
                     ++count;
                 },
                 &state);
@@ -1653,7 +1653,7 @@ namespace Transport
         expect(count.load() == 0) << fatal;
 
         // Try and get the body
-        vector<const_buffer> newBuffers;
+        std::vector<const_buffer> newBuffers;
         clone->GetBody(newBuffers);
 
         expect(newBuffers.size() == 1) << fatal;
@@ -1670,10 +1670,10 @@ namespace Transport
 
     static void AppendFromTest()
     {
-        auto message1 = make_unique<Message>();
-        auto message2 = make_unique<Message>();
+        auto message1 = std::make_unique<Message>();
+        auto message2 = std::make_unique<Message>();
 
-        wstring action = L"It's action time!";
+        std::wstring action = L"It's action time!";
         Actor::Enum actor = Actor::GenericTestActor;
 
         message1->Headers.Add(ActionHeader(action));
@@ -1695,9 +1695,9 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        auto message1 = make_unique<Message>();
+        auto message1 = std::make_unique<Message>();
 
-        wstring action = L"It's action time!";
+        std::wstring action = L"It's action time!";
         Actor::Enum actor = Actor::GenericTestActor;
 
         message1->Headers.Add(ActionHeader(action));
@@ -1717,13 +1717,13 @@ namespace Transport
             }
         }
 
-        const size_t ExpectedDeletedByteCount1 = 20;
-        const size_t ExpectedDeletedByteCount2 = 38;
+        const std::size_t ExpectedDeletedByteCount1 = 20;
+        const std::size_t ExpectedDeletedByteCount2 = 38;
 
-        cout << "Deleted bytes = " << message1->Headers.get_DeletedHeaderByteCount() << endl;
+        std::cout << "Deleted bytes = " << message1->Headers.get_DeletedHeaderByteCount() << std::endl;
         expect(message1->Headers.get_DeletedHeaderByteCount() == ExpectedDeletedByteCount1) << fatal;
 
-        auto message2 = make_unique<Message>();
+        auto message2 = std::make_unique<Message>();
 
         message2->Headers.AppendFrom(message1->Headers);
 
@@ -1739,16 +1739,16 @@ namespace Transport
             }
         }
 
-        cout << "Deleted bytes = " << message2->Headers.get_DeletedHeaderByteCount() << endl;
+        std::cout << "Deleted bytes = " << message2->Headers.get_DeletedHeaderByteCount() << std::endl;
         expect(message2->Headers.get_DeletedHeaderByteCount() == ExpectedDeletedByteCount2) << fatal;
-        cout << "Deleted bytes = " << message2->Headers.get_DeletedHeaderByteCount() << endl;
+        std::cout << "Deleted bytes = " << message2->Headers.get_DeletedHeaderByteCount() << std::endl;
 
         message2->CheckPoint();
-        cout << "Deleted bytes = " << message2->Headers.get_DeletedHeaderByteCount() << endl;
+        std::cout << "Deleted bytes = " << message2->Headers.get_DeletedHeaderByteCount() << std::endl;
         expect(message2->Headers.get_DeletedHeaderByteCount() == ExpectedDeletedByteCount2) << fatal;
 
         message2->Headers.Compact();
-        cout << "Deleted bytes = " << message2->Headers.get_DeletedHeaderByteCount() << endl;
+        std::cout << "Deleted bytes = " << message2->Headers.get_DeletedHeaderByteCount() << std::endl;
         expect(message2->Headers.get_DeletedHeaderByteCount() == 0) << fatal;
 
         Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
@@ -1758,7 +1758,7 @@ namespace Transport
     {
         Trace.WriteInfo(TraceType, "CompactTest: shouldClone = {0}, keepClone = {1}", shouldClone, keepClone);
 
-        wstring action(L"MyAction");
+        std::wstring action(L"MyAction");
         Actor::Enum actor = Actor::Enum::GenericTestActor;
         MessageId messageId(Common::Guid::NewGuid(), 5);
         Message message;
@@ -1775,10 +1775,10 @@ namespace Transport
         AddHeader(biqueStream, RelatesToHeader(messageId));
         AddHeader(biqueStream, ExpectsReplyHeader(expectsReply));
 
-        ByteBiqueRange headerRange(move(byteBique));
+        ByteBiqueRange headerRange(std::move(byteBique));
         ByteBique bodyBique;
-        ByteBiqueRange bodyRange(move(bodyBique));
-        auto msg = make_unique<Message>(move(headerRange), move(bodyRange), Message::NullReceiveTime());
+        ByteBiqueRange bodyRange(std::move(bodyBique));
+        auto msg = std::make_unique<Message>(std::move(headerRange), std::move(bodyRange), Message::NullReceiveTime());
 
         AddMessageHeaders(msg->Headers, 10); 
         Trace.WriteInfo(TraceType, "after AddMessageHeaders(10), msg->Headers: {0}", msg->Headers);
@@ -2098,13 +2098,13 @@ namespace Transport
 
         Assert::DisableTestAssertInThisScope disableTestAssert;
 
-        vector<::byte> v(48*1024); // two such headers will exceed 64KB header limit
+        std::vector<::byte> v(48*1024); // two such headers will exceed 64KB header limit
         for(auto & e : v)
         {
             e = 0xff; // choose a value that avoids integer compression in serialization 
         }
 
-        LargeHeader lh(move(v));
+        LargeHeader lh(std::move(v));
 
         MessageHeaders mhs;
         auto status =  mhs.Add(MessageIdHeader());
@@ -2138,7 +2138,7 @@ namespace Transport
         static int idHeaderPerMessage = 1600;
         static int testMsgBodySize = 32;
 
-        wstring testAction = TTestUtil::GetGuidAction();
+        std::wstring testAction = TTestUtil::GetGuidAction();
 
         TTestUtil::SetMessageHandler(
             receiver,
@@ -2149,7 +2149,7 @@ namespace Transport
                 {
                     auto clone = msg->Clone();
                     clone->Headers.Add(ActionHeader(testAction));
-                    MoveUPtr<Message>  msgMover(move(clone));
+                    MoveUPtr<Message>  msgMover(std::move(clone));
 
                     Threadpool::Post([receiver, st, msgMover] () mutable {
                         receiver->SendOneWay(st, msgMover.TakeUPtr());
@@ -2207,7 +2207,7 @@ namespace Transport
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress());
         expect(target) << fatal;
 
-        auto request(make_unique<Message>(TestMessageBody(testMsgBodySize)));
+        auto request(std::make_unique<Message>(TestMessageBody(testMsgBodySize)));
         request->Headers.Add(ActionHeader(testAction));
         for (int i = 0; i < idHeaderPerMessage; ++i)
         {
@@ -2238,7 +2238,7 @@ namespace Transport
         static int idHeaderPerMessage = 1600;
         static int testMsgBodySize = 32;
 
-        wstring testAction = TTestUtil::GetGuidAction();
+        std::wstring testAction = TTestUtil::GetGuidAction();
 
         TTestUtil::SetMessageHandler(
             receiver,
@@ -2249,11 +2249,11 @@ namespace Transport
                 {
                     auto cloneToSend = msg->Clone();
 
-                    vector<MoveUPtr<Message>> clonesForHeaderRemoval;
+                    std::vector<MoveUPtr<Message>> clonesForHeaderRemoval;
                     for (int thr = 0; thr < 3; ++thr)
                     {
                         auto clone = msg->Clone();
-                        MoveUPtr<Message>  msgMover(move(clone));
+                        MoveUPtr<Message>  msgMover(std::move(clone));
                         clonesForHeaderRemoval.emplace_back(msgMover);
                     }
 
@@ -2319,7 +2319,7 @@ namespace Transport
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress());
         expect(target) << fatal;
 
-        auto request(make_unique<Message>(TestMessageBody(testMsgBodySize)));
+        auto request(std::make_unique<Message>(TestMessageBody(testMsgBodySize)));
         request->Headers.Add(ActionHeader(testAction));
         for (int i = 0; i < idHeaderPerMessage; ++i)
         {
@@ -2354,8 +2354,8 @@ namespace Transport
         {
             Assert::DisableTestAssertInThisScope disableTestAssert;
             constexpr auto limit = std::numeric_limits<std::uint32_t>::max();
-            auto const oversized = static_cast<size_t>(limit) + 1;
-            vector<const_buffer> buffers{const_buffer(nullptr, oversized)};
+            auto const oversized = static_cast<std::size_t>(limit) + 1;
+            std::vector<const_buffer> buffers{const_buffer(nullptr, oversized)};
             expect(buffers.front().size() == oversized) << fatal;
             Message message(buffers, [](auto const &, void *) {}, nullptr);
             expect(message.SerializedBodySize() == limit);
@@ -2367,7 +2367,7 @@ namespace Transport
             Assert::DisableTestAssertInThisScope disableTestAssert;
             // Size accounting only reads the buffer descriptors, not the payload.
             constexpr auto limit = std::numeric_limits<std::uint32_t>::max();
-            vector<const_buffer> buffers{const_buffer(nullptr, limit)};
+            std::vector<const_buffer> buffers{const_buffer(nullptr, limit)};
             Message message(buffers, [](auto const &, void *) {}, nullptr);
             expect(message.SerializedSize() == limit);
             expect(message.IsValid);

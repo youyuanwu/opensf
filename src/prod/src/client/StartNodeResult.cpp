@@ -11,17 +11,16 @@ import opensf.servicemodel.faultanalysis;
 #include "api/definitions/IStartNodeResult.h"
 #include "StartNodeResult.h"
 
-using namespace std;
 using namespace Management::FaultAnalysisService;
 using namespace Client;
 
 StartNodeResult::StartNodeResult(
     StartNodeStatus && nodeStatus)
-    : nodeStatus_(move(nodeStatus))
+    : nodeStatus_(std::move(nodeStatus))
 {
 }
 
-shared_ptr<NodeResult> const & StartNodeResult::GetNodeResult()
+std::shared_ptr<NodeResult> const & StartNodeResult::GetNodeResult()
 {
     return nodeStatus_.GetNodeResult();
 }

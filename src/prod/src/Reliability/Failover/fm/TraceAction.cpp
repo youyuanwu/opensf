@@ -15,12 +15,11 @@ import opensf.failover.fm.manager;
 import opensf.failover.fm.state;
 
 using namespace Common;
-using namespace std;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
 
 TraceMovementAction::TraceMovementAction(LoadBalancingComponent::FailoverUnitMovement && movement, Common::Guid decisionId)
-    : movement_(move(movement)), decisionId_(decisionId)
+    : movement_(std::move(movement)), decisionId_(decisionId)
 {
 }
 

@@ -15,7 +15,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.upgrades;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -35,15 +34,15 @@ RollingUpgradeUpdateDescription::RollingUpgradeUpdateDescription()
 }
 
 RollingUpgradeUpdateDescription::RollingUpgradeUpdateDescription(RollingUpgradeUpdateDescription && other) 
-    : rollingUpgradeMode_(move(other.rollingUpgradeMode_))
-    , forceRestart_(move(other.forceRestart_))
-    , replicaSetCheckTimeout_(move(other.replicaSetCheckTimeout_))
-    , failureAction_(move(other.failureAction_))
-    , healthCheckWait_(move(other.healthCheckWait_))
-    , healthCheckRetry_(move(other.healthCheckRetry_))
-    , healthCheckStable_(move(other.healthCheckStable_))
-    , upgradeTimeout_(move(other.upgradeTimeout_))
-    , upgradeDomainTimeout_(move(other.upgradeDomainTimeout_))
+    : rollingUpgradeMode_(std::move(other.rollingUpgradeMode_))
+    , forceRestart_(std::move(other.forceRestart_))
+    , replicaSetCheckTimeout_(std::move(other.replicaSetCheckTimeout_))
+    , failureAction_(std::move(other.failureAction_))
+    , healthCheckWait_(std::move(other.healthCheckWait_))
+    , healthCheckRetry_(std::move(other.healthCheckRetry_))
+    , healthCheckStable_(std::move(other.healthCheckStable_))
+    , upgradeTimeout_(std::move(other.upgradeTimeout_))
+    , upgradeDomainTimeout_(std::move(other.upgradeDomainTimeout_))
 { 
 }
 
@@ -140,21 +139,21 @@ Common::ErrorCode RollingUpgradeUpdateDescription::FromPublicApi(
                 wformatString("{0} {1}", GET_CM_RC( Invalid_Upgrade_Mode2 ), static_cast<int>(publicDescription.RollingUpgradeMode)));
         }
 
-        rollingUpgradeMode_ = make_shared<RollingUpgradeMode::Enum>(mode);
+        rollingUpgradeMode_ = std::make_shared<RollingUpgradeMode::Enum>(mode);
 
         dwordFlags &= ~FABRIC_ROLLING_UPGRADE_UPDATE_FLAGS_UPGRADE_MODE;
     }        
 
     if (dwordFlags & FABRIC_ROLLING_UPGRADE_UPDATE_FLAGS_FORCE_RESTART)        
     {
-        forceRestart_ = make_shared<bool>(publicDescription.ForceRestart == 1);
+        forceRestart_ = std::make_shared<bool>(publicDescription.ForceRestart == 1);
 
         dwordFlags &= ~FABRIC_ROLLING_UPGRADE_UPDATE_FLAGS_FORCE_RESTART;
     }        
 
     if (dwordFlags & FABRIC_ROLLING_UPGRADE_UPDATE_FLAGS_REPLICA_SET_CHECK_TIMEOUT)        
     {
-        replicaSetCheckTimeout_ = make_shared<TimeSpan>(
+        replicaSetCheckTimeout_ = std::make_shared<TimeSpan>(
             TimeSpan::FromSeconds(publicDescription.UpgradeReplicaSetCheckTimeoutInSeconds));
 
         dwordFlags &= ~FABRIC_ROLLING_UPGRADE_UPDATE_FLAGS_REPLICA_SET_CHECK_TIMEOUT;
@@ -182,31 +181,31 @@ Common::ErrorCode RollingUpgradeUpdateDescription::FromPublicApi(
 
     if (dwordFlags & FABRIC_ROLLING_UPGRADE_UPDATE_FLAGS_FAILURE_ACTION)
     {
-        failureAction_ = make_shared<MonitoredUpgradeFailureAction::Enum>(
+        failureAction_ = std::make_shared<MonitoredUpgradeFailureAction::Enum>(
             MonitoredUpgradeFailureAction::FromPublicApi(monitoringPtr->FailureAction));
     }        
 
     if (dwordFlags & FABRIC_ROLLING_UPGRADE_UPDATE_FLAGS_HEALTH_CHECK_WAIT)        
     {
-        healthCheckWait_ = make_shared<TimeSpan>(
+        healthCheckWait_ = std::make_shared<TimeSpan>(
             TimeSpan::FromSeconds(monitoringPtr->HealthCheckWaitDurationInSeconds));
     }        
 
     if (dwordFlags & FABRIC_ROLLING_UPGRADE_UPDATE_FLAGS_HEALTH_CHECK_RETRY)        
     {
-        healthCheckRetry_ = make_shared<TimeSpan>(
+        healthCheckRetry_ = std::make_shared<TimeSpan>(
             TimeSpan::FromSeconds(monitoringPtr->HealthCheckRetryTimeoutInSeconds));
     }        
 
     if (dwordFlags & FABRIC_ROLLING_UPGRADE_UPDATE_FLAGS_UPGRADE_TIMEOUT)        
     {
-        upgradeTimeout_ = make_shared<TimeSpan>(
+        upgradeTimeout_ = std::make_shared<TimeSpan>(
             TimeSpan::FromSeconds(monitoringPtr->UpgradeTimeoutInSeconds));
     }        
 
     if (dwordFlags & FABRIC_ROLLING_UPGRADE_UPDATE_FLAGS_UPGRADE_DOMAIN_TIMEOUT)        
     {
-        upgradeDomainTimeout_ = make_shared<TimeSpan>(
+        upgradeDomainTimeout_ = std::make_shared<TimeSpan>(
             TimeSpan::FromSeconds(monitoringPtr->UpgradeDomainTimeoutInSeconds));
     }        
 
@@ -216,7 +215,7 @@ Common::ErrorCode RollingUpgradeUpdateDescription::FromPublicApi(
         {
             auto monitoringEx1Ptr = reinterpret_cast<FABRIC_ROLLING_UPGRADE_MONITORING_POLICY_EX1*>(monitoringPtr->Reserved);
 
-            healthCheckStable_ = make_shared<TimeSpan>(
+            healthCheckStable_ = std::make_shared<TimeSpan>(
                 TimeSpan::FromSeconds(monitoringEx1Ptr->HealthCheckStableDurationInSeconds));
         }
     }        

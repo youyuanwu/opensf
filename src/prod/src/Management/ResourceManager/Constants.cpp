@@ -9,11 +9,10 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 
 using namespace Management::ResourceManager;
 
-GlobalWString Constants::RequestTrackerSubComponent = make_global<wstring>(L"ResourceReference");
+GlobalWString Constants::RequestTrackerSubComponent = make_global<std::wstring>(L"ResourceReference");
 
-GlobalWString StoreTypes::Resources = make_global<wstring>(L"Resources");
+GlobalWString StoreTypes::Resources = make_global<std::wstring>(L"Resources");

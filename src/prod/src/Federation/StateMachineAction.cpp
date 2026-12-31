@@ -10,7 +10,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 
@@ -29,7 +28,7 @@ void StateMachineActionCollection::Execute(SiteNode & siteNode)
     if (actions_)
     {
         auto siteNodeSPtr = siteNode.GetSiteNodeSPtr();
-        MoveUPtr<StateMachineActionVector> actionMover(move(actions_));
+        MoveUPtr<StateMachineActionVector> actionMover(std::move(actions_));
 
        Threadpool::Post([siteNodeSPtr, actionMover] () mutable
         { StateMachineActionCollection::ExecuteActions(*(actionMover.TakeUPtr()), *siteNodeSPtr); });   

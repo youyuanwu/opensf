@@ -8,7 +8,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Common::ApiMonitoring;
@@ -50,7 +49,7 @@ void ServiceOperationManager::GetQueryInformation(
     ::FABRIC_QUERY_SERVICE_OPERATION_NAME & operationNameOut,  
     DateTime & startTimeOut) const
 {
-    vector<ApiName::Enum> operations;
+    std::vector<ApiName::Enum> operations;
 
     // Init defaults
     operationNameOut = FABRIC_QUERY_SERVICE_OPERATION_NAME_NONE;    

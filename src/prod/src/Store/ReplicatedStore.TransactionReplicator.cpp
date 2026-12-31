@@ -30,7 +30,6 @@ import opensf.store.config;
 import opensf.store.events;
 
 using namespace Common;
-using namespace std;
 
 namespace Store
 {
@@ -211,7 +210,7 @@ namespace Store
         __declspec(property(get=get_InnerCompletedSynchronously)) bool InnerCompletedSynchronously;
         __declspec(property(get=get_ReplicatorError)) ErrorCode const & ReplicatorError;
         __declspec(property(put=put_CompletionError)) ErrorCode CompletionError;
-        __declspec(property(get=get_UpdatedTombstonesCount)) size_t UpdatedTombstonesCount;
+        __declspec(property(get=get_UpdatedTombstonesCount)) std::size_t UpdatedTombstonesCount;
         __declspec(property(get=get_TimeBeforeCommit, put=put_TimeBeforeCommit)) StopwatchTime TimeBeforeCommit;
         __declspec(property(get=get_ReplicationdCompleted, put=put_ReplicationCompleted)) bool const ReplicationCompleted;
 
@@ -220,7 +219,7 @@ namespace Store
         std::vector<ReplicationOperation> & get_ReplicationOperations() { return replicationOperations_; }
         ErrorCode const & get_ReplicatorError() const { return replicatorError_; }
         void put_CompletionError(ErrorCode value) { completionError_ = value; }
-        size_t get_UpdatedTombstonesCount() const { return updatedTombstonesCount_; }
+        std::size_t get_UpdatedTombstonesCount() const { return updatedTombstonesCount_; }
         bool const get_ReplicationdCompleted() { return replicationCompleted_; }
         void put_ReplicationCompleted(bool value) { replicationCompleted_ = value; }
 
@@ -287,7 +286,7 @@ namespace Store
         ErrorCode replicatorError_;
         ErrorCode completionError_;
 
-        size_t updatedTombstonesCount_;
+        std::size_t updatedTombstonesCount_;
         Stopwatch overallStopwatch_;
         Stopwatch innerStopwatch_;
         bool replicationCompleted_;
@@ -323,12 +322,12 @@ namespace Store
         {
             auto casted = this->GetCasted(operation);
 
-            pendingCommits_.push(move(casted));
+            pendingCommits_.push(std::move(casted));
 
             owner_.UpdatePendingTransactions(static_cast<int>(pendingCommits_.size()));
         }
 
-        queue<ReplicationAsyncOperationSPtr> GetCommitsToComplete(
+        std::queue<ReplicationAsyncOperationSPtr> GetCommitsToComplete(
             AsyncOperationSPtr const & operation,
             /* [out] */ ReplicationAsyncOperationSPtr & casted)
         {
@@ -351,7 +350,7 @@ namespace Store
             //
             if (isFlushing_)
             {
-                return queue<ReplicationAsyncOperationSPtr>();
+                return std::queue<ReplicationAsyncOperationSPtr>();
             }
 
             auto readyCommits = this->DequeueReadyCommits_CallerHoldsLock(currentLsn, casted->ReplicatorError);
@@ -361,10 +360,10 @@ namespace Store
                 isFlushing_ = true;
             }
 
-            return move(readyCommits);
+            return std::move(readyCommits);
         }
 
-        queue<ReplicationAsyncOperationSPtr> DrainReadyCommits()
+        std::queue<ReplicationAsyncOperationSPtr> DrainReadyCommits()
         {
             AcquireExclusiveLock lock(pendingCommitsLock_);
 
@@ -374,14 +373,14 @@ namespace Store
 
             owner_.UpdatePendingTransactions(static_cast<int>(pendingCommits_.size()));
 
-            return move(readyCommits);
+            return std::move(readyCommits);
         }
 
     private:
 
         ReplicationAsyncOperationSPtr GetCasted(AsyncOperationSPtr const & operation)
         {
-            auto casted = dynamic_pointer_cast<ReplicationAsyncOperation>(operation);
+            auto casted = std::dynamic_pointer_cast<ReplicationAsyncOperation>(operation);
 
             if (casted == nullptr)
             {
@@ -395,11 +394,11 @@ namespace Store
             return casted;
         }
 
-        queue<ReplicationAsyncOperationSPtr> DequeueReadyCommits_CallerHoldsLock(
+        std::queue<ReplicationAsyncOperationSPtr> DequeueReadyCommits_CallerHoldsLock(
             ::FABRIC_SEQUENCE_NUMBER targetLsn,
             ErrorCode const & replicationError)
         {
-            queue<ReplicationAsyncOperationSPtr> readyCommits;
+            std::queue<ReplicationAsyncOperationSPtr> readyCommits;
 
             // Underlying replicator guarantees that when replication operation N completes successfully, 
             // all replication operations < N must have already completed as well even if we haven't
@@ -417,7 +416,7 @@ namespace Store
 
                 if (isTargetLsn || isImplicitCommit || isExplicitCommit)
                 {
-                    readyCommits.push(move(current));
+                    readyCommits.push(std::move(current));
 
                     pendingCommits_.pop();
                 }
@@ -427,13 +426,13 @@ namespace Store
                 }
             }
 
-            return move(readyCommits);
+            return std::move(readyCommits);
         }
 
         ReplicatedStore & owner_;
         bool isFlushing_;
         atomic_uint64 quorumAckedLsn_;
-        queue<ReplicationAsyncOperationSPtr> pendingCommits_;
+        std::queue<ReplicationAsyncOperationSPtr> pendingCommits_;
         ExclusiveLock pendingCommitsLock_;
     };
 
@@ -541,7 +540,7 @@ namespace Store
     {
         if (pendingCommitsQueueUPtr_.get() != nullptr) { return; }
 
-        pendingCommitsQueueUPtr_ = make_unique<PendingCommitsQueue>(replicatedStore_, lastCommittedLSN);
+        pendingCommitsQueueUPtr_ = std::make_unique<PendingCommitsQueue>(replicatedStore_, lastCommittedLSN);
 
         AcquireWriteLock lock(thLock_);
         ASSERT_IF(thCallbackJobQueueSPtr_ || thCountersUpdateTimerSPtr_,"{0}: Throttle callback job queue or counter update timer must be empty on Initialize", this->TraceId);
@@ -568,8 +567,8 @@ namespace Store
 
             WriteInfo(TraceComponent, "{0}: Posting Throttle Callback Job Queue Close", this->TraceId);
 
-            swap(thCallbackJobQueueSPtr_, jobQueueCopy);
-            swap(thCountersUpdateTimerSPtr_, timerCopy);
+            std::swap(thCallbackJobQueueSPtr_, jobQueueCopy);
+            std::swap(thCountersUpdateTimerSPtr_, timerCopy);
         } // Release Lock
 
         // ***********************************************************************
@@ -711,7 +710,7 @@ namespace Store
     }
 
     void ReplicatedStore::TransactionReplicator::ApplyReadyCommits(
-        /* [in] */ queue<ReplicationAsyncOperationSPtr> & readyCommits,
+        /* [in] */ std::queue<ReplicationAsyncOperationSPtr> & readyCommits,
         FABRIC_SEQUENCE_NUMBER currentLsn,
         /* [in] */ ErrorCode & error)
     {
@@ -804,7 +803,7 @@ namespace Store
             this->PartitionedReplicaId,
             operationLsn);
 
-        size_t tombstoneIndex = 0;
+        std::size_t tombstoneIndex = 0;
 
         for (auto const & repl : casted->ReplicationOperations)
         {
@@ -1019,7 +1018,7 @@ namespace Store
     {
         // Optimization: If there are a burst of EndReplicate calls, we will quickly return if one of the threads
         // is already updating the throttle counters, rather than waiting on the write lock below
-        shared_ptr<ScopedActiveFlag> scopedActiveFlag;
+        std::shared_ptr<ScopedActiveFlag> scopedActiveFlag;
         if (!ScopedActiveFlag::TryAcquire(thActivelyRunning_, scopedActiveFlag))
         {
             return;
@@ -1152,7 +1151,7 @@ namespace Store
 
         AtomicOperation atomicOperation(
             this->ActivityId.Guid,
-            move(this->ReplicationOperations),
+            std::move(this->ReplicationOperations),
             static_cast<::FABRIC_SEQUENCE_NUMBER>(owner_.pendingCommitsQueueUPtr_->QuorumAckedLsn));
 
         Stopwatch stopwatch;

@@ -7,7 +7,8 @@
 #include <opensf/utf16_types.h>
 #include <cstddef>
 #include <cstdint>
-#include <type_traits>
+
+import std;
 
 using CountedString = opensf::utf16::counted_string;
 static_assert(std::is_standard_layout_v<CountedString> && std::is_trivially_copyable_v<CountedString>);

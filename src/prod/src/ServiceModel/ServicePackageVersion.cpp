@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/Global.h"
 #include "Common/GlobalFwd.h"
 
@@ -15,10 +14,9 @@ import opensf.servicemodel.upgrades;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace std;
 
-GlobalWString ServicePackageVersion::Delimiter = make_global<wstring>(L":");
-GlobalWString ServicePackageVersion::EnvVarName_ServicePackageVersion = make_global<wstring>(L"Fabric_ServicePackageVersion");
+GlobalWString ServicePackageVersion::Delimiter = make_global<std::wstring>(L":");
+GlobalWString ServicePackageVersion::EnvVarName_ServicePackageVersion = make_global<std::wstring>(L"Fabric_ServicePackageVersion");
 
 const ServicePackageVersion ServicePackageVersion::Zero(ApplicationVersion(RolloutVersion(0,0)), RolloutVersion(0,0));
 
@@ -47,8 +45,8 @@ ServicePackageVersion::ServicePackageVersion(
 
 ServicePackageVersion::ServicePackageVersion(
     ServicePackageVersion && other)
-    : appVersion_(move(other.appVersion_)),
-    value_(move(other.value_))
+    : appVersion_(std::move(other.appVersion_)),
+    value_(std::move(other.value_))
 {
 }
 
@@ -71,8 +69,8 @@ ServicePackageVersion const & ServicePackageVersion::operator = (ServicePackageV
 {
     if (this != &other)
     {
-        this->appVersion_ = move(other.appVersion_);
-        this->value_ = move(other.value_);
+        this->appVersion_ = std::move(other.appVersion_);
+        this->value_ = std::move(other.value_);
     }
 
     return *this;
@@ -107,19 +105,19 @@ void ServicePackageVersion::WriteTo(TextWriter& w, FormatOptions const &) const
     w.Write(ToString());
 }
 
-wstring ServicePackageVersion::ToString() const
+std::wstring ServicePackageVersion::ToString() const
 {
-    wstring result(appVersion_.ToString());
+    std::wstring result(appVersion_.ToString());
     result.append(Delimiter);
     result.append(value_.ToString());
 
     return result;
 }
 
-ErrorCode ServicePackageVersion::FromString(wstring const & servicePackageVersionString, /* [out] */ ServicePackageVersion & servicePackageVersion)
+ErrorCode ServicePackageVersion::FromString(std::wstring const & servicePackageVersionString, /* [out] */ ServicePackageVersion & servicePackageVersion)
 {
-    vector<wstring> tokens;  
-    StringUtility::Split<wstring>(servicePackageVersionString, tokens, Delimiter);
+    std::vector<std::wstring> tokens;
+    StringUtility::Split<std::wstring>(servicePackageVersionString, tokens, Delimiter);
 
     if (tokens.size() != 2)
     {
@@ -155,10 +153,10 @@ ErrorCode ServicePackageVersion::FromEnvironmentMap(EnvironmentMap const & envMa
     return FromString(servicePackageVersionIter->second, servicePackageVersion);
 }
 
-string ServicePackageVersion::AddField(Common::TraceEvent & traceEvent, string const & name)
+std::string ServicePackageVersion::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {            
-    string format = "{0}:{1}";
-    size_t index = 0;
+    std::string format = "{0}:{1}";
+    std::size_t index = 0;
 
     traceEvent.AddEventField<ServiceModel::ApplicationVersion>(format, name + ".appVersion", index);
     traceEvent.AddEventField<ServiceModel::RolloutVersion>(format, name + ".rolloutVersion", index);

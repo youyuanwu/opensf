@@ -11,7 +11,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -29,7 +28,7 @@ OperationStatus::OperationStatus()
     lastError_.ReadValue();
 }
 
-OperationStatus::OperationStatus(wstring const & id)
+OperationStatus::OperationStatus(std::wstring const & id)
     : Id(id),
     State(OperationState::Unknown),
     FailureCount(0),
@@ -50,7 +49,7 @@ OperationStatus::OperationStatus(OperationStatus const & other)
 }
 
 OperationStatus::OperationStatus(OperationStatus && other)
-    : Id(move(other.Id)),
+    : Id(std::move(other.Id)),
     State(other.State),
     FailureCount(other.FailureCount),
     lastError_(),
@@ -77,7 +76,7 @@ OperationStatus & OperationStatus::operator = (OperationStatus && other)
 {
     if (this != &other)
     {
-        this->Id = move(other.Id);
+        this->Id = std::move(other.Id);
         this->State = other.State;
         this->FailureCount = other.FailureCount;
         this->LastError = other.lastError_;

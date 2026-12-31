@@ -24,6 +24,8 @@ Revision History:
 
 #include <ktl.h>
 
+import std;
+
 KEvent::KEvent(/* [in] */ bool IsManualReset, /* [in] */ bool InitialState)
     : _manual(IsManualReset), _signaled(InitialState)
 {

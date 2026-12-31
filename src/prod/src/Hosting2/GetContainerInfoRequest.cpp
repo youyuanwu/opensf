@@ -7,7 +7,6 @@ import std;
 import opensf.common.formatting;
 import opensf.hosting.ipc;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -21,11 +20,11 @@ GetContainerInfoRequest::GetContainerInfoRequest()
 }
 
 GetContainerInfoRequest::GetContainerInfoRequest(
-    wstring const & nodeId,
-    wstring const & appServiceId,
+    std::wstring const & nodeId,
+    std::wstring const & appServiceId,
     bool isServicePackageActivationModeExclusive,
-    wstring const & containerInfoType,
-    wstring const & containerInfoArgs)
+    std::wstring const & containerInfoType,
+    std::wstring const & containerInfoArgs)
     : nodeId_(nodeId),
     appServiceId_(appServiceId),
     isServicePackageActivationModeExclusive_(isServicePackageActivationModeExclusive),

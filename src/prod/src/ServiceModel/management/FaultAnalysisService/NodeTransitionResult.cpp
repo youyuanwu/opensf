@@ -13,7 +13,6 @@ import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
-using namespace std;
 
 using namespace Management::FaultAnalysisService;
 
@@ -26,8 +25,8 @@ NodeTransitionResult::NodeTransitionResult()
 }
 
 NodeTransitionResult::NodeTransitionResult(NodeTransitionResult && other)
-    : errorCode_(move(other.errorCode_))
-    , nodeResult_(move(other.nodeResult_))
+    : errorCode_(std::move(other.errorCode_))
+    , nodeResult_(std::move(other.nodeResult_))
 {
 }
 
@@ -50,7 +49,7 @@ ErrorCode NodeTransitionResult::FromPublicApi(FABRIC_NODE_TRANSITION_RESULT cons
     Trace.WriteWarning(TraceComponent, "nodeResult.ServiceName: {0}", nodeResult.NodeName);
     Trace.WriteWarning(TraceComponent, "selectedPartition.PartitionId: {0}", nodeResult.NodeInstanceId);
 
-    nodeResult_ = make_shared<Management::FaultAnalysisService::NodeResult>(nodeResult);
+    nodeResult_ = std::make_shared<Management::FaultAnalysisService::NodeResult>(nodeResult);
     
     return ErrorCodeValue::Success;
 }

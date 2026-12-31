@@ -22,7 +22,7 @@ namespace Naming
         TimeSpan timeout,
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & parent)
-      : RequestAsyncOperationBase (properties, move(receivedMessage), timeout, callback, parent)
+      : RequestAsyncOperationBase (properties, std::move(receivedMessage), timeout, callback, parent)
       , queryGateway_(properties.QueryGateway)      
     {
     }
@@ -49,7 +49,7 @@ namespace Naming
         auto error = queryGateway_.EndProcessIncomingQuery(operation, reply);
         if (error.IsSuccess())
         {
-            this->SetReplyAndComplete(operation->Parent, move(reply), error);
+            this->SetReplyAndComplete(operation->Parent, std::move(reply), error);
         }
         else
         {

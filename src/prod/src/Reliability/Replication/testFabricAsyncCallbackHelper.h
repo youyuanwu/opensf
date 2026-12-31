@@ -6,6 +6,7 @@
 #ifndef TESTFABRICASYNCOPERATIONCALLBACKHELPER_H
 #define TESTFABRICASYNCOPERATIONCALLBACKHELPER_H
 
+#include <functional>
 #include "ComTestStatefulServicePartition.h"
 #include "ComTestStateProvider.h"
 #include "ComTestOperation.h"
@@ -13,7 +14,6 @@
 namespace ReplicationUnitTest
 {
     using namespace Common;
-    using namespace std;
     using namespace Reliability::ReplicationComponent;
 
     class TestFabricAsyncCallbackHelper

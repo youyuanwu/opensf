@@ -11,14 +11,13 @@ import opensf.servicemodel.queryresults;
 
 #include "api/wrappers/ComGetDeployedReplicaListResult.h"
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
 namespace Api
 {
     ComGetDeployedReplicaListResult::ComGetDeployedReplicaListResult(
-        vector<DeployedServiceReplicaQueryResult> && deployedReplicaList)
+        std::vector<DeployedServiceReplicaQueryResult> && deployedReplicaList)
         : deployedReplicaList_(),
         heap_()
     {
@@ -28,7 +27,7 @@ namespace Api
             FABRIC_DEPLOYED_SERVICE_REPLICA_QUERY_RESULT_ITEM,
             FABRIC_DEPLOYED_SERVICE_REPLICA_QUERY_RESULT_LIST>(
                 heap_, 
-                move(deployedReplicaList), 
+                std::move(deployedReplicaList),
                 *deployedReplicaList_);
     }
 

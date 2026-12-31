@@ -14,6 +14,7 @@
 #include "Common/Utility.h"
 #include "Common/WaitHandle.h"
 
+import std;
 import boost.ut;
 import opensf.common.formatting;
 
@@ -22,11 +23,10 @@ using boost::ut::fatal;
 
 namespace Common
 {
-    using namespace std;
 
 
-    typedef shared_ptr<AsyncOperation> AsyncOperationSPtr;
-    typedef shared_ptr<ReaderQueue<int>> ReaderQueueSPtr;
+    typedef std::shared_ptr<AsyncOperation> AsyncOperationSPtr;
+    typedef std::shared_ptr<ReaderQueue<int>> ReaderQueueSPtr;
 
     static ManualResetEvent readerDoneEvent(false);
 
@@ -39,9 +39,9 @@ namespace Common
     static void BasicEnqueueDequeue()
     {
         ReaderQueueSPtr queue = ReaderQueue<int>::Create();
-        unique_ptr<int> resultSPtr;
+        std::unique_ptr<int> resultSPtr;
 
-        bool success = queue->EnqueueAndDispatch(make_unique<int>(142));
+        bool success = queue->EnqueueAndDispatch(std::make_unique<int>(142));
         std::clog << formatString("Enqueue result = '{0}'", success) << '\n';
         expect(success) << fatal;
 
@@ -84,7 +84,7 @@ namespace Common
             [&queue] (AsyncOperationSPtr contextSPtr)
             -> void
             {
-                unique_ptr<int> resultSPtr;
+                std::unique_ptr<int> resultSPtr;
                 ErrorCode err = queue->EndDequeue(contextSPtr, resultSPtr);
 
                 std::clog << formatString("Dequeue result = '{0}'", *resultSPtr.get()) << '\n';
@@ -98,7 +98,7 @@ namespace Common
             AsyncOperationSPtr());
 
         // Don't need waitHandle in this testcase - the following call should dispatch in the same thread
-        bool success = queue->EnqueueAndDispatch(make_unique<int>(242));
+        bool success = queue->EnqueueAndDispatch(std::make_unique<int>(242));
 
         std::clog << formatString("Enqueue result = '{0}'", success) << '\n';
         expect(success) << fatal;
@@ -115,7 +115,7 @@ namespace Common
 
         for (int ix = 0; ix < 3; ++ix)
         {
-            bool success = queue->EnqueueAndDispatch(make_unique<int>(3421 + ix));
+            bool success = queue->EnqueueAndDispatch(std::make_unique<int>(3421 + ix));
             std::clog << formatString("Enqueue result = '{0}'", success) << '\n';
             expect(success) << fatal;
         }
@@ -157,11 +157,11 @@ namespace Common
                       
         for (int ix = 0; ix < 2; ++ix)
         {
-            bool success = queue->EnqueueAndDispatch(make_unique<int>(3424 + ix));
+            bool success = queue->EnqueueAndDispatch(std::make_unique<int>(3424 + ix));
             std::clog << formatString("Enqueue result = '{0}'", success) << '\n';
             expect(!(success)) << fatal;
 
-            unique_ptr<int> resultSPtr;
+            std::unique_ptr<int> resultSPtr;
             readerDoneEvent.Reset();
                 
             queue->BeginDequeue(
@@ -201,7 +201,7 @@ namespace Common
 
         for (int ix = 0; ix < 3; ++ix)
         {
-            bool success = queue->EnqueueAndDispatch(make_unique<int>(3421 + ix));
+            bool success = queue->EnqueueAndDispatch(std::make_unique<int>(3421 + ix));
             expect(success) << Common::formatString("{0}", wformatString("Enqueue result = '{0}'", success).c_str()) << fatal;
         }
 
@@ -224,13 +224,13 @@ namespace Common
 
         for (int ix = 0; ix < 2; ++ix)
         {
-            bool success = queue->EnqueueAndDispatch(make_unique<int>(3424 + ix));
+            bool success = queue->EnqueueAndDispatch(std::make_unique<int>(3424 + ix));
             expect(!(success)) << Common::formatString("{0}", wformatString("Enqueue result = '{0}'", success).c_str()) << fatal;
         }
 
         for (int ix = 0; ix < 5; ++ix)
         {
-            unique_ptr<int> resultSPtr;
+            std::unique_ptr<int> resultSPtr;
                 
             readerDoneEvent.Reset();
 
@@ -270,10 +270,10 @@ namespace Common
 
         for (int ix = 0; ix < 2; ++ix)
         {
-            bool success = queue->EnqueueAndDispatch(make_unique<int>(3424 + ix));
+            bool success = queue->EnqueueAndDispatch(std::make_unique<int>(3424 + ix));
             expect(!(success)) << Common::formatString("{0}", wformatString("Enqueue result = '{0}'", success).c_str()) << fatal;
 
-            unique_ptr<int> resultSPtr;
+            std::unique_ptr<int> resultSPtr;
                 
             readerDoneEvent.Reset();
 
@@ -315,7 +315,7 @@ namespace Common
             {
                 stopwatch.Stop();
 
-                unique_ptr<int> resultSPtr;
+                std::unique_ptr<int> resultSPtr;
                 ErrorCode err = queue->EndDequeue(contextSPtr, resultSPtr);
                 std::clog << formatString("Dequeue result = '{0}'", (resultSPtr.get() == nullptr ? 0 : *resultSPtr.get())) << '\n';
                 std::clog << formatString("Error code = '{0}'", static_cast<int>(err.ReadValue())) << '\n';
@@ -351,7 +351,7 @@ namespace Common
             [&queue] (AsyncOperationSPtr contextSPtr)
             -> void
             {
-                unique_ptr<int> resultSPtr;
+                std::unique_ptr<int> resultSPtr;
                 ErrorCode err = queue->EndDequeue(contextSPtr, resultSPtr);
 
                 std::clog << formatString("Error code = '{0}'", static_cast<int>(err.ReadValue())) << '\n';
@@ -369,7 +369,7 @@ namespace Common
         std::clog << formatString("Pending dispatch = '{0}'", queue->PendingDispatchCount) << '\n';
         expect(0 == queue->PendingDispatchCount) << fatal;
 
-        bool success = queue->EnqueueWithoutDispatch(make_unique<int>(442));
+        bool success = queue->EnqueueWithoutDispatch(std::make_unique<int>(442));
         std::clog << formatString("Enqueue result = '{0}'", success) << '\n';
         expect(success) << fatal;
 
@@ -403,7 +403,7 @@ namespace Common
             {
                 for (int ix = 0; ix < numItems; ++ix)
                 {
-                    queue->EnqueueAndDispatch(make_unique<int>(ix));
+                    queue->EnqueueAndDispatch(std::make_unique<int>(ix));
                 }
             });
 
@@ -411,7 +411,7 @@ namespace Common
         Threadpool::Post([&queue,&waitHandle,&results,&numItems]() -> void
             {
                 int count = 0;
-                unique_ptr<int> resultSPtr;
+                std::unique_ptr<int> resultSPtr;
                 ReaderQueueSPtr &innerQueue = queue;
 
                 do
@@ -472,7 +472,7 @@ namespace Common
             {
                 for (int ix = 0; ix < numItems; ++ix)
                 {
-                    queue->EnqueueAndDispatch(make_unique<int>(ix));
+                    queue->EnqueueAndDispatch(std::make_unique<int>(ix));
                 }
 
                 queue->Close();
@@ -482,7 +482,7 @@ namespace Common
         Threadpool::Post([&queue,&waitHandle,&results,&numItems]() -> void
             {
                 int count = 0;
-                unique_ptr<int> resultSPtr;
+                std::unique_ptr<int> resultSPtr;
                 ReaderQueueSPtr &innerQueue = queue;
 
                 do

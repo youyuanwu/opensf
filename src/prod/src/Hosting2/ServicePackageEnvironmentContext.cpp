@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/FormatHandler.h"
 #include "Common/StringUtility.h"
 
@@ -12,7 +11,6 @@ import opensf.common.error;
 import opensf.common.tracing;
 import opensf.hosting.endpoints;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -38,7 +36,7 @@ void ServicePackageInstanceEnvironmentContext::AddNetworks(NetworkType::Enum net
     auto iter = associatedNetworks_.find(networkType);
     if (iter == associatedNetworks_.end())
     {
-        associatedNetworks_.insert(make_pair(networkType, std::vector<wstring>()));
+        associatedNetworks_.insert(std::make_pair(networkType, std::vector<std::wstring>()));
         iter = associatedNetworks_.find(networkType);
     }
     iter->second = networkNames;
@@ -61,10 +59,10 @@ bool ServicePackageInstanceEnvironmentContext::NetworkExists(NetworkType::Enum n
 
 void ServicePackageInstanceEnvironmentContext::AddEndpoint(EndpointResourceSPtr && endpointResource)
 {            
-    endpointResources_.push_back(move(endpointResource));
+    endpointResources_.push_back(std::move(endpointResource));
 }
 
-void ServicePackageInstanceEnvironmentContext::AddEtwProviderGuid(wstring const & etwProviderGuid)
+void ServicePackageInstanceEnvironmentContext::AddEtwProviderGuid(std::wstring const & etwProviderGuid)
 {            
     etwProviderGuids_.push_back(etwProviderGuid);
 }
@@ -82,20 +80,20 @@ void ServicePackageInstanceEnvironmentContext::Reset()
     firewallPorts_.clear();
 }
 
-void ServicePackageInstanceEnvironmentContext::AddAssignedIpAddresses(wstring const & codePackageName, wstring const & ipAddress)
+void ServicePackageInstanceEnvironmentContext::AddAssignedIpAddresses(std::wstring const & codePackageName, std::wstring const & ipAddress)
 {
     ipAddresses_[codePackageName] = ipAddress;
 }
 
-void ServicePackageInstanceEnvironmentContext::AddAssignedOverlayNetworkResources(wstring const & codePackageName, std::map<std::wstring, std::wstring> & overlayNetworkResources)
+void ServicePackageInstanceEnvironmentContext::AddAssignedOverlayNetworkResources(std::wstring const & codePackageName, std::map<std::wstring, std::wstring> & overlayNetworkResources)
 {
-    overlayNetworkResources_.insert(make_pair(codePackageName, std::map<wstring, wstring>()));
+    overlayNetworkResources_.insert(std::make_pair(codePackageName, std::map<std::wstring, std::wstring>()));
     auto codePkgNameIter = overlayNetworkResources_.find(codePackageName);
     if (codePkgNameIter != overlayNetworkResources_.end())
     {
         for (auto const & onr : overlayNetworkResources)
         {
-            codePkgNameIter->second.insert(make_pair(onr.first, onr.second));
+            codePkgNameIter->second.insert(std::make_pair(onr.first, onr.second));
         }
     }
 }
@@ -128,7 +126,7 @@ ErrorCode ServicePackageInstanceEnvironmentContext::GetNetworkResourceAssignedTo
         {
             for (auto const & onr : nr->second)
             {
-                overlayNetworkResources.insert(make_pair(onr.first, onr.second));
+                overlayNetworkResources.insert(std::make_pair(onr.first, onr.second));
             }
         }
     }
@@ -141,13 +139,13 @@ ErrorCode ServicePackageInstanceEnvironmentContext::GetNetworkResourceAssignedTo
     return ErrorCodeValue::NotFound;
 }
 
-void ServicePackageInstanceEnvironmentContext::GetCodePackageOverlayNetworkNames(/* [out] */ std::map<wstring, vector<wstring>> & codePackageNetworkNames)
+void ServicePackageInstanceEnvironmentContext::GetCodePackageOverlayNetworkNames(/* [out] */ std::map<std::wstring, std::vector<std::wstring>> & codePackageNetworkNames)
 {
     if (!overlayNetworkResources_.empty())
     {
         for (auto const & overlayNetworkResource : overlayNetworkResources_)
         {
-            codePackageNetworkNames.insert(make_pair(overlayNetworkResource.first, vector<wstring>()));
+            codePackageNetworkNames.insert(std::make_pair(overlayNetworkResource.first, std::vector<std::wstring>()));
             for (auto const & onr : overlayNetworkResource.second)
             {
                 codePackageNetworkNames[overlayNetworkResource.first].push_back(onr.first);
@@ -156,7 +154,7 @@ void ServicePackageInstanceEnvironmentContext::GetCodePackageOverlayNetworkNames
     }
 }
 
-void ServicePackageInstanceEnvironmentContext::AddGroupContainerName(wstring const & containerName)
+void ServicePackageInstanceEnvironmentContext::AddGroupContainerName(std::wstring const & containerName)
 {
     groupContainerName_ = containerName;
 }
@@ -201,10 +199,10 @@ void ServicePackageInstanceEnvironmentContext::GetGroupAssignedNetworkResource(
         {
             for (auto const & onr : networkResourceMap)
             {
-                overlayNetworkResources.insert(make_pair(onr.first, onr.second));
+                overlayNetworkResources.insert(std::make_pair(onr.first, onr.second));
 
-                vector<wstring> assignedOverlayNetworkResourceParts;
-                StringUtility::Split<wstring>(onr.second, assignedOverlayNetworkResourceParts, L",");
+                std::vector<std::wstring> assignedOverlayNetworkResourceParts;
+                StringUtility::Split<std::wstring>(onr.second, assignedOverlayNetworkResourceParts, L",");
 
                 networkResourceList = (networkResourceList.empty())
                     ? (wformatString("Overlay Network Ip={0}, Overlay Network Mac={1}", 

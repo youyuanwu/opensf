@@ -12,7 +12,6 @@ import opensf.common.tracing;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace Federation;
     using namespace Store;
@@ -28,7 +27,7 @@ namespace Naming
         Reliability::CacheMode::Enum refreshMode,
         ServiceLocationVersion const & previousVersionUsed,
         NamingServiceCuidCollection const & namingServiceCuids,
-        wstring const & baseTraceId,
+        std::wstring const & baseTraceId,
         FabricActivityHeader const & activityHeader,
         TimeSpan timeout,
         AsyncCallback const & callback,
@@ -46,7 +45,7 @@ namespace Naming
 
     void ResolveNameLocationAsyncOperation::OnStart(AsyncOperationSPtr const & thisSPtr)
     {
-        vector<VersionedCuid> partitions;
+        std::vector<VersionedCuid> partitions;
         partitions.push_back(VersionedCuid(
             namingServiceCuids_.HashToNameOwner(toResolve_),
             previousVersionUsed_.FMVersion,
@@ -87,7 +86,7 @@ namespace Naming
             return;
         }
 
-        vector<ServiceTableEntry> serviceEntries;
+        std::vector<ServiceTableEntry> serviceEntries;
         GenerationNumber generation;
         ErrorCode error = serviceResolver_.EndResolveServicePartition(asyncOperation, serviceEntries, generation);
 
@@ -113,7 +112,7 @@ namespace Naming
         else
         {
             bool shouldRetry = false;
-            wstring endpointLocation;
+            std::wstring endpointLocation;
             auto first = serviceEntries.begin();
             if (first->ServiceReplicaSet.IsPrimaryLocationValid)
             {

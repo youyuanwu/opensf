@@ -8,7 +8,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Transport;
 
@@ -24,8 +23,8 @@ ClaimBasedAsyncOperation<TReceiverContext>::ClaimBasedAsyncOperation(
 	AsyncOperationSPtr const & parent)
 	: ResourceManagerAsyncOperation<TReceiverContext>(
 		executionContext,
-		move(requestMsg),
-		move(receiverContext),
+		std::move(requestMsg),
+		std::move(receiverContext),
 		timeout,
 		callback,
 		parent)
@@ -57,7 +56,7 @@ bool ClaimBasedAsyncOperation<TReceiverContext>::ValidateRequest(AsyncOperationS
 	for (ResourceIdentifier const & consumerId : this->Claim.ConsumerIds)
 	{
 		MessageUPtr failureReply;
-		wstring key;
+		std::wstring key;
 		StringWriter keyBuilder(key);
 
 		keyBuilder.Write(this->Claim.ResourceId);
@@ -65,7 +64,7 @@ bool ClaimBasedAsyncOperation<TReceiverContext>::ValidateRequest(AsyncOperationS
 
 		if (!this->ExecutionContext.RequestTracker.TryAcceptRequest(this->ActivityId, key, requestInstanceHeader.Instance, failureReply))
 		{
-			this->SetReply(move(failureReply));
+			this->SetReply(std::move(failureReply));
 			this->Complete(thisSPtr,
 				ErrorCode(ErrorCodeValue::InvalidMessage,
 					wformatString("Request message instance validation failed. MessageId={0}, TraceId={1}",

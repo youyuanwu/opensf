@@ -16,7 +16,6 @@ using namespace Microsoft::WRL;
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -35,25 +34,25 @@ constexpr std::int32_t UdpProtocol = IPPROTO_UDP;
 const int IPTABLES_LINE_SIZE = 2048;
 static Common::RwLock IptablesOpLock;
 
-static void IptablesOutputSplit(const string &str, char delimiter, vector<string> &tokens)
+static void IptablesOutputSplit(const std::string &str, char delimiter, std::vector<std::string> &tokens)
 {
-    stringstream ss;
+    std::stringstream ss;
     ss.str(str);
-    string token;
+    std::string token;
     while (getline(ss, token, delimiter))
     {
         tokens.push_back(token);
     }
 }
 
-static HRESULT AddIptablesEntryBase(const string &iptables, const string &name, int protocol, int port, bool outgoing)
+static HRESULT AddIptablesEntryBase(const std::string &iptables, const std::string &name, int protocol, int port, bool outgoing)
 {
     Common::AcquireWriteLock acquire(IptablesOpLock);
     int retryCnt = 20;
     HRESULT status = S_OK;
     do
     {
-        string addcmd(" -I ");
+        std::string addcmd(" -I ");
         addcmd += (outgoing ? "OUTPUT 1 " : "INPUT 1 ");
         addcmd += (protocol == TcpProtocol ? "-p tcp " : "-p udp ");
         addcmd += "--dport " + std::to_string(port) + " ";
@@ -69,17 +68,17 @@ static HRESULT AddIptablesEntryBase(const string &iptables, const string &name, 
     return status;
 }
 
-static HRESULT AddIptablesEntry(const string &name, int protocol, int port, bool outgoing)
+static HRESULT AddIptablesEntry(const std::string &name, int protocol, int port, bool outgoing)
 {
     return AddIptablesEntryBase("iptables", name, protocol, port, outgoing);
 }
 
-static HRESULT AddIp6tablesEntry(const string &name, int protocol, int port, bool outgoing)
+static HRESULT AddIp6tablesEntry(const std::string &name, int protocol, int port, bool outgoing)
 {
     return AddIptablesEntryBase("ip6tables", name, protocol, port, outgoing);
 }
 
-static HRESULT RemoveIptablesEntryBase(const string &iptables, const string &name)
+static HRESULT RemoveIptablesEntryBase(const std::string &iptables, const std::string &name)
 {
     Common::AcquireWriteLock acquire(IptablesOpLock);
     HRESULT hr = S_OK;
@@ -91,7 +90,7 @@ static HRESULT RemoveIptablesEntryBase(const string &iptables, const string &nam
         if (retry) std::this_thread::sleep_for(std::chrono::milliseconds(100));
 
         retry = found = false;
-        string listcmd = iptables + (" -L --line-numbers ");
+        std::string listcmd = iptables + (" -L --line-numbers ");
         FILE *pipe = popen(listcmd.c_str(), "r");
         if (!pipe)
         {
@@ -100,11 +99,11 @@ static HRESULT RemoveIptablesEntryBase(const string &iptables, const string &nam
             hr = errno;
             continue;
         }
-        vector<string> lines;
+        std::vector<std::string> lines;
         char buf[IPTABLES_LINE_SIZE];
         while (fgets(buf, IPTABLES_LINE_SIZE, pipe))
         {
-            lines.push_back(string(buf));
+            lines.push_back(std::string(buf));
         }
         hr = pclose(pipe);
         if (hr)
@@ -114,11 +113,11 @@ static HRESULT RemoveIptablesEntryBase(const string &iptables, const string &nam
             continue;
         }
 
-        string chainName;
-        string chainTag("Chain");
-        for(string line: lines)
+        std::string chainName;
+        std::string chainTag("Chain");
+        for(std::string line: lines)
         {
-            vector<string> segments;
+            std::vector<std::string> segments;
             IptablesOutputSplit(line, ' ', segments);
             if (!segments.size()) continue;
             if (segments[0].compare(chainTag) == 0)
@@ -126,10 +125,10 @@ static HRESULT RemoveIptablesEntryBase(const string &iptables, const string &nam
                 chainName = segments[1];
                 continue;
             }
-            if (line.find(name) != string::npos)
+            if (line.find(name) != std::string::npos)
             {
                 found = true;
-                string delcmd = iptables + (" -D ");
+                std::string delcmd = iptables + (" -D ");
                 delcmd += chainName + " " + segments[0];
                 hr = system(delcmd.c_str());
                 if (hr)
@@ -145,12 +144,12 @@ static HRESULT RemoveIptablesEntryBase(const string &iptables, const string &nam
     return hr;
 }
 
-static HRESULT RemoveIptablesEntry(const string & name)
+static HRESULT RemoveIptablesEntry(const std::string & name)
 {
     return RemoveIptablesEntryBase("iptables", name);
 }
 
-HRESULT RemoveIp6tablesEntry(const string & name)
+HRESULT RemoveIp6tablesEntry(const std::string & name)
 {
     return RemoveIptablesEntryBase("ip6tables", name);
 }
@@ -220,8 +219,8 @@ void FirewallSecurityProvider::OnAbort()
 }
 
 ErrorCode FirewallSecurityProvider::ConfigurePortFirewallPolicy(
-    wstring const & policyName,
-    vector<Common::Win32Long> ports,
+    std::wstring const & policyName,
+    std::vector<Common::Win32Long> ports,
     std::uint64_t nodeInstanceId)
 {
 #ifdef PLATFORM_UNIX
@@ -244,8 +243,8 @@ ErrorCode FirewallSecurityProvider::ConfigurePortFirewallPolicy(
 
 //This method should perform synchronous operations and COM should be initialize before.
 ErrorCode FirewallSecurityProvider::ConfigurePortFirewallPolicyInternal(
-    wstring const & policyName,
-    vector<Common::Win32Long> ports,
+    std::wstring const & policyName,
+    std::vector<Common::Win32Long> ports,
     std::uint64_t nodeInstanceId,
     bool isComInitialized)
 {
@@ -271,7 +270,7 @@ ErrorCode FirewallSecurityProvider::ConfigurePortFirewallPolicyInternal(
                 "Failed to remove firewall rule, error {0}, rulename", err, policyName);
     }
 
-    wstring ruleDescription = wformatString("Rule for WindowsFabric service package {0}", policyName);
+    std::wstring ruleDescription = wformatString("Rule for WindowsFabric service package {0}", policyName);
     for (auto const& profile : profilesEnabled_)
     {
         if (SUCCEEDED(hr))
@@ -280,7 +279,7 @@ ErrorCode FirewallSecurityProvider::ConfigurePortFirewallPolicyInternal(
             {
                 for (auto const& protocol : allprotocols_)
                 {
-                    wstring firewallRuleName = FirewallSecurityProvider::GetFirewallRuleName(policyName, false, profile, protocol, port, nodeInstanceId);
+                    std::wstring firewallRuleName = FirewallSecurityProvider::GetFirewallRuleName(policyName, false, profile, protocol, port, nodeInstanceId);
                     WriteInfo(
                         TraceFirewallSecurityProvider,
                         Root.TraceId,
@@ -355,7 +354,7 @@ ErrorCode FirewallSecurityProvider::ConfigurePortFirewallPolicyInternal(
         hr = fwPolicy->get_CurrentProfileTypes(&currentProfilesBitMask);
         if (SUCCEEDED(hr))
         {
-            wstring ruleDescription = wformatString("Rule for WindowsFabric service package {0}", policyName);
+            std::wstring ruleDescription = wformatString("Rule for WindowsFabric service package {0}", policyName);
             bool currentUserProfileEnabled = false;
             for (auto const& profile : profilesEnabled_)
             {
@@ -365,7 +364,7 @@ ErrorCode FirewallSecurityProvider::ConfigurePortFirewallPolicyInternal(
                     {
                         for (auto const& protocol : allprotocols_)
                         {
-                            wstring firewallRuleName = FirewallSecurityProvider::GetFirewallRuleName(policyName, false, profile, protocol, port, nodeInstanceId);
+                            std::wstring firewallRuleName = FirewallSecurityProvider::GetFirewallRuleName(policyName, false, profile, protocol, port, nodeInstanceId);
 
                             WriteInfo(
                                 TraceFirewallSecurityProvider,
@@ -452,14 +451,14 @@ ErrorCode FirewallSecurityProvider::ConfigurePortFirewallPolicyInternal(
 
 #if defined(PLATFORM_UNIX)
 HRESULT FirewallSecurityProvider::AddRule(
-    wstring const & policyName,
-    wstring const & ruleDescription,
+    std::wstring const & policyName,
+    std::wstring const & ruleDescription,
     std::int32_t currentProfilesBitMask,
     std::int32_t protocol,
     std::int32_t port,
     bool outgoing)
 {
-    string policyNameA = StringUtility::Utf16ToUtf8(policyName);
+    std::string policyNameA = StringUtility::Utf16ToUtf8(policyName);
     HRESULT hr = AddIptablesEntry(policyNameA, protocol, port, outgoing);
     if (FAILED(hr))
     {
@@ -478,8 +477,8 @@ HRESULT FirewallSecurityProvider::AddRule(
 #else
 HRESULT FirewallSecurityProvider::AddRule(
     ComPtr<INetFwRules> pFwRules,
-    wstring const & policyName,
-    wstring const & ruleDescription,
+    std::wstring const & policyName,
+    std::wstring const & ruleDescription,
     std::int32_t currentProfilesBitMask,
     std::int32_t protocol,
     std::int32_t port,
@@ -537,8 +536,8 @@ HRESULT FirewallSecurityProvider::AddRule(
 }
 
 ErrorCode FirewallSecurityProvider::AddLocalNatFirewallRule(
-    wstring const & localAddress,
-    wstring const & remoteAddress)
+    std::wstring const & localAddress,
+    std::wstring const & remoteAddress)
 {
     if (!HostingConfig::GetConfig().LocalNatIpProviderEnabled)
     {
@@ -572,10 +571,10 @@ ErrorCode FirewallSecurityProvider::AddLocalNatFirewallRule(
 
 HRESULT FirewallSecurityProvider::AddRuleWithLocalAddress(
     ComPtr<INetFwRules> pFwRules,
-    wstring const & policyName,
-    wstring const & ruleDescription,
-    wstring const & localAddress,
-    wstring const & remoteAddress,
+    std::wstring const & policyName,
+    std::wstring const & ruleDescription,
+    std::wstring const & localAddress,
+    std::wstring const & remoteAddress,
     bool outgoing)
 {
     HRESULT hr = S_OK;
@@ -658,8 +657,8 @@ ErrorCode FirewallSecurityProvider::RemoveLocalNatFirewallRule()
 #endif // defined(PLATFORM_UNIX)
 
 ErrorCode FirewallSecurityProvider::RemoveFirewallRule(
-    wstring const & policyName,
-    vector<Common::Win32Long> const& ports,
+    std::wstring const & policyName,
+    std::vector<Common::Win32Long> const& ports,
     std::uint64_t nodeInstanceId)
 {
 #ifdef PLATFORM_UNIX
@@ -682,8 +681,8 @@ ErrorCode FirewallSecurityProvider::RemoveFirewallRule(
 
 //This method should perform synchronous operations and COM should be initialize before.
 ErrorCode FirewallSecurityProvider::RemoveFirewallRuleInternal(
-    wstring const & policyName,
-    vector<Common::Win32Long> const& ports,
+    std::wstring const & policyName,
+    std::vector<Common::Win32Long> const& ports,
     std::uint64_t nodeInstanceId,
     bool isComInitialized)
 {
@@ -722,7 +721,7 @@ ErrorCode FirewallSecurityProvider::RemoveFirewallRuleInternal(
 }
 
 #if defined(PLATFORM_UNIX)
-ErrorCode FirewallSecurityProvider::CleanupRulesForAllProfiles(wstring const & policyName, vector<Common::Win32Long> const& ports, std::uint64_t nodeInstanceId)
+ErrorCode FirewallSecurityProvider::CleanupRulesForAllProfiles(std::wstring const & policyName, std::vector<Common::Win32Long> const& ports, std::uint64_t nodeInstanceId)
 {
     HRESULT hr = S_OK;
     HRESULT last_hr = S_OK;
@@ -734,12 +733,12 @@ ErrorCode FirewallSecurityProvider::CleanupRulesForAllProfiles(wstring const & p
             {
                 for (int dir = 0; dir <= 1; dir++)
                 {
-                    wstring firewallRuleName = FirewallSecurityProvider::GetFirewallRuleName(policyName, dir, profile, protocol, port, nodeInstanceId);
+                    std::wstring firewallRuleName = FirewallSecurityProvider::GetFirewallRuleName(policyName, dir, profile, protocol, port, nodeInstanceId);
 
                     WriteInfo(TraceFirewallSecurityProvider, Root.TraceId,
                         "Removing rule {0}", firewallRuleName);
 
-                    string policyNameA = StringUtility::Utf16ToUtf8(firewallRuleName);
+                    std::string policyNameA = StringUtility::Utf16ToUtf8(firewallRuleName);
                     hr = RemoveIptablesEntry(policyNameA);
                     if (FAILED(hr))
                     {
@@ -762,7 +761,7 @@ ErrorCode FirewallSecurityProvider::CleanupRulesForAllProfiles(wstring const & p
     return ErrorCode::FromHResult(last_hr);
 }
 #else
-ErrorCode FirewallSecurityProvider::CleanupRulesForAllProfiles(wstring const & policyName, ComPtr<INetFwRules> pFwRules, vector<Common::Win32Long> const& ports, std::uint64_t nodeInstanceId)
+ErrorCode FirewallSecurityProvider::CleanupRulesForAllProfiles(std::wstring const & policyName, ComPtr<INetFwRules> pFwRules, std::vector<Common::Win32Long> const& ports, std::uint64_t nodeInstanceId)
 {
     HRESULT hr = S_OK;
     HRESULT last_hr = S_OK;
@@ -772,7 +771,7 @@ ErrorCode FirewallSecurityProvider::CleanupRulesForAllProfiles(wstring const & p
         {
             for (auto const& protocol : allprotocols_)
             {
-                wstring firewallRuleName = FirewallSecurityProvider::GetFirewallRuleName(policyName, false, profile, protocol, port, nodeInstanceId);
+                std::wstring firewallRuleName = FirewallSecurityProvider::GetFirewallRuleName(policyName, false, profile, protocol, port, nodeInstanceId);
 
                 WriteInfo(TraceFirewallSecurityProvider, Root.TraceId,
                     "Removing rule {0}", firewallRuleName);
@@ -810,15 +809,15 @@ ErrorCode FirewallSecurityProvider::CleanupRulesForAllProfiles(wstring const & p
 }
 #endif
 
-wstring FirewallSecurityProvider::GetFirewallRuleName(
-    wstring const & packageId,
+std::wstring FirewallSecurityProvider::GetFirewallRuleName(
+    std::wstring const & packageId,
     bool outgoing,
     std::int32_t profileType,
     std::int32_t protocol,
     std::int32_t port,
     std::uint64_t nodeInstanceId)
 {
-    wstring profileName = L"";
+    std::wstring profileName = L"";
 
     if (profileType == PublicProfile)
     {

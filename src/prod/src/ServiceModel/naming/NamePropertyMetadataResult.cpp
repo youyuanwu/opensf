@@ -13,7 +13,6 @@ import opensf.fabrictypes;
 import opensf.servicemodel.naming;
 
 using namespace Common;
-using namespace std;
 
 namespace Naming
 {
@@ -30,11 +29,11 @@ namespace Naming
 
     NamePropertyMetadataResult::NamePropertyMetadataResult(
         NamePropertyMetadataResult && other)
-        : NamePropertyMetadata(move(other))
-        , lastModifiedUtc_(move(other.lastModifiedUtc_))
-        , sequenceNumber_(move(other.sequenceNumber_))
-        , operationIndex_(move(other.operationIndex_))
-        , name_(move(other.name_))
+        : NamePropertyMetadata(std::move(other))
+        , lastModifiedUtc_(std::move(other.lastModifiedUtc_))
+        , sequenceNumber_(std::move(other.sequenceNumber_))
+        , operationIndex_(std::move(other.operationIndex_))
+        , name_(std::move(other.name_))
     {
     }
 
@@ -43,8 +42,8 @@ namespace Naming
         NamePropertyMetadata && metadata,
         DateTime lastModifiedUtc,
         FABRIC_SEQUENCE_NUMBER sequenceNumber,
-        size_t operationIndex)
-        : NamePropertyMetadata(move(metadata))
+        std::size_t operationIndex)
+        : NamePropertyMetadata(std::move(metadata))
         , lastModifiedUtc_(lastModifiedUtc)
         , sequenceNumber_(sequenceNumber)
         , operationIndex_(static_cast<std::uint32_t>(operationIndex))

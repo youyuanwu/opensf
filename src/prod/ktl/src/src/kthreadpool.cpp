@@ -25,18 +25,15 @@ Revision History:
 
 #include "WorkerPool.h"
 #include "Common/Global.h"
-#include <array>
 #include <cerrno>
-#include <chrono>
 #include <climits>
-#include <memory>
-#include <semaphore>
-#include <thread>
 #include <ktl.h>
 #include <ktrace.h>
 
 #include <sched.h>
 #include <KxmCompletionQueue.h>
+
+import std;
 
 #pragma region ** KThreadPool common and default implementation
 KThreadPool::KThreadPool()

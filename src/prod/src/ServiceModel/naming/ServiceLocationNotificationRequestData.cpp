@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
-#include <memory>
 #include "Common/FormatHandler.h"
 #include "Common/SizeEstimationMacros.h"
 
@@ -16,7 +14,6 @@ import opensf.servicemodel.naming;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
 
     INITIALIZE_SIZE_ESTIMATION(ServiceLocationNotificationRequestData)
@@ -91,7 +88,7 @@ namespace Naming
 
     NameRangeTupleUPtr ServiceLocationNotificationRequestData::GetNameRangeTuple() const 
     { 
-        return make_unique<NameRangeTuple>(name_, partitionKey_); 
+        return std::make_unique<NameRangeTuple>(name_, partitionKey_);
     }
 
     void ServiceLocationNotificationRequestData::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const

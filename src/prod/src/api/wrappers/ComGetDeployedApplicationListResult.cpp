@@ -11,14 +11,13 @@ import opensf.servicemodel.queryresults;
 
 #include "api/wrappers/ComGetDeployedApplicationListResult.h"
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
 namespace Api
 {
     ComGetDeployedApplicationListResult::ComGetDeployedApplicationListResult(
-        vector<DeployedApplicationQueryResult> && deployedApplicationList)
+        std::vector<DeployedApplicationQueryResult> && deployedApplicationList)
         : deployedApplicationList_(),
         heap_()
     {
@@ -28,7 +27,7 @@ namespace Api
             FABRIC_DEPLOYED_APPLICATION_QUERY_RESULT_ITEM,
             FABRIC_DEPLOYED_APPLICATION_QUERY_RESULT_LIST>(
                 heap_, 
-                move(deployedApplicationList), 
+                std::move(deployedApplicationList),
                 *deployedApplicationList_);
     }
 

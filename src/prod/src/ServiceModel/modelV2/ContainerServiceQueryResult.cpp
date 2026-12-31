@@ -9,7 +9,6 @@ import opensf.common.serialization;
 import opensf.fabrictypes;
 import opensf.servicemodel.modelv2;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace ServiceModel::ModelV2;
@@ -28,7 +27,7 @@ ContainerServiceQueryResult::ContainerServiceQueryResult(
     Properties.Status = status;
 }
 
-wstring ContainerServiceQueryResult::CreateContinuationToken() const
+std::wstring ContainerServiceQueryResult::CreateContinuationToken() const
 {
     return ServiceUri;
 }

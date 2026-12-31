@@ -43,7 +43,6 @@ namespace Federation
 using namespace Transport;
 using namespace Common;
 using namespace Federation;
-using namespace std;
 
 RoutedRequestReceiverContext::RoutedRequestReceiverContext(
     SiteNodeSPtr siteNode,
@@ -54,7 +53,7 @@ RoutedRequestReceiverContext::RoutedRequestReceiverContext(
     bool sendAckToPreviousHop,
     bool isIdempotent)
     :   RequestReceiverContext(siteNode, from, fromInstance, relatesToId),
-        requestContext_(move(requestContext)),
+        requestContext_(std::move(requestContext)),
         sendAckToPreviousHop_(sendAckToPreviousHop),
         isIdempotent_(isIdempotent)
 {
@@ -67,7 +66,7 @@ RoutedRequestReceiverContext::~RoutedRequestReceiverContext()
 void RoutedRequestReceiverContext::Reply(MessageUPtr && reply)
 {
     reply->Headers.Add(RelatesToHeader(this->RelatesToId));
-    this->siteNode_->GetRoutingManager().SendReply(move(reply), this->From, this->RelatesToId, requestContext_, sendAckToPreviousHop_, isIdempotent_);
+    this->siteNode_->GetRoutingManager().SendReply(std::move(reply), this->From, this->RelatesToId, requestContext_, sendAckToPreviousHop_, isIdempotent_);
 }
 
 void RoutedRequestReceiverContext::Ignore()

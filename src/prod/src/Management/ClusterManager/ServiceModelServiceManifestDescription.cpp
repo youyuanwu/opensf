@@ -9,7 +9,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Management::ImageModel;
 using namespace Management::ClusterManager;
 
@@ -84,11 +83,11 @@ void ServiceModelServiceManifestDescription::TrimDuplicatePackages(ServiceModelS
     dataPackages_.TrimDuplicatePackages(other.dataPackages_);
 }
 
-vector<wstring> ServiceModelServiceManifestDescription::GetFilenames(
+std::vector<std::wstring> ServiceModelServiceManifestDescription::GetFilenames(
     StoreLayoutSpecification const & layout, 
     ServiceModelTypeName const & appTypeName) const
 {
-    vector<wstring> filenames;
+    std::vector<std::wstring> filenames;
 
     // Delete checksum files first - ImageBuilder uses the checksum files to mark a completed upload
     //
@@ -98,31 +97,31 @@ vector<wstring> ServiceModelServiceManifestDescription::GetFilenames(
     for (auto it = codePackages_.Map.begin(); it != codePackages_.Map.end(); ++it)
     {
         filenames.push_back(layout.GetCodePackageChecksumFile(appTypeName.Value, name_, it->first, it->second));
-        wstring packageName = layout.GetCodePackageFolder(appTypeName.Value, name_, it->first, it->second);
+        std::wstring packageName = layout.GetCodePackageFolder(appTypeName.Value, name_, it->first, it->second);
         // The package may be compressed, add the zip name as well as the folder name
         filenames.push_back(layout.GetSubPackageArchiveFile(packageName));
-        filenames.push_back(move(packageName));
+        filenames.push_back(std::move(packageName));
     }
 
     for (auto it = configPackages_.Map.begin(); it != configPackages_.Map.end(); ++it)
     {
         filenames.push_back(layout.GetConfigPackageChecksumFile(appTypeName.Value, name_, it->first, it->second));
-        wstring packageName = layout.GetConfigPackageFolder(appTypeName.Value, name_, it->first, it->second);
+        std::wstring packageName = layout.GetConfigPackageFolder(appTypeName.Value, name_, it->first, it->second);
         // The package may be compressed, add the zip name as well as the folder name
         filenames.push_back(layout.GetSubPackageArchiveFile(packageName));
-        filenames.push_back(move(packageName));
+        filenames.push_back(std::move(packageName));
     }
 
     for (auto it = dataPackages_.Map.begin(); it != dataPackages_.Map.end(); ++it)
     {
         filenames.push_back(layout.GetDataPackageChecksumFile(appTypeName.Value, name_, it->first, it->second));
-        wstring packageName = layout.GetDataPackageFolder(appTypeName.Value, name_, it->first, it->second);
+        std::wstring packageName = layout.GetDataPackageFolder(appTypeName.Value, name_, it->first, it->second);
         // The package may be compressed, add the zip name as well as the folder name
         filenames.push_back(layout.GetSubPackageArchiveFile(packageName));
-        filenames.push_back(move(packageName));
+        filenames.push_back(std::move(packageName));
     }
 
-    return move(filenames);
+    return std::move(filenames);
 }
 
 void ServiceModelServiceManifestDescription::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
@@ -155,7 +154,7 @@ bool ServiceModelServiceManifestDescription::PackageMap::HasPackage(std::wstring
 
 void ServiceModelServiceManifestDescription::PackageMap::TrimDuplicatePackages(PackageMap const & other)
 {
-    vector<wstring> toErase;
+    std::vector<std::wstring> toErase;
     for (auto itThis = map_.begin(); itThis != map_.end(); ++itThis)
     {
         for (auto itOther = other.map_.begin(); itOther != other.map_.end(); ++itOther)

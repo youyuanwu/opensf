@@ -2,6 +2,8 @@
 #include "Common/File.h"
 #include "Common/Path.h"
 
+import std;
+
 namespace Data::Utilities::StorageFile
 {
     bool Exists(std::wstring const & path)

@@ -7,6 +7,8 @@
 #include "Common/CommonConfig.h"
 #include <ktl.h>
 
+import std;
+
 namespace Common
 {
     #if KTL_USER_MODE

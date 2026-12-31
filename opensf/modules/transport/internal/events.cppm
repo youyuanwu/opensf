@@ -8,6 +8,7 @@ module;
 namespace Transport { class MessageId; }
 
 export module opensf.transport.internal.events;
+import std;
 
 export namespace Transport
 {

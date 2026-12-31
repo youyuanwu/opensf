@@ -15,7 +15,6 @@ import std;
 import opensf.win32.errors;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Management;
 using namespace ImageModel;
@@ -27,12 +26,12 @@ StringLiteral const ImageStoreLiteral("IImageStore");
 
 double const IImageStore::CacheLockAcquireTimeoutInSeconds = 20;
 double const IImageStore::CopyOperationLockAcquireTimeoutInSeconds = 2;
-wstring const IImageStore::CacheTempDirectory(L"tmp");
-wstring const IImageStore::CacheStagingExtension(L".staging");
+std::wstring const IImageStore::CacheTempDirectory(L"tmp");
+std::wstring const IImageStore::CacheStagingExtension(L".staging");
 
 IImageStore::IImageStore(
-    wstring const& localRoot, 
-    wstring const& cacheRoot)
+    std::wstring const& localRoot,
+    std::wstring const& cacheRoot)
     :localRoot_(localRoot),
     cacheRoot_(cacheRoot)
 {
@@ -49,12 +48,12 @@ std::wstring IImageStore::GetCacheFileName(std::wstring const & tag)
     return Path::Combine(cacheRoot_, tag);
 }
 
-wstring IImageStore::GetLocalFileNameForUpload(wstring const & tag)
+std::wstring IImageStore::GetLocalFileNameForUpload(std::wstring const & tag)
 {    
     return localRoot_.empty() ? tag : Path::Combine(localRoot_, tag);
 }
 
-wstring IImageStore::GetLocalFileNameForDownload(wstring const & tag)
+std::wstring IImageStore::GetLocalFileNameForDownload(std::wstring const & tag)
 {    
     if(!cacheRoot_.empty())
     {
@@ -70,19 +69,19 @@ wstring IImageStore::GetLocalFileNameForDownload(wstring const & tag)
     }    
 }
 
-ErrorCode IImageStore::RemoveRemoteContent(wstring const & object)
+ErrorCode IImageStore::RemoveRemoteContent(std::wstring const & object)
 {
-    vector<wstring> objects;
+    std::vector<std::wstring> objects;
     objects.push_back(object);
     return RemoveRemoteContent(objects);
 }
 
-ErrorCode IImageStore::RemoveRemoteContent(vector<wstring> const & objects)
+ErrorCode IImageStore::RemoveRemoteContent(std::vector<std::wstring> const & objects)
 {
     if (cacheRoot_ != L"")
     {
-        vector<wstring> cacheTags;
-        for (size_t i = 0; i < objects.size(); i++)
+        std::vector<std::wstring> cacheTags;
+        for (std::size_t i = 0; i < objects.size(); i++)
         {
             cacheTags.push_back(GetCacheFileName(objects[i]));
         }
@@ -93,17 +92,17 @@ ErrorCode IImageStore::RemoveRemoteContent(vector<wstring> const & objects)
     return OnRemoveObjectFromStore(objects, ImageStoreServiceConfig::GetConfig().ClientDefaultTimeout);
 }
 
-ErrorCode IImageStore::DeleteObjects(vector<wstring> const & tags, Common::TimeSpan const timeout)
+ErrorCode IImageStore::DeleteObjects(std::vector<std::wstring> const & tags, Common::TimeSpan const timeout)
 {
     TimeoutHelper timeoutHelper(timeout);
-    for (size_t i = 0; i < tags.size(); i++)
+    for (std::size_t i = 0; i < tags.size(); i++)
     {
         if (timeoutHelper.GetRemainingTime() <= Common::TimeSpan::Zero)
         {
             return ErrorCodeValue::Timeout;
         }
 
-        wstring const & fileName = tags[i];
+        std::wstring const & fileName = tags[i];
         if (Directory::Exists(fileName))
         {
             ErrorCode err = Directory::Delete(fileName, true);
@@ -230,9 +229,9 @@ ErrorCode IImageStore::DownloadToCache(
                 cacheObject,
                 shouldOverwrite);
 
-            vector<wstring> storeTagsToDownload;
-            vector<wstring> cacheTagsToUpdate;
-            vector<CopyFlag::Enum> copyFlags;
+            std::vector<std::wstring> storeTagsToDownload;
+            std::vector<std::wstring> cacheTagsToUpdate;
+            std::vector<CopyFlag::Enum> copyFlags;
             copyFlags.push_back(CopyFlag::Overwrite);
 
             if (checkForArchive)
@@ -296,7 +295,7 @@ ErrorCode IImageStore::RemoveCorruptedContent(
     error = writerLock.Acquire();
     if (!error.IsSuccess()) { return error; }
 
-    vector<wstring> cacheObjectsToDelete;
+    std::vector<std::wstring> cacheObjectsToDelete;
     cacheObjectsToDelete.push_back(cacheObject);
 
     error = DeleteObjects(cacheObjectsToDelete, timeoutHelper.GetRemainingTime());
@@ -329,11 +328,11 @@ Common::ErrorCode IImageStore::DownloadContent(
         expectedChecksumValue);
 
     TimeoutHelper timeoutHelper(timeout);
-    vector<wstring> remoteObjects;
-    vector<wstring> localObjects;
-    vector<shared_ptr<vector<wstring>>> skipFiles;
-    vector<CopyFlag::Enum> flags;
-    vector<bool> checkMarkFiles;
+    std::vector<std::wstring> remoteObjects;
+    std::vector<std::wstring> localObjects;
+    std::vector<std::shared_ptr<std::vector<std::wstring>>> skipFiles;
+    std::vector<CopyFlag::Enum> flags;
+    std::vector<bool> checkMarkFiles;
 
     remoteObjects.push_back(remoteObject);
     localObjects.push_back(localObject);
@@ -406,7 +405,7 @@ Common::ErrorCode IImageStore::DownloadContent(
         return error;
     }
 
-    wstring cacheChecksumObject;
+    std::wstring cacheChecksumObject;
     if (!expectedChecksumValue.empty())
     {  
         bool alreadyInCache = false;
@@ -421,7 +420,7 @@ Common::ErrorCode IImageStore::DownloadContent(
             alreadyInCache);
         if (!error.IsSuccess()) { return error; }
 
-        wstring actualCheckSumValue;
+        std::wstring actualCheckSumValue;
         error = ReadChecksumFile(alreadyInCache ? cacheChecksumObject : cacheChecksumObject + CacheStagingExtension, actualCheckSumValue);
         if (!error.IsSuccess()) { return error; }
 
@@ -518,7 +517,7 @@ Common::ErrorCode IImageStore::DownloadContent(
 
     if (timeoutHelper.GetRemainingTime() <= Common::TimeSpan::Zero) { return ErrorCodeValue::Timeout; }
 
-    wstring cacheObject;
+    std::wstring cacheObject;
     bool alreadyInCache = false;
 
     auto error = DownloadToCache(
@@ -617,7 +616,7 @@ Common::ErrorCode IImageStore::DownloadContent(
     }
     else
     {
-        vector<wstring> cacheObjects;
+        std::vector<std::wstring> cacheObjects;
         cacheObjects.push_back(cacheObject);
 
         Trace.WriteInfo(
@@ -646,10 +645,10 @@ Common::ErrorCode IImageStore::DownloadContent(
 }
 
 ErrorCode IImageStore::DownloadContent(
-    vector<wstring> const & remoteObjects,
-    vector<wstring> const & localObjects,
+    std::vector<std::wstring> const & remoteObjects,
+    std::vector<std::wstring> const & localObjects,
     Common::TimeSpan const timeout,
-    vector<CopyFlag::Enum> const & flags)
+    std::vector<CopyFlag::Enum> const & flags)
 {    
     ASSERT_IFNOT(
         remoteObjects.size() == localObjects.size() && localObjects.size() == flags.size(),
@@ -664,7 +663,7 @@ ErrorCode IImageStore::DownloadContent(
         return error;
     }
 
-    for(size_t i=0; i < remoteObjects.size(); i++)
+    for(std::size_t i=0; i < remoteObjects.size(); i++)
     {        
         error = DownloadContent(
             remoteObjects[i],
@@ -682,13 +681,13 @@ ErrorCode IImageStore::DownloadContent(
 }
 
 ErrorCode IImageStore::DownloadContent(
-    vector<wstring> const & remoteObjects,
-    vector<wstring> const & localObjects,
+    std::vector<std::wstring> const & remoteObjects,
+    std::vector<std::wstring> const & localObjects,
     Common::TimeSpan const timeout,
     CopyFlag::Enum flag)
 {
-    vector<CopyFlag::Enum> flags;
-    for (size_t i = 0; i < remoteObjects.size(); i++)
+    std::vector<CopyFlag::Enum> flags;
+    for (std::size_t i = 0; i < remoteObjects.size(); i++)
     {
         flags.push_back(flag);
     }
@@ -697,8 +696,8 @@ ErrorCode IImageStore::DownloadContent(
 }                                                                                                               
 
 ErrorCode IImageStore::DownloadContent(
-    wstring const & remoteObject,
-    wstring const & localObject,
+    std::wstring const & remoteObject,
+    std::wstring const & localObject,
     Common::TimeSpan const timeout,
     CopyFlag::Enum flag)
 {
@@ -715,10 +714,10 @@ ErrorCode IImageStore::DownloadContent(
 }
 
 ErrorCode IImageStore::UploadContent(
-    vector<wstring> const & remoteObjects,
-    vector<wstring> const & localObjects,
+    std::vector<std::wstring> const & remoteObjects,
+    std::vector<std::wstring> const & localObjects,
     Common::TimeSpan const timeout,
-    vector<CopyFlag::Enum> const & flags)
+    std::vector<CopyFlag::Enum> const & flags)
 {
     Trace.WriteNoise(ImageStoreLiteral, "UploadContent called");
     ASSERT_IFNOT(
@@ -739,14 +738,14 @@ ErrorCode IImageStore::UploadContent(
 }
 
 ErrorCode IImageStore::UploadContent(
-    wstring const & remoteObject,
-    wstring const & localObject,
+    std::wstring const & remoteObject,
+    std::wstring const & localObject,
     Common::TimeSpan const timeout,
     CopyFlag::Enum flag)
 {
     Trace.WriteNoise(ImageStoreLiteral, "UploadContent called");
-    vector<wstring> remoteObjects, localObjects;
-    vector<CopyFlag::Enum> flags;
+    std::vector<std::wstring> remoteObjects, localObjects;
+    std::vector<CopyFlag::Enum> flags;
     remoteObjects.push_back(remoteObject);
     localObjects.push_back(localObject);
     flags.push_back(flag);
@@ -755,13 +754,13 @@ ErrorCode IImageStore::UploadContent(
 }
 
 ErrorCode IImageStore::UploadContent(
-    vector<wstring> const & remoteObjects,
-    vector<wstring> const & localObjects,
+    std::vector<std::wstring> const & remoteObjects,
+    std::vector<std::wstring> const & localObjects,
     Common::TimeSpan const timeout,
     CopyFlag::Enum flag)
 {
-    vector<CopyFlag::Enum> flags;
-    for (size_t i = 0; i < remoteObjects.size(); i++)
+    std::vector<CopyFlag::Enum> flags;
+    for (std::size_t i = 0; i < remoteObjects.size(); i++)
     {
         flags.push_back(flag);
     }
@@ -780,8 +779,8 @@ ErrorCode IImageStore::DoesContentExistInCache(
         return ErrorCodeValue::Success;
     }
 
-    wstring cacheObject = GetCacheFileName(object);
-    wstring cacheDirectory = Path::GetDirectoryName(cacheObject);
+    std::wstring cacheObject = GetCacheFileName(object);
+    std::wstring cacheDirectory = Path::GetDirectoryName(cacheObject);
     if (!Directory::Exists(cacheDirectory))
     {
         return ErrorCodeValue::Success;
@@ -815,14 +814,14 @@ ErrorCode IImageStore::DoesContentExist(
     return OnDoesContentExistInStore(remoteObjects, timeout, objectExistsMap);
 }
 
-ErrorCode IImageStore::RemoveFromCache(wstring const & remoteObject)
+ErrorCode IImageStore::RemoveFromCache(std::wstring const & remoteObject)
 {
     if(cacheRoot_.empty())
     {
         return ErrorCodeValue::Success;
     }
 
-    wstring cacheObject = GetCacheFileName(remoteObject);
+    std::wstring cacheObject = GetCacheFileName(remoteObject);
     
     ExclusiveFile file(cacheObject + L".CacheLock");
     auto error = file.Acquire(TimeSpan::FromSeconds(CacheLockAcquireTimeoutInSeconds));
@@ -856,11 +855,11 @@ ErrorCode IImageStore::RemoveFromCache(wstring const & remoteObject)
 }
 
 ErrorCode IImageStore::CopyObjects(
-    vector<wstring> const & sourceTags,
-    vector<wstring> const & destinationTags,
-    vector<shared_ptr<vector<wstring>>> const & skipFiles,
-    vector<CopyFlag::Enum> const & flags, 
-    vector<bool> const & checkMarkFiles,
+    std::vector<std::wstring> const & sourceTags,
+    std::vector<std::wstring> const & destinationTags,
+    std::vector<std::shared_ptr<std::vector<std::wstring>>> const & skipFiles,
+    std::vector<CopyFlag::Enum> const & flags,
+    std::vector<bool> const & checkMarkFiles,
     Common::TimeSpan const timeout)
 {
     ASSERT_IFNOT(
@@ -868,7 +867,7 @@ ErrorCode IImageStore::CopyObjects(
         "There should be a one to one mapping between local tags and cache tags and flags");
 
     TimeoutHelper timeoutHelper(timeout);
-    for (size_t i = 0; i < sourceTags.size(); i++)
+    for (std::size_t i = 0; i < sourceTags.size(); i++)
     {
         if (timeoutHelper.GetRemainingTime() <= Common::TimeSpan::Zero)
         {
@@ -878,8 +877,8 @@ ErrorCode IImageStore::CopyObjects(
         bool checkSkipFiles = skipFiles[i] != nullptr && !skipFiles[i]->empty();
         WriteNoise(ImageStoreLiteral, "SourceTag: {0}, DestinationTag: {1}, CheckSkipFiles: {2}", sourceTags[i], destinationTags[i], checkSkipFiles);
         ErrorCode error;
-        wstring const & sourceTag = sourceTags[i];
-        wstring const & destinationTag = destinationTags[i];
+        std::wstring const & sourceTag = sourceTags[i];
+        std::wstring const & destinationTag = destinationTags[i];
 
         enum CopyType
         {
@@ -887,7 +886,7 @@ ErrorCode IImageStore::CopyObjects(
             FOLDER
         };
         
-        auto copyOperation = [&destinationTag, &flags](wstring sourceTag, CopyType type, size_t ix) -> ErrorCode {
+        auto copyOperation = [&destinationTag, &flags](std::wstring sourceTag, CopyType type, std::size_t ix) -> ErrorCode {
             switch (flags[ix])
             {
             case CopyFlag::Overwrite:
@@ -914,12 +913,12 @@ ErrorCode IImageStore::CopyObjects(
 
             if (checkMarkFiles[i] && !markFile_.empty())
             {
-                wstring const & makeFile = markFile_;
-                auto makeFileExists = [&makeFile](wstring sourceTag) -> bool{
-                    return sourceTag.rfind(makeFile, sourceTag.length()) != string::npos;
+                std::wstring const & makeFile = markFile_;
+                auto makeFileExists = [&makeFile](std::wstring sourceTag) -> bool{
+                    return sourceTag.rfind(makeFile, sourceTag.length()) != std::string::npos;
                 };
 
-                if (count_if(files.begin(), files.end(), makeFileExists) == 0)
+                if (std::count_if(files.begin(), files.end(), makeFileExists) == 0)
                 {
                     Trace.WriteError(ImageStoreLiteral, "Failed because mark file {0} does not exist", makeFile);
                     return ErrorCodeValue::FileNotFound;
@@ -928,14 +927,14 @@ ErrorCode IImageStore::CopyObjects(
 
             if (checkSkipFiles)
             {
-                std::set<wstring> fileSet(files.begin(), files.end());
-                std::set<wstring> skipFileSet(skipFiles[i]->begin(), skipFiles[i]->end());
-                std::vector<wstring> difference;
+                std::set<std::wstring> fileSet(files.begin(), files.end());
+                std::set<std::wstring> skipFileSet(skipFiles[i]->begin(), skipFiles[i]->end());
+                std::vector<std::wstring> difference;
 
                 std::string builder = "SkipFiles: ";
-                for (std::set<wstring>::iterator file = skipFileSet.begin(); file != skipFileSet.end(); ++file){
-                    wstring sFile = *file;
-                    string tFile(sFile.begin(), sFile.end());
+                for (std::set<std::wstring>::iterator file = skipFileSet.begin(); file != skipFileSet.end(); ++file){
+                    std::wstring sFile = *file;
+                    std::string tFile(sFile.begin(), sFile.end());
                     builder.append(tFile);
                     builder.append("\n");
                 };
@@ -947,7 +946,7 @@ ErrorCode IImageStore::CopyObjects(
 
                 if (difference.size() < files.size())
                 {
-                    for (wstring& file : files) {
+                    for (std::wstring& file : files) {
                         error = copyOperation(file, CopyType::FILE, i);
                         if (!error.IsSuccess())
                         {
@@ -982,7 +981,7 @@ ErrorCode IImageStore::CopyObjects(
 
 ErrorCode IImageStore::ReadChecksumFile(std::wstring const & fileName, /* [in][out] */ std::wstring & checksumValue)
 {
-    wstring textW;
+    std::wstring textW;
     try
     {
         File fileReader; 
@@ -995,9 +994,9 @@ ErrorCode IImageStore::ReadChecksumFile(std::wstring const & fileName, /* [in][o
         }
 
         std::int64_t fileSize = fileReader.size();
-        size_t size = static_cast<size_t>(fileSize);
+        std::size_t size = static_cast<std::size_t>(fileSize);
 
-        string text;
+        std::string text;
         text.resize(size);
         fileReader.Read(&text[0], static_cast<int>(size));
         fileReader.Close();
@@ -1016,9 +1015,9 @@ ErrorCode IImageStore::ReadChecksumFile(std::wstring const & fileName, /* [in][o
     return ErrorCodeValue::Success;
 }
 
-ErrorCode IImageStore::GetStoreChecksumValue(wstring const & remoteChecksumFile, /* [in][out] */ wstring & checksum)
+ErrorCode IImageStore::GetStoreChecksumValue(std::wstring const & remoteChecksumFile, /* [in][out] */ std::wstring & checksum)
 {
-    wstring tempDir = Path::Combine(cacheRoot_, IImageStore::CacheTempDirectory);
+    std::wstring tempDir = Path::Combine(cacheRoot_, IImageStore::CacheTempDirectory);
     ErrorCode error;
     if (!Directory::Exists(tempDir))
     {
@@ -1034,10 +1033,10 @@ ErrorCode IImageStore::GetStoreChecksumValue(wstring const & remoteChecksumFile,
                 wformatString(L"Failed to create directory '{0}'. Error: {1}.", tempDir, error.ErrorCodeValueToString()));
         }
     }
-    wstring tempChecksumFile = Path::Combine(IImageStore::CacheTempDirectory, wformatString("{0}.{1}", Guid::NewGuid().ToString(), L"chksm"));
-    vector<wstring> remoteObjects;
-    vector<wstring> localObjects;
-    vector<CopyFlag::Enum> copyFlags;
+    std::wstring tempChecksumFile = Path::Combine(IImageStore::CacheTempDirectory, wformatString("{0}.{1}", Guid::NewGuid().ToString(), L"chksm"));
+    std::vector<std::wstring> remoteObjects;
+    std::vector<std::wstring> localObjects;
+    std::vector<CopyFlag::Enum> copyFlags;
 
     remoteObjects.push_back(remoteChecksumFile);
     localObjects.push_back(tempChecksumFile);
@@ -1094,14 +1093,14 @@ ErrorCode IImageStore::ReplaceErrorCode(ErrorCode const & errorCode)
     return errorCode;
 }
 
-ErrorCode IImageStore::DoesArchiveExistInStore(wstring const & archive, TimeSpan const timeout, /* [out] */ bool & result)
+ErrorCode IImageStore::DoesArchiveExistInStore(std::wstring const & archive, TimeSpan const timeout, /* [out] */ bool & result)
 {
     result = false;
 
-    vector<wstring> remoteArchives;
+    std::vector<std::wstring> remoteArchives;
     remoteArchives.push_back(archive);
 
-    map<wstring, bool> results;
+    std::map<std::wstring, bool> results;
     auto error = OnDoesContentExistInStore(remoteArchives, timeout, results);
     if (!error.IsSuccess())
     {
@@ -1120,11 +1119,11 @@ ErrorCode IImageStore::DoesArchiveExistInStore(wstring const & archive, TimeSpan
 }
 
 ErrorCode IImageStore::ExtractArchive(
-    wstring const & src, 
-    wstring const & dest, 
+    std::wstring const & src,
+    std::wstring const & dest,
     bool overwrite,
-    wstring const & expectedChecksumValue,
-    wstring const & cacheChecksumObject)
+    std::wstring const & expectedChecksumValue,
+    std::wstring const & cacheChecksumObject)
 {
     auto root = Path::GetDirectoryName(dest);
     if (!Directory::Exists(root))
@@ -1171,7 +1170,7 @@ ErrorCode IImageStore::ExtractArchive(
             //
             if (!expectedChecksumValue.empty())
             {
-                wstring destinationChecksumValue;
+                std::wstring destinationChecksumValue;
                 error = ReadChecksumFile(markerFile, destinationChecksumValue);
 
                 if (!error.IsSuccess())

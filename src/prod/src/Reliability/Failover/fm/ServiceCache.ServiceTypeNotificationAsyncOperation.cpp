@@ -16,7 +16,6 @@ import opensf.failover.fm.operations;
 
 #include "ServiceCache.ServiceTypeNotificationAsyncOperation.h"
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Reliability;
@@ -24,12 +23,12 @@ using namespace Reliability::FailoverManagerComponent;
 
 ServiceCache::ServiceTypeNotificationAsyncOperation::ServiceTypeNotificationAsyncOperation(
     ServiceCache & serviceCache,
-    vector<ServiceTypeInfo> && incomingInfos,
+    std::vector<ServiceTypeInfo> && incomingInfos,
     AsyncCallback const& callback,
     AsyncOperationSPtr const& parent)
     : AsyncOperation(callback, parent)
     , serviceCache_(serviceCache)
-    , incomingInfos_(move(incomingInfos))
+    , incomingInfos_(std::move(incomingInfos))
     , processedInfos_()
 {
 }
@@ -40,18 +39,18 @@ ServiceCache::ServiceTypeNotificationAsyncOperation::~ServiceTypeNotificationAsy
 
 ErrorCode ServiceCache::ServiceTypeNotificationAsyncOperation::End(
     AsyncOperationSPtr const& operation,
-    /* [out] */ vector<ServiceTypeInfo> & processedInfos)
+    /* [out] */ std::vector<ServiceTypeInfo> & processedInfos)
 {
     auto thisPtr = AsyncOperation::End<ServiceTypeNotificationAsyncOperation>(operation);
 
-    processedInfos = move(thisPtr->processedInfos_);
+    processedInfos = std::move(thisPtr->processedInfos_);
 
     return thisPtr->Error;
 }
 
 void ServiceCache::ServiceTypeNotificationAsyncOperation::OnStart(AsyncOperationSPtr const& thisSPtr)
 {
-    vector<pair<ServiceTypeInfo, LockedServiceType>> serviceTypesToUpdate;
+    std::vector<std::pair<ServiceTypeInfo, LockedServiceType>> serviceTypesToUpdate;
 
     {
         AcquireReadLock grab(serviceCache_.lock_);
@@ -86,11 +85,11 @@ void ServiceCache::ServiceTypeNotificationAsyncOperation::OnStart(AsyncOperation
 
                         if (isCodePackageUpdateNeeded)
                         {
-                            serviceTypesToUpdate.push_back(make_pair(move(info), move(lockedServiceType)));
+                            serviceTypesToUpdate.push_back(std::make_pair(std::move(info), std::move(lockedServiceType)));
                         }
                         else
                         {
-                            processedInfos_.push_back(move(info));
+                            processedInfos_.push_back(std::move(info));
                         }
                     }
                     else
@@ -100,7 +99,7 @@ void ServiceCache::ServiceTypeNotificationAsyncOperation::OnStart(AsyncOperation
                 }
                 else
                 {
-                    processedInfos_.push_back(move(info));
+                    processedInfos_.push_back(std::move(info));
                 }
             }
         }
@@ -119,13 +118,13 @@ void ServiceCache::ServiceTypeNotificationAsyncOperation::OnStart(AsyncOperation
             ServiceTypeInfo & info = it->first;
             LockedServiceType & lockedServiceType = it->second;
 
-            ServiceTypeSPtr newServiceType = make_shared<ServiceType>(
+            ServiceTypeSPtr newServiceType = std::make_shared<ServiceType>(
                 *lockedServiceType,
                 info.VersionedServiceTypeId.servicePackageVersionInstance,
                 info.CodePackageName);
 
-            auto infoMover = MoveUPtr<ServiceTypeInfo>(move(make_unique<ServiceTypeInfo>(move(info))));
-            auto lockedServiceTypeMover = MoveUPtr<LockedServiceType>(move(make_unique<LockedServiceType>(move(lockedServiceType))));
+            auto infoMover = MoveUPtr<ServiceTypeInfo>(std::move(std::make_unique<ServiceTypeInfo>(std::move(info))));
+            auto lockedServiceTypeMover = MoveUPtr<LockedServiceType>(std::move(std::make_unique<LockedServiceType>(std::move(lockedServiceType))));
 
             auto newServiceTypePtr = newServiceType.get();
 
@@ -158,10 +157,10 @@ void ServiceCache::ServiceTypeNotificationAsyncOperation::OnServiceTypeNotificat
             Constants::ServiceTypeSource, wformatString(newServiceType->Type),
             "Service type updated: {0}\r\nCommit Duration = {1} ms", *newServiceType, commitDuration);
 
-        lockedServiceType.Commit(move(newServiceType));
+        lockedServiceType.Commit(std::move(newServiceType));
 
         AcquireWriteLock lock(lock_);
-        processedInfos_.push_back(move(serviceTypeInfo));
+        processedInfos_.push_back(std::move(serviceTypeInfo));
     }
     else
     {

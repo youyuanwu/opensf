@@ -8,7 +8,6 @@
 import std;
 import opensf.common.formatting;
 
-using namespace std;
 using namespace Common;
 using namespace Federation;
 using namespace ServiceModel;
@@ -40,11 +39,11 @@ NodeDeactivationInfo::NodeDeactivationInfo(NodeDeactivationInfo const& other)
 NodeDeactivationInfo::NodeDeactivationInfo(NodeDeactivationInfo && other)
     : intent_(other.intent_)
     , status_(other.status_)
-    , batchIds_(move(other.batchIds_))
-    , intents_(move(other.intents_))
+    , batchIds_(std::move(other.batchIds_))
+    , intents_(std::move(other.intents_))
     , sequenceNumber_(other.sequenceNumber_)
-    , pendingSafetyChecks_(move(other.pendingSafetyChecks_))
-    , startTime_(move(other.startTime_))
+    , pendingSafetyChecks_(std::move(other.pendingSafetyChecks_))
+    , startTime_(std::move(other.startTime_))
 {
 }
 
@@ -54,11 +53,11 @@ NodeDeactivationInfo & NodeDeactivationInfo::operator=(NodeDeactivationInfo && o
     {
         intent_ = other.intent_;
         status_ = other.status_;
-        batchIds_ = move(other.batchIds_);
-        intents_ = move(other.intents_);
+        batchIds_ = std::move(other.batchIds_);
+        intents_ = std::move(other.intents_);
         sequenceNumber_ = other.sequenceNumber_;
-        pendingSafetyChecks_ = move(other.pendingSafetyChecks_);
-        startTime_ = move(other.startTime_);
+        pendingSafetyChecks_ = std::move(other.pendingSafetyChecks_);
+        startTime_ = std::move(other.startTime_);
     }
 
     return *this;
@@ -120,7 +119,7 @@ void NodeDeactivationInfo::Initialize()
     }
 }
 
-void NodeDeactivationInfo::AddBatch(wstring const& batchId, NodeDeactivationIntent::Enum intent, std::int64_t sequenceNumber)
+void NodeDeactivationInfo::AddBatch(std::wstring const& batchId, NodeDeactivationIntent::Enum intent, std::int64_t sequenceNumber)
 {
     bool isFound = false;
 
@@ -155,7 +154,7 @@ void NodeDeactivationInfo::AddBatch(wstring const& batchId, NodeDeactivationInte
 
 std::wstring NodeDeactivationInfo::GetBatchIdsWithIntent()
 {
-    wstring result;
+    std::wstring result;
     result.append(L"{");
     for (int i = 0; i < batchIds_.size(); i++)
     {
@@ -165,7 +164,7 @@ std::wstring NodeDeactivationInfo::GetBatchIdsWithIntent()
     return result;
 }
 
-void NodeDeactivationInfo::RemoveBatch(wstring const& batchId, std::int64_t sequenceNumber, bool isNodeUp)
+void NodeDeactivationInfo::RemoveBatch(std::wstring const& batchId, std::int64_t sequenceNumber, bool isNodeUp)
 {
     for (int i = 0; i < batchIds_.size(); i++)
     {
@@ -197,29 +196,29 @@ void NodeDeactivationInfo::RemoveBatch(wstring const& batchId, std::int64_t sequ
     sequenceNumber_ = sequenceNumber;
 }
 
-bool NodeDeactivationInfo::ContainsBatch(wstring const& batchId) const
+bool NodeDeactivationInfo::ContainsBatch(std::wstring const& batchId) const
 {
-    return (find(batchIds_.begin(), batchIds_.end(), batchId) != batchIds_.end());
+    return (std::find(batchIds_.begin(), batchIds_.end(), batchId) != batchIds_.end());
 }
 
 void NodeDeactivationInfo::UpdateProgressDetails(
     NodeId nodeId,
-    map<NodeId, NodeUpgradeProgress> && pending,
-    map<NodeId, pair<NodeUpgradeProgress, NodeInfoSPtr>> && ready,
-    map<NodeId, NodeUpgradeProgress> && waiting,
+    std::map<NodeId, NodeUpgradeProgress> && pending,
+    std::map<NodeId, std::pair<NodeUpgradeProgress, NodeInfoSPtr>> && ready,
+    std::map<NodeId, NodeUpgradeProgress> && waiting,
     bool isComplete)
 {
     pendingSafetyChecks_.clear();
 
     if (!isComplete)
     {
-        UpdateSafetyChecks(nodeId, move(ready));
-        UpdateSafetyChecks(nodeId, move(pending));
-        UpdateSafetyChecks(nodeId, move(waiting));
+        UpdateSafetyChecks(nodeId, std::move(ready));
+        UpdateSafetyChecks(nodeId, std::move(pending));
+        UpdateSafetyChecks(nodeId, std::move(waiting));
     }
 }
 
-void NodeDeactivationInfo::UpdateSafetyChecks(NodeId nodeId, map<NodeId, NodeUpgradeProgress> && progressDetails)
+void NodeDeactivationInfo::UpdateSafetyChecks(NodeId nodeId, std::map<NodeId, NodeUpgradeProgress> && progressDetails)
 {
     for (auto const& upgradeProgress : progressDetails)
     {
@@ -233,7 +232,7 @@ void NodeDeactivationInfo::UpdateSafetyChecks(NodeId nodeId, map<NodeId, NodeUpg
     }
 }
 
-void NodeDeactivationInfo::UpdateSafetyChecks(NodeId nodeId, map<NodeId, pair<NodeUpgradeProgress, NodeInfoSPtr>> && progressDetails)
+void NodeDeactivationInfo::UpdateSafetyChecks(NodeId nodeId, std::map<NodeId, std::pair<NodeUpgradeProgress, NodeInfoSPtr>> && progressDetails)
 {
     for (auto const& upgradeProgress : progressDetails)
     {
@@ -255,7 +254,7 @@ void NodeDeactivationInfo::UpdateSafetyCheck(UpgradeSafetyCheckWrapper const& up
     switch (kind)
     {
     case Reliability::SafetyCheckKind::EnsureSeedNodeQuorum:
-        pendingSafetyChecks_.push_back(SafetyCheckWrapper(make_shared<SeedNodeSafetyCheck>(kind)));
+        pendingSafetyChecks_.push_back(SafetyCheckWrapper(std::make_shared<SeedNodeSafetyCheck>(kind)));
         break;
     case Reliability::SafetyCheckKind::EnsurePartitionQuorum:
     case Reliability::SafetyCheckKind::WaitForPrimaryPlacement:
@@ -265,30 +264,30 @@ void NodeDeactivationInfo::UpdateSafetyCheck(UpgradeSafetyCheckWrapper const& up
     case Reliability::SafetyCheckKind::EnsureAvailability:
     {
         PartitionUpgradeSafetyCheck const& partitionUpgradeSafetyCheck = dynamic_cast<PartitionUpgradeSafetyCheck const&>(upgradeSafetyCheck);
-        pendingSafetyChecks_.push_back(SafetyCheckWrapper(make_shared<PartitionSafetyCheck>(kind, partitionUpgradeSafetyCheck.PartitionId)));
+        pendingSafetyChecks_.push_back(SafetyCheckWrapper(std::make_shared<PartitionSafetyCheck>(kind, partitionUpgradeSafetyCheck.PartitionId)));
         break;
     }
     default:
-        pendingSafetyChecks_.push_back(SafetyCheckWrapper(make_shared<SafetyCheck>(kind)));
+        pendingSafetyChecks_.push_back(SafetyCheckWrapper(std::make_shared<SafetyCheck>(kind)));
     }
 }
 
 NodeDeactivationQueryResult NodeDeactivationInfo::GetQueryResult() const
 {
-    vector<NodeDeactivationTask> tasks;
+    std::vector<NodeDeactivationTask> tasks;
     for (int i = 0; i < batchIds_.size(); i++)
     {
         NodeDeactivationTask task(
             NodeDeactivationTaskId(batchIds_[i]),
             NodeDeactivationIntent::ToPublic(intents_[i]));
 
-        tasks.push_back(move(task));
+        tasks.push_back(std::move(task));
     }
 
     NodeDeactivationQueryResult nodeDeactivationResult(
         NodeDeactivationIntent::ToPublic(intent_),
         NodeDeactivationStatus::ToPublic(status_),
-        move(tasks),
+        std::move(tasks),
         pendingSafetyChecks_);
 
     return nodeDeactivationResult;

@@ -15,7 +15,6 @@ import opensf.common.tracing;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace Transport;
     using namespace Reliability;
@@ -62,7 +61,7 @@ namespace Naming
 
         if (error.IsSuccess())
         {
-            this->ResolveLocations(thisSPtr, move(psd));
+            this->ResolveLocations(thisSPtr, std::move(psd));
         }
         else
         {

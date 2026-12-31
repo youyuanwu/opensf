@@ -16,7 +16,6 @@
 import std;
 import opensf.api.communication;
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 using namespace Transport;
@@ -28,7 +27,7 @@ class ComProxyFabricTransportMessageHandler::ProcessRequestAsyncOperation : publ
 public:
     ProcessRequestAsyncOperation(
         /* [in] */ IFabricTransportMessageHandler & comImpl,
-        wstring const & clientId,
+        std::wstring const & clientId,
         MessageUPtr && request,
         TimeSpan const & timeout,
         DeleteCallback const & deleteCallback,
@@ -37,7 +36,7 @@ public:
         : ComProxyAsyncOperation(callback, parent)
         , comImpl_(comImpl)
         , clientId_(clientId)
-        , request_(move(request))
+        , request_(std::move(request))
         , timeout_(timeout)
         ,deleteCallback_(deleteCallback)
     {
@@ -50,7 +49,7 @@ public:
         auto thisPtr = AsyncOperation::End<ProcessRequestAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
         {
-            reply = move(thisPtr->reply_);
+            reply = std::move(thisPtr->reply_);
         }
         return thisPtr->Error;
     }
@@ -61,7 +60,7 @@ protected:
     HRESULT BeginComAsyncOperation(IFabricAsyncOperationCallback * callback, IFabricAsyncOperationContext ** context)
     {
         ComPointer<IFabricTransportMessage> msgCPointer;
-        auto hr = ComFabricTransportMessage::Create(move(request_), msgCPointer.InitializationAddress());
+        auto hr = ComFabricTransportMessage::Create(std::move(request_), msgCPointer.InitializationAddress());
         if (FAILED(hr)) { return hr; }
 
         return comImpl_.BeginProcessRequest(
@@ -92,7 +91,7 @@ protected:
     IFabricTransportMessageHandler & comImpl_;
     MessageUPtr request_;
     MessageUPtr reply_;
-    wstring clientId_;
+    std::wstring clientId_;
     TimeSpan const timeout_;
     DeleteCallback deleteCallback_;
 };
@@ -110,10 +109,10 @@ ComProxyFabricTransportMessageHandler::ComProxyFabricTransportMessageHandler(
 
 void ComProxyFabricTransportMessageHandler::Initialize() {
 
-    this->disposeQueue_ = make_unique<BatchJobQueue<ComFabricTransportMessageCPtr,
+    this->disposeQueue_ = std::make_unique<BatchJobQueue<ComFabricTransportMessageCPtr,
         ComponentRoot>>(
         L"DisposeQueue",
-        [this](vector<ComFabricTransportMessageCPtr> & items, ComponentRoot &) {
+        [this](std::vector<ComFabricTransportMessageCPtr> & items, ComponentRoot &) {
         DisposeMessages(comDisposerImpl_, items);
         },
         *this,
@@ -127,7 +126,7 @@ ComProxyFabricTransportMessageHandler::~ComProxyFabricTransportMessageHandler()
 }
 
 AsyncOperationSPtr ComProxyFabricTransportMessageHandler::BeginProcessRequest(
-    wstring const & clientId,
+    std::wstring const & clientId,
     MessageUPtr && message,
     TimeSpan const & timeout,
     AsyncCallback const & callback,
@@ -136,11 +135,11 @@ AsyncOperationSPtr ComProxyFabricTransportMessageHandler::BeginProcessRequest(
     auto operation = AsyncOperation::CreateAndStart<ProcessRequestAsyncOperation>(
         *comImpl_.GetRawPointer(),
         clientId,
-        move(message),
+        std::move(message),
         timeout,
         [this](ComPointer<IFabricTransportMessage> message) 
         {
-            if (!this->disposeQueue_->Enqueue(move(message))) 
+            if (!this->disposeQueue_->Enqueue(std::move(message)))
             {//if Enqueue Fails(e.g Queue Full), then Dispose will be called on the same threads
                 message->Dispose();
             }
@@ -159,11 +158,11 @@ ErrorCode ComProxyFabricTransportMessageHandler::EndProcessRequest(
 }
 
 ErrorCode ComProxyFabricTransportMessageHandler::HandleOneWay(
-    wstring const & clientId,
+    std::wstring const & clientId,
     MessageUPtr && message)
 {
     ComPointer<IFabricTransportMessage> msgCPointer;
-    auto hr = ComFabricTransportMessage::Create(move(message), msgCPointer.InitializationAddress());
+    auto hr = ComFabricTransportMessage::Create(std::move(message), msgCPointer.InitializationAddress());
     if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
 
     hr = comImpl_->HandleOneWay(

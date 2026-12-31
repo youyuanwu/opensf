@@ -3,12 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 import std;
 import opensf.common.formatting;
 import opensf.hosting.ipc;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -20,7 +18,7 @@ RegisterContainerActivatorServiceRequest::RegisterContainerActivatorServiceReque
 
 RegisterContainerActivatorServiceRequest::RegisterContainerActivatorServiceRequest(
     std::uint32_t processId,
-    wstring const & listenAddress)
+    std::wstring const & listenAddress)
     : processId_(processId)
     , listenAddress_(listenAddress)
 {

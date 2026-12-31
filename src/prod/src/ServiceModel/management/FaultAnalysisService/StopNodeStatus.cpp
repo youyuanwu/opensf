@@ -13,7 +13,6 @@ import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
-using namespace std;
 using namespace Management::FaultAnalysisService;
 
 StringLiteral const TraceComponent("StopNodeStatus");
@@ -24,13 +23,13 @@ StopNodeStatus::StopNodeStatus()
 }
 
 StopNodeStatus::StopNodeStatus(
-    shared_ptr<Management::FaultAnalysisService::NodeResult> && nodeResult)
+    std::shared_ptr<Management::FaultAnalysisService::NodeResult> && nodeResult)
     : nodeResult_(std::move(nodeResult))
 {
 }
 
 StopNodeStatus::StopNodeStatus(StopNodeStatus && other)
-: nodeResult_(move(other.nodeResult_))
+: nodeResult_(std::move(other.nodeResult_))
 {
 }
 
@@ -38,13 +37,13 @@ StopNodeStatus & StopNodeStatus::operator=(StopNodeStatus && other)
 {
     if (this != &other)
     {
-        nodeResult_ = move(other.nodeResult_);
+        nodeResult_ = std::move(other.nodeResult_);
     }
 
     return *this;
 }
 
-shared_ptr<NodeResult> const & StopNodeStatus::GetNodeResult()
+std::shared_ptr<NodeResult> const & StopNodeStatus::GetNodeResult()
 {
     return nodeResult_;
 }
@@ -60,7 +59,7 @@ Common::ErrorCode StopNodeStatus::FromPublicApi(/* [in] */ FABRIC_STOP_NODE_STAT
         return error;
     }
 
-    nodeResult_ = make_shared<NodeResult>(nodeResult);
+    nodeResult_ = std::make_shared<NodeResult>(nodeResult);
 
     return ErrorCodeValue::Success;
 }

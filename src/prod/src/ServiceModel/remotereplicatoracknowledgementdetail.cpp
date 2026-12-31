@@ -11,7 +11,6 @@ import opensf.common.formatting;
 import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -48,7 +47,7 @@ RemoteReplicatorAcknowledgementDetail & RemoteReplicatorAcknowledgementDetail::o
     if (this != &other)
     {
         this->avgReceiveAckDuration_ = other.avgReceiveAckDuration_;
-        this->avgApplyAckDuration_ = move(other.avgApplyAckDuration_);
+        this->avgApplyAckDuration_ = std::move(other.avgApplyAckDuration_);
         this->notReceivedCount_ = other.notReceivedCount_;
         this->receivedAndNotAppliedCount_ = other.receivedAndNotAppliedCount_;
     }

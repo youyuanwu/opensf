@@ -39,7 +39,7 @@ TRInternalSettings::TRInternalSettings(
     std::shared_ptr<TransactionalReplicatorConfig> const & globalConfig)
     : lock_()
     , globalConfig_(globalConfig)
-    , userSettings_(move(userSettings))
+    , userSettings_(std::move(userSettings))
 {
     LoadSettings();
 }
@@ -48,7 +48,7 @@ TRInternalSettingsSPtr TRInternalSettings::Create(
     TransactionalReplicatorSettingsUPtr && userSettings,
     std::shared_ptr<TransactionalReplicatorConfig> const & globalConfig)
 {
-    TRInternalSettingsSPtr obj = TRInternalSettingsSPtr(new TRInternalSettings(move(userSettings), globalConfig));
+    TRInternalSettingsSPtr obj = TRInternalSettingsSPtr(new TRInternalSettings(std::move(userSettings), globalConfig));
     return obj;
 }
 

@@ -11,6 +11,7 @@ namespace ServiceModel { class HealthReport; }
 #include "Reliability/Failover/ra/Health.IHealthSubsystemWrapper.h"
 
 export module opensf.failover.ra.agent;
+import std;
 
 // Force Clang to parse the delayed scheduling callbacks and entity ordering here.
 template std::function<void(Common::AsyncOperationSPtr const &)>::function(Common::AsyncCallback const &);

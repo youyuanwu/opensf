@@ -8,7 +8,6 @@ import opensf.common.formatting;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace Management::HealthManager;
 
@@ -48,7 +47,7 @@ SequenceStreamResult::SequenceStreamResult(
     FABRIC_INSTANCE_ID instance,
     FABRIC_SEQUENCE_NUMBER upToLsn)
     : kind_(kind)
-    , sourceId_(move(sourceId))
+    , sourceId_(std::move(sourceId))
     , instance_(instance)
     , upToLsn_(upToLsn)
 {
@@ -76,10 +75,10 @@ SequenceStreamResult & SequenceStreamResult::operator = (SequenceStreamResult co
 }
 
 SequenceStreamResult::SequenceStreamResult(SequenceStreamResult && other)
-    : kind_(move(other.kind_))
-    , sourceId_(move(other.sourceId_))
-    , instance_(move(other.instance_))
-    , upToLsn_(move(other.upToLsn_))
+    : kind_(std::move(other.kind_))
+    , sourceId_(std::move(other.sourceId_))
+    , instance_(std::move(other.instance_))
+    , upToLsn_(std::move(other.upToLsn_))
 {
 }
 
@@ -87,10 +86,10 @@ SequenceStreamResult & SequenceStreamResult::operator = (SequenceStreamResult &&
 {
     if (this != &other)
     {
-        kind_ = move(other.kind_);
-        sourceId_ = move(other.sourceId_);
-        instance_ = move(other.instance_);
-        upToLsn_ = move(other.upToLsn_);
+        kind_ = std::move(other.kind_);
+        sourceId_ = std::move(other.sourceId_);
+        instance_ = std::move(other.instance_);
+        upToLsn_ = std::move(other.upToLsn_);
     }
 
     return *this;

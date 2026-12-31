@@ -13,7 +13,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -46,7 +45,7 @@ ErrorCode ClusterHealthQueryDescription::FromPublicApi(FABRIC_CLUSTER_HEALTH_QUE
             return error;
         }
 
-        healthPolicy_ = make_unique<ClusterHealthPolicy>(move(clusterPolicy));
+        healthPolicy_ = std::make_unique<ClusterHealthPolicy>(std::move(clusterPolicy));
     }
 
     // EventsFilter
@@ -60,7 +59,7 @@ ErrorCode ClusterHealthQueryDescription::FromPublicApi(FABRIC_CLUSTER_HEALTH_QUE
             return error;
         }
 
-        eventsFilter_ = make_unique<HealthEventsFilter>(move(eventsFilter));
+        eventsFilter_ = std::make_unique<HealthEventsFilter>(std::move(eventsFilter));
     }
 
     // NodesFilter
@@ -74,7 +73,7 @@ ErrorCode ClusterHealthQueryDescription::FromPublicApi(FABRIC_CLUSTER_HEALTH_QUE
             return error;
         }
 
-        nodesFilter_ = make_unique<NodeHealthStatesFilter>(move(nodesFilter));
+        nodesFilter_ = std::make_unique<NodeHealthStatesFilter>(std::move(nodesFilter));
     }
 
     // ApplicationsFilter
@@ -88,7 +87,7 @@ ErrorCode ClusterHealthQueryDescription::FromPublicApi(FABRIC_CLUSTER_HEALTH_QUE
             return error;
         }
 
-        applicationsFilter_ = make_unique<ApplicationHealthStatesFilter>(move(applicationsFilter));
+        applicationsFilter_ = std::make_unique<ApplicationHealthStatesFilter>(std::move(applicationsFilter));
     }
 
     // ApplicationHealthPolicyMap
@@ -108,7 +107,7 @@ ErrorCode ClusterHealthQueryDescription::FromPublicApi(FABRIC_CLUSTER_HEALTH_QUE
         // ClusterHealthStatisticsFilter
         if (ex1->HealthStatisticsFilter != nullptr)
         {
-            healthStatsFilter_ = make_unique<ClusterHealthStatisticsFilter>();
+            healthStatsFilter_ = std::make_unique<ClusterHealthStatisticsFilter>();
             auto error = healthStatsFilter_->FromPublicApi(*ex1->HealthStatisticsFilter);
             if (!error.IsSuccess())
             {

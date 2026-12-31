@@ -13,7 +13,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Api;
 using namespace ServiceModel;
@@ -22,7 +21,7 @@ using namespace Client;
 
 UpgradeProgressResult::UpgradeProgressResult(
     Management::ClusterManager::FabricUpgradeStatusDescription &&desc)
-    : upgradeDescription_(move(desc))
+    : upgradeDescription_(std::move(desc))
 {
 }
 
@@ -42,9 +41,9 @@ FabricUpgradeState::Enum UpgradeProgressResult::GetUpgradeState()
 }
 
 ErrorCode UpgradeProgressResult::GetUpgradeDomains(
-    /* [out] */ wstring &inProgressDomain,
-    /* [out] */ vector<wstring> &pendingDomains,
-    /* [out] */ vector<wstring> &completedDomains)
+    /* [out] */ std::wstring &inProgressDomain,
+    /* [out] */ std::vector<std::wstring> &pendingDomains,
+    /* [out] */ std::vector<std::wstring> &completedDomains)
 {
     inProgressDomain = upgradeDescription_.InProgressUpgradeDomain;
     pendingDomains = upgradeDescription_.PendingUpgradeDomains;
@@ -54,12 +53,12 @@ ErrorCode UpgradeProgressResult::GetUpgradeDomains(
 
 ErrorCode UpgradeProgressResult::GetChangedUpgradeDomains(
     IUpgradeProgressResultPtr const &previousProgress,
-    /* [out] */ wstring &changedInProgressDomain,
-    /* [out] */ vector<wstring> &changedCompletedDomains)
+    /* [out] */ std::wstring &changedInProgressDomain,
+    /* [out] */ std::vector<std::wstring> &changedCompletedDomains)
 {
-    wstring prevInProgress;
-    vector<wstring> prevPending;
-    vector<wstring> prevCompleted;
+    std::wstring prevInProgress;
+    std::vector<std::wstring> prevPending;
+    std::vector<std::wstring> prevCompleted;
 
     auto err = previousProgress->GetUpgradeDomains(prevInProgress, prevPending, prevCompleted);
     if (!err.IsSuccess()) { return err; }
@@ -78,7 +77,7 @@ RollingUpgradeMode::Enum UpgradeProgressResult::GetRollingUpgradeMode()
     return upgradeDescription_.GetRollingUpgradeMode();
 }
 
-wstring const& UpgradeProgressResult::GetNextUpgradeDomain()
+std::wstring const& UpgradeProgressResult::GetNextUpgradeDomain()
 {
     return upgradeDescription_.GetNextUpgradeDomain();
 }
@@ -88,7 +87,7 @@ std::uint64_t UpgradeProgressResult::GetUpgradeInstance()
     return upgradeDescription_.GetUpgradeInstance();
 }
 
-shared_ptr<FabricUpgradeDescription> const & UpgradeProgressResult::GetUpgradeDescription()
+std::shared_ptr<FabricUpgradeDescription> const & UpgradeProgressResult::GetUpgradeDescription()
 {
     return upgradeDescription_.GetUpgradeDescription();
 }
@@ -103,7 +102,7 @@ TimeSpan const UpgradeProgressResult::GetCurrentUpgradeDomainDuration()
     return upgradeDescription_.GetCurrentUpgradeDomainDuration();
 }
 
-vector<HealthEvaluation> const & UpgradeProgressResult::GetHealthEvaluations() const
+std::vector<HealthEvaluation> const & UpgradeProgressResult::GetHealthEvaluations() const
 {
     return upgradeDescription_.GetHealthEvaluations();
 }
@@ -150,9 +149,9 @@ Common::ErrorCode UpgradeProgressResult::ToPublicChangedUpgradeDomains(
     IUpgradeProgressResultPtr const & previousProgress,
     /* [out] */ Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & result) const
 {
-    wstring prevInProgress;
-    vector<wstring> prevPending;
-    vector<wstring> prevCompleted;
+    std::wstring prevInProgress;
+    std::vector<std::wstring> prevPending;
+    std::vector<std::wstring> prevCompleted;
     auto error = previousProgress->GetUpgradeDomains(prevInProgress, prevPending, prevCompleted);
     if (!error.IsSuccess()) { return error; }
 

@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/DateTimeInterop.h"
-#include <queue>
 #include "ReplicatedStoreTypes.h"
 #include "Common/Global.h"
 #include "Common/ReaderQueue.h"
@@ -32,7 +31,6 @@ import opensf.common.tracing;
 import opensf.store.events;
 
 using namespace Common;
-using namespace std;
 
 using namespace Store;
 
@@ -49,14 +47,14 @@ class ReplicatedStore::NotificationManager::StoreItemMetadata
 public:
     StoreItemMetadata(
         std::int64_t lsn,
-        wstring && type,
-        wstring && key,
+        std::wstring && type,
+        std::wstring && key,
         DateTime fileTime,
         DateTime fileTimeOnPrimary,
-        size_t valueSize)
+        std::size_t valueSize)
         : lsn_(lsn)
-        , type_(forward<wstring>(type))
-        , key_(forward<wstring>(key))
+        , type_(std::forward<std::wstring>(type))
+        , key_(std::forward<std::wstring>(key))
         , fileTime_(fileTime)
         , fileTimeOnPrimary_(fileTimeOnPrimary)
         , valueSize_(valueSize)
@@ -64,18 +62,18 @@ public:
     }
 
     std::int64_t GetOperationLSN() const { return lsn_; }
-    wstring const & GetType() const { return type_; }
-    wstring const & GetKey() const { return key_; }
+    std::wstring const & GetType() const { return type_; }
+    std::wstring const & GetKey() const { return key_; }
     DateTime GetLastModifiedUtc() const { return fileTime_; }
     DateTime GetLastModifiedOnPrimaryUtc() const { return fileTimeOnPrimary_; }
-    size_t GetValueSize() const { return valueSize_; }
+    std::size_t GetValueSize() const { return valueSize_; }
 
-    wstring TakeType() { return move(type_); }
-    wstring TakeKey() { return move(key_); }
+    std::wstring TakeType() { return std::move(type_); }
+    std::wstring TakeKey() { return std::move(key_); }
 
     Api::IKeyValueStoreItemMetadataResultPtr ToKeyValueItemMetadata()
     {
-        auto sPtr = make_shared<KeyValueStoreItemMetadataResult>(
+        auto sPtr = std::make_shared<KeyValueStoreItemMetadataResult>(
             key_,
             static_cast<Common::Win32Long>(valueSize_),
             lsn_,
@@ -86,11 +84,11 @@ public:
 
 private:
     std::int64_t lsn_;
-    wstring type_;
-    wstring key_;
+    std::wstring type_;
+    std::wstring key_;
     DateTime fileTime_;
     DateTime fileTimeOnPrimary_;
-    size_t valueSize_;
+    std::size_t valueSize_;
 };
 
 class ReplicatedStore::NotificationManager::StoreItem 
@@ -100,47 +98,47 @@ class ReplicatedStore::NotificationManager::StoreItem
 public:
     StoreItem(
         std::int64_t lsn,
-        wstring && type,
-        wstring && key,
+        std::wstring && type,
+        std::wstring && key,
         DateTime fileTime,
         DateTime fileTimeOnPrimary,
-        vector<byte> && value,
+        std::vector<byte> && value,
         bool isDelete)
-        : metadata_(make_shared<StoreItemMetadata>(
+        : metadata_(std::make_shared<StoreItemMetadata>(
             lsn,
-            forward<wstring>(type),
-            forward<wstring>(key),
+            std::forward<std::wstring>(type),
+            std::forward<std::wstring>(key),
             fileTime,
             fileTimeOnPrimary,
             value.size()))
-        , value_(forward<vector<byte>>(value))
+        , value_(std::forward<std::vector<byte>>(value))
         , isDelete_(isDelete)
     {
     }
 
     StoreItem(
-        shared_ptr<StoreItemMetadata> const & metadata,
-        vector<byte> && value,
+        std::shared_ptr<StoreItemMetadata> const & metadata,
+        std::vector<byte> && value,
         bool isDelete)
         : metadata_(metadata)
-        , value_(forward<vector<byte>>(value))
+        , value_(std::forward<std::vector<byte>>(value))
         , isDelete_(isDelete)
     {
     }
 
-    shared_ptr<StoreItemMetadata> const & GetMetadata() const { return metadata_; }
+    std::shared_ptr<StoreItemMetadata> const & GetMetadata() const { return metadata_; }
 
     std::int64_t GetOperationLSN() const { return metadata_->GetOperationLSN(); }
-    wstring const & GetType() const { return metadata_->GetType(); }
-    wstring const & GetKey() const { return metadata_->GetKey(); }
+    std::wstring const & GetType() const { return metadata_->GetType(); }
+    std::wstring const & GetKey() const { return metadata_->GetKey(); }
     DateTime GetLastModifiedUtc() const { return metadata_->GetLastModifiedUtc(); }
     DateTime GetLastModifiedOnPrimaryUtc() const { return metadata_->GetLastModifiedOnPrimaryUtc(); }
-    size_t GetValueSize() const { return metadata_->GetValueSize(); }
-    vector<byte> const & GetValue() const { return value_; }
+    std::size_t GetValueSize() const { return metadata_->GetValueSize(); }
+    std::vector<byte> const & GetValue() const { return value_; }
 
-    wstring TakeType() { return metadata_->TakeType(); }
-    wstring TakeKey() { return metadata_->TakeKey(); }
-    vector<byte> TakeValue() { return move(value_); }
+    std::wstring TakeType() { return metadata_->TakeType(); }
+    std::wstring TakeKey() { return metadata_->TakeKey(); }
+    std::vector<byte> TakeValue() { return std::move(value_); }
 
     bool IsDelete() const { return isDelete_; }
 
@@ -151,9 +149,9 @@ public:
 
     Api::IKeyValueStoreItemResultPtr ToKeyValueItem()
     {
-        auto sPtr = make_shared<KeyValueStoreItemResult>(
+        auto sPtr = std::make_shared<KeyValueStoreItemResult>(
             this->GetKey(),
-            move(value_),
+            std::move(value_),
             this->GetOperationLSN(),
             Common::DateTimeInterop::ToFileTime(this->GetLastModifiedUtc()),
             Common::DateTimeInterop::ToFileTime(this->GetLastModifiedOnPrimaryUtc()));
@@ -161,8 +159,8 @@ public:
     }
 
 private:
-    shared_ptr<StoreItemMetadata> metadata_;
-    vector<byte> value_;
+    std::shared_ptr<StoreItemMetadata> metadata_;
+    std::vector<byte> value_;
     bool isDelete_;
 };
 
@@ -180,7 +178,7 @@ class ReplicatedStore::NotificationManager::StoreItemMetadataEnumerator
 public:
     StoreItemMetadataEnumerator(
         ReplicatedStore::NotificationManager::IScopedEnumerator const & owner,
-        wstring const & keyPrefix,
+        std::wstring const & keyPrefix,
         bool strictPrefix,
         EnumerationSPtr const & enumSPtr)
         : ReplicatedStoreEnumeratorBase()
@@ -243,7 +241,7 @@ public:
             return error; 
         }
 
-        wstring type;
+        std::wstring type;
         error = enumSPtr_->CurrentType(type);
         if (!error.IsSuccess()) 
         { 
@@ -251,7 +249,7 @@ public:
             return error; 
         }
 
-        wstring key;
+        std::wstring key;
         error = enumSPtr_->CurrentKey(key);
         if (!error.IsSuccess()) 
         { 
@@ -281,7 +279,7 @@ public:
             return error;
         }
         
-        size_t valueSize;
+        std::size_t valueSize;
         error = enumSPtr_->CurrentValueSize(valueSize);
         if (!error.IsSuccess()) 
         { 
@@ -289,10 +287,10 @@ public:
             return error; 
         }
 
-        metadata_ = make_shared<StoreItemMetadata>(
+        metadata_ = std::make_shared<StoreItemMetadata>(
             lsn,
-            move(type),
-            move(key),
+            std::move(type),
+            std::move(key),
             Common::DateTimeInterop::FromFileTime(fileTime),
             Common::DateTimeInterop::FromFileTime(fileTimeOnPrimary),
             valueSize);
@@ -315,8 +313,8 @@ public:
     }
 
     void GetQueryStatus(
-        /* [out] */ wstring & prefix,
-        /* [out] */ size_t & progress)
+        /* [out] */ std::wstring & prefix,
+        /* [out] */ std::size_t & progress)
     {
         AcquireReadLock lock(metadataLock_);
 
@@ -326,16 +324,16 @@ public:
 
 private:
     IScopedEnumerator const & owner_;
-    wstring keyPrefix_;
+    std::wstring keyPrefix_;
     bool strictPrefix_;
     ComponentRootSPtr root_;
     RwLock metadataLock_;
-    size_t currentProgress_;
+    std::size_t currentProgress_;
 
 protected:
     // destruct enumeration before root, which holds the associated transaction
     EnumerationSPtr enumSPtr_;
-    shared_ptr<StoreItemMetadata> metadata_;
+    std::shared_ptr<StoreItemMetadata> metadata_;
 };
 
 class ReplicatedStore::NotificationManager::StoreItemEnumerator 
@@ -345,7 +343,7 @@ class ReplicatedStore::NotificationManager::StoreItemEnumerator
 public:
     StoreItemEnumerator(
         /* [in] */ ReplicatedStore::NotificationManager::IScopedEnumerator const & owner,
-        wstring const & keyPrefix,
+        std::wstring const & keyPrefix,
         bool strictPrefix,
         EnumerationSPtr const & enumSPtr)
         : StoreItemMetadataEnumerator(
@@ -375,7 +373,7 @@ public:
             return error;
         }
 
-        vector<byte> value;
+        std::vector<byte> value;
         error = enumSPtr_->CurrentValue(value);
         if (!error.IsSuccess()) 
         { 
@@ -384,9 +382,9 @@ public:
             return error; 
         }
 
-        item_ = make_shared<StoreItem>(
+        item_ = std::make_shared<StoreItem>(
             metadata_,  // GetCurrentItemMetadata() should still work
-            move(value),
+            std::move(value),
             false);     // isDelete
 
         return error;
@@ -412,7 +410,7 @@ public:
     }
 
 private:
-    shared_ptr<StoreItem> item_;
+    std::shared_ptr<StoreItem> item_;
     RwLock itemLock_;
 };
 
@@ -422,15 +420,15 @@ class ReplicatedStore::NotificationManager::StoreItemListEnumerator
 {
 public:
     StoreItemListEnumerator(
-        vector<shared_ptr<StoreItem>> && items)
+        std::vector<std::shared_ptr<StoreItem>> && items)
         : ReplicatedStoreEnumeratorBase()
-        , items_(move(items))
+        , items_(std::move(items))
         , itemLock_()
         , currentIndex_(0)
     {
     }
 
-    size_t GetItemsSize() const
+    std::size_t GetItemsSize() const
     {
         return items_.size();
     }
@@ -454,7 +452,7 @@ public:
     {
         AcquireWriteLock lock(itemLock_);
 
-        if (currentIndex_ < numeric_limits<size_t>::max() &&
+        if (currentIndex_ < std::numeric_limits<std::size_t>::max() &&
             ++currentIndex_ <= items_.size())
         {
             return ErrorCodeValue::Success;
@@ -483,7 +481,7 @@ public:
 
         if (currentIndex_ > 0 && currentIndex_ <= items_.size())
         {
-            shared_ptr<StoreItemMetadata> const & sPtr = items_[currentIndex_-1]->GetMetadata();
+            std::shared_ptr<StoreItemMetadata> const & sPtr = items_[currentIndex_-1]->GetMetadata();
             return Api::IStoreItemMetadataPtr(sPtr.get(), sPtr->CreateComponentRoot());
         }
 
@@ -496,7 +494,7 @@ public:
 
         if (currentIndex_ > 0 && currentIndex_ <= items_.size())
         {
-            shared_ptr<StoreItem> const & sPtr = items_[currentIndex_-1];
+            std::shared_ptr<StoreItem> const & sPtr = items_[currentIndex_-1];
             return Api::IStoreItemPtr(sPtr.get(), sPtr->CreateComponentRoot());
         }
 
@@ -504,9 +502,9 @@ public:
     }
 
 private:
-    vector<shared_ptr<StoreItem>> items_;
+    std::vector<std::shared_ptr<StoreItem>> items_;
     RwLock itemLock_;
-    size_t currentIndex_;
+    std::size_t currentIndex_;
 };
 
 class ReplicatedStore::NotificationManager::StoreEnumerator 
@@ -519,7 +517,7 @@ public:
         TransactionSPtr && txSPtr,
         ComponentRoot const & root)
         : owner_(owner)
-        , txSPtr_(move(txSPtr))
+        , txSPtr_(std::move(txSPtr))
         , root_(root.CreateComponentRoot())
         , lock_()
         , isClosed_(false)
@@ -579,7 +577,7 @@ public:
         error = owner_.CreateEnumeration(txSPtr, type, keyPrefix, enumSPtr);
         if (!error.IsSuccess()) { return error; }
 
-        auto sPtr = make_shared<StoreItemEnumerator>(*this, keyPrefix, strictPrefix, enumSPtr);
+        auto sPtr = std::make_shared<StoreItemEnumerator>(*this, keyPrefix, strictPrefix, enumSPtr);
         itemEnumerator = Api::IStoreItemEnumeratorPtr(sPtr.get(), sPtr->CreateComponentRoot());
 
         {
@@ -605,7 +603,7 @@ public:
         error = owner_.CreateEnumeration(txSPtr, type, keyPrefix, enumSPtr);
         if (!error.IsSuccess()) { return error; }
 
-        auto sPtr = make_shared<StoreItemMetadataEnumerator>(*this, keyPrefix, strictPrefix, enumSPtr);
+        auto sPtr = std::make_shared<StoreItemMetadataEnumerator>(*this, keyPrefix, strictPrefix, enumSPtr);
         itemMetadataEnumerator = Api::IStoreItemMetadataEnumeratorPtr(sPtr.get(), sPtr->CreateComponentRoot());
 
         {
@@ -634,10 +632,10 @@ public:
     }
 
     void GetQueryStatus(
-        /* [out] */ shared_ptr<wstring> & copyNotificationPrefix,
-        /* [out] */ size_t & copyNotificationProgress)
+        /* [out] */ std::shared_ptr<std::wstring> & copyNotificationPrefix,
+        /* [out] */ std::size_t & copyNotificationProgress)
     {
-        shared_ptr<StoreItemMetadataEnumerator> enumeratorSPtr;
+        std::shared_ptr<StoreItemMetadataEnumerator> enumeratorSPtr;
         {
             AcquireReadLock lock(lock_);
 
@@ -646,9 +644,9 @@ public:
 
         if (enumeratorSPtr)
         {
-            wstring prefix;
+            std::wstring prefix;
             enumeratorSPtr->GetQueryStatus(prefix, copyNotificationProgress);
-            copyNotificationPrefix = make_shared<wstring>(prefix);
+            copyNotificationPrefix = std::make_shared<std::wstring>(prefix);
         }
     }
 
@@ -658,7 +656,7 @@ private:
     ComponentRootSPtr root_;
     mutable RwLock lock_;
     bool isClosed_;
-    shared_ptr<StoreItemMetadataEnumerator> currentEnumeratorPtr_;
+    std::shared_ptr<StoreItemMetadataEnumerator> currentEnumeratorPtr_;
 };
 
 // *******************
@@ -719,8 +717,8 @@ bool ReplicatedStore::NotificationManager::IsNonBlockingQuorumAcked() const
 
 ErrorCode ReplicatedStore::NotificationManager::CreateEnumeration(
     TransactionSPtr const & txSPtr,
-    wstring const & type,
-    wstring const & keyPrefix,
+    std::wstring const & type,
+    std::wstring const & keyPrefix,
     /* [out] */ EnumerationSPtr & enumSPtr)
 {
     return replicatedStore_.LocalStore->CreateEnumerationByTypeAndKey(
@@ -746,9 +744,9 @@ ErrorCode ReplicatedStore::NotificationManager::NotifyCopyComplete()
     {
         AcquireWriteLock lock(currentStoreEnumeratorLock_);
 
-        auto sPtr = make_shared<StoreEnumerator>(*this, move(txSPtr), replicatedStore_.Root);
+        auto sPtr = std::make_shared<StoreEnumerator>(*this, std::move(txSPtr), replicatedStore_.Root);
         ptr = Api::IStoreEnumeratorPtr(sPtr.get(), sPtr->CreateComponentRoot()); 
-        currentStoreEnumeratorSPtr_ = move(sPtr);
+        currentStoreEnumeratorSPtr_ = std::move(sPtr);
     }
 
     WriteInfo(
@@ -797,7 +795,7 @@ ErrorCode ReplicatedStore::NotificationManager::NotifyCopyComplete()
 }
 
 ErrorCode ReplicatedStore::NotificationManager::NotifyReplication(
-    vector<ReplicationOperation> const & replicationOperation,
+    std::vector<ReplicationOperation> const & replicationOperation,
     ::FABRIC_SEQUENCE_NUMBER operationLsn,
     ::FABRIC_SEQUENCE_NUMBER lastQuorumAcked)
 {
@@ -811,24 +809,24 @@ ErrorCode ReplicatedStore::NotificationManager::NotifyReplication(
         return dispatchError_;
     }
 
-    vector<shared_ptr<StoreItem>> items;
+    std::vector<std::shared_ptr<StoreItem>> items;
     for (auto it = replicationOperation.begin(); it != replicationOperation.end(); ++it)
     {
         bool isDelete = (it->Operation == ReplicationOperationType::Delete);
 
-        auto sPtr = make_shared<StoreItem>(
+        auto sPtr = std::make_shared<StoreItem>(
             operationLsn,
-            wstring(it->Type),
-            wstring(it->Key),
+            std::wstring(it->Type),
+            std::wstring(it->Key),
             DateTime::Now(),
             it->GetLastModifiedOnPrimaryUtcAsDateTime(),
-            vector<byte>(it->Bytes),
+            std::vector<byte>(it->Bytes),
             isDelete);
 
-        items.push_back(move(sPtr));
+        items.push_back(std::move(sPtr));
     }
 
-    auto sPtr = make_shared<StoreItemListEnumerator>(move(items));
+    auto sPtr = std::make_shared<StoreItemListEnumerator>(std::move(items));
 
     if (notificationMode_ == SecondaryNotificationMode::BlockSecondaryAck)
     {
@@ -851,12 +849,12 @@ ErrorCode ReplicatedStore::NotificationManager::NotifyReplication(
             {
                 auto item = notificationBuffer_.front();
 
-                scheduleDispatch = dispatchQueueSPtr_->EnqueueWithoutDispatch(make_unique<StoreItemListEnumeratorSPtr>(move(item)));
+                scheduleDispatch = dispatchQueueSPtr_->EnqueueWithoutDispatch(std::make_unique<StoreItemListEnumeratorSPtr>(std::move(item)));
 
                 notificationBuffer_.pop();
             }
 
-            notificationBuffer_.push(move(sPtr));
+            notificationBuffer_.push(std::move(sPtr));
         }
 
         if (scheduleDispatch)
@@ -901,7 +899,7 @@ bool ReplicatedStore::NotificationManager::OnDequeueComplete(
 {
     if (operation->CompletedSynchronously != expectedCompletedSynchronously) { return false; }
 
-    unique_ptr<StoreItemListEnumeratorSPtr> itemUPtr;
+    std::unique_ptr<StoreItemListEnumeratorSPtr> itemUPtr;
     auto error = dispatchQueueSPtr_->EndDequeue(operation, itemUPtr);
 
     bool shouldPump = operation->CompletedSynchronously;
@@ -1019,7 +1017,7 @@ void ReplicatedStore::NotificationManager::DrainNotifications()
         {
             auto item = notificationBuffer_.front();
 
-            dispatchQueueSPtr_->EnqueueWithoutDispatch(make_unique<StoreItemListEnumeratorSPtr>(move(item)));
+            dispatchQueueSPtr_->EnqueueWithoutDispatch(std::make_unique<StoreItemListEnumeratorSPtr>(std::move(item)));
 
             notificationBuffer_.pop();
         }
@@ -1049,9 +1047,9 @@ void ReplicatedStore::NotificationManager::DrainNotifications()
 
 void ReplicatedStore::NotificationManager::GetQueryStatus(
     /* [out] */ std::shared_ptr<std::wstring> & copyNotificationPrefix,
-    /* [out] */ size_t & copyNotificationProgress)
+    /* [out] */ std::size_t & copyNotificationProgress)
 {
-    shared_ptr<StoreEnumerator> enumeratorSPtr;
+    std::shared_ptr<StoreEnumerator> enumeratorSPtr;
     {
         AcquireReadLock lock(currentStoreEnumeratorLock_);
 

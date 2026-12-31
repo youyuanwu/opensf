@@ -7,7 +7,6 @@ import std;
 import opensf.common.formatting;
 import opensf.servicemodel.queryresults;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -17,14 +16,14 @@ PackageSharingPolicyList::PackageSharingPolicyList()
 }
 
 PackageSharingPolicyList::PackageSharingPolicyList(
-    vector<PackageSharingPolicyQueryObject> const & packageSharingPolicies)
+    std::vector<PackageSharingPolicyQueryObject> const & packageSharingPolicies)
     : packageSharingPolicies_(packageSharingPolicies)
 {
 }
 
 PackageSharingPolicyList::PackageSharingPolicyList(
     PackageSharingPolicyList && other) 
-    : packageSharingPolicies_(move(other.packageSharingPolicies_))
+    : packageSharingPolicies_(std::move(other.packageSharingPolicies_))
 {
 }
 
@@ -32,7 +31,7 @@ PackageSharingPolicyList const & PackageSharingPolicyList::operator= (PackageSha
 {
     if(this != &other)
     {
-        this->packageSharingPolicies_ = move(other.packageSharingPolicies_);
+        this->packageSharingPolicies_ = std::move(other.packageSharingPolicies_);
     }
     return *this;
 }

@@ -3,6 +3,7 @@
 #include <cstdlib>
 #include "Hosting2/CreateSymbolicLinkRequest.h"
 
+import std;
 import boost.ut;
 import opensf.common.strings;
 

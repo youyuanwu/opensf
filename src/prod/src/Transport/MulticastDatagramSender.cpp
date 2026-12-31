@@ -14,7 +14,6 @@ import std;
 import opensf.common.formatting;
 
 using namespace Transport;
-using namespace std;
 
 const Common::StringLiteral MulticastLifetimeSource = "Multicast.Lifetime";
 
@@ -38,7 +37,7 @@ void MulticastDatagramSender::Send(
 
     if (headersCollection.size() == 0)
     {
-        for(size_t i = 0; i < multicastTarget->size(); i++)
+        for(std::size_t i = 0; i < multicastTarget->size(); i++)
         {
             transport_->SendOneWay(
                 (*multicastTarget)[i], 
@@ -50,7 +49,7 @@ void MulticastDatagramSender::Send(
         ASSERT_IF(headersCollection.size() != multicastTarget->size(),
             "The size of targetHeaders (MessageHeadersCollection) must match the number of targets identified by specified multicastTarget.");
 
-        for(size_t i = 0; i < multicastTarget->size(); i++)
+        for(std::size_t i = 0; i < multicastTarget->size(); i++)
         {
             transport_->SendOneWay(
                 (*multicastTarget)[i], 

@@ -9,7 +9,6 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-using namespace std;
 using namespace Reliability;
 using namespace ServiceModel;
 using namespace Store;
@@ -51,7 +50,7 @@ public:
     {
         return AsyncOperation::CreateAndStart<CommitUpgradeContextAsyncOperation>(
             owner,
-            move(storeTx),
+            std::move(storeTx),
             true, // update timers
             false, // don't reset UD timers
             callback,
@@ -66,7 +65,7 @@ public:
     {
         return AsyncOperation::CreateAndStart<CommitUpgradeContextAsyncOperation>(
             owner,
-            move(storeTx),
+            std::move(storeTx),
             false, // don't update timers
             false, // don't reset UD timers
             callback,
@@ -81,7 +80,7 @@ public:
     {
         return AsyncOperation::CreateAndStart<CommitUpgradeContextAsyncOperation>(
             owner,
-            move(storeTx),
+            std::move(storeTx),
             true, // update timers
             true, // reset UD timers
             callback,
@@ -97,7 +96,7 @@ public:
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent)
         , owner_(owner)
-        , storeTx_(move(storeTx))
+        , storeTx_(std::move(storeTx))
         , updateElapsedTimes_(doUpdate)
         , resetUpgradeDomainTimeouts_(resetUDTimeouts)
         , commitStopwatch_()
@@ -153,7 +152,7 @@ protected:
         if (error.IsSuccess())
         {
             auto operation = StoreTransaction::BeginCommit(
-                move(storeTx_),
+                std::move(storeTx_),
                 upgradeContext,
                 [this](AsyncOperationSPtr const & operation) { this->OnCommitComplete(operation, false); },
                 thisSPtr);
@@ -206,7 +205,7 @@ template <class TUpgradeContext, class TUpgradeRequestBody>
 ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBody>::ProcessUpgradeContextAsyncOperationBase(
     /* [in] */ RolloutManager & rolloutManager,
     /* [in] */ TUpgradeContext & upgradeContext,
-    string const & traceComponent,
+    std::string const & traceComponent,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root )
@@ -302,7 +301,7 @@ void ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBod
 template <class TUpgradeContext, class TUpgradeRequestBody>
 void ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBody>::ResetUpgradeContext(TUpgradeContext && context)
 {
-    upgradeContext_ = move(context);
+    upgradeContext_ = std::move(context);
 
     healthCheckProgressStopwatch_.Stop();
     upgradeProgressStopwatch_.Stop();
@@ -368,7 +367,7 @@ void ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBod
     upgradeContext_.SetIsHealthPolicyModified(false);
 
     auto operation = this->BeginUpdateAndCommitUpgradeContext(
-        move(storeTx),
+        std::move(storeTx),
         [this](AsyncOperationSPtr const & operation) { this->OnFinishStartUpgradeCommitComplete(operation, false); },
         thisSPtr);
     this->OnFinishStartUpgradeCommitComplete(operation, true);
@@ -458,7 +457,7 @@ void ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBod
     }
 
     auto operation = this->Router.BeginRequestToFM(
-        move(request),
+        std::move(request),
         TimeSpan::MaxValue,
         this->GetCommunicationTimeout(),
         [this] (AsyncOperationSPtr const & operation) { this->OnRequestToFMComplete(operation, false); },
@@ -506,14 +505,14 @@ void ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBod
 
                 CMEvents::Trace->UpgradeReply(this->ReplicaActivityId, replyTrace);
 
-                auto replyDetails = make_shared<UpgradeReplyDetails>();
+                auto replyDetails = std::make_shared<UpgradeReplyDetails>();
 
-                replyDetails->CompletedUpgradeDomains = move(body.CompletedUpgradeDomains);
-                replyDetails->PendingUpgradeDomains = move(body.PendingUpgradeDomains);
-                replyDetails->SkippedUpgradeDomains = move(body.SkippedUpgradeDomains);
-                replyDetails->CurrentUpgradeDomainProgress = move(body.CurrentUpgradeDomainProgress);
+                replyDetails->CompletedUpgradeDomains = std::move(body.CompletedUpgradeDomains);
+                replyDetails->PendingUpgradeDomains = std::move(body.PendingUpgradeDomains);
+                replyDetails->SkippedUpgradeDomains = std::move(body.SkippedUpgradeDomains);
+                replyDetails->CurrentUpgradeDomainProgress = std::move(body.CurrentUpgradeDomainProgress);
 
-                this->ProcessFMReply(move(replyDetails), thisSPtr);
+                this->ProcessFMReply(std::move(replyDetails), thisSPtr);
 
                 return;
             }
@@ -557,22 +556,22 @@ void ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBod
     UpgradeReplyDetailsSPtr && replyDetails,
     AsyncOperationSPtr const & thisSPtr)
 {
-    auto completedUpgradeDomains = move(replyDetails->CompletedUpgradeDomains);
-    auto pendingUpgradeDomains = move(replyDetails->PendingUpgradeDomains);
-    auto skippedUpgradeDomains = move(replyDetails->SkippedUpgradeDomains);
-    auto currentUpgradeDomainProgress = move(replyDetails->CurrentUpgradeDomainProgress);
+    auto completedUpgradeDomains = std::move(replyDetails->CompletedUpgradeDomains);
+    auto pendingUpgradeDomains = std::move(replyDetails->PendingUpgradeDomains);
+    auto skippedUpgradeDomains = std::move(replyDetails->SkippedUpgradeDomains);
+    auto currentUpgradeDomainProgress = std::move(replyDetails->CurrentUpgradeDomainProgress);
 
-    vector<wstring> recentlyCompletedUDs;
-    vector<wstring> unverifiedUDs;
+    std::vector<std::wstring> recentlyCompletedUDs;
+    std::vector<std::wstring> unverifiedUDs;
 
     for (auto const & ud : completedUpgradeDomains)
     {
         // Find all newly completed UDs and trace to queryable events
         //
-        auto findCompleted = find_if(
+        auto findCompleted = std::find_if(
             upgradeContext_.CompletedUpgradeDomains.begin(),
             upgradeContext_.CompletedUpgradeDomains.end(),
-            [&ud] (wstring const & item) -> bool { return item == ud; });
+            [&ud] (std::wstring const & item) -> bool { return item == ud; });
         if (findCompleted == upgradeContext_.CompletedUpgradeDomains.end())
         {
             recentlyCompletedUDs.push_back(ud);
@@ -589,10 +588,10 @@ void ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBod
         // For monitored upgrades, the CM will internally set this list
         // equal to the list of completed UDs once health checks succeed.
         //
-        auto findVerified = find_if(
+        auto findVerified = std::find_if(
             verifiedUpgradeDomains_.begin(), 
             verifiedUpgradeDomains_.end(),
-            [&ud] (wstring const & item) -> bool { return item == ud; } );
+            [&ud] (std::wstring const & item) -> bool { return item == ud; } );
         if (findVerified == verifiedUpgradeDomains_.end())
         {
             unverifiedUDs.push_back(ud);
@@ -629,10 +628,10 @@ void ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBod
 
             for (auto const & ud : unverifiedUDs)
             {
-                auto findSkipped = find_if(
+                auto findSkipped = std::find_if(
                     skippedUpgradeDomains.begin(),
                     skippedUpgradeDomains.end(),
-                    [&ud](wstring const & item) { return item == ud; });
+                    [&ud](std::wstring const & item) { return item == ud; });
                 if (findSkipped == skippedUpgradeDomains.end())
                 {
                     skippedAllCompletedUDs = false;
@@ -651,12 +650,12 @@ void ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBod
     //
     if (unverifiedUDs.empty() && !pendingUpgradeDomains.empty())
     {
-        upgradeContext_.UpdateInProgressUpgradeDomain(move(pendingUpgradeDomains.front()));
+        upgradeContext_.UpdateInProgressUpgradeDomain(std::move(pendingUpgradeDomains.front()));
         pendingUpgradeDomains.erase(pendingUpgradeDomains.begin());
     }
     else
     {
-        upgradeContext_.UpdateInProgressUpgradeDomain(wstring());
+        upgradeContext_.UpdateInProgressUpgradeDomain(std::wstring());
 
         if (upgradeContext_.UpgradeDescription.IsUnmonitoredManual)
         {
@@ -666,10 +665,10 @@ void ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBod
         }
     }
 
-    upgradeContext_.UpdateCompletedUpgradeDomains(move(completedUpgradeDomains));
-    upgradeContext_.UpdatePendingUpgradeDomains(move(pendingUpgradeDomains));
+    upgradeContext_.UpdateCompletedUpgradeDomains(std::move(completedUpgradeDomains));
+    upgradeContext_.UpdatePendingUpgradeDomains(std::move(pendingUpgradeDomains));
 
-    upgradeContext_.UpdateUpgradeProgress(move(currentUpgradeDomainProgress));
+    upgradeContext_.UpdateUpgradeProgress(std::move(currentUpgradeDomainProgress));
 
     auto storeTx = this->CreateTransaction();
 
@@ -695,21 +694,21 @@ void ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBod
             this->TraceId,
             skippedUpgradeDomains);
 
-        this->UpdateVerifiedUpgradeDomains(storeTx, move(verifiedDomains));
+        this->UpdateVerifiedUpgradeDomains(storeTx, std::move(verifiedDomains));
     }
 
     AsyncOperationSPtr operation;
     if (resetUpgradeDomainTimeouts)
     {
         operation = this->BeginResetUpgradeDomainAndCommitUpgradeContext(
-            move(storeTx),
+            std::move(storeTx),
             [this](AsyncOperationSPtr const & operation) { this->OnFMReplyCommitComplete(operation, false); },
             thisSPtr);
     }
     else
     {
         operation = this->BeginUpdateAndCommitUpgradeContext(
-            move(storeTx),
+            std::move(storeTx),
             [this](AsyncOperationSPtr const & operation) { this->OnFMReplyCommitComplete(operation, false); },
             thisSPtr);
     }
@@ -949,7 +948,7 @@ void ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBod
     if (this->IsHealthCheckWaitDurationElapsed())
     {
         bool isHealthy = false;
-        vector<HealthEvaluation> unhealthyEvaluations;
+        std::vector<HealthEvaluation> unhealthyEvaluations;
         error = this->EvaluateHealth(thisSPtr, isHealthy, unhealthyEvaluations);
 
         if (!error.IsSuccess())
@@ -958,7 +957,7 @@ void ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBod
             return;
         }
 
-        upgradeContext_.UpdateHealthEvaluationReasons(move(unhealthyEvaluations));
+        upgradeContext_.UpdateHealthEvaluationReasons(std::move(unhealthyEvaluations));
 
         if (lastHealthCheckResult != isHealthy)
         {
@@ -1059,7 +1058,7 @@ void ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBod
     auto storeTx = this->CreateTransaction();
 
     auto operation = this->BeginUpdateAndCommitUpgradeContext(
-        move(storeTx),
+        std::move(storeTx),
         [this, useDelay](AsyncOperationSPtr const & operation) { this->OnCheckHealthCommitComplete(useDelay, operation, false); },
         thisSPtr);
     this->OnCheckHealthCommitComplete(useDelay, operation, true);
@@ -1100,7 +1099,7 @@ void ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBod
     }
 
     auto verifiedDomains = upgradeContext_.CompletedUpgradeDomains;
-    auto error = this->UpdateVerifiedUpgradeDomains(storeTx, move(verifiedDomains));
+    auto error = this->UpdateVerifiedUpgradeDomains(storeTx, std::move(verifiedDomains));
 
     if (!error.IsSuccess())
     {
@@ -1115,7 +1114,7 @@ void ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBod
     }
 
     auto operation = this->BeginResetUpgradeDomainAndCommitUpgradeContext(
-        move(storeTx),
+        std::move(storeTx),
         [this](AsyncOperationSPtr const & operation) { this->OnFinishCheckHealthCommitComplete(operation, false); },
         thisSPtr);
     this->OnFinishCheckHealthCommitComplete(operation, true);
@@ -1185,7 +1184,7 @@ void ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBod
     auto storeTx = this->CreateTransaction();
 
     // clear verified domains
-    auto error = this->UpdateVerifiedUpgradeDomains(storeTx, vector<wstring>());
+    auto error = this->UpdateVerifiedUpgradeDomains(storeTx, std::vector<std::wstring>());
 
     if (!error.IsSuccess())
     {
@@ -1200,7 +1199,7 @@ void ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBod
     }
 
     auto operation = this->BeginResetUpgradeDomainAndCommitUpgradeContext(
-        move(storeTx),
+        std::move(storeTx),
         [this](AsyncOperationSPtr const & operation) { this->OnFailCheckHealthCommitComplete(operation, false); },
         thisSPtr);
     this->OnFailCheckHealthCommitComplete(operation, true);
@@ -1450,16 +1449,16 @@ bool ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBod
 
     auto verifiedDomains = verifiedUpgradeDomains_;
 
-    wstring requestTrace;
+    std::wstring requestTrace;
     if (upgradeContext_.IsRollforwardState)
     {
-        rollforwardRequestBody_.UpdateVerifiedUpgradeDomains(move(verifiedDomains));
+        rollforwardRequestBody_.UpdateVerifiedUpgradeDomains(std::move(verifiedDomains));
         request = this->GetUpgradeMessageTemplate().CreateMessage(rollforwardRequestBody_);
         requestTrace = wformatString("{0}", rollforwardRequestBody_);
     }
     else if (upgradeContext_.IsRollbackState)
     {
-        rollbackRequestBody_.UpdateVerifiedUpgradeDomains(move(verifiedDomains));
+        rollbackRequestBody_.UpdateVerifiedUpgradeDomains(std::move(verifiedDomains));
         request = this->GetUpgradeMessageTemplate().CreateMessage(rollbackRequestBody_);
         requestTrace = wformatString("{0}", rollbackRequestBody_);
     }
@@ -1608,8 +1607,8 @@ void ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBod
     if (this->TrySetCommonContextDataForFailure() && this->UpgradeContext.IsInterrupted)
     {
         this->UpgradeContext.UpdateInProgressUpgradeDomain(L"");
-        this->UpgradeContext.UpdateCompletedUpgradeDomains(vector<wstring>());
-        this->UpgradeContext.UpdatePendingUpgradeDomains(vector<wstring>());
+        this->UpgradeContext.UpdateCompletedUpgradeDomains(std::vector<std::wstring>());
+        this->UpgradeContext.UpdatePendingUpgradeDomains(std::vector<std::wstring>());
 
         this->UpgradeContext.CommonUpgradeContextData.FailureReason = UpgradeFailureReason::Interrupted;
     }
@@ -1647,7 +1646,7 @@ AsyncOperationSPtr ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpg
 {
     return CommitUpgradeContextAsyncOperation::CreateForUpdateAndCommit(
         *this,
-        move(storeTx),
+        std::move(storeTx),
         callback,
         parent);
 }
@@ -1660,7 +1659,7 @@ AsyncOperationSPtr ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpg
 {
     return CommitUpgradeContextAsyncOperation::CreateForUpgradeDomainReset(
         *this,
-        move(storeTx),
+        std::move(storeTx),
         callback,
         parent);
 }
@@ -1673,7 +1672,7 @@ AsyncOperationSPtr ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpg
 {
     return CommitUpgradeContextAsyncOperation::CreateForCommitOnly(
         *this,
-        move(storeTx),
+        std::move(storeTx),
         callback,
         parent);
 }
@@ -1716,7 +1715,7 @@ ErrorCode ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeReque
     ErrorCodeValue::Enum error, 
     std::wstring && msg) const
 {
-    return ProcessRolloutContextAsyncOperationBase::TraceAndGetErrorDetails(TraceComponent, error, move(msg));
+    return ProcessRolloutContextAsyncOperationBase::TraceAndGetErrorDetails(TraceComponent, error, std::move(msg));
 }
 
 template <class TUpgradeContext, class TUpgradeRequestBody>
@@ -1999,7 +1998,7 @@ void ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBod
 }
 
 template <class TUpgradeContext, class TUpgradeRequestBody>
-wstring ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBody>::GetUpgradeContextStringTrace() const
+std::wstring ProcessUpgradeContextAsyncOperationBase<TUpgradeContext, TUpgradeRequestBody>::GetUpgradeContextStringTrace() const
 {
     return wformatString("{0}", upgradeContext_);
 }

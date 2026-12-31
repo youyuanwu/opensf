@@ -11,14 +11,13 @@ import opensf.servicemodel.queryresults;
 
 #include "api/wrappers/ComGetApplicationTypePagedListResult.h"
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
 namespace Api
 {
     ComGetApplicationTypePagedListResult::ComGetApplicationTypePagedListResult(
-        vector<ApplicationTypeQueryResult> && applicationTypeList,
+        std::vector<ApplicationTypeQueryResult> && applicationTypeList,
         ServiceModel::PagingStatusUPtr && pagingStatus)
         : applicationTypeList_()
         , pagingStatus_()
@@ -30,7 +29,7 @@ namespace Api
             FABRIC_APPLICATION_TYPE_QUERY_RESULT_ITEM,
             FABRIC_APPLICATION_TYPE_QUERY_RESULT_LIST>(
                 heap_, 
-                move(applicationTypeList), 
+                std::move(applicationTypeList),
                 *applicationTypeList_);
 
         if (pagingStatus)

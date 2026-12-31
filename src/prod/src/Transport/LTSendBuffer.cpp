@@ -20,7 +20,6 @@ import opensf.common.tracing;
 
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
 namespace
 {
@@ -28,8 +27,8 @@ namespace
 
     atomic_uint64 frameCount(0);
 
-    const static size_t FrameQueueBiqueChunkSize = (1024 * 32) / sizeof(LTSendBuffer::Frame);
-    const static size_t SendBatchBufferCountLimit = 1024; // writev on Linux limit buffer count to 1024
+    const static std::size_t FrameQueueBiqueChunkSize = (1024 * 32) / sizeof(LTSendBuffer::Frame);
+    const static std::size_t SendBatchBufferCountLimit = 1024; // writev on Linux limit buffer count to 1024
 }
 
 LTSendBuffer::Frame::Frame(
@@ -45,7 +44,7 @@ LTSendBuffer::Frame::Frame(
     if (message_->Actor == Actor::SecurityContext)
     {
         auto fs = message_->SerializedBodySize();
-        Invariant(fs < numeric_limits<unsigned int>::max());
+        Invariant(fs < std::numeric_limits<unsigned int>::max());
         header_.FrameSize = (unsigned int)fs;
         header_.FrameType = 0; // sec nego message, frame will not get on wire
     }
@@ -54,7 +53,7 @@ LTSendBuffer::Frame::Frame(
         auto fs = message_->SerializedBodySize();
         fs += sizeof(header_);
         Invariant(message_->SerializedBodySize() < fs);
-        Invariant(fs < numeric_limits<unsigned int>::max());
+        Invariant(fs < std::numeric_limits<unsigned int>::max());
         header_.SetFrameSize((unsigned int)fs);
     }
 
@@ -84,7 +83,7 @@ LTSendBuffer::Frame::~Frame()
     TcpConnection::WriteNoise(TraceType, "Frame dtor: count = {0}", count);
 }
 
-size_t LTSendBuffer::Frame::FrameLength() const
+std::size_t LTSendBuffer::Frame::FrameLength() const
 {
 #ifdef PLATFORM_UNIX
     if (encrypted_.empty())
@@ -101,7 +100,7 @@ size_t LTSendBuffer::Frame::FrameLength() const
 
 MessageUPtr LTSendBuffer::Frame::Dispose()
 {
-    auto message = move(message_);
+    auto message = std::move(message_);
     Frame::~Frame();
     return message; 
 }
@@ -215,7 +214,7 @@ LTSendBuffer::LTSendBuffer(TcpConnection* connectionPtr)
 {
 }
 
-size_t LTSendBuffer::MessageCount() const
+std::size_t LTSendBuffer::MessageCount() const
 {
     return messageQueue_.size();
 }
@@ -241,7 +240,7 @@ void LTSendBuffer::DropExpiredMessage(Frame & frame)
     if (frame.Message()->HasSendStatusCallback())
     {
         auto msg = frame.Dispose();
-        msg->OnSendStatus(ErrorCodeValue::MessageExpired, move(msg));
+        msg->OnSendStatus(ErrorCodeValue::MessageExpired, std::move(msg));
     }
     else
     {
@@ -293,7 +292,7 @@ ErrorCode LTSendBuffer::Prepare()
     return error;
 }
 
-void LTSendBuffer::Consume(size_t length)
+void LTSendBuffer::Consume(std::size_t length)
 {
     if (length == 0)
     {
@@ -301,11 +300,11 @@ void LTSendBuffer::Consume(size_t length)
     }
 
     ASSERT_IFNOT(totalBufferedBytes_ > 0, "totalBufferedBytes_ = {0}", totalBufferedBytes_);
-    ASSERT_IFNOT((size_t)totalBufferedBytes_ >= length, "totalBufferedBytes_ = {0}, length = {1}", totalBufferedBytes_, length);
+    ASSERT_IFNOT((std::size_t)totalBufferedBytes_ >= length, "totalBufferedBytes_ = {0}, length = {1}", totalBufferedBytes_, length);
     ASSERT_IFNOT(length == sendingLength_, "length = {0}, sendingLength_ = {1}", length, sendingLength_);
 
     FrameQueue::iterator frame = messageQueue_.begin();
-    size_t consumedBytes = 0;
+    std::size_t consumedBytes = 0;
     while ((consumedBytes < length) && (frame != messageQueue_.end()))
     {
         if (frame->Message())
@@ -324,7 +323,7 @@ void LTSendBuffer::Consume(size_t length)
             if (frame->Message()->HasSendStatusCallback())
             {
                 auto msg = frame->Dispose();
-                msg->OnSendStatus(ErrorCodeValue::Success, move(msg));
+                msg->OnSendStatus(ErrorCodeValue::Success, std::move(msg));
             }
             else
             {
@@ -372,7 +371,7 @@ void LTSendBuffer::Abort()
 
         if (message->HasSendStatusCallback())
         {
-            message->OnSendStatus(sendError, move(message));
+            message->OnSendStatus(sendError, std::move(message));
         }
     }
 
@@ -393,7 +392,7 @@ void LTSendBuffer::Abort()
             if (frame->Message()->HasSendStatusCallback())
             {
                 auto msg = frame->Dispose();
-                msg->OnSendStatus(sendError, move(msg));
+                msg->OnSendStatus(sendError, std::move(msg));
             }
             else
             {
@@ -446,7 +445,7 @@ void LTSendBuffer::EnqueueImpl(MessageUPtr && message, TimeSpan expiration, bool
     }
 
     std::uint32_t messageCount = MessageCount();
-    messageQueue_.emplace_back(move(message), securityProviderMask_, expiration, shouldEncrypt);
+    messageQueue_.emplace_back(std::move(message), securityProviderMask_, expiration, shouldEncrypt);
     trace.LTEnqueue(
         connection_->TraceId(),
         messageQueue_.back().LTMessageId(),
@@ -459,7 +458,7 @@ void LTSendBuffer::EnqueueImpl(MessageUPtr && message, TimeSpan expiration, bool
 
 void LTSendBuffer::BeforeFirstEnqueue(bool shouldEncrypt)
 {
-    auto emptyMsg = make_unique<Message>(); // trigger connect frame for lease transport
+    auto emptyMsg = std::make_unique<Message>(); // trigger connect frame for lease transport
     Invariant(emptyMsg->SerializedSize() == 0);
-    EnqueueMessage(move(emptyMsg), TimeSpan::MaxValue, shouldEncrypt);
+    EnqueueMessage(std::move(emptyMsg), TimeSpan::MaxValue, shouldEncrypt);
 }

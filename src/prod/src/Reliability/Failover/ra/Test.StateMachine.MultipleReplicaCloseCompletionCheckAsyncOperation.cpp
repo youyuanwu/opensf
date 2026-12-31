@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <iostream>
 #include "Common/Config.h"
 #include "Common/AsyncOperation.h"
 #include "Common/FormatHandler.h"
@@ -11,6 +10,7 @@
 #include "Common/Stopwatch.h"
 #include "ReplicaCloseModeName.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
@@ -22,7 +22,6 @@ using namespace Federation;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Infrastructure;
-using namespace std;
 
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
@@ -30,9 +29,9 @@ using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest:
 
 namespace
 {
-    wstring const FT1 = L"SP1";
-    wstring const FT2 = L"SP2";
-    wstring const FT3 = L"SV1";
+    std::wstring const FT1 = L"SP1";
+    std::wstring const FT2 = L"SP2";
+    std::wstring const FT3 = L"SV1";
     ReplicaCloseMode const DefaultCloseMode(ReplicaCloseModeName::Close);
 }
 
@@ -82,7 +81,7 @@ protected:
         Verify::AreEqual(ErrorCodeValue::Success, operation_->get_Error().ReadValue(), L"Error");
     }
 
-    void VerifyCallback(int countExpected, initializer_list<wstring> const& shortNames)
+    void VerifyCallback(int countExpected, std::initializer_list<std::wstring> const& shortNames)
     {
         Verify::AreEqual(countExpected, callbackCount_, L"Callback count");
 
@@ -90,7 +89,7 @@ protected:
         Verify::VectorStrictAsString(expected, callback_);
     }
 
-    void VerifyTerminateCalls(initializer_list<wstring> const & shortNames)
+    void VerifyTerminateCalls(std::initializer_list<std::wstring> const & shortNames)
     {
         if (shortNames.size() == 0)
         {
@@ -102,12 +101,12 @@ protected:
         }
     }
 
-    void SetupAndStart(TimeSpan terminateTimeout, initializer_list<wstring> const & ftNamesToClose)
+    void SetupAndStart(TimeSpan terminateTimeout, std::initializer_list<std::wstring> const & ftNamesToClose)
     {
         SetupAndStart(terminateTimeout, ftNamesToClose, nullptr);
     }
 
-    void SetupAndStart(TimeSpan terminateDuration, initializer_list<wstring> const & ftNamesToClose, function<void (MultipleReplicaCloseCompletionCheckAsyncOperation::Parameters&)> modifier)
+    void SetupAndStart(TimeSpan terminateDuration, std::initializer_list<std::wstring> const & ftNamesToClose, std::function<void (MultipleReplicaCloseCompletionCheckAsyncOperation::Parameters&)> modifier)
     {
         TestLog::WriteInfo(L"SetupAndStart");        
         startTime_ = Test.UTContext.Clock.SetManualMode();
@@ -138,11 +137,11 @@ protected:
         }
 
         auto op = AsyncOperation::CreateAndStart<MultipleReplicaCloseCompletionCheckAsyncOperation>(
-            move(parameters),
+            std::move(parameters),
             [](Common::AsyncOperationSPtr const &) {},
             Test.RA.Root.CreateAsyncOperationRoot());
 
-        operation_ = dynamic_pointer_cast<MultipleReplicaCloseCompletionCheckAsyncOperation>(op);
+        operation_ = std::dynamic_pointer_cast<MultipleReplicaCloseCompletionCheckAsyncOperation>(op);
     }
 
     StopwatchTime GetTimeAfterStart(int seconds) const
@@ -150,32 +149,32 @@ protected:
         return startTime_ + TimeSpan::FromSeconds(seconds);
     }
 
-    void AddNullFT(wstring const & shortName)
+    void AddNullFT(std::wstring const & shortName)
     {
         Test.AddInsertedFT(shortName);
     }
 
-    void AddClosingFT(wstring const & shortName)
+    void AddClosingFT(std::wstring const & shortName)
     {
         Test.AddFT(shortName, L"O None 000/000/411 1:1 CMHc [N/N/P RD U N F 1:1]");
     }
 
-    void AddClosedFT(wstring const & shortName)
+    void AddClosedFT(std::wstring const & shortName)
     {
         Test.AddFT(shortName, L"C None 000/000/411 1:1 -");
     }
 
-    void AddDownFT(wstring const & shortName)
+    void AddDownFT(std::wstring const & shortName)
     {
         Test.AddFT(shortName, L"O None 000/000/411 1:1 - [N/N/P SB D N F 1:1]");
     }
     
-    void CloseFT(wstring const & shortName)
+    void CloseFT(std::wstring const & shortName)
     {
         Test.ProcessRAPMessageAndDrain<MessageType::ReplicaCloseReply>(shortName, L"000/411 [N/N RD U 1:1] Success -");
     }
 
-    void CloseAndDrain(initializer_list<wstring> const & shortNames)
+    void CloseAndDrain(std::initializer_list<std::wstring> const & shortNames)
     {
         for (auto const & it : shortNames)
         {
@@ -223,7 +222,7 @@ protected:
         DrainJobQueues();
     }
 
-    EntityEntryBaseList ConvertShortNamesToPartitionIds(initializer_list<wstring> const & shortNames)
+    EntityEntryBaseList ConvertShortNamesToPartitionIds(std::initializer_list<std::wstring> const & shortNames)
     {
         return Test.GetFailoverUnitEntries(shortNames);
     }

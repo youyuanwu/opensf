@@ -14,7 +14,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -30,8 +29,8 @@ NodeHealthQueryDescription::NodeHealthQueryDescription()
 NodeHealthQueryDescription::NodeHealthQueryDescription(
     std::wstring && nodeName,
     std::unique_ptr<ClusterHealthPolicy> && healthPolicy)
-    : nodeName_(move(nodeName))
-    , healthPolicy_(move(healthPolicy))
+    : nodeName_(std::move(nodeName))
+    , healthPolicy_(std::move(healthPolicy))
     , eventsFilter_()
 {
 }
@@ -63,7 +62,7 @@ ErrorCode NodeHealthQueryDescription::FromPublicApi(FABRIC_NODE_HEALTH_QUERY_DES
             return error;
         }
 
-        healthPolicy_ = make_unique<ClusterHealthPolicy>(move(clusterPolicy));
+        healthPolicy_ = std::make_unique<ClusterHealthPolicy>(std::move(clusterPolicy));
     }
 
     // EventsFilter
@@ -77,7 +76,7 @@ ErrorCode NodeHealthQueryDescription::FromPublicApi(FABRIC_NODE_HEALTH_QUERY_DES
             return error;
         }
 
-        eventsFilter_ = make_unique<HealthEventsFilter>(move(eventsFilter));
+        eventsFilter_ = std::make_unique<HealthEventsFilter>(std::move(eventsFilter));
     }
 
     return ErrorCode::Success();

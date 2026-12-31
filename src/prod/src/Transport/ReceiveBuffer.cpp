@@ -11,7 +11,6 @@ import opensf.common.formatting;
 
 using namespace Transport;
 using namespace Common;
-using namespace std;
 
 static StringLiteral const TraceType("RecvBuf");
 
@@ -23,7 +22,7 @@ ReceiveBuffer::ReceiveBuffer(TcpConnection* connectionPtr)
 {
 }
 
-ReceiveBuffer::Buffers const & ReceiveBuffer::GetBuffers(size_t count)
+ReceiveBuffer::Buffers const & ReceiveBuffer::GetBuffers(std::size_t count)
 {
     if (count < currentFrameMissing_)
     {
@@ -33,7 +32,7 @@ ReceiveBuffer::Buffers const & ReceiveBuffer::GetBuffers(size_t count)
     receiveQueue_.reserve_back(count);
     buffers_.resize(0);
 
-    size_t len = 0;
+    std::size_t len = 0;
 
     Common::bique<::byte>::iterator walker = receiveQueue_.end();
 
@@ -49,7 +48,7 @@ ReceiveBuffer::Buffers const & ReceiveBuffer::GetBuffers(size_t count)
     return buffers_;
 }
 
-void ReceiveBuffer::Commit(size_t count)
+void ReceiveBuffer::Commit(std::size_t count)
 {
     receiveQueue_.no_fill_advance_back(count);
     receivedByteTotal_ += count;

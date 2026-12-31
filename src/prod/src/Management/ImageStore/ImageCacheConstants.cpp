@@ -9,9 +9,8 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Management;
 using namespace ImageCache;
 
-GlobalWString Constants::ArchiveMarkerFileName = make_global<wstring>(L"_.zip");
+GlobalWString Constants::ArchiveMarkerFileName = make_global<std::wstring>(L"_.zip");

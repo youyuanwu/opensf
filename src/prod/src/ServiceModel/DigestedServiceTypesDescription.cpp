@@ -11,7 +11,6 @@ import opensf.common.formatting;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -28,8 +27,8 @@ DigestedServiceTypesDescription::DigestedServiceTypesDescription(DigestedService
 }
 
 DigestedServiceTypesDescription::DigestedServiceTypesDescription(DigestedServiceTypesDescription && other) :
-    RolloutVersionValue(move(other.RolloutVersionValue)),    
-    ServiceTypes(move(other.ServiceTypes))
+    RolloutVersionValue(std::move(other.RolloutVersionValue)),
+    ServiceTypes(std::move(other.ServiceTypes))
 {
 }
 
@@ -48,8 +47,8 @@ DigestedServiceTypesDescription const & DigestedServiceTypesDescription::operato
 {
     if (this != & other)
     {
-        this->RolloutVersionValue = move(other.RolloutVersionValue);        
-        this->ServiceTypes = move(other.ServiceTypes);
+        this->RolloutVersionValue = std::move(other.RolloutVersionValue);
+        this->ServiceTypes = std::move(other.ServiceTypes);
     }
 
     return *this;
@@ -65,7 +64,7 @@ bool DigestedServiceTypesDescription::operator == (DigestedServiceTypesDescripti
     equals = this->ServiceTypes.size() == other.ServiceTypes.size();
     if (!equals) { return equals; }
 
-    for (size_t ix = 0; ix < this->ServiceTypes.size(); ++ix)
+    for (std::size_t ix = 0; ix < this->ServiceTypes.size(); ++ix)
     {
         equals = this->ServiceTypes[ix] == other.ServiceTypes[ix];
         if (!equals) { return equals; }
@@ -102,7 +101,7 @@ void DigestedServiceTypesDescription::ReadFromXml(
         *SchemaNames::Element_DigestedServiceTypes,
         *SchemaNames::Namespace);
     
-    wstring rolloutVersionString = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_RolloutVersion);    
+    std::wstring rolloutVersionString = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_RolloutVersion);
     if(!RolloutVersion::FromString(rolloutVersionString, this->RolloutVersionValue).IsSuccess())
     {
         Assert::CodingError("Format of RolloutVersion is invalid. RolloutVersion: {0}", rolloutVersionString);

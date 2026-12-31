@@ -32,11 +32,12 @@
 
 --*/
 
-#include <format>
 #include <opensf/detail/guid_text.h>
 #include <ktl.h>
 #include <ktrace.h>
 #include <kinstrumentop.h>
+
+import std;
 
 KInstrumentedOperation::~KInstrumentedOperation()
 {

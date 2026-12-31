@@ -19,7 +19,6 @@ import opensf.common.tracing;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.query;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
@@ -73,12 +72,12 @@ void QueryPagingDescription::SetQueryArguments(/* [in][out] */ QueryArgumentMap 
 
 Common::ErrorCode QueryPagingDescription::GetFromArgumentMap(QueryArgumentMap const & argMap)
 {
-    wstring continuationToken;
+    std::wstring continuationToken;
 
     bool hasContinuationToken = argMap.TryGetValue(Query::QueryResourceProperties::QueryMetadata::ContinuationToken, continuationToken);
     if (hasContinuationToken)
     {
-        continuationToken_ = move(continuationToken);
+        continuationToken_ = std::move(continuationToken);
     }
 
     return TryGetMaxResultsFromArgumentMap(argMap, maxResults_);
@@ -87,8 +86,8 @@ Common::ErrorCode QueryPagingDescription::GetFromArgumentMap(QueryArgumentMap co
 Common::ErrorCode QueryPagingDescription::TryGetMaxResultsFromArgumentMap(
     QueryArgumentMap const & argMap,
     std::int64_t & maxResultsOut,
-    wstring const & activityId,
-    wstring const & operationName)
+    std::wstring const & activityId,
+    std::wstring const & operationName)
 {
     std::int64_t maxResults;
     auto error = argMap.GetInt64(Query::QueryResourceProperties::QueryMetadata::MaxResults, maxResults);
@@ -115,7 +114,7 @@ Common::ErrorCode QueryPagingDescription::TryGetMaxResultsFromArgumentMap(
     }
     else
     {
-        wstring maxResultsString;
+        std::wstring maxResultsString;
         argMap.TryGetValue(Query::QueryResourceProperties::QueryMetadata::MaxResults, maxResultsString);
         return ErrorCode(
             ErrorCodeValue::InvalidArgument,

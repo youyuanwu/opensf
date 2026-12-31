@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
 #include "Common/TimeoutHelper.h"
 #include "Common/Atomics.h"
 #include "Common/CompletedAsyncOperation.h"
@@ -17,7 +16,6 @@ import opensf.common.tracing;
 import opensf.hosting.hosts;
 import opensf.hosting.proxies;
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
@@ -43,9 +41,9 @@ public:
     {
     }
 
-    vector<GuestServiceTypeHostSPtr> Close()
+    std::vector<GuestServiceTypeHostSPtr> Close()
     {
-        vector<GuestServiceTypeHostSPtr> retval;
+        std::vector<GuestServiceTypeHostSPtr> retval;
 
         {
             AcquireWriteLock writelock(lock_);
@@ -53,7 +51,7 @@ public:
             {
                 for (auto const & entry : map_)
                 {
-                    retval.push_back(move(entry.second));
+                    retval.push_back(std::move(entry.second));
                 }
 
                 map_.clear();
@@ -61,7 +59,7 @@ public:
             }
         }
 
-        return move(retval);
+        return std::move(retval);
     }
     
     ErrorCode Add(GuestServiceTypeHostSPtr const & guestServiceTypeHost)
@@ -76,12 +74,12 @@ public:
             return ErrorCode(ErrorCodeValue::AlreadyExists);
         }
 
-        map_.insert(make_pair(guestServiceTypeHost->HostId, guestServiceTypeHost));
+        map_.insert(std::make_pair(guestServiceTypeHost->HostId, guestServiceTypeHost));
 
         return ErrorCode(ErrorCodeValue::Success);
     }
 
-    ErrorCode Remove(wstring const & hostId, /* [out] */ GuestServiceTypeHostSPtr & guestServiceTypeHost)
+    ErrorCode Remove(std::wstring const & hostId, /* [out] */ GuestServiceTypeHostSPtr & guestServiceTypeHost)
     {
         AcquireWriteLock writelock(lock_);
 
@@ -99,7 +97,7 @@ public:
         return ErrorCode(ErrorCodeValue::Success);
     }
 
-    ErrorCode Find(wstring const & hostId, /* [out] */ GuestServiceTypeHostSPtr & guestServiceTypeHost) const
+    ErrorCode Find(std::wstring const & hostId, /* [out] */ GuestServiceTypeHostSPtr & guestServiceTypeHost) const
     {
         AcquireReadLock readlock(lock_);
 
@@ -116,7 +114,7 @@ public:
         return ErrorCode(ErrorCodeValue::Success);
     }
 
-    ErrorCode Count(/* [out] */ size_t & count)
+    ErrorCode Count(/* [out] */ std::size_t & count)
     {
         AcquireReadLock readlock(lock_);
 
@@ -127,9 +125,9 @@ public:
         return ErrorCode(ErrorCodeValue::Success);
     }
 
-    vector<GuestServiceTypeHostSPtr> GetServiceTypeHosts()
+    std::vector<GuestServiceTypeHostSPtr> GetServiceTypeHosts()
     {
-        vector<GuestServiceTypeHostSPtr> retval;
+        std::vector<GuestServiceTypeHostSPtr> retval;
 
         {
             AcquireReadLock readlock(lock_);
@@ -137,18 +135,18 @@ public:
             {
                 for (auto const & entry : map_)
                 {
-                    retval.push_back(move(entry.second));
+                    retval.push_back(std::move(entry.second));
                 }
             }
         }
 
-        return move(retval);
+        return std::move(retval);
     }
 
 private:
     mutable RwLock lock_;
     bool closed_;
-    map<wstring, GuestServiceTypeHostSPtr, IsLessCaseInsensitiveComparer<wstring>> map_;
+    std::map<std::wstring, GuestServiceTypeHostSPtr, IsLessCaseInsensitiveComparer<std::wstring>> map_;
 };
 
 // ********************************************************************************************************************
@@ -285,10 +283,10 @@ public:
     OpenGuestServiceTypeHostAsyncOperation(
         GuestServiceTypeHostManager & owner,
         ApplicationHostContext const & appHostContext,
-        vector<GuestServiceTypeInfo> const & typesToHost,
+        std::vector<GuestServiceTypeInfo> const & typesToHost,
         CodePackageContext const & codePackageContext,
-        vector<wstring> && depdendentCodePackages,
-        vector<EndpointDescription> && endpointDescriptions,
+        std::vector<std::wstring> && depdendentCodePackages,
+        std::vector<EndpointDescription> && endpointDescriptions,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -297,8 +295,8 @@ public:
         , appHostContext_(appHostContext)
         , typesToHost_(typesToHost)
         , codePackageContext_(codePackageContext)
-        , depdendentCodePackages_(move(depdendentCodePackages))
-        , endpointDescriptions_(move(endpointDescriptions))
+        , depdendentCodePackages_(std::move(depdendentCodePackages))
+        , endpointDescriptions_(std::move(endpointDescriptions))
         , timeoutHelper_(timeout)
         , typeHostSPtr_()
     {
@@ -330,7 +328,7 @@ protected:
 
     void CreateGuestServiceTypeHost(AsyncOperationSPtr const & thisSPtr)
     {
-        auto typeHost = make_shared<GuestServiceTypeHost>(
+        auto typeHost = std::make_shared<GuestServiceTypeHost>(
             HostingSubsystemHolder(
                 owner_.hosting_, 
                 owner_.hosting_.Root.CreateComponentRoot()),
@@ -338,10 +336,10 @@ protected:
             typesToHost_,
             codePackageContext_,
             owner_.hosting_.RuntimeServiceAddress,
-            move(depdendentCodePackages_),
-            move(endpointDescriptions_));
+            std::move(depdendentCodePackages_),
+            std::move(endpointDescriptions_));
 
-        typeHostSPtr_ = move(typeHost);
+        typeHostSPtr_ = std::move(typeHost);
 
         auto error = owner_.typeHostMap_->Add(typeHostSPtr_);
 
@@ -405,10 +403,10 @@ protected:
 private:
     GuestServiceTypeHostManager & owner_;
     ApplicationHostContext const & appHostContext_;
-    vector<GuestServiceTypeInfo> typesToHost_;
+    std::vector<GuestServiceTypeInfo> typesToHost_;
     CodePackageContext codePackageContext_;
-    vector<wstring> depdendentCodePackages_;
-    vector<EndpointDescription> endpointDescriptions_;
+    std::vector<std::wstring> depdendentCodePackages_;
+    std::vector<EndpointDescription> endpointDescriptions_;
     TimeoutHelper timeoutHelper_;
     GuestServiceTypeHostSPtr typeHostSPtr_;
 };
@@ -550,8 +548,8 @@ GuestServiceTypeHostManager::GuestServiceTypeHostManager(
     , hosting_(hosting)
     , typeHostMap_()
 {
-    auto typeHostMap = make_unique<GuestServiceTypeHostMap>();
-    typeHostMap_ = move(typeHostMap);
+    auto typeHostMap = std::make_unique<GuestServiceTypeHostMap>();
+    typeHostMap_ = std::move(typeHostMap);
 }
 
 GuestServiceTypeHostManager::~GuestServiceTypeHostManager()
@@ -560,10 +558,10 @@ GuestServiceTypeHostManager::~GuestServiceTypeHostManager()
 
 AsyncOperationSPtr GuestServiceTypeHostManager::BeginOpenGuestServiceTypeHost(
     ApplicationHostContext const & appHostContext,
-    vector<GuestServiceTypeInfo> const & typesToHost,
+    std::vector<GuestServiceTypeInfo> const & typesToHost,
     CodePackageContext const & codePackageContext,
-    vector<wstring> && depdendentCodePackages,
-    vector<EndpointDescription> && endpointDescriptions,
+    std::vector<std::wstring> && depdendentCodePackages,
+    std::vector<EndpointDescription> && endpointDescriptions,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -573,8 +571,8 @@ AsyncOperationSPtr GuestServiceTypeHostManager::BeginOpenGuestServiceTypeHost(
         appHostContext,
         typesToHost,
         codePackageContext,
-        move(depdendentCodePackages),
-        move(endpointDescriptions),
+        std::move(depdendentCodePackages),
+        std::move(endpointDescriptions),
         timeout,
         callback,
         parent);
@@ -737,7 +735,7 @@ void GuestServiceTypeHostManager::NotifyAppHostHostManager(std::wstring const & 
 }
 
 ErrorCode GuestServiceTypeHostManager::Test_HasGuestServiceTypeHost(
-    wstring const & hostId, /* [out] */ bool & isPresent)
+    std::wstring const & hostId, /* [out] */ bool & isPresent)
 {
     GuestServiceTypeHostSPtr typeHost;
     auto error = typeHostMap_->Find(hostId, typeHost);
@@ -767,7 +765,7 @@ ErrorCode GuestServiceTypeHostManager::Test_GetTypeHost(
     return error;
 }
 
-ErrorCode GuestServiceTypeHostManager::Test_GetTypeHostCount(/* [out] */ size_t & typeHostCount)
+ErrorCode GuestServiceTypeHostManager::Test_GetTypeHostCount(/* [out] */ std::size_t & typeHostCount)
 {
     return typeHostMap_->Count(typeHostCount);
 }

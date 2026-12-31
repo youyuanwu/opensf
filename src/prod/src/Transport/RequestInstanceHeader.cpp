@@ -3,12 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 import std;
 import opensf.common.formatting;
 import opensf.transport.headers;
 
-using namespace std;
 using namespace Common;
 
 namespace Transport
@@ -33,9 +31,9 @@ namespace Transport
         w << "RequestInstance(" << instance_ << ")";
     }
 
-    wstring RequestInstanceHeader::ToString() const
+    std::wstring RequestInstanceHeader::ToString() const
     {
-        wstring result;
+        std::wstring result;
         StringWriter(result).Write(*this);
         return result;
     }

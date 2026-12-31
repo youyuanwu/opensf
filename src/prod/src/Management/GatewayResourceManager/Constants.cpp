@@ -6,7 +6,8 @@
 #include "Common/Utility.h"
 #include "Constants.h"
 
-using namespace std;
+import std;
+
 using namespace Common;
 using namespace Management::GatewayResourceManager;
 
@@ -14,8 +15,8 @@ using namespace Management::GatewayResourceManager;
 // Service Description
 // -------------------------------
 
-GlobalWString Constants::GatewayResourceManagerPrimaryCountName = make_global<wstring>(L"__GatewayResourceManagerPrimaryCount__");
-GlobalWString Constants::GatewayResourceManagerReplicaCountName = make_global<wstring>(L"__GatewayResourceManagerReplicaCount__");
-GlobalWString Constants::CreateGatewayResourceAction = make_global<wstring>(L"CreateGatewayResourceAction");
-GlobalWString Constants::DeleteGatewayResourceAction = make_global<wstring>(L"DeleteGatewayResourceAction");
-GlobalWString Constants::QueryGatewayResourceAction = make_global<wstring>(L"QueryGatewayResourceAction");
+GlobalWString Constants::GatewayResourceManagerPrimaryCountName = make_global<std::wstring>(L"__GatewayResourceManagerPrimaryCount__");
+GlobalWString Constants::GatewayResourceManagerReplicaCountName = make_global<std::wstring>(L"__GatewayResourceManagerReplicaCount__");
+GlobalWString Constants::CreateGatewayResourceAction = make_global<std::wstring>(L"CreateGatewayResourceAction");
+GlobalWString Constants::DeleteGatewayResourceAction = make_global<std::wstring>(L"DeleteGatewayResourceAction");
+GlobalWString Constants::QueryGatewayResourceAction = make_global<std::wstring>(L"QueryGatewayResourceAction");

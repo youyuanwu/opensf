@@ -30,6 +30,7 @@ namespace Transport { class IpcServer; }
 #include "Reliability/Failover/IReliabilitySubsystem.h"
 
 export module opensf.failover.operations;
+import std;
 
 export namespace ServiceModel
 {

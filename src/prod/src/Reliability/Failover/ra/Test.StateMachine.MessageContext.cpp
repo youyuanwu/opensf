@@ -6,6 +6,7 @@
 #include "Test.Utility.ScenarioTypes.h"
 #include "MessageBodyTypeTraits.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -15,7 +16,6 @@ using boost::ut::fatal;
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
 using namespace Common;
-using namespace std;
 using namespace ReliabilityUnitTest;
 using namespace StateManagement;
 using namespace Infrastructure;
@@ -73,7 +73,7 @@ void Cases::GenerationHeaderShouldBeCheckedForTcpMessage()
     MessageContext<ReplicaMessageBody, FailoverUnit> context(
         metadata, 
         message->Action, 
-        move(body), 
+        std::move(body),
         invalidGenerationHeader, 
         Default::GetInstance().NodeInstance, 
         &ReconfigurationAgent::AddPrimaryMessageProcessor);

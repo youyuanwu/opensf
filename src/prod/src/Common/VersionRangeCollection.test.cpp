@@ -5,13 +5,13 @@
 
 #include "Common/VersionRangeCollection.h"
 #include <cstdint>
-#include <limits>
 #include <stddef.h>
 #include "Common/DateTime.h"
 #include "Common/Random.h"
 #include "Common/Stopwatch.h"
 #include "Common/StringLiteral.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -33,7 +33,6 @@ namespace Common
     VERIFY(Start == Vrc.VersionRanges[Index].StartVersion, Vrc); \
     VERIFY(End == Vrc.VersionRanges[Index].EndVersion, Vrc); \
 
-    using namespace std;
 
     StringLiteral const TestComponent("TestVersionRangeCollection");
 
@@ -43,7 +42,7 @@ namespace Common
         TestVersionRangeCollection() { }
 
         void TestMergeRandomHelper(int interation, Random &);
-        void TestMergeLargeCollectionsHelper(size_t count);
+        void TestMergeLargeCollectionsHelper(std::size_t count);
         void VerifyMerge(VersionRangeCollection const & baseline, VersionRangeCollection const & merged);
 
         static bool enablePerformanceTest;
@@ -825,7 +824,7 @@ namespace Common
         VersionRangeCollection vrcOptimized;
         VersionRangeCollection vrcOrig;
 
-        size_t count = 100000;
+        std::size_t count = 100000;
 
         for (auto ix=0; ix<count; ix += 5)
         {
@@ -1079,7 +1078,7 @@ namespace Common
         expect(vrc.Contains(15)) << fatal;
         expect(!(vrc.Contains(16))) << fatal;
 
-        expect(vrc.Add(VersionRange(numeric_limits<std::int64_t>::max()-1, numeric_limits<std::int64_t>::max()))) << fatal;
+        expect(vrc.Add(VersionRange(std::numeric_limits<std::int64_t>::max()-1, std::numeric_limits<std::int64_t>::max()))) << fatal;
 
         expect(!(vrc.Contains(-6))) << fatal;
         expect(vrc.Contains(-5)) << fatal;
@@ -1104,9 +1103,9 @@ namespace Common
         expect(!(vrc.Contains(14))) << fatal;
         expect(vrc.Contains(15)) << fatal;
         expect(!(vrc.Contains(16))) << fatal;
-        expect(!(vrc.Contains(numeric_limits<std::int64_t>::max() - 2))) << fatal;
-        expect(vrc.Contains(numeric_limits<std::int64_t>::max() - 1)) << fatal;
-        expect(!(vrc.Contains(numeric_limits<std::int64_t>::max()))) << fatal;
+        expect(!(vrc.Contains(std::numeric_limits<std::int64_t>::max() - 2))) << fatal;
+        expect(vrc.Contains(std::numeric_limits<std::int64_t>::max() - 1)) << fatal;
+        expect(!(vrc.Contains(std::numeric_limits<std::int64_t>::max()))) << fatal;
 
         vrc.Remove(VersionRange(3, 6));
 
@@ -1133,9 +1132,9 @@ namespace Common
         expect(!(vrc.Contains(14))) << fatal;
         expect(vrc.Contains(15)) << fatal;
         expect(!(vrc.Contains(16))) << fatal;
-        expect(!(vrc.Contains(numeric_limits<std::int64_t>::max() - 2))) << fatal;
-        expect(vrc.Contains(numeric_limits<std::int64_t>::max() - 1)) << fatal;
-        expect(!(vrc.Contains(numeric_limits<std::int64_t>::max()))) << fatal;
+        expect(!(vrc.Contains(std::numeric_limits<std::int64_t>::max() - 2))) << fatal;
+        expect(vrc.Contains(std::numeric_limits<std::int64_t>::max() - 1)) << fatal;
+        expect(!(vrc.Contains(std::numeric_limits<std::int64_t>::max()))) << fatal;
 
         vrc.Remove(VersionRange(-5, -3));
 
@@ -1162,9 +1161,9 @@ namespace Common
         expect(!(vrc.Contains(14))) << fatal;
         expect(vrc.Contains(15)) << fatal;
         expect(!(vrc.Contains(16))) << fatal;
-        expect(!(vrc.Contains(numeric_limits<std::int64_t>::max() - 2))) << fatal;
-        expect(vrc.Contains(numeric_limits<std::int64_t>::max() - 1)) << fatal;
-        expect(!(vrc.Contains(numeric_limits<std::int64_t>::max()))) << fatal;
+        expect(!(vrc.Contains(std::numeric_limits<std::int64_t>::max() - 2))) << fatal;
+        expect(vrc.Contains(std::numeric_limits<std::int64_t>::max() - 1)) << fatal;
+        expect(!(vrc.Contains(std::numeric_limits<std::int64_t>::max()))) << fatal;
 
         vrc.Remove(VersionRange(-10, 20));
 
@@ -1191,11 +1190,11 @@ namespace Common
         expect(!(vrc.Contains(14))) << fatal;
         expect(!(vrc.Contains(15))) << fatal;
         expect(!(vrc.Contains(16))) << fatal;
-        expect(!(vrc.Contains(numeric_limits<std::int64_t>::max() - 2))) << fatal;
-        expect(vrc.Contains(numeric_limits<std::int64_t>::max() - 1)) << fatal;
-        expect(!(vrc.Contains(numeric_limits<std::int64_t>::max()))) << fatal;
+        expect(!(vrc.Contains(std::numeric_limits<std::int64_t>::max() - 2))) << fatal;
+        expect(vrc.Contains(std::numeric_limits<std::int64_t>::max() - 1)) << fatal;
+        expect(!(vrc.Contains(std::numeric_limits<std::int64_t>::max()))) << fatal;
 
-        vrc.Remove(VersionRange(numeric_limits<std::int64_t>::max()-1, numeric_limits<std::int64_t>::max()));
+        vrc.Remove(VersionRange(std::numeric_limits<std::int64_t>::max()-1, std::numeric_limits<std::int64_t>::max()));
 
         expect(!(vrc.Contains(-6))) << fatal;
         expect(!(vrc.Contains(-5))) << fatal;
@@ -1220,9 +1219,9 @@ namespace Common
         expect(!(vrc.Contains(14))) << fatal;
         expect(!(vrc.Contains(15))) << fatal;
         expect(!(vrc.Contains(16))) << fatal;
-        expect(!(vrc.Contains(numeric_limits<std::int64_t>::max() - 2))) << fatal;
-        expect(!(vrc.Contains(numeric_limits<std::int64_t>::max() - 1))) << fatal;
-        expect(!(vrc.Contains(numeric_limits<std::int64_t>::max()))) << fatal;
+        expect(!(vrc.Contains(std::numeric_limits<std::int64_t>::max() - 2))) << fatal;
+        expect(!(vrc.Contains(std::numeric_limits<std::int64_t>::max() - 1))) << fatal;
+        expect(!(vrc.Contains(std::numeric_limits<std::int64_t>::max()))) << fatal;
     }
 
     void Cases::TestRemoveExact()
@@ -2604,7 +2603,7 @@ namespace Common
             return; 
         }
 
-        vector<size_t> counts;
+        std::vector<std::size_t> counts;
         counts.push_back(200);
         counts.push_back(2000);
         counts.push_back(20000);
@@ -2676,7 +2675,7 @@ namespace Common
 
     // Tests the performance of merging large collections
     //
-    void TestVersionRangeCollection::TestMergeLargeCollectionsHelper(size_t count)
+    void TestVersionRangeCollection::TestMergeLargeCollectionsHelper(std::size_t count)
     {
         Stopwatch stopwatch;
         VersionRangeCollection incoming;

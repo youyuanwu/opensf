@@ -10,7 +10,6 @@ import opensf.common.formatting;
 import opensf.loadbalancing.constraints;
 
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -53,7 +52,7 @@ void NodeCapacitySubspace::GetTargetNodesForReplicas(
                 [&](NodeEntry const *node) -> bool
                 {
                     NodeCapacityViolationDiagnosticsDataSPtr constraintDiagnosticsDataSPtr =
-                        make_shared<NodeCapacityViolationDiagnosticsData>(L"", 0, 0, 0, 0, 0, 0, false);
+                        std::make_shared<NodeCapacityViolationDiagnosticsData>(L"", 0, 0, 0, 0, 0, 0, false);
 
                     return FilterCandidateNodesForCapacityConstraints(node,
                         tempSolution,
@@ -62,7 +61,7 @@ void NodeCapacitySubspace::GetTargetNodesForReplicas(
                         constraintDiagnosticsDataSPtr, false) ? true :
                             [&node, &nodeToConstraintDiagnosticsDataMapSPtr, &constraintDiagnosticsDataSPtr]() -> bool
                             {
-                                nodeToConstraintDiagnosticsDataMapSPtr->insert(move(std::pair<Federation::NodeId, NodeCapacityViolationDiagnosticsDataSPtr>(node->NodeId, move(constraintDiagnosticsDataSPtr))));  // with diagnostics
+                                nodeToConstraintDiagnosticsDataMapSPtr->insert(std::move(std::pair<Federation::NodeId, NodeCapacityViolationDiagnosticsDataSPtr>(node->NodeId, std::move(constraintDiagnosticsDataSPtr))));  // with diagnostics
                                 return false;
                             }();
                 }
@@ -131,8 +130,8 @@ bool NodeCapacitySubspace::FilterByNodeCapacity(
     std::vector<PlacementReplica const*> const& replicas,
     std::int64_t replicaLoadValue,
     bool useNodeBufferCapacity,
-    size_t capacityIndex,
-    size_t globalMetricIndex,
+    std::size_t capacityIndex,
+    std::size_t globalMetricIndex,
     IConstraintDiagnosticsDataSPtr const constraintDiagnosticsDataSPtr /* = nullptr */) const
 {
     LoadEntry const& shouldDisappearLoads = node->ShouldDisappearLoads;
@@ -157,7 +156,7 @@ bool NodeCapacitySubspace::FilterByNodeCapacity(
             std::int64_t loadInBaseSolution = node->Loads.Values[globalMetricIndex] +
                 baseLoads.Values[globalMetricIndex] +
                 tempSolution.GetBaseApplicationReservedLoad(node, capacityIndex);
-            capacity = max(capacity, loadInBaseSolution);
+            capacity = std::max(capacity, loadInBaseSolution);
         }
 
         std::int64_t totalLoad = node->Loads.Values[globalMetricIndex] +   // This was on the node before the beginning of the run.
@@ -174,17 +173,17 @@ bool NodeCapacitySubspace::FilterByNodeCapacity(
             {
                 std::int64_t originalLoadValue = node->Loads.Values[globalMetricIndex] +
                     tempSolution.GetOriginalApplicationReservedLoad(node, capacityIndex);
-                size_t globalMetricCount = tempSolution.OriginalPlacement->GlobalMetricCount;
-                size_t totalMetricCount = tempSolution.OriginalPlacement->TotalMetricCount;
+                std::size_t globalMetricCount = tempSolution.OriginalPlacement->GlobalMetricCount;
+                std::size_t totalMetricCount = tempSolution.OriginalPlacement->TotalMetricCount;
                 ASSERT_IFNOT(totalMetricCount >= globalMetricCount, "Invalid metric count");
-                size_t globalMetricStartIndex = totalMetricCount - globalMetricCount;
+                std::size_t globalMetricStartIndex = totalMetricCount - globalMetricCount;
 
 
                 LoadBalancingDomainEntry const& globalDomain = tempSolution.OriginalPlacement->BalanceCheckerObj->LBDomains.back();
 
                 //Need to Static cast back into NodeCapacityViolationDiagnosticsDataSPtr
 
-                auto castedPtr = (static_pointer_cast<NodeCapacityViolationDiagnosticsData>(constraintDiagnosticsDataSPtr));
+                auto castedPtr = (std::static_pointer_cast<NodeCapacityViolationDiagnosticsData>(constraintDiagnosticsDataSPtr));
                 castedPtr->metricName_ = globalDomain.Metrics[globalMetricIndex-globalMetricStartIndex].Name;
                 castedPtr->replicaLoad_ = replicaLoadValue;
                 castedPtr->currentLoad_ = originalLoadValue;
@@ -223,10 +222,10 @@ bool NodeCapacitySubspace::PromoteSecondary(
 void NodeCapacitySubspace::PromoteSecondaryForPartitions(TempSolution const& tempSolution, std::vector<PartitionEntry const*> const& partitions, NodeSet & candidateNodes) const
 {
 
-    size_t globalMetricCount = tempSolution.OriginalPlacement->GlobalMetricCount;
-    size_t totalMetricCount = tempSolution.OriginalPlacement->TotalMetricCount;
+    std::size_t globalMetricCount = tempSolution.OriginalPlacement->GlobalMetricCount;
+    std::size_t totalMetricCount = tempSolution.OriginalPlacement->TotalMetricCount;
     ASSERT_IFNOT(totalMetricCount >= globalMetricCount, "Invalid metric count");
-    size_t globalMetricStartIndex = totalMetricCount - globalMetricCount;
+    std::size_t globalMetricStartIndex = totalMetricCount - globalMetricCount;
 
     bool applyOnlyMoveInChanges = tempSolution.OriginalPlacement->Settings.PreventTransientOvercommit;
 
@@ -270,14 +269,14 @@ void NodeCapacitySubspace::PromoteSecondaryForPartitions(TempSolution const& tem
                     appLoadOnNodeIt = appLoadOnNode.find(application);
                     if (appLoadOnNodeIt == appLoadOnNode.end())
                     {
-                        appLoadOnNodeIt = appLoadOnNode.insert(make_pair(application, ((NodeMetrics const&)tempSolution.ApplicationNodeLoad[application])[node])).first;
+                        appLoadOnNodeIt = appLoadOnNode.insert(std::make_pair(application, ((NodeMetrics const&)tempSolution.ApplicationNodeLoad[application])[node])).first;
                     }
                 }
 
                 LoadEntry const& primaryEntry = partition->GetReplicaEntry(ReplicaRole::Primary);
                 LoadEntry const& secondaryEntry = partition->GetReplicaEntry(ReplicaRole::Secondary, true, node->NodeId);
 
-                for (size_t metricIndex = 0; metricIndex < replicaService->MetricCount; metricIndex++)
+                for (std::size_t metricIndex = 0; metricIndex < replicaService->MetricCount; metricIndex++)
                 {
                     ASSERT_IFNOT(metricIndex < secondaryEntry.Length,
                         "Metric index should be < replica entry size: {0} {1}",
@@ -286,8 +285,8 @@ void NodeCapacitySubspace::PromoteSecondaryForPartitions(TempSolution const& tem
 
                     std::int64_t swapLoadDiffValue = primaryEntry.Values[metricIndex] - secondaryEntry.Values[metricIndex];
 
-                    size_t globalMetricIndex = replicaService->GlobalMetricIndices[metricIndex];
-                    size_t capacityIndex = globalMetricIndex - globalMetricStartIndex;
+                    std::size_t globalMetricIndex = replicaService->GlobalMetricIndices[metricIndex];
+                    std::size_t capacityIndex = globalMetricIndex - globalMetricStartIndex;
 
                     if (hasReservation)
                     {
@@ -303,7 +302,7 @@ void NodeCapacitySubspace::PromoteSecondaryForPartitions(TempSolution const& tem
                 }
             }
 
-            for (size_t i = 0; i < globalMetricCount; ++i)
+            for (std::size_t i = 0; i < globalMetricCount; ++i)
             {
                 std::int64_t partitionsSwapDiffValue = swapLoadDiffEntry.Values[i];
                 std::int64_t capacity = node->TotalCapacities.Values[i];
@@ -313,7 +312,7 @@ void NodeCapacitySubspace::PromoteSecondaryForPartitions(TempSolution const& tem
                     continue;
                 }
 
-                size_t totalIndex = globalMetricStartIndex + i;
+                std::size_t totalIndex = globalMetricStartIndex + i;
 
                 std::int64_t totalLoadWithPartitionsSwap = originalLoads.Values[totalIndex] +
                     tempSolution.GetApplicationReservedLoad(node, i) +
@@ -389,10 +388,10 @@ IViolationUPtr NodeCapacityConstraint::GetViolations(
     Random& random) const
 {
     (void)random;
-    size_t globalMetricCount = tempSolution.OriginalPlacement->GlobalMetricCount;
-    size_t totalMetricCount = tempSolution.OriginalPlacement->TotalMetricCount;
+    std::size_t globalMetricCount = tempSolution.OriginalPlacement->GlobalMetricCount;
+    std::size_t totalMetricCount = tempSolution.OriginalPlacement->TotalMetricCount;
     ASSERT_IFNOT(totalMetricCount >= globalMetricCount, "Invalid metric count");
-    size_t globalMetricStartIndex = totalMetricCount - globalMetricCount;
+    std::size_t globalMetricStartIndex = totalMetricCount - globalMetricCount;
 
     // Constraint check phase is trying to move things out of the node in order to fix violations.
     // In constraint check case we need to count on freed up space in order to see that violations are fixed.
@@ -400,7 +399,7 @@ IViolationUPtr NodeCapacityConstraint::GetViolations(
         tempSolution.BaseSolution.CurrentSchedulerAction != PLBSchedulerActionType::ConstraintCheck;
 
     LoadBalancingDomainEntry const& globalDomain = tempSolution.OriginalPlacement->BalanceCheckerObj->LBDomains.back();
-    map<NodeEntry const*, LoadEntry> nodeLoadOverCapacity;
+    std::map<NodeEntry const*, LoadEntry> nodeLoadOverCapacity;
     std::int64_t totalLoadOverCapacity = 0;
 
     tempSolution.ForEachNode(changedOnly, [&](NodeEntry const* node) -> bool
@@ -420,9 +419,9 @@ IViolationUPtr NodeCapacityConstraint::GetViolations(
             totalMetricCount == baseLoads.Length, "Invalid temp loads or base loads");
 
         bool overCapacity = false;
-        for (size_t i = 0; i < globalMetricCount; ++i)
+        for (std::size_t i = 0; i < globalMetricCount; ++i)
         {
-            size_t totalIndex = globalMetricStartIndex + i;
+            std::size_t totalIndex = globalMetricStartIndex + i;
             std::int64_t capacity = useNodeBufferCapacity ? node->TotalCapacities.Values[i] : node->BufferedCapacities.Values[i];
             if (capacity >= 0)
             {
@@ -437,7 +436,7 @@ IViolationUPtr NodeCapacityConstraint::GetViolations(
                     std::int64_t baseSolutionLoad = originalLoadValue +
                         baseLoads.Values[totalIndex] +
                         tempSolution.GetBaseApplicationReservedLoad(node, i);
-                    capacity = max(capacity, baseSolutionLoad);
+                    capacity = std::max(capacity, baseSolutionLoad);
                 }
 
                 if (load > capacity)
@@ -451,7 +450,7 @@ IViolationUPtr NodeCapacityConstraint::GetViolations(
 
         if (overCapacity)
         {
-            nodeLoadOverCapacity.insert(make_pair(node, move(loadOverCapacity)));
+            nodeLoadOverCapacity.insert(std::make_pair(node, std::move(loadOverCapacity)));
         }
 
         return true;
@@ -459,7 +458,7 @@ IViolationUPtr NodeCapacityConstraint::GetViolations(
         true,   // Iterate only over nodes with capacity
         false);
 
-    return make_unique<NodeLoadViolation>(totalLoadOverCapacity, move(nodeLoadOverCapacity), &globalDomain);
+    return std::make_unique<NodeLoadViolation>(totalLoadOverCapacity, std::move(nodeLoadOverCapacity), &globalDomain);
 }
 
 ConstraintCheckResult NodeCapacityConstraint::CheckSolutionAndGenerateSubspace(
@@ -472,19 +471,19 @@ ConstraintCheckResult NodeCapacityConstraint::CheckSolutionAndGenerateSubspace(
 {
     PlacementReplicaSet invalidReplicas;
 
-    size_t globalMetricCount = tempSolution.OriginalPlacement->GlobalMetricCount;
-    size_t totalMetricCount = tempSolution.OriginalPlacement->TotalMetricCount;
+    std::size_t globalMetricCount = tempSolution.OriginalPlacement->GlobalMetricCount;
+    std::size_t totalMetricCount = tempSolution.OriginalPlacement->TotalMetricCount;
     ASSERT_IFNOT(totalMetricCount >= globalMetricCount, "Invalid metric count");
-    size_t globalMetricStartIndex = totalMetricCount - globalMetricCount;
+    std::size_t globalMetricStartIndex = totalMetricCount - globalMetricCount;
 
     bool preventTransientOvercommit = tempSolution.OriginalPlacement->Settings.PreventTransientOvercommit;
     bool countDisappearingLoad = preventTransientOvercommit && tempSolution.OriginalPlacement->Settings.CountDisappearingLoadForSimulatedAnnealing;
     bool applyOnlyMoveInChanges = preventTransientOvercommit &&
         tempSolution.BaseSolution.CurrentSchedulerAction != PLBSchedulerActionType::ConstraintCheck;
 
-    map<NodeEntry const*, PlacementReplicaSet> nodeChanges;
-    map<NodeEntry const*, std::set<ApplicationEntry const*>> nodeExtraApplications;
-    map<NodeEntry const*, set<ServicePackageEntry const*>> nodeExtraServicePackages;
+    std::map<NodeEntry const*, PlacementReplicaSet> nodeChanges;
+    std::map<NodeEntry const*, std::set<ApplicationEntry const*>> nodeExtraApplications;
+    std::map<NodeEntry const*, std::set<ServicePackageEntry const*>> nodeExtraServicePackages;
 
     tempSolution.ForEachNode(changedOnly, [&](NodeEntry const* node) -> bool
     {
@@ -515,9 +514,9 @@ ConstraintCheckResult NodeCapacityConstraint::CheckSolutionAndGenerateSubspace(
             totalMetricCount == baseLoads.Length, "Invalid temp loads or base loads");
 
         bool overCapacity = false;
-        for (size_t globalMetricIndex = 0; globalMetricIndex < globalMetricCount; ++globalMetricIndex)
+        for (std::size_t globalMetricIndex = 0; globalMetricIndex < globalMetricCount; ++globalMetricIndex)
         {
-            size_t totalIndex = globalMetricStartIndex + globalMetricIndex;
+            std::size_t totalIndex = globalMetricStartIndex + globalMetricIndex;
             std::int64_t nodeCapacity = useNodeBufferCapacity ? node->TotalCapacities.Values[globalMetricIndex] : node->BufferedCapacities.Values[globalMetricIndex];
             std::int64_t capacity = nodeCapacity;
 
@@ -534,7 +533,7 @@ ConstraintCheckResult NodeCapacityConstraint::CheckSolutionAndGenerateSubspace(
                     std::int64_t baseLoadWithReservation = originalLoadValue +
                         baseLoads.Values[totalIndex] +
                         tempSolution.GetBaseApplicationReservedLoad(node, globalMetricIndex);
-                    capacity = max(nodeCapacity, baseLoadWithReservation);
+                    capacity = std::max(nodeCapacity, baseLoadWithReservation);
                 }
 
                 if (load > capacity)
@@ -577,7 +576,7 @@ ConstraintCheckResult NodeCapacityConstraint::CheckSolutionAndGenerateSubspace(
                             load,
                             capacity);
 
-                        nCap->AddMetricDiagnosticInfo(move(info));
+                        nCap->AddMetricDiagnosticInfo(std::move(info));
                     }
                 }
             }
@@ -648,32 +647,32 @@ ConstraintCheckResult NodeCapacityConstraint::CheckSolutionAndGenerateSubspace(
 
         if (nodeInvalidApplications.size() > 0)
         {
-            nodeExtraApplications.insert(make_pair(node, move(nodeInvalidApplications)));
+            nodeExtraApplications.insert(std::make_pair(node, std::move(nodeInvalidApplications)));
         }
         if (nodeInvalidServicePackages.size() > 0)
         {
-            nodeExtraServicePackages.insert(make_pair(node, move(nodeInvalidServicePackages)));
+            nodeExtraServicePackages.insert(std::make_pair(node, std::move(nodeInvalidServicePackages)));
         }
-        nodeChanges.insert(make_pair(node, move(nodeInvalidReplicas)));
+        nodeChanges.insert(std::make_pair(node, std::move(nodeInvalidReplicas)));
 
         return true;
     },
         true,   // Iterate only over nodes with capacity
         false);
 
-    return ConstraintCheckResult(make_unique<NodeCapacitySubspace>(relaxed, move(nodeChanges), move(nodeExtraApplications), move(nodeExtraServicePackages)), move(invalidReplicas));
+    return ConstraintCheckResult(std::make_unique<NodeCapacitySubspace>(relaxed, std::move(nodeChanges), std::move(nodeExtraApplications), std::move(nodeExtraServicePackages)), std::move(invalidReplicas));
 }
 
 
 bool NodeCapacityConstraint::FindAllInvalidReplicas(
     TempSolution const& tempSolution,
     PlacementReplicaSet const& candidatesToMoveOut,
-    size_t const globalMetricStartIndex,
+    std::size_t const globalMetricStartIndex,
     Random & random,
     LoadEntry & diff,
     PlacementReplicaSet & invalidReplicas,
     PlacementReplicaSet & nodeInvalidReplicas,
-    set<ApplicationEntry const*> & nodeInvalidApplications,
+    std::set<ApplicationEntry const*> & nodeInvalidApplications,
     std::set<ServicePackageEntry const*>& nodeInvalidServicePackages,
     NodeEntry const* node,
     bool forApplicationCapacity)
@@ -683,12 +682,12 @@ bool NodeCapacityConstraint::FindAllInvalidReplicas(
     ASSERT_IF(candidatesToMoveOut.empty(),
         "TempSolution should have some replicas placed on node {0} when that node's capacity constraint is violated", *node);
 
-    auto myFunc = [&random](size_t n) -> int
+    auto myFunc = [&random](std::size_t n) -> int
     {
         return random.Next(static_cast<int>(n));
     };
 
-    vector<PlacementReplica const*> replicaList;
+    std::vector<PlacementReplica const*> replicaList;
     replicaList.reserve(candidatesToMoveOut.size());
     for (auto itCandidate = candidatesToMoveOut.begin(); itCandidate != candidatesToMoveOut.end(); ++itCandidate)
     {
@@ -701,7 +700,7 @@ bool NodeCapacityConstraint::FindAllInvalidReplicas(
     random_shuffle(replicaList.begin(), replicaList.end(), myFunc);
 
     // Used for tracking application reserved load while fixing violations.
-    std::map<ApplicationEntry const*, std::pair<LoadEntry, size_t>> remainingApplicationLoadCount;
+    std::map<ApplicationEntry const*, std::pair<LoadEntry, std::size_t>> remainingApplicationLoadCount;
     std::vector<ServicePackageEntry const *> remainingServicePackages;
 
     for (auto itReplica = replicaList.begin(); itReplica != replicaList.end(); ++itReplica)
@@ -748,21 +747,21 @@ bool NodeCapacityConstraint::FindAllInvalidReplicas(
                 auto const & nodeCountIt = applicationNodeCounts.find(node);
                 if (nodeCountIt != applicationNodeCounts.end())
                 {
-                    size_t numReplicas = nodeCountIt->second;
+                    std::size_t numReplicas = nodeCountIt->second;
                     LoadEntry const& applicationLoad = ((NodeMetrics const&)tempSolution.ApplicationNodeLoad[application])[node];
-                    remainingApplicationLoadCount.insert(make_pair(application, make_pair(applicationLoad, numReplicas)));
+                    remainingApplicationLoadCount.insert(std::make_pair(application, std::make_pair(applicationLoad, numReplicas)));
                 }
             }
         }
 
-        for (size_t metricIndex = 0; metricIndex < replicaService->MetricCount; metricIndex++)
+        for (std::size_t metricIndex = 0; metricIndex < replicaService->MetricCount; metricIndex++)
         {
             ASSERT_IFNOT(metricIndex < replica->ReplicaEntry->Length,
                 "Metric index should be < replica entry size: {0} {1}",
                 metricIndex,
                 replica->ReplicaEntry->Length);
 
-            size_t capacityIndex = replicaService->GlobalMetricIndices[metricIndex] - globalMetricStartIndex;
+            std::size_t capacityIndex = replicaService->GlobalMetricIndices[metricIndex] - globalMetricStartIndex;
             ASSERT_IFNOT(capacityIndex < diff.Length,
                 "Global metric index index should be < diff size: {0} {1}",
                 capacityIndex,
@@ -781,7 +780,7 @@ bool NodeCapacityConstraint::FindAllInvalidReplicas(
             {
                 std::int64_t applicationReservation = application->Reservation.Values[capacityIndex];
                 std::int64_t applicationLoadOnNode = remainingApplicationLoadCount[application].first.Values[capacityIndex];
-                size_t numReplicasOnNode = remainingApplicationLoadCount[application].second;
+                std::size_t numReplicasOnNode = remainingApplicationLoadCount[application].second;
                 // If there are more application replicas on the node
                 if (numReplicasOnNode > 1)
                 {
@@ -826,9 +825,9 @@ bool NodeCapacityConstraint::FindAllInvalidReplicas(
             {
                 auto & appLoadCountOnNode = remainingApplicationLoadCount[application];
                 // Subtract load for this replica from the remaining application load.
-                for (size_t metricIndex = 0; metricIndex < replicaService->MetricCount; metricIndex++)
+                for (std::size_t metricIndex = 0; metricIndex < replicaService->MetricCount; metricIndex++)
                 {
-                    size_t globalMetricIndex = replicaService->GlobalMetricIndices[metricIndex] - globalMetricStartIndex;
+                    std::size_t globalMetricIndex = replicaService->GlobalMetricIndices[metricIndex] - globalMetricStartIndex;
                     std::int64_t loadToBeRemovedValue = replica->ReplicaEntry->Values[metricIndex];
                     appLoadCountOnNode.first.Set(globalMetricIndex, appLoadCountOnNode.first.Values[globalMetricIndex] - loadToBeRemovedValue);
                 }
@@ -838,7 +837,7 @@ bool NodeCapacityConstraint::FindAllInvalidReplicas(
             invalidReplicas.insert(replica);
             nodeInvalidReplicas.insert(replica);
 
-            auto itOverCapacity = find_if(diff.Values.begin(), diff.Values.end(), [](std::int64_t v)
+            auto itOverCapacity = std::find_if(diff.Values.begin(), diff.Values.end(), [](std::int64_t v)
             {
                 return v > 0;
             });
@@ -899,7 +898,7 @@ bool NodeCapacityConstraint::FindAllInvalidReplicas(
 
                 bool doesReservationContributeToViolation = false;
 
-                for (size_t appMetricIndex = 0; appMetricIndex < application->AppCapacities.Length; ++appMetricIndex)
+                for (std::size_t appMetricIndex = 0; appMetricIndex < application->AppCapacities.Length; ++appMetricIndex)
                 {
                     std::int64_t diffValue = diff.Values[appMetricIndex];
 
@@ -922,7 +921,7 @@ bool NodeCapacityConstraint::FindAllInvalidReplicas(
 
                     nodeInvalidApplications.insert(application);
 
-                    auto itOverCapacity = find_if(diff.Values.begin(), diff.Values.end(), [](std::int64_t v)
+                    auto itOverCapacity = std::find_if(diff.Values.begin(), diff.Values.end(), [](std::int64_t v)
                     {
                         return v > 0;
                     });
@@ -945,7 +944,7 @@ bool NodeCapacityConstraint::FindAllInvalidReplicas(
             ServiceEntry const* replicaService = (*itReplica)->Partition->Service;
 
             if (replicaService->ServicePackage != nullptr && 
-                find(remainingServicePackages.begin(), remainingServicePackages.end(), replicaService->ServicePackage) == remainingServicePackages.end())
+                std::find(remainingServicePackages.begin(), remainingServicePackages.end(), replicaService->ServicePackage) == remainingServicePackages.end())
             {
                 remainingServicePackages.push_back(replicaService->ServicePackage);
             }
@@ -987,9 +986,9 @@ bool NodeCapacityConstraint::FindAllInvalidReplicas(
 
             if (canMoveAllReplicas)
             {
-                size_t capacityIndex = 0;
+                std::size_t capacityIndex = 0;
                 bool contributesToViolation = false;
-                for (size_t globalMetricIndex = globalMetricStartIndex; globalMetricIndex < (*itSP)->Loads.Values.size(); ++globalMetricIndex, ++capacityIndex)
+                for (std::size_t globalMetricIndex = globalMetricStartIndex; globalMetricIndex < (*itSP)->Loads.Values.size(); ++globalMetricIndex, ++capacityIndex)
                 {
                     std::int64_t diffValue = diff.Values[capacityIndex];
                     std::int64_t spLoadValue = (*itSP)->Loads.Values[globalMetricIndex];
@@ -1007,7 +1006,7 @@ bool NodeCapacityConstraint::FindAllInvalidReplicas(
                     nodeInvalidReplicas.insert(replicasOnNode.first.Data.begin(), replicasOnNode.first.Data.end());
                     nodeInvalidServicePackages.insert((*itSP));
 
-                    auto itOverCapacity = find_if(diff.Values.begin(), diff.Values.end(), [](std::int64_t v)
+                    auto itOverCapacity = std::find_if(diff.Values.begin(), diff.Values.end(), [](std::int64_t v)
                     {
                         return v > 0;
                     });

@@ -12,7 +12,6 @@ import std;
 
 namespace Federation
 {
-    using namespace std;
     using namespace Common;
 
     AsyncOperationSPtr IRouter::BeginRoute(
@@ -24,7 +23,7 @@ namespace Federation
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
     {
-        return OnBeginRoute(move(message), nodeId, instance, L"", useExactRouting, FederationConfig::GetConfig().RoutingRetryTimeout, timeout, callback, parent);
+        return OnBeginRoute(std::move(message), nodeId, instance, L"", useExactRouting, FederationConfig::GetConfig().RoutingRetryTimeout, timeout, callback, parent);
     }
 
     AsyncOperationSPtr IRouter::BeginRoute(
@@ -37,7 +36,7 @@ namespace Federation
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
     {
-        return OnBeginRoute(move(message), nodeId, instance, L"", useExactRouting, retryTimeout, timeout, callback, parent);
+        return OnBeginRoute(std::move(message), nodeId, instance, L"", useExactRouting, retryTimeout, timeout, callback, parent);
     }
 
     AsyncOperationSPtr IRouter::BeginRoute(
@@ -51,7 +50,7 @@ namespace Federation
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
     {
-        return OnBeginRoute(move(message), nodeId, instance, toRing, useExactRouting, retryTimeout, timeout, callback, parent);
+        return OnBeginRoute(std::move(message), nodeId, instance, toRing, useExactRouting, retryTimeout, timeout, callback, parent);
     }
 
     AsyncOperationSPtr IRouter::BeginRouteRequest(
@@ -63,7 +62,7 @@ namespace Federation
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
     {
-        return OnBeginRouteRequest(move(request), nodeId, instance, L"", useExactRouting, FederationConfig::GetConfig().RoutingRetryTimeout, timeout, callback, parent);
+        return OnBeginRouteRequest(std::move(request), nodeId, instance, L"", useExactRouting, FederationConfig::GetConfig().RoutingRetryTimeout, timeout, callback, parent);
     }
 
     AsyncOperationSPtr IRouter::BeginRouteRequest(
@@ -76,7 +75,7 @@ namespace Federation
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
     {
-        return OnBeginRouteRequest(move(request), nodeId, instance, L"", useExactRouting, retryTimeout, timeout, callback, parent);
+        return OnBeginRouteRequest(std::move(request), nodeId, instance, L"", useExactRouting, retryTimeout, timeout, callback, parent);
     }
     AsyncOperationSPtr IRouter::BeginRouteRequest(
         Transport::MessageUPtr && request,
@@ -89,7 +88,7 @@ namespace Federation
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
     {
-        return OnBeginRouteRequest(move(request), nodeId, instance, toRing, useExactRouting, retryTimeout, timeout, callback, parent);
+        return OnBeginRouteRequest(std::move(request), nodeId, instance, toRing, useExactRouting, retryTimeout, timeout, callback, parent);
     }
 
 }

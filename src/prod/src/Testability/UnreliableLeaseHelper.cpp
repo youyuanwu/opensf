@@ -21,12 +21,11 @@ import opensf.servicemodel.query;
 
 using namespace Common;
 using namespace Query;
-using namespace std;
 using namespace ServiceModel;
 using namespace Testability;
 
 StringLiteral const TraceType("UnreliableLease");
-wstring const LeaseBehaviorWarning = L"UnreliableLeaseHelper Warning:";
+std::wstring const LeaseBehaviorWarning = L"UnreliableLeaseHelper Warning:";
 
 UnreliableLeaseHelper::UnreliableLeaseHelper()
 {
@@ -41,22 +40,22 @@ ErrorCode UnreliableLeaseHelper::AddUnreliableLeaseBehavior(
     ActivityId const &,
     /* [out] */ QueryResult &)
 {
-    wstring name;
+    std::wstring name;
     if (!queryArgument.TryGetValue(QueryResourceProperties::UnreliableLeaseBehavior::Alias, name) ||
         name.empty())
     {
         return ErrorCodeValue::InvalidArgument;
     }
 
-    wstring behavior;
+    std::wstring behavior;
     if (!queryArgument.TryGetValue(QueryResourceProperties::UnreliableLeaseBehavior::Behavior, behavior) ||
         behavior.empty())
     {
         return ErrorCodeValue::InvalidArgument;
     }
 
-    vector<wstring> behaviorStringTokens;
-    StringUtility::Split<wstring>(behavior, behaviorStringTokens, L" \t\r\n\v\f");
+    std::vector<std::wstring> behaviorStringTokens;
+    StringUtility::Split<std::wstring>(behavior, behaviorStringTokens, L" \t\r\n\v\f");
 
     if (behaviorStringTokens.size() != 3)
     {
@@ -87,7 +86,7 @@ ErrorCode UnreliableLeaseHelper::AddUnreliableLeaseBehavior(
     }
 #endif
     
-    wstring messageType = behaviorStringTokens[2];
+    std::wstring messageType = behaviorStringTokens[2];
     LEASE_BLOCKING_ACTION_TYPE messageTypeEnum;
     if (messageType == L"request"){
         messageTypeEnum = LEASE_ESTABLISH_ACTION;
@@ -124,7 +123,7 @@ ErrorCode UnreliableLeaseHelper::RemoveUnreliableLeaseBehavior(
     ActivityId const &,
     /* [out] */ QueryResult &)
 {
-    wstring name;
+    std::wstring name;
     if (!queryArgument.TryGetValue(QueryResourceProperties::UnreliableLeaseBehavior::Alias, name) ||
         name.empty())
     {

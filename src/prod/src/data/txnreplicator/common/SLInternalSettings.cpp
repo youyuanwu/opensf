@@ -37,7 +37,7 @@ inline void SLInternalSettings::TraceConfigUpdate(
 SLInternalSettings::SLInternalSettings(
     KtlLoggerSharedLogSettingsUPtr && userSettings)
     : lock_()
-    , userSettings_(move(userSettings))
+    , userSettings_(std::move(userSettings))
     , logSize_(0)
     , maximumNumberStreams_(0)
     , maximumRecordSize_(0)
@@ -50,7 +50,7 @@ SLInternalSettings::SLInternalSettings(
 SLInternalSettingsSPtr SLInternalSettings::Create(
     KtlLoggerSharedLogSettingsUPtr && userSettings)
 {
-    SLInternalSettingsSPtr obj = SLInternalSettingsSPtr(new SLInternalSettings(move(userSettings)));
+    SLInternalSettingsSPtr obj = SLInternalSettingsSPtr(new SLInternalSettings(std::move(userSettings)));
     return obj;
 }
 

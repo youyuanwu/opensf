@@ -11,7 +11,6 @@
 import std;
 import opensf.common.tracing;
 
-using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
@@ -19,10 +18,10 @@ SystemState::SystemState(ServiceDomain & serviceDomain, PLBEventSource const& tr
     : serviceDomain_(serviceDomain),
     serviceCount_(serviceDomain.serviceTable_.size()),
     failoverUnitCount_(serviceDomain.failoverUnitTable_.size()),
-    inTransitionPartitionCount_(static_cast<size_t>(serviceDomain.inTransitionPartitionCount_)),
-    newReplicaCount_(static_cast<size_t>(serviceDomain.newReplicaCount_)),
-    existingReplicaCount_(static_cast<size_t>(serviceDomain.existingReplicaCount_)),
-    movableReplicaCount_(static_cast<size_t>(serviceDomain.movableReplicaCount_)),
+    inTransitionPartitionCount_(static_cast<std::size_t>(serviceDomain.inTransitionPartitionCount_)),
+    newReplicaCount_(static_cast<std::size_t>(serviceDomain.newReplicaCount_)),
+    existingReplicaCount_(static_cast<std::size_t>(serviceDomain.existingReplicaCount_)),
+    movableReplicaCount_(static_cast<std::size_t>(serviceDomain.movableReplicaCount_)),
     partitionsWithExtraReplicaCount_(serviceDomain.partitionsWithExtraReplicas_.size()),
     partitionsWithNewReplicaCount_(serviceDomain.partitionsWithNewReplicas_.size()),
     partitionsWithInstOnEveryNodeCount_(serviceDomain.partitionsWithInstOnEveryNode_.size()),
@@ -48,14 +47,14 @@ SystemState::SystemState(SystemState && other)
     partitionsWithExtraReplicaCount_(other.partitionsWithExtraReplicaCount_),
     partitionsWithNewReplicaCount_(other.partitionsWithNewReplicaCount_),
     partitionsWithInstOnEveryNodeCount_(other.partitionsWithInstOnEveryNodeCount_),
-    partitionClosure_(move(other.partitionClosure_)),
-    balanceChecker_(move(other.balanceChecker_)),
-    placement_(move(other.placement_)),
-    checker_(move(other.checker_)),
+    partitionClosure_(std::move(other.partitionClosure_)),
+    balanceChecker_(std::move(other.balanceChecker_)),
+    placement_(std::move(other.placement_)),
+    checker_(std::move(other.checker_)),
     avgStdDev_(other.avgStdDev_),
     upgradePartitionCount_(other.upgradePartitionCount_),
     trace_(other.trace_),
-    plbDiagnosticsSPtr_(move(other.plbDiagnosticsSPtr_))
+    plbDiagnosticsSPtr_(std::move(other.plbDiagnosticsSPtr_))
 {
 }
 
@@ -88,12 +87,12 @@ bool SystemState::HasPartitionInAppUpgrade() const
     return serviceDomain_.PartitionsInAppUpgradeCount > 0;
 }
 
-size_t SystemState::BalancingMovementCount() const
+std::size_t SystemState::BalancingMovementCount() const
 {
     return serviceDomain_.BalancingMovementCount();
 }
 
-size_t SystemState::PlacementMovementCount() const
+std::size_t SystemState::PlacementMovementCount() const
 {
     return serviceDomain_.PlacementMovementCount();
 }
@@ -104,9 +103,9 @@ bool SystemState::IsConstraintSatisfied(/* [out] */ std::vector<std::shared_ptr<
     bool ret = true;
     if (pl->TotalReplicaCount > 0u)
     {
-        CandidateSolution solution(&(*pl), vector<Movement>(), vector<Movement>(), PLBSchedulerActionType::ConstraintCheck);
+        CandidateSolution solution(&(*pl), std::vector<Movement>(), std::vector<Movement>(), PLBSchedulerActionType::ConstraintCheck);
         TempSolution tempSolution(solution);
-        set<Guid> invalidPartitions = checker_->CheckSolutionForInvalidPartitions(
+        std::set<Guid> invalidPartitions = checker_->CheckSolutionForInvalidPartitions(
             tempSolution, 
             Checker::DiagnosticsOption::ConstraintCheck,
             constraintsDiagnosticsData,
@@ -117,7 +116,7 @@ bool SystemState::IsConstraintSatisfied(/* [out] */ std::vector<std::shared_ptr<
             ret = false;
         }
 
-        serviceDomain_.UpdateContraintCheckClosure(move(invalidPartitions));
+        serviceDomain_.UpdateContraintCheckClosure(std::move(invalidPartitions));
     }
 
     return ret;
@@ -128,13 +127,13 @@ bool SystemState::IsBalanced() const
     return GetBalanceChecker(PartitionClosureType::Full)->IsBalanced;
 }
 
-set<Guid> SystemState::GetImbalancedFailoverUnits() const
+std::set<Guid> SystemState::GetImbalancedFailoverUnits() const
 {
-    set<Guid> imbalanced;
+    std::set<Guid> imbalanced;
 
     PlacementUPtr const & placement = GetPlacement(PartitionClosureType::Full);
 
-    for (size_t i = 0; i < placement->PartitionCount; i++)
+    for (std::size_t i = 0; i < placement->PartitionCount; i++)
     {
         auto & partition = placement->SelectPartition(i);
         if (!partition.Service->IsBalanced)
@@ -185,7 +184,7 @@ void SystemState::CreatePlacementAndChecker(PLBSchedulerActionType::Enum action)
     {
         // It is possible that placement was created with another action, so checker needs to be updated.
         placement_->UpdateAction(action);
-        checker_ = make_unique<Checker>(&(*placement_), trace_, plbDiagnosticsSPtr_);
+        checker_ = std::make_unique<Checker>(&(*placement_), trace_, plbDiagnosticsSPtr_);
     }
 }
 
@@ -230,14 +229,14 @@ PlacementUPtr const& SystemState::GetPlacement(PartitionClosureType::Enum closur
     {
         GetBalanceChecker(closureType);
 
-        set<Guid> throttledPartitions =
+        std::set<Guid> throttledPartitions =
             (closureType == PartitionClosureType::Full || closureType == PartitionClosureType::NewReplicaPlacementWithMove) ?
             serviceDomain_.Scheduler.GetMovementThrottledFailoverUnits() :
-            set<Guid>();
+            std::set<Guid>();
 
-        placement_ = serviceDomain_.GetPlacement(partitionClosure_, move(balanceChecker_), move(throttledPartitions));
+        placement_ = serviceDomain_.GetPlacement(partitionClosure_, std::move(balanceChecker_), std::move(throttledPartitions));
         balanceChecker_ = nullptr;
-        checker_ = make_unique<Checker>(&(*placement_), trace_, plbDiagnosticsSPtr_);
+        checker_ = std::make_unique<Checker>(&(*placement_), trace_, plbDiagnosticsSPtr_);
     }
     return placement_;
 }

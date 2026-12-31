@@ -14,7 +14,6 @@ import opensf.common.tracing;
 
 namespace Naming
 {
-    using namespace std;
     using namespace Common;
     using namespace Transport;
     using namespace Reliability;
@@ -164,7 +163,7 @@ namespace Naming
             return;
         }
 
-        auto psdCacheEntry = make_shared<GatewayPsdCacheEntry>(move(body.TakePsd()));
+        auto psdCacheEntry = std::make_shared<GatewayPsdCacheEntry>(std::move(body.TakePsd()));
 
         if (this->Properties.PrefixPsdCache.TryPutOrGet(this->Name, psdCacheEntry))
         {

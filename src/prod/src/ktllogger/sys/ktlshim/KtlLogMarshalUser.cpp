@@ -12,6 +12,8 @@
 
 #include "KtlLogShimUser.h"
 
+import std;
+
 RequestMarshallerUser::RequestMarshallerUser()
 {
 }

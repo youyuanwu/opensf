@@ -1,6 +1,7 @@
 // Copyright (c) 2010 Microsoft Corporation
 #include "KtlFile.h"
-#include <span>
+
+import std;
 
 const KTagType KTextFile::TagName = "TextFile";
 

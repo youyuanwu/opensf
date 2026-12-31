@@ -14,7 +14,6 @@ using namespace Common;
 using namespace Transport;
 using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
-using namespace std;
 
 LFUMUploadOperation::LFUMUploadOperation(
     Reliability::IReliabilitySubsystem & reliabilitySubsystem,
@@ -28,7 +27,7 @@ LFUMUploadOperation::LFUMUploadOperation(
         RSMessage::GetLFUMUploadReply().Action, 
         isToFMM,
         DelayCalculator(FailoverConfig::GetConfig().LfumUploadRetryInterval, FailoverConfig::GetConfig().MaxJitterForSendToFMRetry)),
-      body_(generation, move(node), move(failoverUnitInfos), anyReplicaFound)
+      body_(generation, std::move(node), std::move(failoverUnitInfos), anyReplicaFound)
 {
 }
 

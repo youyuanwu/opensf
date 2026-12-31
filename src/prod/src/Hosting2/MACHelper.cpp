@@ -12,7 +12,6 @@ import std;
 import opensf.common.formatting;
 import opensf.common.strings;
 
-using namespace std;
 using namespace Common;
 using namespace Hosting2;
 
@@ -20,8 +19,8 @@ bool MACHelper::TryParse(const std::wstring & macString, std::uint64_t & mac)
 {
     std::uint64_t macAddressParts[6];
 
-    vector<wstring> macAddressStringParts;
-    StringUtility::Split<wstring>(macString, macAddressStringParts, L"-");
+    std::vector<std::wstring> macAddressStringParts;
+    StringUtility::Split<std::wstring>(macString, macAddressStringParts, L"-");
     if (macAddressStringParts.size() != 6)
     {
         return false;
@@ -59,7 +58,7 @@ static const FormatOptions hexByteFormat(2, true, "x");
 
 std::wstring MACHelper::Format(std::uint64_t mac)
 {
-    wstring macStr;
+    std::wstring macStr;
     StringWriter writer(macStr);
 
     for (int i = 40; i >= 0; i -= 8)

@@ -14,7 +14,6 @@ import opensf.failover.fm.operations;
 
 #include "ServiceCache.RepartitionServiceAsyncOperation.h"
 
-using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Reliability;
@@ -24,25 +23,25 @@ ServiceCache::RepartitionServiceAsyncOperation::RepartitionServiceAsyncOperation
     ServiceCache & serviceCache,
     LockedServiceInfo && lockedServiceInfo,
     ServiceDescription && serviceDescription,
-    vector<ConsistencyUnitDescription> && added,
-    vector<ConsistencyUnitDescription> && removed,
+    std::vector<ConsistencyUnitDescription> && added,
+    std::vector<ConsistencyUnitDescription> && removed,
     AsyncCallback const& callback,
     AsyncOperationSPtr const& parent)
     : AsyncOperation(callback, parent)
     , serviceCache_(serviceCache)
-    , lockedServiceInfo_(move(lockedServiceInfo))
-    , serviceDescription_(move(serviceDescription))
+    , lockedServiceInfo_(std::move(lockedServiceInfo))
+    , serviceDescription_(std::move(serviceDescription))
     , newServiceInfo_()
     , failoverUnits_()
 {
     for (auto i = 0; i < added.size(); i++)
     {
-        added_[FailoverUnitId(added[i].ConsistencyUnitId.Guid)] = move(added[i]);
+        added_[FailoverUnitId(added[i].ConsistencyUnitId.Guid)] = std::move(added[i]);
     }
 
     for (auto i = 0; i < removed.size(); i++)
     {
-        removed_[FailoverUnitId(removed[i].ConsistencyUnitId.Guid)] = move(removed[i]);
+        removed_[FailoverUnitId(removed[i].ConsistencyUnitId.Guid)] = std::move(removed[i]);
     }
 }
 
@@ -100,13 +99,13 @@ void ServiceCache::RepartitionServiceAsyncOperation::OnStart(AsyncOperationSPtr 
         return;
     }
 
-    RepartitionInfoUPtr repartitionInfo = make_unique<FailoverManagerComponent::RepartitionInfo>(
+    RepartitionInfoUPtr repartitionInfo = std::make_unique<FailoverManagerComponent::RepartitionInfo>(
         repartitionType,
-        move(added_),
-        move(removed_));
+        std::move(added_),
+        std::move(removed_));
 
-    newServiceInfo_ = make_shared<ServiceInfo>(*lockedServiceInfo_, move(serviceDescription_));
-    newServiceInfo_->RepartitionInfo = move(repartitionInfo);
+    newServiceInfo_ = std::make_shared<ServiceInfo>(*lockedServiceInfo_, std::move(serviceDescription_));
+    newServiceInfo_->RepartitionInfo = std::move(repartitionInfo);
     newServiceInfo_->IsServiceUpdateNeeded = 
         (repartitionType == RepartitionType::Add || repartitionType == RepartitionType::Remove);
 
@@ -120,7 +119,7 @@ void ServiceCache::RepartitionServiceAsyncOperation::OnStart(AsyncOperationSPtr 
         {
             serviceCache_.BeginCreateService(
                 ServiceCache::GetTombstoneServiceDescription(),
-                vector<ConsistencyUnitDescription>(),
+                std::vector<ConsistencyUnitDescription>(),
                 true, // IsCreateFromRebuild
                 false, // IsServiceUpdateNeeded
                 [this](AsyncOperationSPtr const& createOperation) { OnTombstoneServiceCreated(createOperation); },
@@ -232,11 +231,11 @@ void ServiceCache::RepartitionServiceAsyncOperation::OnStoreUpdateCompleted(Asyn
                 task,
                 serviceCache_.fm_.Federation.Instance);
         }
-        serviceCache_.InternalUpdateServiceInfoCache(lockedServiceInfo_, move(newServiceInfo_), commitDuration, 0);
+        serviceCache_.InternalUpdateServiceInfoCache(lockedServiceInfo_, std::move(newServiceInfo_), commitDuration, 0);
 
-        for (size_t i = 0; i < failoverUnits_.size(); i++)
+        for (std::size_t i = 0; i < failoverUnits_.size(); i++)
         {
-            serviceCache_.fm_.FailoverUnitCacheObj.InsertFailoverUnitInCache(move(failoverUnits_[i]));
+            serviceCache_.fm_.FailoverUnitCacheObj.InsertFailoverUnitInCache(std::move(failoverUnits_[i]));
         }
     }
     else
